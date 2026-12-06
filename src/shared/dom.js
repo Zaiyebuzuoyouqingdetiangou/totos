@@ -63,6 +63,7 @@ const ICONS = {
     check: 'M5 12.500l4.500 4.500L19 7.500',
     stop: 'M7 7h10v10H7z',
     search: 'M11 4.500a6.500 6.500 0 100 13 6.500 6.500 0 000-13zM16 16l4 4',
+    up: 'M12 19V5M6 11l6-6 6 6',
 };
 export function icon(name, size = 20) {
     const svg = document.createElementNS(SVG_NS, 'svg');

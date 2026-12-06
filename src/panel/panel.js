@@ -1,14 +1,15 @@
-import { sxT } from "../textTable.js?v=0.6.0";
-import { h } from "../shared/dom.js?v=0.6.0";
-import { flushSettings } from "../settings.js?v=0.6.0";
-import { renderMainPage } from "./mainPage.js?v=0.6.0";
-import { renderResultPage } from "../result/resultPage.js?v=0.6.0";
+import { sxT } from "../textTable.js?v=0.7.0";
+import { h } from "../shared/dom.js?v=0.7.0";
+import { flushSettings } from "../settings.js?v=0.7.0";
+import { renderMainPage } from "./mainPage.js?v=0.7.0";
+import { renderResultPage } from "../result/resultPage.js?v=0.7.0";
 const SIDE_PAGES = {
     main: async () => renderMainPage,
-    connection: async () => (await import("../connection/page.js?v=0.6.0")).renderConnectionPage,
-    history: async () => (await import("../history/page.js?v=0.6.0")).renderHistoryPage,
-    library: async () => (await import("../personaLibrary/page.js?v=0.6.0")).renderLibraryPage,
-    relationship: async () => (await import("../relationship/page.js?v=0.6.0")).renderRelationshipPage,
+    connection: async () => (await import("../connection/page.js?v=0.7.0")).renderConnectionPage,
+    history: async () => (await import("../history/page.js?v=0.7.0")).renderHistoryPage,
+    library: async () => (await import("../personaLibrary/page.js?v=0.7.0")).renderLibraryPage,
+    relationship: async () => (await import("../relationship/page.js?v=0.7.0")).renderRelationshipPage,
+    assistant: async () => (await import("../assistant/page.js?v=0.7.0")).renderAssistantPage,
 };
 let open = null;
 const openListeners = new Set();
@@ -27,9 +28,12 @@ function announce() {
         catch { }
     }
 }
-export async function openPanel(view = 'side') {
+export async function openPanel(view = 'side', page = 'main') {
     if (open) {
-        open.setView(view);
+        if (page !== 'main')
+            await open.go(page);
+        else
+            open.setView(view);
         return;
     }
     const side = h('section', { class: 'sx-pane sx-side', attrs: { 'aria-label': sxT("HLy9Tw") } });
@@ -70,6 +74,7 @@ export async function openPanel(view = 'side') {
     dialog.addEventListener('cancel', event => { event.preventDefault(); closePanel(); });
     open = {
         setView(next) { shell.dataset.view = next; },
+        go: name => api.go(name),
         destroy() {
             viewport?.removeEventListener('resize', fit);
             viewport?.removeEventListener('scroll', fit);
@@ -90,7 +95,7 @@ export async function openPanel(view = 'side') {
     fit();
     stagePage = renderResultPage(api);
     stage.replaceChildren(stagePage.node);
-    await api.go('main');
+    await api.go(page);
     if (open)
         shell.dataset.view = view;
     announce();

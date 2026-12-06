@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.6.0";
-import { requestHeaders } from "../host/context.js?v=0.6.0";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.6.0";
-import { VERSION } from "../settings.js?v=0.6.0";
+import { sxT } from "../textTable.js?v=0.7.0";
+import { requestHeaders } from "../host/context.js?v=0.7.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.7.0";
+import { VERSION } from "../settings.js?v=0.7.0";
 const CACHE_KEY = 'totos_update_v1';
 const SEEN_KEY = 'totos_seen_version_v1';
 const REUSE_MS = 6 * 60 * 60 * 1000;
