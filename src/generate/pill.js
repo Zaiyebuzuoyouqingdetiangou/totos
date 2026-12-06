@@ -1,13 +1,18 @@
-import { sxT } from "../textTable.js?v=0.7.0";
-import { getJob, watchJob } from "./job.js?v=0.7.0";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.7.0";
-import { formatCount } from "../shared/text.js?v=0.7.0";
-import { toast } from "../host/context.js?v=0.7.0";
+import { sxT } from "../textTable.js?v=0.8.0";
+import { getJob, watchJob } from "./job.js?v=0.8.0";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.8.0";
+import { formatCount } from "../shared/text.js?v=0.8.0";
+import { toast } from "../host/context.js?v=0.8.0";
 let pill = null;
 let frame = 0;
 let pendingDone = false;
 let told = '';
-function show(text, state) {
+let helper = null;
+let helperPending = false;
+let helperTold = false;
+let target = 'stage';
+function show(text, state, where) {
+    target = where;
     pill.textContent = text;
     pill.dataset.state = state;
     if (pill.dataset.open === 'true')
@@ -27,39 +32,82 @@ function hide() {
     }
     catch { }
 }
+function helperNews(snap) {
+    const last = snap.record.log[snap.record.log.length - 1];
+    if (last?.t === 'ask' && last.state === 'open')
+        return [sxT("LpE8PW9z39hxulu_mKs6cSz1GlcrdgAJRvgNL0tt7H4Y3y"), 'done', sxT("dhTICd8sfZ3sqA1FxakVQ184YQY8K57YS4ndpeYKoEnC6WkG")];
+    if (last?.t === 'note' && last.kind === 'error')
+        return [sxT("sUP7x6lOletsQf9pOOnM4FMk-KqQzeHKg-jufMwClEQ"), 'error', sxT("qJdovee60v3orLW4ZhwvLq3h2gidwUADRDGoxhTKjb8Tm4")];
+    return [sxT("S_jXCzK3fvPHGQBdex39ZmjehaLPfR9_0Ps13PJW"), 'done', sxT("OCaB8odPzTgIhvei1M41yLGp1AlCQe3oOdevo-ASbna")];
+}
+function waitingForYou(snap) {
+    const last = snap.record.log[snap.record.log.length - 1];
+    return last?.t === 'ask' && last.state === 'open';
+}
+function showHelperNews(snap) {
+    const [text, state, message] = helperNews(snap);
+    if (!helperTold) {
+        helperTold = true;
+        toast(state === 'error' ? 'warning' : 'success', message);
+    }
+    show(text, state, 'assistant');
+}
 function paint() {
     frame = 0;
+    if (!pill)
+        return;
     const job = getJob();
     if (isPanelOpen()) {
         pendingDone = false;
+        helperPending = false;
         hide();
         return;
     }
     if (job.status === 'running') {
         pendingDone = true;
         told = '';
-        show((sxT("hQ9N1LwzNS1JR5J2csgJ64") + String(formatCount(job.text.length)) + sxT("v_cnTw")), 'running');
+        show((sxT("hQ9N1LwzNS1JR5J2csgJ64") + String(formatCount(job.text.length)) + sxT("v_cnTw")), 'running', 'stage');
         return;
     }
-    if (!pendingDone) {
-        hide();
+    const snap = helper?.get();
+    if (snap?.status === 'thinking') {
+        show((sxT("S_jXCzK3fvPHGQBdex0oZ0Bq2yfUx8qBfSA0brmb") + String(formatCount(snap.chars)) + sxT("v_cnTw")), 'running', 'assistant');
         return;
     }
-    if (told !== job.status) {
-        told = job.status;
-        if (job.status === 'done')
-            toast('success', sxT("UzuTfs243A-Ihvei1M41yLGp1AlCQe3oOdnWL-ASbna"));
-        else if (job.status === 'error' || job.status === 'interrupted')
-            toast('warning', sxT("KQbdlOSIAIx-H0_Dwzvr8XgVACwEjzsn6ZBxzTTPVLu-Tj9vd8v"));
+    if (helperPending && waitingForYou(snap)) {
+        showHelperNews(snap);
+        return;
     }
-    if (job.status === 'done')
-        show(sxT("oUBUouxYKvvELUse2UG0wtz6w8bM-bsVd6w"), 'done');
-    else if (job.status === 'error')
-        show(sxT("7CbyaQBVmzh3mxLVFv03Fw1jHWTyRRxunc4sVy"), 'error');
-    else if (job.status === 'interrupted' || job.status === 'stopped')
-        show(sxT("7CbyaQBVmzh3mwuvfX-Q-NUDHWTyRRxunc4sVy"), 'error');
-    else
-        hide();
+    if (pendingDone) {
+        if (told !== job.status) {
+            told = job.status;
+            if (job.status === 'done')
+                toast('success', sxT("UzuTfs243A-Ihvei1M41yLGp1AlCQe3oOdnWL-ASbna"));
+            else if (job.status === 'error' || job.status === 'interrupted')
+                toast('warning', sxT("KQbdlOSIAIx-H0_Dwzvr8XgVACwEjzsn6ZBxzTTPVLu-Tj9vd8v"));
+        }
+        if (job.status === 'done') {
+            show(sxT("oUBUouxYKvvELUse2UG0wtz6w8bM-bsVd6w"), 'done', 'stage');
+            return;
+        }
+        if (job.status === 'error') {
+            show(sxT("7CbyaQBVmzh3mxLVFv03Fw1jHWTyRRxunc4sVy"), 'error', 'stage');
+            return;
+        }
+        if (job.status === 'interrupted' || job.status === 'stopped') {
+            show(sxT("7CbyaQBVmzh3mwuvfX-Q-NUDHWTyRRxunc4sVy"), 'error', 'stage');
+            return;
+        }
+    }
+    if (helperPending) {
+        showHelperNews(snap);
+        return;
+    }
+    hide();
+}
+function schedule(busy) {
+    if (!frame)
+        frame = setTimeout(paint, busy ? 500 : 0);
 }
 export function initPill(onOpen) {
     if (pill)
@@ -69,9 +117,24 @@ export function initPill(onOpen) {
     pill.className = 'sx-root sx-pill';
     pill.setAttribute('popover', 'manual');
     pill.dataset.open = 'false';
-    pill.addEventListener('click', () => { pendingDone = false; hide(); onOpen(); });
+    pill.addEventListener('click', () => { pendingDone = false; helperPending = false; hide(); onOpen(target); });
     document.body.append(pill);
-    watchJob(job => { if (!frame)
-        frame = setTimeout(paint, job.status === 'running' ? 500 : 0); });
+    watchJob(job => schedule(job.status === 'running'));
     watchPanel(() => paint());
+}
+export function trackHelper(get, watch) {
+    if (helper)
+        return;
+    helper = { get };
+    let seen = get().record.log.length;
+    watch(snap => {
+        const grew = snap.record.log.length !== seen;
+        seen = snap.record.log.length;
+        if (!isPanelOpen() && (snap.status === 'thinking' || grew)) {
+            if (!helperPending)
+                helperTold = false;
+            helperPending = true;
+        }
+        schedule(snap.status === 'thinking');
+    });
 }

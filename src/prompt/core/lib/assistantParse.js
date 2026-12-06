@@ -1,7 +1,7 @@
-import { sxT } from "../../../textTable.js?v=0.7.0";
-import { cleanModeChanges } from "./assistantGuide.js?v=0.7.0";
-import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "./worldview.js?v=0.7.0";
-import "../public/relationship-context.js?v=0.7.0";
+import { sxT } from "../../../textTable.js?v=0.8.0";
+import { cleanModeChanges } from "./assistantGuide.js?v=0.8.0";
+import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "./worldview.js?v=0.8.0";
+import "../public/relationship-context.js?v=0.8.0";
 const { relationLabels } = globalThis.SuxiangRelationships;
 const MAX_RAW_CHARS = 80000;
 export const MAX_ACTIONS = 10;
@@ -73,17 +73,26 @@ function cleanQuestion(value) {
 export function parseQuiz(raw) {
     const data = extractJson(raw);
     const chapters = [];
+    let adult = null;
     let total = 0;
     for (const chapter of Array.isArray(data.chapters) ? data.chapters : []) {
         const questions = (Array.isArray(chapter?.questions) ? chapter.questions : []).map(cleanQuestion).filter(Boolean);
-        const room = 20 - total;
+        const title = text(chapter?.title ?? chapter?.name, 12);
+        if (chapter?.adult === true) {
+            if (!adult && questions.length)
+                adult = { title: title || sxT("Gi3kTw"), adult: true, questions: questions.slice(0, 5) };
+            continue;
+        }
+        const room = 18 - total;
         if (!questions.length || room <= 0)
             continue;
-        chapters.push({ title: text(chapter.title ?? chapter.name, 12) || (sxT("Ap2uaI") + String(chapters.length + 1) + sxT("v_6uN4")), questions: questions.slice(0, room) });
+        chapters.push({ title: title || (sxT("Ap2uaI") + String(chapters.length + 1) + sxT("v_6uN4")), questions: questions.slice(0, room) });
         total += Math.min(questions.length, room);
     }
     if (total < 6)
         throw new Error(sxT("nmwF0BE4LxbMMQrV86eAmiDwifY9VfdZnyHI2iNNi8FNQgvwd8v"));
+    if (adult)
+        chapters.push(adult);
     return { opening: text(data.opening, 80), digest: cleanDigest(data.digest), chapters };
 }
 export function parseSwap(raw) {

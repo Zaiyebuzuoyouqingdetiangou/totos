@@ -1,14 +1,11 @@
-import { sxT } from "../textTable.js?v=0.7.0";
-import { h, iconButton } from "../shared/dom.js?v=0.7.0";
-import { rabbitSurvey } from "./rabbit.js?v=0.7.0";
-import { planTable } from "./messageViews.js?v=0.7.0";
-import { setAnswer, setPreference, swapQuestion } from "./session.js?v=0.7.0";
+import { sxT } from "../textTable.js?v=0.8.0";
+import { h, iconButton } from "../shared/dom.js?v=0.8.0";
+import { rabbitSurvey } from "./rabbit.js?v=0.8.0";
+import { planTable } from "./messageViews.js?v=0.8.0";
+import { setAnswer, setPreference, swapQuestion } from "./session.js?v=0.8.0";
+import { flatQuestions } from "./quizRules.js?v=0.8.0";
+export { flatQuestions };
 const NUMERALS = [sxT("4L4"), sxT("ML4"), sxT("Ts4"), sxT("DgI"), sxT("3L4"), sxT("hPU"), sxT("404"), sxT("igU")];
-export function flatQuestions(quiz) {
-    const out = [];
-    quiz.chapters.forEach((chapter, c) => chapter.questions.forEach((question, q) => out.push({ c, q, chapter, question })));
-    return out;
-}
 function answered(answer) {
     return !!answer && (answer.free === true || !!String(answer.own || '').trim() || (answer.picks || []).length > 0);
 }
@@ -25,6 +22,13 @@ export function paintQuiz(view) {
     const ticks = Math.min(3, Math.floor((index / list.length) * 3));
     const back = iconButton('back', index === 0 ? sxT("2NBadk6F-2f") : sxT("e5BQEUjv"), () => (index === 0 ? view.leave() : view.go(index - 1)), 'sx-back');
     const where = h('div', { class: 'sx-quiz-where' });
+    const prevButton = () => {
+        if (index === 0)
+            return null;
+        const prev = h('button', { type: 'button', class: 'sx-btn', text: sxT("e5BQEUjv") });
+        prev.addEventListener('click', () => view.go(index - 1));
+        return prev;
+    };
     head.replaceChildren(back, where, h('span', { class: 'sx-quiz-count', text: `${index + 1} / ${total}` }));
     if (index >= list.length) {
         where.textContent = sxT("ykyHp09zRyn2EhNLU4Tyvn11");
@@ -35,7 +39,7 @@ export function paintQuiz(view) {
         submit.addEventListener('click', () => { note.textContent = ''; const problem = view.submit(); if (problem)
             note.textContent = problem; });
         body.replaceChildren(progressBar(total, index), ask(3, sxT("eK93lIVypT8aKiEPLOQcu_TslVuyzy")), input, note);
-        foot.replaceChildren(submit);
+        foot.replaceChildren(h('div', { class: 'sx-row-btns' }, prevButton(), submit));
         return;
     }
     const { c, q, chapter, question } = list[index];
@@ -80,7 +84,7 @@ export function paintQuiz(view) {
             view.problem = { key, text: problem };
         view.repaint();
     });
-    const parts = [progressBar(total, index), ask(ticks, question.text), question.max > 1 ? h('p', { class: 'sx-quiz-hint', text: (sxT("rnN_fPu0we4") + String(question.max) + sxT("v_uaP4")) }) : null, options, h('div', { class: 'sx-quiz-ghosts' }, free, own, swap)];
+    const parts = [progressBar(total, index), ask(ticks, question.text), question.max > 1 ? h('p', { class: 'sx-quiz-hint', text: (sxT("rnN_fPu0we4") + String(question.max) + sxT("v_uaP4")) }) : null, options, h('div', { class: 'sx-quiz-ghosts' }, free, question.setting ? null : own, question.setting ? null : swap)];
     if (writing) {
         const input = h('textarea', { class: 'sx-field', rows: 2, maxLength: 200, value: current.own || '', placeholder: sxT("GwtQBIPZp9Z9XkSDtOQ"), attrs: { 'aria-label': sxT("o1Kppv2r") } });
         input.addEventListener('input', () => { save(input.value.trim() ? { own: input.value } : null); nextButton.textContent = input.value.trim() ? sxT("e-BQEUjv") : sxT("ksnpVw"); });
@@ -92,20 +96,22 @@ export function paintQuiz(view) {
     body.replaceChildren(...parts.filter(Boolean));
     const nextButton = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: answered(current) ? sxT("e-BQEUjv") : sxT("ksnpVw") });
     nextButton.addEventListener('click', next);
-    foot.replaceChildren(nextButton);
+    foot.replaceChildren(h('div', { class: 'sx-row-btns' }, prevButton(), nextButton));
 }
 export function paintWaiting(view, text) {
     const stop = h('button', { type: 'button', class: 'sx-btn', text: sxT("xZcCBw") });
     stop.addEventListener('click', () => view.stop());
-    view.head.replaceChildren(h('div', { class: 'sx-quiz-where', text: sxT("YlpokOjCsrjJIHNLU44PsnMm") }));
+    const away = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("PhzB4w") });
+    away.addEventListener('click', () => view.background());
+    view.head.replaceChildren(h('div', { class: 'sx-quiz-where', text: sxT("vGV4kLKi3EdJ2QqJfaBBty") }));
     const line = h('p', { class: 'sx-as-live', text, attrs: { role: 'status' } });
     view.body.replaceChildren(ask(3, sxT("_o9k01xC5t9erw")), line);
-    view.foot.replaceChildren(stop);
+    view.foot.replaceChildren(h('div', { class: 'sx-row-btns' }, stop, away));
     return line;
 }
 export function paintPlan(view) {
     const { head, body, foot, plan, say, busy } = view;
-    head.replaceChildren(iconButton('back', sxT("zRDQ-yhBMft7lw"), () => view.back(), 'sx-back'), h('div', { class: 'sx-quiz-where', text: sxT("jfJctHUHnpRHzZ_eS1w") }));
+    head.replaceChildren(iconButton('back', sxT("zRDQ-yhBMft7lw"), () => view.back(), 'sx-back'), h('div', { class: 'sx-quiz-where', text: sxT("cJ12hzJe_iNPUEoA") }));
     body.replaceChildren(ask(3, say || sxT("cuG9C7TEtZRbvjw7n5rxhR-ajpzM-inBftv")), plan.direction ? h('p', { class: 'sx-as-direction', text: plan.direction }) : null, planTable(plan.actions));
     const chat = h('button', { type: 'button', class: 'sx-btn', text: sxT("YB1TBOEa") });
     chat.addEventListener('click', () => view.leave());

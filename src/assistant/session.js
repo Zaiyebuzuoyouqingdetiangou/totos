@@ -1,12 +1,14 @@
-import { sxT } from "../textTable.js?v=0.7.0";
-import { sendChat } from "../connection/send.js?v=0.7.0";
-import { outputLimitFromError } from "../connection/tokenLimit.js?v=0.7.0";
-import { errorText } from "../shared/text.js?v=0.7.0";
-import { getSettings } from "../settings.js?v=0.7.0";
-import { quizRequest, swapRequest, chatRequest, formatQuizAnswers } from "../prompt/assistantRequest.js?v=0.7.0";
-import { readCard, settingsForModel, relationsForModel, resultForModel, knownPeople } from "./context.js?v=0.7.0";
-import { loadCard, saveCard, clearCard, newId, handsOff, setHandsOff } from "./store.js?v=0.7.0";
-import { createRunner } from "./runner.js?v=0.7.0";
+import { sxT } from "../textTable.js?v=0.8.0";
+import { sendChat } from "../connection/send.js?v=0.8.0";
+import { outputLimitFromError } from "../connection/tokenLimit.js?v=0.8.0";
+import { errorText } from "../shared/text.js?v=0.8.0";
+import { getSettings } from "../settings.js?v=0.8.0";
+import { quizRequest, swapRequest, chatRequest, formatQuizAnswers } from "../prompt/assistantRequest.js?v=0.8.0";
+import { readCard, settingsForModel, relationsForModel, resultForModel, knownPeople } from "./context.js?v=0.8.0";
+import { loadCard, saveCard, clearCard, newId, handsOff, setHandsOff } from "./store.js?v=0.8.0";
+import { createRunner } from "./runner.js?v=0.8.0";
+import { trackHelper } from "../generate/pill.js?v=0.8.0";
+import { prepareQuiz, chosenLevel, dropSkipped, pinLevel } from "./quizRules.js?v=0.8.0";
 const NO_CARD = '_none';
 const listeners = new Set();
 let controller = null;
@@ -109,11 +111,12 @@ export async function askQuiz() {
             record.digest = quiz.digest;
             record.mark = card.mark;
         }
-        record.quiz = { opening: quiz.opening, chapters: quiz.chapters, answers: {}, preference: '' };
+        record.quiz = { opening: quiz.opening, chapters: prepareQuiz(quiz.chapters), answers: {}, preference: '' };
         record.plan = null;
         for (const chapter of quiz.chapters)
             for (const question of chapter.questions)
-                record.asked.push(question.text);
+                if (!question.setting)
+                    record.asked.push(question.text);
         push({ t: 'ai', text: quiz.opening || sxT("WqDI89-yGtuRKrOwx1ZgFc0r9boF_4"), quiz: true });
         return true;
     }
@@ -202,7 +205,7 @@ async function turn(entry, wants) {
         if (!reply)
             return false;
         if (wants === 'plan') {
-            record.plan = { id: newId(), direction: reply.direction, actions: reply.actions };
+            record.plan = { id: newId(), direction: reply.direction, actions: record.quiz ? pinLevel(reply.actions, chosenLevel(record.quiz)) : reply.actions };
             push({ t: 'ai', text: reply.say || sxT("cuG9C7TEtZRbvjw7n5rxhR-ajpzM-inBftv"), direction: reply.direction, planId: record.plan.id });
             return true;
         }
@@ -224,6 +227,7 @@ export function sendMessage(text) {
 }
 export function submitQuiz() {
     const { record } = state;
+    dropSkipped(record.quiz);
     const { text, answered } = formatQuizAnswers(record.quiz, record.quiz.answers, record.quiz.preference);
     newTurn();
     record.quiz.submitted = true;
@@ -258,6 +262,7 @@ export function clearChat() {
     clearCard(state.key, state.record);
     emit();
 }
+trackHelper(getAssistant, watchAssistant);
 export function rereadCard() {
     state.record.digest = null;
     state.record.mark = '';
