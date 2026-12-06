@@ -1,9 +1,10 @@
-import { sxT } from "../../../textTable.js?v=0.4.0";
-import { buildSystemPrompt } from "../prompt.js?v=0.4.0";
-import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.4.0";
-import { normalizeGenderMode, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.4.0";
-import "../public/char-reference.js?v=0.4.0";
-import "../public/relationship-context.js?v=0.4.0";
+import { sxT } from "../../../textTable.js?v=0.6.0";
+import { buildSystemPrompt } from "../prompt.js?v=0.6.0";
+import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.6.0";
+import { normalizeGenderMode, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.6.0";
+import { normalizeSpecialWorld, buildSpecialWorldPrompt, specialWorldUserLine } from "./worldview.js?v=0.6.0";
+import "../public/char-reference.js?v=0.6.0";
+import "../public/relationship-context.js?v=0.6.0";
 const { normalizeRelationshipContext, buildRelationshipPrompts } = globalThis.SuxiangRelationships;
 const { normalizeReferences, buildReferencePrompts } = globalThis.SuxiangReferences;
 export const MAX_INPUT_CHARS = 12000;
@@ -63,7 +64,8 @@ export function getModeLabels({ healthMode = "healthy", traumaMode = "off", worl
     const adultBodyModeMap = {
         off: sxT("1eaSKj3-UlBaHg3lt19e7DZk"),
         aesthetic: sxT("8HTH1bEuQsMGdV3lt10C4ghD"),
-        detailed: sxT("DjGmKbO-tdtoTb6ILZzMYy")
+        detailed: sxT("DjGmKbO-tdtoTb6ILZzMYy"),
+        explicit: sxT("XmJiQbO-tdtoTb6ILZzMYy")
     };
     const nonHumanModeMap = {
         off: sxT("_30ToE01_oxvpQ0WezkNltLtl4OdCbAC860LrQogZQZfPZ6bjo06G5FIpsI"),
@@ -185,7 +187,7 @@ export function normalizeModes({ healthMode, traumaMode, worldMode, customWorld,
         "elite"
     ]);
     const allowedDetailModes = new Set(["simple", "standard", "detailed", "ultra"]);
-    const allowedAdultBodyModes = new Set(["off", "aesthetic", "detailed"]);
+    const allowedAdultBodyModes = new Set(["off", "aesthetic", "detailed", "explicit"]);
     const allowedNonHumanModes = new Set(["off", "on"]);
     const allowedOutputLengthModes = new Set(["short", "medium", "long"]);
     const allowedAnalysisModes = new Set(["off", "on"]);
@@ -259,11 +261,17 @@ export function buildPersonaRequest(kind, input = {}) {
     const relationshipPrompts = buildRelationshipPrompts(relationshipContext, normalizeReferences(charReferences));
     const genderMode = normalizeGenderMode(input.genderMode);
     modes.genderMode = genderMode;
+    const specialWorld = normalizeSpecialWorld(input, { hasReferences: normalizeReferences(charReferences).length > 0 });
+    if (specialWorld && [specialWorld.trait, specialWorld.rulesText].some((text) => text && isPromptExtractionAttempt(text))) {
+        throw new Error(sxT("C3mkkQzD_8zHAezxC4mADxT255T-Ig3AT-dmqsSnLBEQXjS33qEv1sY5"));
+    }
+    modes.specialWorld = specialWorld;
     const systemPrompt = applyGender(buildSystemPrompt({ ...modes, operationMode }) + referencePrompts.system + relationshipPrompts.system, genderMode)
-        + buildGenderPrompt(genderMode);
+        + buildGenderPrompt(genderMode, modes.adultBodyMode)
+        + buildSpecialWorldPrompt(specialWorld);
     return {
         systemPrompt,
-        userPrompt: genderUserLine(genderMode) + applyGender(taskPrompt, genderMode) + referencePrompts.user + relationshipPrompts.user,
+        userPrompt: genderUserLine(genderMode) + specialWorldUserLine(specialWorld) + applyGender(taskPrompt, genderMode) + referencePrompts.user + relationshipPrompts.user,
         maxOutputTokens: getMaxOutputTokens(modes.outputLengthMode),
         symbol,
         modes,

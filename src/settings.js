@@ -1,6 +1,6 @@
-import { getContext, saveHostSettings } from "./host/context.js?v=0.4.0";
+import { getContext, saveHostSettings } from "./host/context.js?v=0.6.0";
 export const SETTINGS_KEY = 'totos';
-export const VERSION = '0.4.0';
+export const VERSION = '0.6.0';
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     healthMode: 'healthy',
@@ -19,6 +19,7 @@ export const DEFAULT_MODES = Object.freeze({
 const DEFAULTS = Object.freeze({
     connection: { source: 'current', profileId: '', model: '', manualUrl: '', manualKey: '', manualModel: '', stream: true },
     modes: DEFAULT_MODES,
+    special: { on: false, type: 'abo', roles: {}, traits: {}, source: 'common', rulesText: '' },
     symbol: '',
     reviseDraft: '',
     reference: { enabled: true, skippedBooks: [], skippedEntries: {} },
