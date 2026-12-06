@@ -1,0 +1,182 @@
+import { sxT } from "../textTable.js?v=0.4.0";
+import { h, iconButton } from "../shared/dom.js?v=0.4.0";
+import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.4.0";
+import { collectInput } from "../generate/collectInput.js?v=0.4.0";
+import { renderReading } from "./readingView.js?v=0.4.0";
+import { fieldValue } from "../prompt/sections.js?v=0.4.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.4.0";
+import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.4.0";
+const STATUS_TEXT = {
+    stopped: sxT("Sv88hSiIc127TeNevdbQgngyTeRgcCOxftv"),
+    interrupted: sxT("-7_cFxrAaZatO596b9MeACi8MpnPL_VCoCpKT89V0W8ctbej10tGVYaFUb2vWv4-GbsZQI28aDQ"),
+};
+export function renderResultPage(api) {
+    const title = h('h2', { text: sxT("T8TmWSjQ5fC") });
+    const status = h('p', { class: 'sx-status', attrs: { role: 'status', 'aria-live': 'polite' } });
+    const body = h('div', { class: 'sx-body' });
+    const foot = h('footer', { class: 'sx-foot' });
+    let stream = null;
+    let streamText = null;
+    let streamed = '';
+    let shownOutput = null;
+    let shownStatus = '';
+    let editing = null;
+    let frame = 0;
+    let notice = { text: '', kind: '' };
+    let footKey = '';
+    const say = (text, kind = '') => { notice = { text, kind }; paint(getJob()); };
+    async function run(kind, extra = {}) {
+        notice = { text: '', kind: '' };
+        try {
+            const input = await collectInput();
+            const job = getJob();
+            const symbol = job.revising ? (kind === 'continue' ? sxT("zYtT27jescj4VNrvnaEItw") : '') : (job.symbol || input.symbol);
+            await startJob(kind, { ...input, symbol, previousOutput: job.output, ...extra });
+        }
+        catch (error) {
+            say(errorText(error), 'error');
+        }
+    }
+    function paintFoot(job) {
+        const key = `${job.status}|${!!job.output.trim()}|${!!editing}`;
+        if (key === footKey)
+            return;
+        footKey = key;
+        if (editing) {
+            const save = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("2ZHUfnqpLUa") });
+            save.addEventListener('click', () => { const text = editing.value; editing = null; shownOutput = null; loadOutput(text, { symbol: job.symbol }); });
+            const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy") });
+            cancel.addEventListener('click', () => { editing = null; shownOutput = null; paint(getJob()); });
+            foot.replaceChildren(h('div', { class: 'sx-row-btns' }, cancel, save));
+            return;
+        }
+        if (job.status === 'running') {
+            const stop = h('button', { type: 'button', class: 'sx-btn', text: sxT("oelsI0rXCfQ") });
+            stop.addEventListener('click', () => stopJob());
+            const background = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("sNrad0rXCfQ") });
+            background.addEventListener('click', () => api.close());
+            foot.replaceChildren(h('div', { class: 'sx-row-btns' }, stop, background));
+            return;
+        }
+        const has = !!job.output.trim();
+        const cutOff = job.status === 'stopped' || job.status === 'interrupted';
+        const next = cutOff ? h('button', { type: 'button', class: 'sx-btn', text: sxT("U8Ft3DrXCfQ"), disabled: !has }) : null;
+        next?.addEventListener('click', () => run('continue'));
+        const rewrite = h('button', { type: 'button', class: 'sx-btn', text: sxT("Vg8g4y"), disabled: !has });
+        rewrite.addEventListener('click', () => openRewriteSheet(instruction => run('rewrite', { rewriteInstruction: instruction })));
+        const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("MSxqdvOkVTf"), disabled: !has });
+        write.addEventListener('click', async () => {
+            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.4.0");
+            openWriteSheet(getJob().output, say);
+        });
+        foot.replaceChildren(h('div', { class: 'sx-row-btns' }, next, rewrite, write));
+    }
+    function paintBody(job) {
+        if (editing)
+            return;
+        if (job.status === 'running') {
+            if (!stream) {
+                stream = h('pre', { class: 'sx-stream' });
+                streamText = document.createTextNode('');
+                stream.append(streamText);
+                streamed = '';
+                body.replaceChildren(stream);
+                shownOutput = null;
+            }
+            const nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+            if (job.output.startsWith(streamed))
+                streamText.appendData(job.output.slice(streamed.length));
+            else
+                streamText.data = job.output;
+            streamed = job.output;
+            if (nearBottom)
+                body.scrollTop = body.scrollHeight;
+            return;
+        }
+        stream = null;
+        streamText = null;
+        streamed = '';
+        if (shownOutput === job.output)
+            return;
+        shownOutput = job.output;
+        if (!job.output.trim()) {
+            body.replaceChildren(h('p', { class: 'sx-empty', text: sxT("ppHw0TdhQ3ixdP8L7P2CL2be4vtm2LOf-VlF7p_G3ruxkpZed8v") }));
+            return;
+        }
+        body.replaceChildren(renderReading(job.output));
+        if (shownStatus === 'running')
+            body.scrollTop = 0;
+    }
+    function paint(job) {
+        frame = 0;
+        if (job.status !== 'running' || shownStatus !== 'running' || title.textContent === sxT("T8TmWSjQ5fC"))
+            title.textContent = fieldValue(job.output, sxT("yYS1qI")) || sxT("T8TmWSjQ5fC");
+        if (job.status === 'running') {
+            status.textContent = (sxT("GQ4zp6qC74H3EcYJRW-Nvv_g") + String(formatCount(job.text.length)) + sxT("v_cnTw"));
+            status.dataset.kind = '';
+        }
+        else if (job.status === 'error') {
+            status.textContent = job.error;
+            status.dataset.kind = 'error';
+        }
+        else if (notice.text) {
+            status.textContent = notice.text;
+            status.dataset.kind = notice.kind;
+        }
+        else {
+            status.textContent = [STATUS_TEXT[job.status], job.status === 'interrupted' ? job.error : ''].filter(Boolean).join(' ');
+            status.dataset.kind = '';
+        }
+        paintBody(job);
+        paintFoot(job);
+        shownStatus = job.status;
+    }
+    const unwatch = watchJob(job => {
+        if (job.status !== 'running') {
+            clearTimeout(frame);
+            paint(job);
+            if (behavior && !behaviorPane.hidden)
+                behavior.repaint();
+            return;
+        }
+        notice = { text: '', kind: '' };
+        if (!frame)
+            frame = setTimeout(() => paint(getJob()), shownStatus === 'running' ? 200 : 0);
+    });
+    function startEditing() {
+        const job = getJob();
+        if (job.status === 'running' || !job.output.trim())
+            return;
+        editing = h('textarea', { class: 'sx-field sx-edit', value: job.output, attrs: { 'aria-label': sxT("4QGjJRj6pCa"), spellcheck: 'false' } });
+        body.replaceChildren(editing);
+        paintFoot(job);
+        editing.focus();
+    }
+    const personaPane = h('div', { style: { display: 'contents' } }, status, body, foot);
+    const behaviorPane = h('div', { style: { display: 'contents' }, hidden: true });
+    let behavior = null;
+    const tabs = [['persona', sxT("HYfi8Rj6pCa")], ['behavior', sxT("nvvtG-fWDxneuy")]].map(([key, label]) => {
+        const button = h('button', { type: 'button', text: label, attrs: { role: 'tab', 'aria-selected': String(key === 'persona') } });
+        button.addEventListener('click', () => showTab(key));
+        return { key, button };
+    });
+    async function showTab(key) {
+        for (const tab of tabs)
+            tab.button.setAttribute('aria-selected', String(tab.key === key));
+        personaPane.hidden = key !== 'persona';
+        behaviorPane.hidden = key !== 'behavior';
+        if (key !== 'behavior')
+            return;
+        if (!behavior) {
+            const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.4.0");
+            if (behavior)
+                return;
+            behavior = renderBehaviorTab({ getProfile: () => getJob().output });
+            behaviorPane.replaceChildren(behavior.status, behavior.body, behavior.foot);
+        }
+        behavior.repaint();
+    }
+    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, iconButton('back', sxT("ygnS-UTE_Af"), () => api.showSide(), 'sx-back sx-only-narrow'), title, iconButton('more', sxT("QrjHUbrJO6JzqbbOetw8hvYBLSAd4_Z1"), () => openMoreMenu({ getOutput: () => getJob().output, startEditing, say, continueWriting: () => run('continue') })), iconButton('close', sxT("8YJxKy"), () => api.close())), h('div', { class: 'sx-tabs', attrs: { role: 'tablist' } }, tabs.map(tab => tab.button)), personaPane, behaviorPane);
+    paint(getJob());
+    return { node, dispose() { unwatch(); behavior?.dispose(); clearTimeout(frame); } };
+}

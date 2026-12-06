@@ -1,0 +1,65 @@
+import { getContext, saveHostSettings } from "./host/context.js?v=0.4.0";
+export const SETTINGS_KEY = 'totos';
+export const VERSION = '0.4.0';
+export const DEFAULT_MODES = Object.freeze({
+    genderMode: 'female',
+    healthMode: 'healthy',
+    traumaMode: 'off',
+    momaMode: 'off',
+    villainessMode: 'off',
+    worldMode: 'modern_cn',
+    customWorld: '',
+    wealthMode: 'middle',
+    detailMode: 'standard',
+    outputLengthMode: 'medium',
+    adultBodyMode: 'aesthetic',
+    nonHumanMode: 'off',
+    analysisMode: 'on',
+});
+const DEFAULTS = Object.freeze({
+    connection: { source: 'current', profileId: '', model: '', manualUrl: '', manualKey: '', manualModel: '', stream: true },
+    modes: DEFAULT_MODES,
+    symbol: '',
+    reviseDraft: '',
+    reference: { enabled: true, skippedBooks: [], skippedEntries: {} },
+    relationships: {},
+    write: { target: 'current', mode: 'split', switchTo: true },
+    backups: [],
+    library: { native: true, groups: {}, collapsed: [] },
+});
+function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+}
+export function getSettings() {
+    const store = getContext()?.extensionSettings;
+    if (!store)
+        return clone(DEFAULTS);
+    if (!store[SETTINGS_KEY] || typeof store[SETTINGS_KEY] !== 'object')
+        store[SETTINGS_KEY] = {};
+    const settings = store[SETTINGS_KEY];
+    for (const [key, value] of Object.entries(DEFAULTS)) {
+        if (settings[key] === undefined || settings[key] === null)
+            settings[key] = clone(value);
+        else if (value && typeof value === 'object' && !Array.isArray(value)) {
+            for (const [inner, innerValue] of Object.entries(value)) {
+                if (settings[key][inner] === undefined)
+                    settings[key][inner] = clone(innerValue);
+            }
+        }
+    }
+    return settings;
+}
+export function saveSettings() {
+    clearTimeout(laterTimer);
+    laterTimer = 0;
+    saveHostSettings();
+}
+let laterTimer = 0;
+export function saveSettingsLater() {
+    clearTimeout(laterTimer);
+    laterTimer = setTimeout(saveSettings, 2500);
+}
+export function flushSettings() {
+    if (laterTimer)
+        saveSettings();
+}

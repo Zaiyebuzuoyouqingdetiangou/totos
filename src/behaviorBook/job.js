@@ -1,0 +1,82 @@
+import { sxT } from "../textTable.js?v=0.4.0";
+import { sendChat } from "../connection/send.js?v=0.4.0";
+import { outputLimitFromError } from "../connection/tokenLimit.js?v=0.4.0";
+import { errorText } from "../shared/text.js?v=0.4.0";
+import { readLocal, writeLocal, removeLocal } from "../shared/localStore.js?v=0.4.0";
+const KEY = 'totos_behavior_v1';
+const listeners = new Set();
+let controller = null;
+let restored = false;
+const state = { status: 'idle', rules: [], entries: {}, error: '', chars: 0, profile: '' };
+function emit() {
+    const snapshot = { ...state };
+    for (const fn of listeners) {
+        try {
+            fn(snapshot);
+        }
+        catch { }
+    }
+}
+export function getBehavior() {
+    if (!restored) {
+        restored = true;
+        const saved = readLocal(KEY);
+        if (state.status === 'idle' && Array.isArray(saved?.rules) && saved.rules.length && saved.entries) {
+            Object.assign(state, { status: 'done', rules: saved.rules, entries: saved.entries, profile: String(saved.profile || '') });
+        }
+    }
+    return { ...state };
+}
+export function watchBehavior(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+}
+export function isStale(profile) {
+    return state.status === 'done' && state.profile.trim() !== String(profile || '').trim();
+}
+export async function startBehavior(profile) {
+    if (state.status === 'running')
+        throw new Error(sxT("j8uScjC4F9GCq87aunO69GBA3enwmHHxkT6VDQ-PPAmjiWkG"));
+    const { buildBehavior } = await import("../prompt/behaviorRequest.js?v=0.4.0");
+    const request = buildBehavior(String(profile || ''));
+    const own = controller = new AbortController();
+    const previous = state.status === 'done' ? { rules: state.rules, entries: state.entries, profile: state.profile } : null;
+    Object.assign(state, { status: 'running', rules: [], entries: {}, error: '', chars: 0, profile: String(profile) });
+    emit();
+    const send = maxTokens => sendChat({
+        system: request.system, user: request.user, maxTokens, signal: own.signal,
+        onText(text) { state.chars = text.length; emit(); },
+    });
+    try {
+        let raw;
+        try {
+            raw = await send(request.maxTokens);
+        }
+        catch (error) {
+            const limit = own.signal.aborted ? null : outputLimitFromError(errorText(error, ''), request.maxTokens);
+            if (!limit)
+                throw error;
+            raw = await send(limit);
+        }
+        const book = request.parse(raw);
+        Object.assign(state, { status: 'done', rules: book.rules, entries: book.entries });
+        writeLocal(KEY, { rules: state.rules, entries: state.entries, profile: state.profile });
+    }
+    catch (error) {
+        const message = own.signal.aborted ? '' : errorText(error, sxT("8vqrkccbW9mlEqAPlRiBL4FXqVf"));
+        if (previous)
+            Object.assign(state, { status: 'done', ...previous, error: message });
+        else {
+            Object.assign(state, { status: message ? 'error' : 'idle', error: message });
+            removeLocal(KEY);
+        }
+    }
+    finally {
+        if (controller === own)
+            controller = null;
+        emit();
+    }
+}
+export function stopBehavior() {
+    controller?.abort();
+}

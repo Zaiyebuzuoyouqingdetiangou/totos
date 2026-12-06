@@ -1,0 +1,30 @@
+import { sxT } from "../textTable.js?v=0.4.0";
+export const NOTES = Object.freeze([
+    { version: '0.4.0', date: '2026-12-06', items: [
+            sxT("vN-knkM5nD_DKPfQB3pKALSgjG2KsITICF8hTuMPQL8-1CDv8PIoVAP6dqYQq3lmktmCOqC1PHpnM3xNqZoujlb8XzmLdsCQpX_corRzRJ1hto68"),
+            sxT("9hJbWO6OgQ7PK7VwFpjwe5ZgM-B7baCHDx6OGrj1az0wWxlxxJ56wPmA1RvIQauyLwc5PXzNS9w-qD-7"),
+            sxT("DITLzyKnIqm_QnIUU1H8qugxxJAnXpgTMQSKxGoIfLoJu3_j8MrnY48Zsyql7AsvJ75C2MJLtErKiAJayH9lR-0UrzLTZiY-Wzf"),
+            sxT("XYNyfXn_hnATBllNs0FLIo38LEELiu4EZ6qshDEufMRtxh1lyt_1NY-B8CWT4XNW_f_x4BrEqpFbv0-7"),
+            sxT("cmSscQhbggf5hBelVVFCpPWIGkzTWggAzumkPReiIKXD3P2Ln1afv3I67DuOnz6wDZ_ZQHuPaDQ"),
+        ] },
+    { version: '0.3.0', date: '2026-12-06', items: [
+            sxT("P9j3AdAFGaqweD7oXr6PeuHl1EIfEM2BfYx7Mzum-ULUYOHeTjgaUBQLdXzuWxXpRIAhUXhagwHhBxYFFFMWYyk64UofmnSj-e5YCkampthnzcOGywSieuf3-JlNcrXAxgv"),
+            sxT("ohVncnO6Oapr6k956a-wuXC8U6qBbQ33JSPHgR0bmffWcTZEVDaa895CA1ixktT9oy5-cMjK39q9gqEqSL44BOw3KN9"),
+            sxT("7uQjepoDjU6HhvmHhw_WUoV57GzbsGpZXucPoWgMbna"),
+        ] },
+    { version: '0.2.1', date: '2026-12-06', items: [
+            sxT("5kViTi0kL2RPFBcUhdc6KsZ-R2P09tlWvsfO-IWoFpObJs39ScjLJnXNC61Sewm6a32syp9uozU7lUackOqaJoSM-O9mHjUWHMyeLmGDPpugQwo2MbUOMdVpw9bvn_dgHLGYwU_c"),
+            sxT("q-6PrdO1AMAMsVloTKW6cmF9Lsgy9CADc3zeu9slh3QTm4"),
+        ] },
+    { version: '0.2.0', date: '2026-12-06', items: [
+            sxT("xsfN0fjF8S81J50nO84hUQI9LUkhK7hPo01kfpzEUNbZ4osa2JDDpGBlsqVKB709bO8099CP_NKXUTUNxHf"),
+            sxT("t9I721AOvZXDzyt6Apptw3giqK6AdL9Bn4i-mH3brGDejYSLBkoQv_ODwrky6p3nmKw"),
+            sxT("Rj9bZEDN2t1qQUg26-DGjxG58AiwA_bySTu5xAG91LB0XuVvLkGKClAQA9KK-M1LRlQGR9xtQeIKCI"),
+            sxT("x8qJiKWTrctmbePQUqPn2b7jTbd6fRHtZW4EohpXQwEpeBCceLPEWfTCOiZNa8kGYqcB6VVe5I1hqp0PIFpt6G13TamDvMZc"),
+            sxT("DpKMtoR_5eqcegAM425xs6yqJiL8B6r62xobb5-Hr0KWS4VUDeqSybcc0ds8WW5fXUA60gP9yDIKCI"),
+            sxT("WXiDYCyiA7rnSizbhmG"),
+        ] },
+    { version: '0.1.0', date: '2026-12-06', items: [
+            sxT("TnSmgvx547p5ZLspCDkMkG3JTVk2F41u0ffaduH48wxWviEfjyJIKMttbWiF2Alkr7qNdyxLkG5sfQ5I8iLujoEISC9YgEVILzRafUJms8K-kT68"),
+        ] },
+]);

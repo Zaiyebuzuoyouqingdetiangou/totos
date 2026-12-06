@@ -1,0 +1,106 @@
+import { sxT } from "../textTable.js?v=0.4.0";
+import { h } from "../shared/dom.js?v=0.4.0";
+import { flushSettings } from "../settings.js?v=0.4.0";
+import { renderMainPage } from "./mainPage.js?v=0.4.0";
+import { renderResultPage } from "../result/resultPage.js?v=0.4.0";
+const SIDE_PAGES = {
+    main: async () => renderMainPage,
+    connection: async () => (await import("../connection/page.js?v=0.4.0")).renderConnectionPage,
+    history: async () => (await import("../history/page.js?v=0.4.0")).renderHistoryPage,
+    library: async () => (await import("../personaLibrary/page.js?v=0.4.0")).renderLibraryPage,
+    relationship: async () => (await import("../relationship/page.js?v=0.4.0")).renderRelationshipPage,
+};
+let open = null;
+const openListeners = new Set();
+export function isPanelOpen() {
+    return !!open;
+}
+export function watchPanel(fn) {
+    openListeners.add(fn);
+    return () => openListeners.delete(fn);
+}
+function announce() {
+    for (const fn of openListeners) {
+        try {
+            fn(!!open);
+        }
+        catch { }
+    }
+}
+export async function openPanel(view = 'side') {
+    if (open) {
+        open.setView(view);
+        return;
+    }
+    const side = h('section', { class: 'sx-pane sx-side', attrs: { 'aria-label': sxT("HLy9Tw") } });
+    const stage = h('section', { class: 'sx-pane sx-stage', attrs: { 'aria-label': sxT("T8TmWSjQ5fC") } });
+    const shell = h('div', { class: 'sx-shell', dataset: { view } }, side, stage);
+    const dialog = h('dialog', { class: 'sx-root sx-panel', attrs: { 'aria-label': sxT("wHEst4") } }, shell);
+    let sidePage = null;
+    let stagePage = null;
+    let token = 0;
+    const api = {
+        async go(name) {
+            const mine = ++token;
+            const render = await (SIDE_PAGES[name] || SIDE_PAGES.main)();
+            if (mine !== token || !open)
+                return;
+            sidePage?.dispose?.();
+            sidePage = render(api);
+            side.replaceChildren(sidePage.node);
+            shell.dataset.view = 'side';
+        },
+        showStage() { shell.dataset.view = 'stage'; },
+        showSide() { shell.dataset.view = 'side'; },
+        close() { closePanel(); },
+        host: dialog,
+    };
+    const viewport = window.visualViewport;
+    const fit = () => {
+        if (!viewport || window.innerWidth >= 900) {
+            dialog.style.height = '';
+            dialog.style.top = '';
+            return;
+        }
+        dialog.style.height = `${Math.round(viewport.height)}px`;
+        dialog.style.top = `${Math.round(viewport.offsetTop)}px`;
+    };
+    viewport?.addEventListener('resize', fit);
+    viewport?.addEventListener('scroll', fit);
+    dialog.addEventListener('cancel', event => { event.preventDefault(); closePanel(); });
+    open = {
+        setView(next) { shell.dataset.view = next; },
+        destroy() {
+            viewport?.removeEventListener('resize', fit);
+            viewport?.removeEventListener('scroll', fit);
+            sidePage?.dispose?.();
+            stagePage?.dispose?.();
+            if (dialog.open)
+                dialog.close();
+            dialog.remove();
+        },
+    };
+    document.body.append(dialog);
+    try {
+        dialog.showModal();
+    }
+    catch {
+        dialog.setAttribute('open', '');
+    }
+    fit();
+    stagePage = renderResultPage(api);
+    stage.replaceChildren(stagePage.node);
+    await api.go('main');
+    if (open)
+        shell.dataset.view = view;
+    announce();
+}
+export function closePanel() {
+    if (!open)
+        return;
+    flushSettings();
+    const current = open;
+    open = null;
+    current.destroy();
+    announce();
+}

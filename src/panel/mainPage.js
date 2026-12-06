@@ -1,0 +1,132 @@
+import { sxT } from "../textTable.js?v=0.4.0";
+import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.4.0";
+import { countActive } from "../relationship/store.js?v=0.4.0";
+import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.4.0";
+import { versionState } from "../update/state.js?v=0.4.0";
+import { renderReferenceCard } from "../reference/card.js?v=0.4.0";
+import { renderModeGroups } from "./modeGroups.js?v=0.4.0";
+import { collectInput } from "../generate/collectInput.js?v=0.4.0";
+import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.4.0";
+import { connectionSummary } from "../connection/payload.js?v=0.4.0";
+import { currentPersona } from "../host/personas.js?v=0.4.0";
+import { errorText } from "../shared/text.js?v=0.4.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.4.0";
+export function renderMainPage(api) {
+    const settings = getSettings();
+    const body = h('div', { class: 'sx-body' });
+    const groupsHost = h('div', { class: 'sx-stack' });
+    const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
+    const relationMeta = h('small');
+    const relation = h('button', { type: 'button', class: 'sx-card sx-link-row', hidden: true, on: { click: () => api.go('relationship') } }, h('span', { text: sxT("cQkLuQe-6neOKi0E") }), relationMeta, icon('right', 16));
+    const reference = renderReferenceCard(info => {
+        const on = info.available && settings.reference.enabled;
+        groupsHost.replaceChildren(...renderModeGroups({ hasCharacter: on }).nodes);
+        relation.hidden = !on;
+        const active = on ? countActive(info.cardKey) : 0;
+        relationMeta.textContent = active ? ("" + String(active) + sxT("z-LBnk6F42y")) : '';
+    });
+    const loadExisting = h('button', { type: 'button', class: 'sx-btn' });
+    loadExisting.addEventListener('click', async () => {
+        note.textContent = '';
+        note.dataset.kind = 'error';
+        if (getJob().revising) {
+            stopRevising();
+            return;
+        }
+        const persona = await currentPersona();
+        if (!persona?.description.trim()) {
+            note.textContent = sxT("LPX5DoEDTVjKBvSdcXgHZ9eyfsWVLFpF5YV0ZqDH18SgVvgBnyVVQsY5");
+            return;
+        }
+        if (!loadOutput(persona.description, { revise: true })) {
+            note.textContent = sxT("D6SxauvwrSA0ZG4zmRIpkI0yJjT6Y_IcPik6hgU3");
+            return;
+        }
+        note.dataset.kind = 'ok';
+        note.textContent = (sxT("pNRc8RFghn4") + String(persona.name || sxT("OiHndUOkVTf")) + sxT("PFuU8I"));
+        symbol.focus();
+    });
+    const version = h('button', { type: 'button', class: 'sx-ver' });
+    function paintVersion() {
+        const state = versionState();
+        version.textContent = state.available ? sxT("Vb1q1wAaJBRhb_zRgdfy9KnKv3ri7fcP") : state.updated ? (sxT("sRhPWG5BSdffzw") + String(VERSION) + sxT("k_dof09zBVjJIddUUMWxYScn")) : (sxT("SC_9Vgla") + String(VERSION));
+        version.dataset.hot = String(state.available || state.updated);
+    }
+    version.addEventListener('click', async () => {
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.4.0");
+        openUpdateSheet(paintVersion);
+    });
+    paintVersion();
+    const checkTimer = setTimeout(async () => {
+        try {
+            const { checkUpdate } = await import("../update/check.js?v=0.4.0");
+            await checkUpdate();
+            paintVersion();
+        }
+        catch { }
+    }, 4000);
+    appendAll(body, [reference.node, relation, groupsHost, loadExisting, version]);
+    const symbol = h('textarea', { class: 'sx-field', id: 'sx-symbol', rows: 2, maxLength: MAX_INPUT_CHARS });
+    const label = h('label', { class: 'sx-compose-label', htmlFor: 'sx-symbol' });
+    const draftKey = () => (getJob().revising ? 'reviseDraft' : 'symbol');
+    symbol.addEventListener('input', () => { settings[draftKey()] = symbol.value; saveSettingsLater(); });
+    let shownMode = null;
+    function paintMode(job) {
+        if (shownMode === job.revising)
+            return;
+        shownMode = job.revising;
+        label.textContent = job.revising ? sxT("pJLeWxJkLUa") : sxT("aP8");
+        symbol.placeholder = job.revising ? sxT("Is4ymG5PiYgyyF_Klw0I_yomtfKaEnNGKhNvS-DQwB7Tkfe8RRZgXz05") : sxT("AQZHCxmK0mkDNJlSFsSy9d8Tm2p8KePh6GBtYvVTKzfr3-Wi");
+        symbol.value = settings[draftKey()] || '';
+        loadExisting.textContent = job.revising ? sxT("vt5YVftX9rvV2xqD_9VnrI") : sxT("K3G9Sq6omcpX2he9Ir547w");
+    }
+    const connection = h('button', { type: 'button', class: 'sx-conn', on: { click: () => api.go('connection') } });
+    const action = h('button', { type: 'button', class: 'sx-btn sx-btn-primary' });
+    function paintFoot(job = getJob()) {
+        const summary = connectionSummary();
+        connection.textContent = summary.ready ? `${summary.label}${summary.model ? ' · ' + summary.model : ''}` : ("" + String(summary.label) + sxT("kiKHfvuVAUQpUrQPzOhIicogGTI"));
+        connection.dataset.ready = String(summary.ready);
+        paintMode(job);
+        action.textContent = job.status === 'running' ? sxT("xZcCBw") : job.revising ? sxT("PpJEJ3OkLUa") : sxT("XtNdv4");
+    }
+    action.addEventListener('click', async () => {
+        if (getJob().status === 'running') {
+            stopJob();
+            return;
+        }
+        note.textContent = '';
+        note.dataset.kind = 'error';
+        const job = getJob();
+        if (!symbol.value.trim()) {
+            note.textContent = job.revising ? sxT("23eSSFjChU1VpmKRVrVZO4") : sxT("zsqFkEqCv7OkdEZntopuauDl");
+            symbol.focus();
+            return;
+        }
+        action.disabled = true;
+        try {
+            const input = await collectInput();
+            if (job.revising)
+                await startJob('rewrite', { ...input, symbol: '', previousOutput: job.output, rewriteInstruction: symbol.value.trim() });
+            else
+                await startJob('generate', input);
+            api.showStage();
+        }
+        catch (error) {
+            note.textContent = errorText(error);
+        }
+        finally {
+            action.disabled = false;
+        }
+    });
+    let footKey = '';
+    const unwatch = watchJob(job => {
+        const key = `${job.status}|${job.revising}`;
+        if (key === footKey)
+            return;
+        footKey = key;
+        paintFoot(job);
+    });
+    paintFoot();
+    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, h('h2', { text: sxT("wHEst4") }), iconButton('people', sxT("qpCIgUOkVTf"), () => api.go('library')), iconButton('clock', sxT("9NJLdfSEz5U"), () => api.go('history')), iconButton('right', sxT("k1yf0o5tTCuwaI"), () => api.showStage(), 'sx-only-narrow'), iconButton('close', sxT("8YJxKy"), () => api.close())), body, h('footer', { class: 'sx-foot' }, label, symbol, note, h('div', { class: 'sx-compose-row' }, connection, action)));
+    return { node, dispose() { unwatch(); reference.dispose(); clearTimeout(checkTimer); } };
+}

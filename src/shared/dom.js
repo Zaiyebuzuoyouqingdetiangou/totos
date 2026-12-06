@@ -1,0 +1,85 @@
+const SVG_NS = 'http://www.w3.org/2000/svg';
+export function h(tag, props, ...children) {
+    const node = document.createElement(tag);
+    if (props)
+        applyProps(node, props);
+    appendAll(node, children);
+    return node;
+}
+function applyProps(node, props) {
+    for (const [key, value] of Object.entries(props)) {
+        if (value === null || value === undefined || value === false)
+            continue;
+        if (key === 'class') {
+            node.className = String(value);
+        }
+        else if (key === 'text') {
+            node.textContent = String(value);
+        }
+        else if (key === 'dataset') {
+            Object.assign(node.dataset, value);
+        }
+        else if (key === 'style') {
+            Object.assign(node.style, value);
+        }
+        else if (key === 'on') {
+            for (const [name, fn] of Object.entries(value)) {
+                if (fn)
+                    node.addEventListener(name, fn);
+            }
+        }
+        else if (key === 'attrs') {
+            for (const [name, v] of Object.entries(value)) {
+                if (v !== null && v !== undefined && v !== false)
+                    node.setAttribute(name, String(v));
+            }
+        }
+        else {
+            node[key] = value;
+        }
+    }
+}
+export function appendAll(parent, children) {
+    for (const child of children.flat(Infinity)) {
+        if (child === null || child === undefined || child === false || child === '')
+            continue;
+        parent.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return parent;
+}
+export function replace(parent, ...children) {
+    parent.replaceChildren();
+    return appendAll(parent, children);
+}
+const ICONS = {
+    close: 'M6 6l12 12M18 6L6 18',
+    back: 'M15 6l-6 6 6 6',
+    down: 'M6 9l6 6 6-6',
+    right: 'M9 6l6 6-6 6',
+    more: 'M5 12h.01M12 12h.01M19 12h.01',
+    clock: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.500V12l3 2',
+    people: 'M9 5.300a3.200 3.200 0 100 6.400 3.200 3.200 0 000-6.400zM3 19c.600-3.200 3-5 6-5s5.400 1.800 6 5M16 5.600a3 3 0 010 5.800M18 14.500c1.700.700 2.700 2.300 3 4.500',
+    plug: 'M9 3v5M15 3v5M6.500 8h11v3.500a5.500 5.500 0 01-11 0zM12 17v4',
+    check: 'M5 12.500l4.500 4.500L19 7.500',
+    stop: 'M7 7h10v10H7z',
+    search: 'M11 4.500a6.500 6.500 0 100 13 6.500 6.500 0 000-13zM16 16l4 4',
+};
+export function icon(name, size = 20) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', name === 'more' ? '2.8' : '1.6');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', ICONS[name] || '');
+    svg.append(path);
+    return svg;
+}
+export function iconButton(name, label, onClick, extraClass = '') {
+    return h('button', { type: 'button', class: `sx-icon-btn ${extraClass}`.trim(), attrs: { 'aria-label': label, title: label }, on: { click: onClick } }, icon(name));
+}

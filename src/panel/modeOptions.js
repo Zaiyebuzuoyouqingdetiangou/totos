@@ -1,0 +1,31 @@
+import { sxT } from "../textTable.js?v=0.4.0";
+export const MODE_FIELDS = Object.freeze({
+    genderMode: { label: sxT("zQub44"), options: [['female', sxT("CgC")], ['male', sxT("z3f")], ['intersex_f', sxT("E44AruBrL7vxQTNZJQa")], ['intersex_m', sxT("E44AruBrL7zlXTNZJQa")]] },
+    healthMode: { label: sxT("-lFgFfTE_Af"), options: [['healthy', sxT("MOd7f3PzyT0Duy")], ['tragic', sxT("JMwtfEcY4_ePuy")]] },
+    worldMode: {
+        label: sxT("F5A71t66"),
+        options: [
+            ['reference', sxT("1i1Gw1L_-ZkyPoqX")], ['custom', sxT("lJCvd_Dpq57")],
+            ['modern_cn', sxT("yHvMu7d-XZHr1OOl")], ['modern_hk', sxT("nGJPn_u-xCk")], ['modern_jp', sxT("nGJPnpFxxfC")], ['modern_kr', sxT("nGJPnpuRg58")], ['modern_west', sxT("nGJPnj36ZzU")],
+            ['future_city', sxT("AtYqMGB08Ak")], ['cyberpunk', sxT("xlM_dgbONc7")], ['space_colony', sxT("VQjIts9zPyn2EcW4XI1rT-ZY")], ['future_zaibatsu', sxT("S6yT7Gk6zJpIZ_om61a")],
+            ['western_fantasy', sxT("hsZrX4")], ['ancient_cn', sxT("UeJPnjzkhcU")], ['medieval_europe', sxT("Kwa3Gnlbnx4HlI")], ['cultivation', sxT("5iWRtw")], ['xianxia', sxT("2e9uPw")],
+            ['apocalypse', sxT("BQTGP4")], ['fictional_city', sxT("GtYu9kB08Ak")],
+        ],
+    },
+    wealthMode: { label: sxT("zPRGfM6zK6k"), options: [['poor', sxT("mZBCDswzfS1JRmnImjDCtw")], ['ordinary', sxT("utB_uaRxq57")], ['middle', sxT("BZfXnmjv_Af")], ['affluent', sxT("U8GgvDwzfS1JRE2jtLgrt4")], ['elite', sxT("8smX3ZtFTTy")]] },
+    villainessMode: { label: sxT("8tllf7q0C5w"), options: [['off', sxT("8YJxKy")], ['light', sxT("isI8X4")], ['standard', sxT("rQEk4y")], ['strong', sxT("NhRDQI")]] },
+    detailMode: { label: sxT("mQf0iZRFKAk"), options: [['simple', sxT("9p25Ay")], ['standard', sxT("rQEk4y")], ['detailed', sxT("ELKkY4")], ['ultra', sxT("tXqdvnBe")]] },
+    outputLengthMode: { label: sxT("RlnudY3zt5k"), options: [['short', sxT("Zr9")], ['medium', sxT("Ys4")], ['long', sxT("cHf")]] },
+    adultBodyMode: { label: sxT("8etSuvj-GivFEUdw"), options: [['off', sxT("HABl17LD")], ['aesthetic', sxT("4B8sK9BP")], ['detailed', sxT("ELKkY4")]] },
+    nonHumanMode: { label: sxT("osQunjtOvuU"), options: [['off', sxT("HAAtSBjc")], ['on', sxT("aH8sDw")]] },
+    analysisMode: { label: sxT("OSjCgpD5UfC"), options: [['on', sxT("7ZWOqI")], ['off', sxT("8YJxKy")]] },
+});
+export function fieldLabel(field, modes) {
+    if (field === 'villainessMode' && ['male', 'intersex_m'].includes(modes?.genderMode))
+        return sxT("8tLxg7q0C5w");
+    return MODE_FIELDS[field]?.label || '';
+}
+export function optionText(field, value) {
+    const found = MODE_FIELDS[field]?.options.find(([key]) => key === value);
+    return found ? found[1] : '';
+}
