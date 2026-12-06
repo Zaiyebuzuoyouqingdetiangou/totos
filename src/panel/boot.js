@@ -1,7 +1,7 @@
-import { openPanel } from "./panel.js?v=0.7.2";
-import { initPill } from "../generate/pill.js?v=0.7.2";
-import { takeInflight } from "../generate/inflight.js?v=0.7.2";
-import { getJob, loadOutput } from "../generate/job.js?v=0.7.2";
+import { openPanel } from "./panel.js?v=0.8.0";
+import { initPill } from "../generate/pill.js?v=0.8.0";
+import { takeInflight } from "../generate/inflight.js?v=0.8.0";
+import { getJob, loadOutput } from "../generate/job.js?v=0.8.0";
 let first = true;
 export async function openFromEntry(view) {
     if (first) {

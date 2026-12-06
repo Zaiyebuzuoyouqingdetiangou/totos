@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.7.2";
-import { getSettings, saveSettings } from "../settings.js?v=0.7.2";
-import { specialState, specialLabel } from "../panel/specialWorld.js?v=0.7.2";
-import { getRelations, ensureCardRow, addTarget, saveRelations } from "../relationship/store.js?v=0.7.2";
-import { RELATIONS } from "../relationship/options.js?v=0.7.2";
-import { settingLabel, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.7.2";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.7.2";
+import { sxT } from "../textTable.js?v=0.8.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.8.0";
+import { specialState, specialLabel } from "../panel/specialWorld.js?v=0.8.0";
+import { getRelations, ensureCardRow, addTarget, saveRelations } from "../relationship/store.js?v=0.8.0";
+import { RELATIONS } from "../relationship/options.js?v=0.8.0";
+import { settingLabel, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.8.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.8.0";
 const INSIDE = new Set(['symbol', 'modes', 'special', 'relation']);
 const clone = value => JSON.parse(JSON.stringify(value));
 export function isInside(action) {

@@ -1,14 +1,11 @@
-import { sxT } from "../textTable.js?v=0.7.2";
-import { h, iconButton } from "../shared/dom.js?v=0.7.2";
-import { rabbitSurvey } from "./rabbit.js?v=0.7.2";
-import { planTable } from "./messageViews.js?v=0.7.2";
-import { setAnswer, setPreference, swapQuestion } from "./session.js?v=0.7.2";
+import { sxT } from "../textTable.js?v=0.8.0";
+import { h, iconButton } from "../shared/dom.js?v=0.8.0";
+import { rabbitSurvey } from "./rabbit.js?v=0.8.0";
+import { planTable } from "./messageViews.js?v=0.8.0";
+import { setAnswer, setPreference, swapQuestion } from "./session.js?v=0.8.0";
+import { flatQuestions } from "./quizRules.js?v=0.8.0";
+export { flatQuestions };
 const NUMERALS = [sxT("4L4"), sxT("ML4"), sxT("Ts4"), sxT("DgI"), sxT("3L4"), sxT("hPU"), sxT("404"), sxT("igU")];
-export function flatQuestions(quiz) {
-    const out = [];
-    quiz.chapters.forEach((chapter, c) => chapter.questions.forEach((question, q) => out.push({ c, q, chapter, question })));
-    return out;
-}
 function answered(answer) {
     return !!answer && (answer.free === true || !!String(answer.own || '').trim() || (answer.picks || []).length > 0);
 }
@@ -87,7 +84,7 @@ export function paintQuiz(view) {
             view.problem = { key, text: problem };
         view.repaint();
     });
-    const parts = [progressBar(total, index), ask(ticks, question.text), question.max > 1 ? h('p', { class: 'sx-quiz-hint', text: (sxT("rnN_fPu0we4") + String(question.max) + sxT("v_uaP4")) }) : null, options, h('div', { class: 'sx-quiz-ghosts' }, free, own, swap)];
+    const parts = [progressBar(total, index), ask(ticks, question.text), question.max > 1 ? h('p', { class: 'sx-quiz-hint', text: (sxT("rnN_fPu0we4") + String(question.max) + sxT("v_uaP4")) }) : null, options, h('div', { class: 'sx-quiz-ghosts' }, free, question.setting ? null : own, question.setting ? null : swap)];
     if (writing) {
         const input = h('textarea', { class: 'sx-field', rows: 2, maxLength: 200, value: current.own || '', placeholder: sxT("GwtQBIPZp9Z9XkSDtOQ"), attrs: { 'aria-label': sxT("o1Kppv2r") } });
         input.addEventListener('input', () => { save(input.value.trim() ? { own: input.value } : null); nextButton.textContent = input.value.trim() ? sxT("e-BQEUjv") : sxT("ksnpVw"); });

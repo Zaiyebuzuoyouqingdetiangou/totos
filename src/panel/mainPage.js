@@ -1,17 +1,17 @@
-import { sxT } from "../textTable.js?v=0.7.2";
-import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.7.2";
-import { countActive } from "../relationship/store.js?v=0.7.2";
-import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.7.2";
-import { versionState } from "../update/state.js?v=0.7.2";
-import { renderReferenceCard } from "../reference/card.js?v=0.7.2";
-import { renderModeGroups } from "./modeGroups.js?v=0.7.2";
-import { collectInput } from "../generate/collectInput.js?v=0.7.2";
-import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.7.2";
-import { connectionSummary } from "../connection/payload.js?v=0.7.2";
-import { currentPersona } from "../host/personas.js?v=0.7.2";
-import { errorText } from "../shared/text.js?v=0.7.2";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.7.2";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.7.2";
+import { sxT } from "../textTable.js?v=0.8.0";
+import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.8.0";
+import { countActive } from "../relationship/store.js?v=0.8.0";
+import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.8.0";
+import { versionState } from "../update/state.js?v=0.8.0";
+import { renderReferenceCard } from "../reference/card.js?v=0.8.0";
+import { renderModeGroups } from "./modeGroups.js?v=0.8.0";
+import { collectInput } from "../generate/collectInput.js?v=0.8.0";
+import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.8.0";
+import { connectionSummary } from "../connection/payload.js?v=0.8.0";
+import { currentPersona } from "../host/personas.js?v=0.8.0";
+import { errorText } from "../shared/text.js?v=0.8.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.8.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.8.0";
 export function renderMainPage(api) {
     const settings = getSettings();
     const body = h('div', { class: 'sx-body' });
@@ -54,13 +54,13 @@ export function renderMainPage(api) {
         version.dataset.hot = String(state.available || state.updated);
     }
     version.addEventListener('click', async () => {
-        const { openUpdateSheet } = await import("../update/sheet.js?v=0.7.2");
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.8.0");
         openUpdateSheet(paintVersion);
     });
     paintVersion();
     const checkTimer = setTimeout(async () => {
         try {
-            const { checkUpdate } = await import("../update/check.js?v=0.7.2");
+            const { checkUpdate } = await import("../update/check.js?v=0.8.0");
             await checkUpdate();
             paintVersion();
         }

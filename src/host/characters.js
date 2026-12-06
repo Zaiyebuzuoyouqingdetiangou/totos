@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.7.2";
-import { getContext, inGroupChat } from "./context.js?v=0.7.2";
-import { loadWorldInfoModule } from "./stModules.js?v=0.7.2";
+import { sxT } from "../textTable.js?v=0.8.0";
+import { getContext, inGroupChat } from "./context.js?v=0.8.0";
+import { loadWorldInfoModule } from "./stModules.js?v=0.8.0";
 const text = value => (typeof value === 'string' ? value : '');
 const list = value => (Array.isArray(value) ? value.filter(item => typeof item === 'string' && item.trim()) : []);
 export async function currentCharacter() {
