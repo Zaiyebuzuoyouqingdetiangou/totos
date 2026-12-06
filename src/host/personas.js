@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.7.0";
-import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.7.0";
-import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.7.0";
+import { sxT } from "../textTable.js?v=0.7.1";
+import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.7.1";
+import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.7.1";
 function powerUser() {
     const power = getContext()?.powerUserSettings;
     return power && typeof power === 'object' ? power : null;

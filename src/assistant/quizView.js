@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.7.0";
-import { h, iconButton } from "../shared/dom.js?v=0.7.0";
-import { rabbitSurvey } from "./rabbit.js?v=0.7.0";
-import { planTable } from "./messageViews.js?v=0.7.0";
-import { setAnswer, setPreference, swapQuestion } from "./session.js?v=0.7.0";
+import { sxT } from "../textTable.js?v=0.7.1";
+import { h, iconButton } from "../shared/dom.js?v=0.7.1";
+import { rabbitSurvey } from "./rabbit.js?v=0.7.1";
+import { planTable } from "./messageViews.js?v=0.7.1";
+import { setAnswer, setPreference, swapQuestion } from "./session.js?v=0.7.1";
 const NUMERALS = [sxT("4L4"), sxT("ML4"), sxT("Ts4"), sxT("DgI"), sxT("3L4"), sxT("hPU"), sxT("404"), sxT("igU")];
 export function flatQuestions(quiz) {
     const out = [];
@@ -97,15 +97,17 @@ export function paintQuiz(view) {
 export function paintWaiting(view, text) {
     const stop = h('button', { type: 'button', class: 'sx-btn', text: sxT("xZcCBw") });
     stop.addEventListener('click', () => view.stop());
-    view.head.replaceChildren(h('div', { class: 'sx-quiz-where', text: sxT("YlpokOjCsrjJIHNLU44PsnMm") }));
+    const away = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("PhzB4w") });
+    away.addEventListener('click', () => view.background());
+    view.head.replaceChildren(h('div', { class: 'sx-quiz-where', text: sxT("vGV4kLKi3EdJ2QqJfaBBty") }));
     const line = h('p', { class: 'sx-as-live', text, attrs: { role: 'status' } });
     view.body.replaceChildren(ask(3, sxT("_o9k01xC5t9erw")), line);
-    view.foot.replaceChildren(stop);
+    view.foot.replaceChildren(h('div', { class: 'sx-row-btns' }, stop, away));
     return line;
 }
 export function paintPlan(view) {
     const { head, body, foot, plan, say, busy } = view;
-    head.replaceChildren(iconButton('back', sxT("zRDQ-yhBMft7lw"), () => view.back(), 'sx-back'), h('div', { class: 'sx-quiz-where', text: sxT("jfJctHUHnpRHzZ_eS1w") }));
+    head.replaceChildren(iconButton('back', sxT("zRDQ-yhBMft7lw"), () => view.back(), 'sx-back'), h('div', { class: 'sx-quiz-where', text: sxT("cJ12hzJe_iNPUEoA") }));
     body.replaceChildren(ask(3, say || sxT("cuG9C7TEtZRbvjw7n5rxhR-ajpzM-inBftv")), plan.direction ? h('p', { class: 'sx-as-direction', text: plan.direction }) : null, planTable(plan.actions));
     const chat = h('button', { type: 'button', class: 'sx-btn', text: sxT("YB1TBOEa") });
     chat.addEventListener('click', () => view.leave());

@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.7.0";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.7.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.7.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.7.0";
-import { openSheet } from "../panel/sheet.js?v=0.7.0";
-import { getJob, watchJob } from "../generate/job.js?v=0.7.0";
-import { rabbitRow, renderEntry } from "./messageViews.js?v=0.7.0";
-import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.7.0";
-import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.7.0";
+import { sxT } from "../textTable.js?v=0.7.1";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.7.1";
+import { tapTwice } from "../shared/tapTwice.js?v=0.7.1";
+import { formatCount, errorText } from "../shared/text.js?v=0.7.1";
+import { openSheet } from "../panel/sheet.js?v=0.7.1";
+import { getJob, watchJob } from "../generate/job.js?v=0.7.1";
+import { rabbitRow, renderEntry } from "./messageViews.js?v=0.7.1";
+import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.7.1";
+import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.7.1";
 const THINKING = { quiz: sxT("yq1QJjZkQBWaHw"), plan: sxT("LncYwwid6neDZ2Lo"), swap: sxT("WuHeDfjv"), chat: sxT("BZqzvI") };
 const MAX_TEXT = 2000;
 export function renderAssistantPage(api) {
@@ -121,13 +121,14 @@ export function renderAssistantPage(api) {
         if (nearBottom || busy)
             body.scrollTop = body.scrollHeight;
         const unsent = !!record.quiz && !record.quiz.submitted && Object.keys(record.quiz.answers).length > 0;
-        const quick = [
+        const working = busy || job.status === 'running';
+        const quick = (working ? [[sxT("PhzB4w"), () => api.close()]] : [
             card.available && ready ? [record.quiz ? sxT("5p7SJDi-XSQv4oLo") : sxT("L_K0YTNP"), event => { if (!unsent || tapTwice(event.currentTarget, sxT("3UHExUoraeIOnA0l7Fm9uv-JftDIcJRQBU4")))
                     startQuiz(); }] : null,
             [sxT("eZZObQiyDNthUaBb"), () => send(sxT("eZZObQiyDNthUaBb"))],
-            job.output.trim() && job.status !== 'running' ? [sxT("ltZObr_72k9ZsS_A"), () => send(sxT("mvk-mzZo-E6wXYhqaRt1Ltq0dU4"))] : null,
-        ].filter(Boolean).map(([label, run]) => {
-            const chip = h('button', { type: 'button', class: 'sx-as-chip', text: label, disabled: busy });
+            job.output.trim() ? [sxT("ltZObr_72k9ZsS_A"), () => send(sxT("mvk-mzZo-E6wXYhqaRt1Ltq0dU4"))] : null,
+        ]).filter(Boolean).map(([label, run]) => {
+            const chip = h('button', { type: 'button', class: 'sx-as-chip', text: label });
             chip.addEventListener('click', run);
             return chip;
         });
@@ -166,7 +167,7 @@ export function renderAssistantPage(api) {
         head.dataset.view = view;
         const busy = snap.status === 'thinking';
         if (view === 'quiz' && snap.kind === 'plan') {
-            live = paintWaiting({ head, body, foot, stop: stopThinking }, liveText(snap));
+            live = paintWaiting({ head, body, foot, stop: stopThinking, background: () => api.close() }, liveText(snap));
             jobLive = null;
             return;
         }
