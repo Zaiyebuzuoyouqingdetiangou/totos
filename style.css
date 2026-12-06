@@ -173,6 +173,13 @@ textarea.sx-field { resize: none; line-height: 1.6; }
 .sx-ver-line { display: flex; align-items: baseline; gap: 10px; color: var(--sx-text-2); }
 .sx-ver-line b { font-family: var(--sx-serif); font-size: 18px; font-weight: 600; color: var(--sx-text); }
 .sx-note-list { margin: 0; padding: 10px 14px 12px 30px; color: var(--sx-text-2); display: flex; flex-direction: column; gap: 6px; }
+.sx-special-body { display: flex; flex-direction: column; gap: 8px; padding: 4px 14px 14px; border-bottom: 1px solid var(--sx-line); }
+.sx-special-label { margin-top: 6px; color: var(--sx-text-3); font-size: 12px; }
+.sx-opt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sx-opt-chip { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: var(--sx-raised); color: var(--sx-text-2); }
+.sx-opt-chip:hover { background: var(--sx-hover); }
+.sx-opt-chip[aria-checked="true"] { background: var(--sx-primary); color: var(--sx-on-primary); font-weight: 600; }
+.sx-special-body .sx-field { width: 100%; min-height: 44px; }
 .sx-status { flex: none; margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--sx-line); color: var(--sx-text-2); font-size: 12px; }
 .sx-status[data-kind="error"] { color: var(--sx-error); }
 .sx-status:empty { display: none; }
