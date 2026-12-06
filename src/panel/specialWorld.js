@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.6.0";
-import { h } from "../shared/dom.js?v=0.6.0";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.6.0";
-import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "../prompt/core/lib/worldview.js?v=0.6.0";
+import { sxT } from "../textTable.js?v=0.7.0";
+import { h } from "../shared/dom.js?v=0.7.0";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.7.0";
+import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "../prompt/core/lib/worldview.js?v=0.7.0";
 const TRAIT_HINTS = { abo: sxT("AemA1meL5EpzjPtqppZ10LnjVSG3QkxT"), sentinel: sxT("AemQt7eLiur62ltqppZ10LnjVSG3QkxT"), beast: sxT("76Z6ItInGtNpTdxfQRi-cNr5EWf") };
 export function specialState() {
     const settings = getSettings();

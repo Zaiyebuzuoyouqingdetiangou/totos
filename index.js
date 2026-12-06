@@ -1,6 +1,6 @@
-import { sxT } from "./src/textTable.js?v=0.6.0";
-import { mountEntry } from "./src/panel/entry.js?v=0.6.0";
-import { scheduleNative } from "./src/personaLibrary/autostart.js?v=0.6.0";
+import { sxT } from "./src/textTable.js?v=0.7.0";
+import { mountEntry } from "./src/panel/entry.js?v=0.7.0";
+import { scheduleNative } from "./src/personaLibrary/autostart.js?v=0.7.0";
 function start() {
     try {
         mountEntry();

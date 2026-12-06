@@ -1,0 +1,170 @@
+import { sxT } from "../../../textTable.js?v=0.7.0";
+import { cleanModeChanges } from "./assistantGuide.js?v=0.7.0";
+import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "./worldview.js?v=0.7.0";
+import "../public/relationship-context.js?v=0.7.0";
+const { relationLabels } = globalThis.SuxiangRelationships;
+const MAX_RAW_CHARS = 80000;
+export const MAX_ACTIONS = 10;
+const text = (value, max) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "");
+const block = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+export function extractJson(raw) {
+    if (typeof raw !== "string" || !raw.trim())
+        throw new Error(sxT("bDXwK7Yq3F00VrWuoL47fRJj5GSAPVLo"));
+    if (raw.length > MAX_RAW_CHARS)
+        throw new Error(sxT("0CTiibBaLJnW1FSjd0KlROY1YlSScYKzftv"));
+    const body = raw.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").replace(/```(?:json)?/gi, "");
+    const end = body.lastIndexOf("}");
+    let start = body.indexOf("{");
+    for (let tries = 0; start >= 0 && start < end && tries < 8; tries += 1) {
+        const piece = body.slice(start, end + 1);
+        for (const candidate of [piece, piece.replace(/,\s*([}\]])/g, "$1")]) {
+            try {
+                const data = JSON.parse(candidate);
+                if (data && typeof data === "object" && !Array.isArray(data))
+                    return data;
+            }
+            catch { }
+        }
+        start = body.indexOf("{", start + 1);
+    }
+    throw new Error(sxT("yzz_goD35pi3kqBk2uUYwcFclhQnlvoSFDyrajiHwBMVfpd0Jn7B3dCYf0h9lydi_ZcymvJP-8JwtDzQRZPrxcqkCrmrc4i20TUMsUDQ"));
+}
+export function cleanDigest(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value))
+        return null;
+    const digest = {
+        open: block(value.open, 900),
+        people: (Array.isArray(value.people) ? value.people : []).map((item) => ({ name: text(item?.name, 40), who: text(item?.who, 80) })).filter((item) => item.name).slice(0, 12),
+        world: block(value.world, 500),
+        hidden: block(value.hidden, 600)
+    };
+    return digest.open ? digest : null;
+}
+function optionParts(item) {
+    if (Array.isArray(item))
+        return [item[0], item[1]];
+    if (typeof item === "string") {
+        const cut = item.match(new RegExp(sxT("KfyZ3OkGbs1OVMLbq-ArFQtuOXQEAB3XZC2O0rbI-puE_nzIe5SS0RIObwocig9e"), ""));
+        return cut ? [cut[1], cut[2]] : [item, ""];
+    }
+    return [item?.label ?? item?.name, item?.hint ?? item?.desc ?? item?.note];
+}
+function cleanQuestion(value) {
+    const title = text(value?.text ?? value?.question, 60);
+    if (!title || !Array.isArray(value?.options))
+        return null;
+    const seen = new Set();
+    const options = [];
+    for (const item of value.options) {
+        const [rawLabel, rawHint] = optionParts(item);
+        const label = text(rawLabel, 14);
+        const hint = text(rawHint, 30);
+        if (!label || seen.has(label))
+            continue;
+        seen.add(label);
+        options.push({ label, hint });
+        if (options.length >= 8)
+            break;
+    }
+    if (options.length < 4)
+        return null;
+    return { text: title, max: Number(value.max) === 2 ? 2 : 1, options };
+}
+export function parseQuiz(raw) {
+    const data = extractJson(raw);
+    const chapters = [];
+    let total = 0;
+    for (const chapter of Array.isArray(data.chapters) ? data.chapters : []) {
+        const questions = (Array.isArray(chapter?.questions) ? chapter.questions : []).map(cleanQuestion).filter(Boolean);
+        const room = 20 - total;
+        if (!questions.length || room <= 0)
+            continue;
+        chapters.push({ title: text(chapter.title ?? chapter.name, 12) || (sxT("Ap2uaI") + String(chapters.length + 1) + sxT("v_6uN4")), questions: questions.slice(0, room) });
+        total += Math.min(questions.length, room);
+    }
+    if (total < 6)
+        throw new Error(sxT("nmwF0BE4LxbMMQrV86eAmiDwifY9VfdZnyHI2iNNi8FNQgvwd8v"));
+    return { opening: text(data.opening, 80), digest: cleanDigest(data.digest), chapters };
+}
+export function parseSwap(raw) {
+    const question = cleanQuestion(extractJson(raw).question);
+    if (!question)
+        throw new Error(sxT("JrZnvBHNfFksX3WuoL47fgeB5GSAPVLo"));
+    return question;
+}
+function cleanAction(value, { people }) {
+    const kind = typeof value?.do === "string" ? value.do : typeof value?.action === "string" ? value.action : "";
+    if (kind === "symbol") {
+        const symbol = text(value.text, 200);
+        const notes = (Array.isArray(value.notes) ? value.notes : []).map((note) => text(note, 200)).filter(Boolean).slice(0, 14);
+        return symbol ? { do: "symbol", text: symbol, notes } : null;
+    }
+    if (kind === "modes") {
+        const set = cleanModeChanges(value.set);
+        return Object.keys(set).length ? { do: "modes", set } : null;
+    }
+    if (kind === "special") {
+        if (value.on === false)
+            return { do: "special", on: false };
+        const spec = SPECIAL_WORLDS[value.type];
+        if (!spec)
+            return null;
+        const rules = SPECIAL_RULE_SOURCES.some(([key]) => key === value.rules) ? value.rules : "common";
+        const rulesText = rules === "own" ? block(value.rulesText, MAX_RULES_CHARS) : "";
+        if (value.type === "custom" && (rules === "common" || (rules === "own" && !rulesText)))
+            return null;
+        return {
+            do: "special", on: true, type: value.type,
+            role: spec.roles.some(([key]) => key === value.role) ? value.role : (spec.roles.length ? "random" : ""),
+            trait: spec.traitLabel ? text(value.trait, MAX_TRAIT_CHARS) : "",
+            rules: rules === "own" && !rulesText ? "common" : rules,
+            rulesText
+        };
+    }
+    if (kind === "relation") {
+        const name = text(value.name, 40);
+        if (!name)
+            return null;
+        const custom = text(value.custom, 300);
+        let relation = Object.hasOwn(relationLabels, value.relation) ? value.relation : (custom ? "custom" : "");
+        if (relation === "custom" && !custom)
+            relation = "";
+        if (!relation)
+            return null;
+        return { do: "relation", name, relation, custom: relation === "custom" ? custom : "", notes: relation === "stranger" ? "" : block(value.notes, 600), known: people.has(name) };
+    }
+    if (kind === "generate" || kind === "continue")
+        return { do: kind };
+    if (kind === "rewrite") {
+        const how = block(value.how, 2000);
+        return how ? { do: "rewrite", how } : null;
+    }
+    if (kind === "write")
+        return { do: "write", target: value.target === "current" ? "current" : "new", mode: value.mode === "full" ? "full" : "split" };
+    return null;
+}
+export function parseChat(raw, { people = [], wants = "" } = {}) {
+    const data = extractJson(raw);
+    const known = new Set(people);
+    const actions = (Array.isArray(data.actions) ? data.actions : []).slice(0, MAX_ACTIONS * 2)
+        .map((item) => cleanAction(item, { people: known })).filter(Boolean).slice(0, MAX_ACTIONS);
+    const directions = (Array.isArray(data.directions) ? data.directions : [])
+        .map((item) => ({ title: text(item?.title, 20), pitch: text(item?.pitch, 160), why: text(item?.why, 120) }))
+        .filter((item) => item.title && item.pitch).slice(0, 4);
+    const result = {
+        say: block(data.say ?? data.reply, 600),
+        direction: block(data.direction, 400),
+        directions,
+        actions,
+        choices: (Array.isArray(data.choices) ? data.choices : []).map((item) => text(item, 24)).filter(Boolean).slice(0, 4),
+        digest: cleanDigest(data.digest)
+    };
+    if (wants === "plan") {
+        if (!result.actions.some((action) => action.do === "symbol"))
+            throw new Error(sxT("0CX3aKDjWJN9ARTxd0KlROY1lYdScYKzftv"));
+        result.actions = result.actions.filter((action) => !["generate", "rewrite", "continue", "write"].includes(action.do));
+    }
+    if (!result.say && !result.direction && !result.directions.length && !result.actions.length)
+        throw new Error(sxT("bDXwK7Yq3F00VrWuoL47fRJj5GSAPVLo"));
+    return result;
+}
