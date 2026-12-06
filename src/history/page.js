@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.7.1";
-import { h, iconButton } from "../shared/dom.js?v=0.7.1";
-import { listHistory, removeHistory, clearHistory } from "./store.js?v=0.7.1";
-import { loadOutput } from "../generate/job.js?v=0.7.1";
-import { tapTwice } from "../shared/tapTwice.js?v=0.7.1";
+import { sxT } from "../textTable.js?v=0.7.2";
+import { h, iconButton } from "../shared/dom.js?v=0.7.2";
+import { listHistory, removeHistory, clearHistory } from "./store.js?v=0.7.2";
+import { loadOutput } from "../generate/job.js?v=0.7.2";
+import { tapTwice } from "../shared/tapTwice.js?v=0.7.2";
 function when(at) {
     const date = new Date(at);
     const pad = n => String(n).padStart(2, '0');

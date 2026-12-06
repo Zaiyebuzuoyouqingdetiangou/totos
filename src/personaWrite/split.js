@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.7.1";
-import { splitSections, fieldValue } from "../prompt/sections.js?v=0.7.1";
+import { sxT } from "../textTable.js?v=0.7.2";
+import { splitSections, fieldValue } from "../prompt/sections.js?v=0.7.2";
 export const CORE_TITLES = Object.freeze([sxT("ZNY99OjuNfI"), sxT("4N2v-RKn42y"), sxT("zQuTBI")]);
 const SKIP_TITLES = Object.freeze([sxT("OSjCgpD5UfC")]);
 const TRIGGERS = Object.freeze({

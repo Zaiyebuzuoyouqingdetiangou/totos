@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.7.1";
-import { h } from "../shared/dom.js?v=0.7.1";
-import { openSheet, radioGroup } from "../panel/sheet.js?v=0.7.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.7.1";
-import { currentPersona } from "../host/personas.js?v=0.7.1";
-import { planWrite } from "./split.js?v=0.7.1";
-import { writePersona, undoInfo, undoLastWrite } from "./write.js?v=0.7.1";
-import { formatCount, errorText } from "../shared/text.js?v=0.7.1";
-import { tapTwice } from "../shared/tapTwice.js?v=0.7.1";
+import { sxT } from "../textTable.js?v=0.7.2";
+import { h } from "../shared/dom.js?v=0.7.2";
+import { openSheet, radioGroup } from "../panel/sheet.js?v=0.7.2";
+import { getSettings, saveSettings } from "../settings.js?v=0.7.2";
+import { currentPersona } from "../host/personas.js?v=0.7.2";
+import { planWrite } from "./split.js?v=0.7.2";
+import { writePersona, undoInfo, undoLastWrite } from "./write.js?v=0.7.2";
+import { formatCount, errorText } from "../shared/text.js?v=0.7.2";
+import { tapTwice } from "../shared/tapTwice.js?v=0.7.2";
 export function openWriteSheet(output, say) {
     const settings = getSettings();
     const plan = planWrite(output);

@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.7.1";
-import { h, iconButton } from "../shared/dom.js?v=0.7.1";
-import { rabbitSurvey } from "./rabbit.js?v=0.7.1";
-import { planTable } from "./messageViews.js?v=0.7.1";
-import { setAnswer, setPreference, swapQuestion } from "./session.js?v=0.7.1";
+import { sxT } from "../textTable.js?v=0.7.2";
+import { h, iconButton } from "../shared/dom.js?v=0.7.2";
+import { rabbitSurvey } from "./rabbit.js?v=0.7.2";
+import { planTable } from "./messageViews.js?v=0.7.2";
+import { setAnswer, setPreference, swapQuestion } from "./session.js?v=0.7.2";
 const NUMERALS = [sxT("4L4"), sxT("ML4"), sxT("Ts4"), sxT("DgI"), sxT("3L4"), sxT("hPU"), sxT("404"), sxT("igU")];
 export function flatQuestions(quiz) {
     const out = [];
@@ -25,6 +25,13 @@ export function paintQuiz(view) {
     const ticks = Math.min(3, Math.floor((index / list.length) * 3));
     const back = iconButton('back', index === 0 ? sxT("2NBadk6F-2f") : sxT("e5BQEUjv"), () => (index === 0 ? view.leave() : view.go(index - 1)), 'sx-back');
     const where = h('div', { class: 'sx-quiz-where' });
+    const prevButton = () => {
+        if (index === 0)
+            return null;
+        const prev = h('button', { type: 'button', class: 'sx-btn', text: sxT("e5BQEUjv") });
+        prev.addEventListener('click', () => view.go(index - 1));
+        return prev;
+    };
     head.replaceChildren(back, where, h('span', { class: 'sx-quiz-count', text: `${index + 1} / ${total}` }));
     if (index >= list.length) {
         where.textContent = sxT("ykyHp09zRyn2EhNLU4Tyvn11");
@@ -35,7 +42,7 @@ export function paintQuiz(view) {
         submit.addEventListener('click', () => { note.textContent = ''; const problem = view.submit(); if (problem)
             note.textContent = problem; });
         body.replaceChildren(progressBar(total, index), ask(3, sxT("eK93lIVypT8aKiEPLOQcu_TslVuyzy")), input, note);
-        foot.replaceChildren(submit);
+        foot.replaceChildren(h('div', { class: 'sx-row-btns' }, prevButton(), submit));
         return;
     }
     const { c, q, chapter, question } = list[index];
@@ -92,7 +99,7 @@ export function paintQuiz(view) {
     body.replaceChildren(...parts.filter(Boolean));
     const nextButton = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: answered(current) ? sxT("e-BQEUjv") : sxT("ksnpVw") });
     nextButton.addEventListener('click', next);
-    foot.replaceChildren(nextButton);
+    foot.replaceChildren(h('div', { class: 'sx-row-btns' }, prevButton(), nextButton));
 }
 export function paintWaiting(view, text) {
     const stop = h('button', { type: 'button', class: 'sx-btn', text: sxT("xZcCBw") });

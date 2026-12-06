@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.7.1";
+import { sxT } from "../textTable.js?v=0.7.2";
 const HEADING = new RegExp(sxT("DkgQ35YFHN9iW2jjTBG5uVCZYYJ2JS9RN1WA5EVBz72TAQMzC3_rSuwAvjDuH9nvzR75sUJ8-cRfcX91stV2II"), "");
 export function splitSections(text) {
     const sections = [];
