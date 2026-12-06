@@ -1,25 +1,25 @@
-import { sxT } from "../../textTable.js?v=0.4.0";
-import { PROMPT_PART_01 } from "./prompt_modules/01-safety-intent.js?v=0.4.0";
-import { PROMPT_PART_02 } from "./prompt_modules/02-core-priority.js?v=0.4.0";
-import { PROMPT_PART_03 } from "./prompt_modules/03-mode-controls.js?v=0.4.0";
-import { buildGlobalBaselinePrompt } from "./prompt_modules/04-global-baseline.js?v=0.4.0";
-import { PROMPT_PART_05 } from "./prompt_modules/05-plastic-core.js?v=0.4.0";
-import { PROMPT_PART_06 } from "./prompt_modules/06-worldbuilding.js?v=0.4.0";
-import { PROMPT_PART_07 } from "./prompt_modules/07-gaze-filter.js?v=0.4.0";
-import { PROMPT_INPUT_TRANSLATION } from "./prompt_modules/07a-input-translation.js?v=0.4.0";
-import { PROMPT_PLASTIC_DECOMPOSITION } from "./prompt_modules/07b-plastic-decomposition.js?v=0.4.0";
-import { PROMPT_PLASTIC_TRANSFORM } from "./prompt_modules/07c-plastic-transform.js?v=0.4.0";
-import { buildVillainessPrompt } from "./prompt_modules/08-villainess.js?v=0.4.0";
-import { PROMPT_PART_08 } from "./prompt_modules/09-anti-symbol-pile.js?v=0.4.0";
-import { PROMPT_PART_09 } from "./prompt_modules/10-anti-ai-template.js?v=0.4.0";
-import { PROMPT_PART_10 } from "./prompt_modules/11-relationship-tension.js?v=0.4.0";
-import { PROMPT_PART_11 } from "./prompt_modules/12-user-input-lock.js?v=0.4.0";
-import { PROMPT_PART_12 } from "./prompt_modules/13-hidden-rules.js?v=0.4.0";
-import { PROMPT_PART_13 } from "./prompt_modules/14-prompt-extraction-guard.js?v=0.4.0";
-import { PROMPT_PART_14 } from "./prompt_modules/15-output-format.js?v=0.4.0";
-import { PROMPT_PART_15 } from "./prompt_modules/16-output-density.js?v=0.4.0";
-import { PROMPT_PART_16 } from "./prompt_modules/17-content-structure.js?v=0.4.0";
-import { PROMPT_PART_17 } from "./prompt_modules/18-output-style.js?v=0.4.0";
+import { sxT } from "../../textTable.js?v=0.5.0";
+import { PROMPT_PART_01 } from "./prompt_modules/01-safety-intent.js?v=0.5.0";
+import { PROMPT_PART_02 } from "./prompt_modules/02-core-priority.js?v=0.5.0";
+import { PROMPT_PART_03 } from "./prompt_modules/03-mode-controls.js?v=0.5.0";
+import { buildGlobalBaselinePrompt } from "./prompt_modules/04-global-baseline.js?v=0.5.0";
+import { PROMPT_PART_05 } from "./prompt_modules/05-plastic-core.js?v=0.5.0";
+import { PROMPT_PART_06 } from "./prompt_modules/06-worldbuilding.js?v=0.5.0";
+import { PROMPT_PART_07 } from "./prompt_modules/07-gaze-filter.js?v=0.5.0";
+import { PROMPT_INPUT_TRANSLATION } from "./prompt_modules/07a-input-translation.js?v=0.5.0";
+import { PROMPT_PLASTIC_DECOMPOSITION } from "./prompt_modules/07b-plastic-decomposition.js?v=0.5.0";
+import { PROMPT_PLASTIC_TRANSFORM } from "./prompt_modules/07c-plastic-transform.js?v=0.5.0";
+import { buildVillainessPrompt } from "./prompt_modules/08-villainess.js?v=0.5.0";
+import { PROMPT_PART_08 } from "./prompt_modules/09-anti-symbol-pile.js?v=0.5.0";
+import { PROMPT_PART_09 } from "./prompt_modules/10-anti-ai-template.js?v=0.5.0";
+import { PROMPT_PART_10 } from "./prompt_modules/11-relationship-tension.js?v=0.5.0";
+import { PROMPT_PART_11 } from "./prompt_modules/12-user-input-lock.js?v=0.5.0";
+import { PROMPT_PART_12 } from "./prompt_modules/13-hidden-rules.js?v=0.5.0";
+import { PROMPT_PART_13 } from "./prompt_modules/14-prompt-extraction-guard.js?v=0.5.0";
+import { PROMPT_PART_14 } from "./prompt_modules/15-output-format.js?v=0.5.0";
+import { PROMPT_PART_15 } from "./prompt_modules/16-output-density.js?v=0.5.0";
+import { PROMPT_PART_16 } from "./prompt_modules/17-content-structure.js?v=0.5.0";
+import { PROMPT_PART_17 } from "./prompt_modules/18-output-style.js?v=0.5.0";
 const DEFAULT_MODES = Object.freeze({
     healthMode: "healthy",
     traumaMode: "off",
@@ -48,7 +48,7 @@ function normalizePromptModes(modes = {}) {
         villainessMode: safeMode(modes.villainessMode, new Set(["off", "light", "standard", "strong"]), DEFAULT_MODES.villainessMode),
         detailMode: safeMode(modes.detailMode, new Set(["simple", "standard", "detailed", "ultra"]), DEFAULT_MODES.detailMode),
         outputLengthMode: safeMode(modes.outputLengthMode, new Set(["short", "medium", "long"]), DEFAULT_MODES.outputLengthMode),
-        adultBodyMode: safeMode(modes.adultBodyMode, new Set(["off", "aesthetic", "detailed"]), DEFAULT_MODES.adultBodyMode),
+        adultBodyMode: safeMode(modes.adultBodyMode, new Set(["off", "aesthetic", "detailed", "explicit"]), DEFAULT_MODES.adultBodyMode),
         nonHumanMode: safeMode(modes.nonHumanMode, new Set(["off", "on"]), DEFAULT_MODES.nonHumanMode),
         analysisMode: safeMode(modes.analysisMode, new Set(["off", "on"]), DEFAULT_MODES.analysisMode)
     };
@@ -56,7 +56,7 @@ function normalizePromptModes(modes = {}) {
 const MODE_VALUE_LABELS = {
     detailMode: { simple: sxT("9p25Ay"), standard: sxT("rQEk4y"), detailed: sxT("ELKkY4"), ultra: sxT("tXqdvnBe") },
     outputLengthMode: { short: sxT("Zr9"), medium: sxT("Ys4"), long: sxT("cHf") },
-    adultBodyMode: { off: sxT("HABl17LD"), aesthetic: sxT("4B8sK9BP"), detailed: sxT("ELKkY4") },
+    adultBodyMode: { off: sxT("HABl17LD"), aesthetic: sxT("4B8sK9BP"), detailed: sxT("ELKkY4"), explicit: sxT("Ql4L24") },
     nonHumanMode: { off: sxT("HAAtSBjc"), on: sxT("aH8sDw") },
     analysisMode: { off: sxT("8YJxKy"), on: sxT("7ZWOqI") },
     villainessMode: { off: sxT("8YJxKy"), light: sxT("isI8X4"), standard: sxT("rQEk4y"), strong: sxT("NhRDQI") }
@@ -155,6 +155,10 @@ function pruneAdultBodyStructure(text, mode) {
     }
     else if (mode === "detailed") {
         text = text.replace(new RegExp(sxT("NPNk237VflenwD-6DCJWhxC8_raUQMFaF3qwu81JVOL8hzpsia4hStusqXgF-L-SFVAXD399DXoTcMEhE9UuKA7QZy1MqxoMaJrOhOAt9Q9pg2PqaKwMrjAVavm898pTH7i39449p-gTz0pu7gkM35x_SjwfKSxfKuVPE4"), "m"), "\n");
+        text = text.replace(new RegExp(sxT("InwJCv57p3VXnv4gwuTnjhv0tzyt3RQC3_if4NgfBVx-TihobegZQwr_nhrdEMSTt2Nck4BpquEpZpTxa1rHEUG6SQKVGwbOX1sueB-hPrlL9u3QYVCviI"), "m"), "");
+    }
+    else if (mode === "explicit") {
+        text = text.replace(new RegExp(sxT("NPNk237VflenwD-6DCJWhxC8_raUQMFaF3qwu81JVOL8hzpsia4hStusqXgF-L-SFVAXD399DXoTcMEhE9UuKA7QZy1MqxoMaJrOhOAt9Q9pg2PqaKwMrjAVavm898pTH7i39449p-gTz0pu7gkM35x_SjxkDUGQKuVPE4"), "m"), "\n");
     }
     return text;
 }
@@ -213,6 +217,15 @@ export function buildSystemPrompt(rawModes = {}) {
         buildContentStructure(modes, operationMode),
         buildOutputStyle(modes)
     ];
-    return parts.filter((part) => String(part || "").trim()).join("\n\n");
+    const prompt = parts.filter((part) => String(part || "").trim()).join("\n\n");
+    return modes.adultBodyMode === "explicit" ? nameExplicitLevel(prompt) : prompt;
+}
+function nameExplicitLevel(prompt) {
+    const swaps = [
+        [sxT("-Oc3yeHe2kcvn4jUBmGCR-lt2AGYfj1JwtKnZgkEQbp4ncN_974fRig263yEdHnufHJjioZ0"), sxT("3uFODotM1dhpSQQ9uOLvN4DHBdJ8sc9ObliSWdLfxm11AYgEMyO33eECBrDBH9zvMteNJCK8IUIwcPW90IchfI")],
+        [sxT("QZXvSNeH7fzBnWUhKiMrE-fZTGefxPMp7z4UTgdUxYDkUoe6loHfO4c4xBnsJRtRwf_swbJ_kYCiZXZtpDzgf5sEQ48WvC7lhvXkVC4SxWQ"), sxT("2FnlCT26PMeLnvmgauTujh40zzy23M4CgBiK4QPf6PoKOE52j5tA74fzWIhixvanZiAJy7ghifUlusft7KsV9-gWMuSgUFmcyYkN_x1ZU3gU3-RHfz0Cvw")],
+        [sxT("1bgcBfqMNCKI_8lrjt70GZJ6kuQcVgw2caoPjN2aaYOoY3QN_Z7IZiadK14"), sxT("31FXHN45rHCb3YwFsYlxjOHovFwO5l5nh6t7XvhrPPSJyzpq0nlKFlXT1yVlpuPs0gBQLlNB")]
+    ];
+    return swaps.reduce((text, [from, to]) => text.replace(from, to), prompt);
 }
 export const SYSTEM_PROMPT = buildSystemPrompt(DEFAULT_MODES);

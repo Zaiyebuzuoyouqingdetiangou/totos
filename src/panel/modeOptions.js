@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.4.0";
+import { sxT } from "../textTable.js?v=0.5.0";
 export const MODE_FIELDS = Object.freeze({
     genderMode: { label: sxT("zQub44"), options: [['female', sxT("CgC")], ['male', sxT("z3f")], ['intersex_f', sxT("E44AruBrL7vxQTNZJQa")], ['intersex_m', sxT("E44AruBrL7zlXTNZJQa")]] },
     healthMode: { label: sxT("-lFgFfTE_Af"), options: [['healthy', sxT("MOd7f3PzyT0Duy")], ['tragic', sxT("JMwtfEcY4_ePuy")]] },
@@ -16,7 +16,7 @@ export const MODE_FIELDS = Object.freeze({
     villainessMode: { label: sxT("8tllf7q0C5w"), options: [['off', sxT("8YJxKy")], ['light', sxT("isI8X4")], ['standard', sxT("rQEk4y")], ['strong', sxT("NhRDQI")]] },
     detailMode: { label: sxT("mQf0iZRFKAk"), options: [['simple', sxT("9p25Ay")], ['standard', sxT("rQEk4y")], ['detailed', sxT("ELKkY4")], ['ultra', sxT("tXqdvnBe")]] },
     outputLengthMode: { label: sxT("RlnudY3zt5k"), options: [['short', sxT("Zr9")], ['medium', sxT("Ys4")], ['long', sxT("cHf")]] },
-    adultBodyMode: { label: sxT("8etSuvj-GivFEUdw"), options: [['off', sxT("HABl17LD")], ['aesthetic', sxT("4B8sK9BP")], ['detailed', sxT("ELKkY4")]] },
+    adultBodyMode: { label: sxT("8etSuvj-GivFEUdw"), options: [['off', sxT("HABl17LD")], ['aesthetic', sxT("4B8sK9BP")], ['detailed', sxT("ELKkY4")], ['explicit', sxT("Ql4L24")]] },
     nonHumanMode: { label: sxT("osQunjtOvuU"), options: [['off', sxT("HAAtSBjc")], ['on', sxT("aH8sDw")]] },
     analysisMode: { label: sxT("OSjCgpD5UfC"), options: [['on', sxT("7ZWOqI")], ['off', sxT("8YJxKy")]] },
 });

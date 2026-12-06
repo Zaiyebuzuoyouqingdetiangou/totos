@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.4.0";
-import { h, icon } from "../shared/dom.js?v=0.4.0";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.4.0";
-import { MODE_FIELDS, fieldLabel, optionText } from "./modeOptions.js?v=0.4.0";
+import { sxT } from "../textTable.js?v=0.5.0";
+import { h, icon } from "../shared/dom.js?v=0.5.0";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.5.0";
+import { MODE_FIELDS, fieldLabel, optionText } from "./modeOptions.js?v=0.5.0";
 function selectRow(field, modes, onChange, { disabledValues = [] } = {}) {
     const spec = MODE_FIELDS[field];
     const label = fieldLabel(field, modes);

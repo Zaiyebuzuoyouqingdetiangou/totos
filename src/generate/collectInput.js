@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.4.0";
-import { getSettings } from "../settings.js?v=0.4.0";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.4.0";
-import { toContext } from "../relationship/store.js?v=0.4.0";
+import { sxT } from "../textTable.js?v=0.5.0";
+import { getSettings } from "../settings.js?v=0.5.0";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.5.0";
+import { toContext } from "../relationship/store.js?v=0.5.0";
 export async function collectInput() {
     const settings = getSettings();
     let sources = [];
