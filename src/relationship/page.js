@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.8.5";
-import { h, iconButton, replace } from "../shared/dom.js?v=0.8.5";
-import { getSettings, saveSettingsLater } from "../settings.js?v=0.8.5";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.8.5";
-import { openSheet } from "../panel/sheet.js?v=0.8.5";
-import { ensureCardRow, saveRelations, addTarget, removeTarget } from "./store.js?v=0.8.5";
-import { RELATIONS, MAX_TARGETS } from "./options.js?v=0.8.5";
-import { listCandidates } from "./people.js?v=0.8.5";
-import { openPicker } from "./picker.js?v=0.8.5";
+import { sxT } from "../textTable.js?v=0.9.0";
+import { h, iconButton, replace } from "../shared/dom.js?v=0.9.0";
+import { getSettings, saveSettingsLater } from "../settings.js?v=0.9.0";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.9.0";
+import { openSheet } from "../panel/sheet.js?v=0.9.0";
+import { ensureCardRow, saveRelations, addTarget, removeTarget } from "./store.js?v=0.9.0";
+import { RELATIONS, MAX_TARGETS, UNSET } from "./options.js?v=0.9.0";
+import { listCandidates } from "./people.js?v=0.9.0";
+import { openPicker } from "./picker.js?v=0.9.0";
 function targetCard(row, cardKey, repaint) {
     const select = h('select', { attrs: { 'aria-label': (sxT("gZBuaI") + String(row.name) + sxT("z-aIgyjg06y")) } }, RELATIONS.map(([value, label]) => h('option', { value, text: label })));
     select.value = row.relation;
@@ -16,7 +16,7 @@ function targetCard(row, cardKey, repaint) {
     const notes = h('textarea', { class: 'sx-field', rows: 2, value: row.notes || '', maxLength: 2000, placeholder: sxT("5AdufYNZWCgG2hG4nQn-QiAzllzkdZrCshRtNO9pvoaSXTxC6z1LGXdN063-fZPs_V0rFy"), attrs: { 'aria-label': (sxT("gZBuaI") + String(row.name) + sxT("z-aIgZrQpAv")) } });
     notes.addEventListener('input', () => { row.notes = notes.value; saveSettingsLater(); });
     const tag = row.type === 'char' ? sxT("dKO_-dmWeXFFJI") : row.origin || sxT("lJCvdkbhy-Q");
-    return h('section', { class: 'sx-card' }, h('div', { class: 'sx-ref sx-rel-head' }, h('span', { class: 'sx-ref-avatar', text: row.name.slice(0, 1), attrs: { 'aria-hidden': 'true' } }), h('span', { class: 'sx-rel-name' }, h('b', { text: row.name }), h('span', { class: 'sx-chip', dataset: { kind: row.type === 'char' ? 'core' : '' }, text: tag })), row.type === 'char' ? null : iconButton('close', (sxT("LfxfYVla") + String(row.name)), () => { removeTarget(cardKey, row.name); repaint(); })), h('label', { class: 'sx-row sx-rel-row' }, h('span', { class: 'sx-row-label', text: sxT("8YJrYI") }), select), row.relation === 'custom' ? h('div', { class: 'sx-row sx-row-block' }, custom) : null, row.relation === 'stranger' ? null : h('div', { class: 'sx-row sx-row-block' }, notes));
+    return h('section', { class: 'sx-card' }, h('div', { class: 'sx-ref sx-rel-head' }, h('span', { class: 'sx-ref-avatar', text: row.name.slice(0, 1), attrs: { 'aria-hidden': 'true' } }), h('span', { class: 'sx-rel-name' }, h('b', { text: row.name }), h('span', { class: 'sx-chip', dataset: { kind: row.type === 'char' ? 'core' : '' }, text: tag })), row.type === 'char' ? null : iconButton('close', (sxT("LfxfYVla") + String(row.name)), () => { removeTarget(cardKey, row.name); repaint(); })), h('label', { class: 'sx-row sx-rel-row' }, h('span', { class: 'sx-row-label', text: sxT("8YJrYI") }), select), row.relation === 'custom' ? h('div', { class: 'sx-row sx-row-block' }, custom) : null, row.relation === 'stranger' || row.relation === UNSET ? null : h('div', { class: 'sx-row sx-row-block' }, notes));
 }
 export function renderRelationshipPage(api) {
     const settings = getSettings();

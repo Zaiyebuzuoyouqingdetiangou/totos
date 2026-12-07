@@ -304,7 +304,7 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-native-head small { flex: none; color: var(--sxn-dim); }
 #user_avatar_block .avatar-container.sx-native-folded { display: none !important; }
 #user_avatar_block.sx-native-on .avatar-container .ch_description { display: none; }
-.sx-native-summary { width: 100%; font-size: .85em; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-native-summary { width: 100%; font-size: .85em; opacity: .8; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 #user_avatar_block.gridView .sx-native-summary { display: none; }
 .sx-native-cur-toggle { display: none; }
 @media screen and (max-width: 1000px) {

@@ -1,6 +1,6 @@
-import { sxT } from "../../../textTable.js?v=0.8.5";
+import { sxT } from "../../../textTable.js?v=0.9.0";
 export const ASSISTANT_SETTINGS = Object.freeze([
-    { key: "genderMode", label: sxT("zQub44"), help: sxT("hBvULmgQrWh3P-jkM1poFxqy1bLF_4"), options: [["female", sxT("CgC")], ["male", sxT("z3f")], ["intersex_f", sxT("E44AruBrL7vxQTNZJQa")], ["intersex_m", sxT("E44AruBrL7zlXTNZJQa")]] },
+    { key: "genderMode", label: sxT("zQub44"), help: sxT("hBvULmgQrWh3P-jkM1poFxqy1bLF_4"), options: [["female", sxT("CgC")], ["male", sxT("z3f")], ["intersex_f", sxT("E44AruBrL7vxQTNZJQa")], ["intersex_m", sxT("E44AruBrL7zlXTNZJQa")], ["futa", sxT("J8lPTy")], ["cuntboy", sxT("Q84AJyj-T-8")]] },
     { key: "healthMode", label: sxT("-lFgFfTE_Af"), help: sxT("qB5TFQsWJ3DhDzCO-_H7kl_NSYVyN4dN7rxYURWaHvs2WO_ue3DOi0pfvBhQ8fdFYFo37lghcYhVPWoBI_h-lMD5ECP_lUoMA6PMrCDQ"), options: [["healthy", sxT("MOd7f3PzyT0Duy")], ["tragic", sxT("JMwtfEcY4_ePuy")]] },
     { key: "traumaMode", label: sxT("ivwQ6dD_IDRZ3LKW7w09MFt3LQyj9y"), help: sxT("MkAzdpCjpnWz537Z8NMVIoR845zcaJ9wXj98ALJW7-I6x6XSVkTKfhXgqdj14a_8dXhk7sjfJLVrrs-7"), options: [["off", sxT("CgU")], ["on", sxT("4l7")]] },
     { key: "worldMode", label: sxT("F5A71t66"), help: sxT("3MaNmb7Nq42U4U2dTW6ADERhhQDaay0v27mRgV2ycNp-kT9QSV8d4dE6skJ4CUv2f1h_UT7sAZ9df5H-VKVebZU-qwXQYm1wyDdhVveZPjPVdiYRVzVIqoSc"), options: [

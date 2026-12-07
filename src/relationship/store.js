@@ -1,6 +1,7 @@
-import { sxT } from "../textTable.js?v=0.8.5";
-import { getSettings, saveSettings } from "../settings.js?v=0.8.5";
-import { MAX_TARGETS } from "./options.js?v=0.8.5";
+import { sxT } from "../textTable.js?v=0.9.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.9.0";
+import { MAX_TARGETS, UNSET, RELATIONS } from "./options.js?v=0.9.0";
+const RELATION_KEYS = new Set(RELATIONS.map(([key]) => key));
 export function getRelations(cardKey) {
     const settings = getSettings();
     if (!settings.relationships || typeof settings.relationships !== 'object')
@@ -8,6 +9,12 @@ export function getRelations(cardKey) {
     const bag = settings.relationships[cardKey] ||= { includeNpcs: false, rows: [] };
     if (!Array.isArray(bag.rows))
         bag.rows = [];
+    if (!bag.unsetReady) {
+        for (const row of bag.rows)
+            if (row.type === 'char' && row.relation === 'stranger' && !row.notes)
+                row.relation = UNSET;
+        bag.unsetReady = true;
+    }
     return bag;
 }
 export function saveRelations() {
@@ -19,7 +26,7 @@ export function ensureCardRow(cardKey, charName) {
     if (own)
         own.name = charName;
     else
-        bag.rows.unshift({ type: 'char', name: charName, relation: 'stranger', custom: '', notes: '', origin: '' });
+        bag.rows.unshift({ type: 'char', name: charName, relation: UNSET, custom: '', notes: '', origin: '' });
     return bag;
 }
 export function addTarget(cardKey, { name, origin = '' }) {
@@ -41,7 +48,7 @@ export function removeTarget(cardKey, name) {
     saveRelations();
 }
 export function countActive(cardKey) {
-    return getRelations(cardKey).rows.filter(row => row.relation !== 'stranger').length;
+    return getRelations(cardKey).rows.filter(row => row.relation !== UNSET).length;
 }
 export function toContext(cardKey, sources) {
     if (!cardKey || !sources?.length)
@@ -50,7 +57,7 @@ export function toContext(cardKey, sources) {
     const cardNames = new Set(sources.filter(source => source.kind === 'character').map(source => source.character?.name || source.name));
     const relationships = [];
     for (const row of bag.rows) {
-        if (row.relation === 'stranger' || !row.name)
+        if (row.relation === UNSET || !RELATION_KEYS.has(row.relation) || !row.name)
             continue;
         if (row.type === 'char' && !cardNames.has(row.name))
             continue;
