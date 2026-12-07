@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.13.0";
-import { h } from "../shared/dom.js?v=0.13.0";
-import { openSheet } from "../panel/sheet.js?v=0.13.0";
-import { copyText } from "../shared/text.js?v=0.13.0";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.13.0";
+import { sxT } from "../textTable.js?v=0.13.1";
+import { h } from "../shared/dom.js?v=0.13.1";
+import { openSheet } from "../panel/sheet.js?v=0.13.1";
+import { copyText } from "../shared/text.js?v=0.13.1";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.13.1";
 export function openMoreMenu({ getOutput, startEditing, say, continueWriting }) {
     openSheet(sxT("pks9Ty"), close => {
         const has = !!getOutput().trim();

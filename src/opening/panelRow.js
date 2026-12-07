@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.13.0";
-import { h, icon } from "../shared/dom.js?v=0.13.0";
-import { getSettings, saveSettings, DEFAULT_MODES } from "../settings.js?v=0.13.0";
-import { readGreetings } from "../host/greetings.js?v=0.13.0";
-import { greetingPicker, greetingBody } from "./picker.js?v=0.13.0";
+import { sxT } from "../textTable.js?v=0.13.1";
+import { h, icon } from "../shared/dom.js?v=0.13.1";
+import { getSettings, saveSettings, DEFAULT_MODES } from "../settings.js?v=0.13.1";
+import { readGreetings } from "../host/greetings.js?v=0.13.1";
+import { greetingPicker, greetingBody } from "./picker.js?v=0.13.1";
 export const FOLLOW_FIELDS = Object.freeze(['wealthMode', 'healthMode', 'nonHumanMode']);
 export function setOpening(on, { index = null, char = '' } = {}) {
     const settings = getSettings();
@@ -60,7 +60,7 @@ export async function renderOpeningRow(onChange) {
     const pos = info.list.indexOf(chosen);
     const card = h('button', { type: 'button', class: 'sx-op-chosen', attrs: { 'aria-label': sxT("7NA4u4usUHA8y2_V") } }, h('small', { text: (sxT("Ap2uaI") + String(pos + 1) + sxT("27fCZq_He_Ifzw") + String(info.list.length) + sxT("v_cczw")) }, chosen.index === info.current ? h('span', { class: 'sx-op-tag', text: sxT("yFiIZgDR") }) : null, h('span', { class: 'sx-op-change' }, sxT("yESQE1o1"), icon('right', 14))), chosen.title ? h('b', { text: chosen.title }) : null, h('span', { class: 'sx-op-preview', text: (greetingBody(chosen) || chosen.text).replace(/\s+/g, ' ').slice(0, 120) }));
     card.addEventListener('click', async () => {
-        const { openSheet } = await import("../panel/sheet.js?v=0.13.0");
+        const { openSheet } = await import("../panel/sheet.js?v=0.13.1");
         let picked = chosen.index;
         openSheet(sxT("ujX4u4usUHA8y2_V"), close => {
             const picker = greetingPicker({ list: info.list, index: chosen.index, current: info.current, onChange: index => { picked = index; } });

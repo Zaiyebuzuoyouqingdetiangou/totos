@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.13.0";
-import { ASSISTANT_SETTINGS } from "../prompt/assistantRequest.js?v=0.13.0";
+import { sxT } from "../textTable.js?v=0.13.1";
+import { ASSISTANT_SETTINGS } from "../prompt/assistantRequest.js?v=0.13.1";
 const LEVEL_HINTS = { off: sxT("s0w35N3VA3ky83i-ZBSIZTIG"), aesthetic: sxT("NhImmi3CzrzuT0dnOTOnYkVv"), detailed: sxT("Gwt4tBur-lX_Ee0xU27"), explicit: sxT("SpsGJDGuqnnPESJN") };
 const LEVELS = ASSISTANT_SETTINGS.find(item => item.key === 'adultBodyMode').options;
 const OLD_LEVELS = { [sxT("4B8sK9BP")]: 'aesthetic', [sxT("ELKkY4")]: 'detailed', [sxT("Ql4L24")]: 'explicit' };

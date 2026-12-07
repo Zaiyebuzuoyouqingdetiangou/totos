@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.13.0";
-import { rabbitPeek } from "../assistant/rabbit.js?v=0.13.0";
+import { sxT } from "../textTable.js?v=0.13.1";
+import { rabbitPeek } from "../assistant/rabbit.js?v=0.13.1";
 const KEY = 'totos';
 const POS_KEY = 'totos_ball_v2';
 const SIZE = 38;
@@ -120,7 +120,7 @@ function build() {
     return node;
 }
 async function openWindow() {
-    opening ??= import("./window.js?v=0.13.0");
+    opening ??= import("./window.js?v=0.13.1");
     try {
         const { toggleSupplement } = await opening;
         toggleSupplement(ball);
