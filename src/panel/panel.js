@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.9.1";
-import { h } from "../shared/dom.js?v=0.9.1";
-import { flushSettings } from "../settings.js?v=0.9.1";
-import { renderMainPage } from "./mainPage.js?v=0.9.1";
-import { renderResultPage } from "../result/resultPage.js?v=0.9.1";
+import { sxT } from "../textTable.js?v=0.10.0";
+import { h } from "../shared/dom.js?v=0.10.0";
+import { flushSettings } from "../settings.js?v=0.10.0";
+import { renderMainPage } from "./mainPage.js?v=0.10.0";
+import { renderResultPage } from "../result/resultPage.js?v=0.10.0";
+import { createDock } from "../assistant/dock.js?v=0.10.0";
 const SIDE_PAGES = {
     main: async () => renderMainPage,
-    connection: async () => (await import("../connection/page.js?v=0.9.1")).renderConnectionPage,
-    history: async () => (await import("../history/page.js?v=0.9.1")).renderHistoryPage,
-    library: async () => (await import("../personaLibrary/page.js?v=0.9.1")).renderLibraryPage,
-    relationship: async () => (await import("../relationship/page.js?v=0.9.1")).renderRelationshipPage,
-    assistant: async () => (await import("../assistant/page.js?v=0.9.1")).renderAssistantPage,
+    connection: async () => (await import("../connection/page.js?v=0.10.0")).renderConnectionPage,
+    history: async () => (await import("../history/page.js?v=0.10.0")).renderHistoryPage,
+    library: async () => (await import("../personaLibrary/page.js?v=0.10.0")).renderLibraryPage,
+    relationship: async () => (await import("../relationship/page.js?v=0.10.0")).renderRelationshipPage,
 };
 let open = null;
 const openListeners = new Set();
@@ -45,6 +45,10 @@ export async function openPanel(view = 'side', page = 'main') {
     let token = 0;
     const api = {
         async go(name) {
+            if (name === 'assistant') {
+                await dock.open();
+                return;
+            }
             const mine = ++token;
             const render = await (SIDE_PAGES[name] || SIDE_PAGES.main)();
             if (mine !== token || !open)
@@ -57,6 +61,7 @@ export async function openPanel(view = 'side', page = 'main') {
         showStage() { shell.dataset.view = 'stage'; },
         showSide() { shell.dataset.view = 'side'; },
         close() { closePanel(); },
+        openHelper: options => dock.open(options),
         host: dialog,
     };
     const viewport = window.visualViewport;
@@ -71,7 +76,11 @@ export async function openPanel(view = 'side', page = 'main') {
     };
     viewport?.addEventListener('resize', fit);
     viewport?.addEventListener('scroll', fit);
-    dialog.addEventListener('cancel', event => { event.preventDefault(); closePanel(); });
+    dialog.addEventListener('cancel', event => { event.preventDefault(); if (dock.isOpen())
+        dock.close();
+    else
+        closePanel(); });
+    const dock = createDock({ dialog, shell, panelApi: api });
     open = {
         setView(next) { shell.dataset.view = next; },
         go: name => api.go(name),
@@ -80,6 +89,7 @@ export async function openPanel(view = 'side', page = 'main') {
             viewport?.removeEventListener('scroll', fit);
             sidePage?.dispose?.();
             stagePage?.dispose?.();
+            dock.dispose();
             if (dialog.open)
                 dialog.close();
             dialog.remove();
@@ -95,9 +105,11 @@ export async function openPanel(view = 'side', page = 'main') {
     fit();
     stagePage = renderResultPage(api);
     stage.replaceChildren(stagePage.node);
-    await api.go(page);
+    await api.go(page === 'assistant' ? 'main' : page);
     if (open)
         shell.dataset.view = view;
+    if (open && page === 'assistant')
+        await dock.open();
     announce();
 }
 export function closePanel() {

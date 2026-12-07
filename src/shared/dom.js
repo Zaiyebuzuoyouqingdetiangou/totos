@@ -64,6 +64,11 @@ const ICONS = {
     stop: 'M7 7h10v10H7z',
     search: 'M11 4.500a6.500 6.500 0 100 13 6.500 6.500 0 000-13zM16 16l4 4',
     up: 'M12 19V5M6 11l6-6 6 6',
+    minimize: 'M6 12h12',
+    layout: 'M4 5h16v14H4zM4 13h16',
+    'dock-float': 'M4 4h16v16H4zM7 12h10v5H7z',
+    'dock-split': 'M4 4h16v16H4zM4 12h16',
+    'dock-full': 'M4 4h16v16H4z',
 };
 export function icon(name, size = 20) {
     const svg = document.createElementNS(SVG_NS, 'svg');

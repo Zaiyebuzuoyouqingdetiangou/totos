@@ -1,18 +1,17 @@
-import { sxT } from "../textTable.js?v=0.9.1";
-import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.9.1";
-import { countActive } from "../relationship/store.js?v=0.9.1";
-import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.9.1";
-import { versionState } from "../update/state.js?v=0.9.1";
-import { renderReferenceCard } from "../reference/card.js?v=0.9.1";
-import { renderModeGroups } from "./modeGroups.js?v=0.9.1";
-import { collectInput } from "../generate/collectInput.js?v=0.9.1";
-import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.9.1";
-import { connectionSummary } from "../connection/payload.js?v=0.9.1";
-import { currentPersona } from "../host/personas.js?v=0.9.1";
-import { errorText } from "../shared/text.js?v=0.9.1";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.9.1";
-import { helperButton } from "../assistant/entryButton.js?v=0.9.1";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.9.1";
+import { sxT } from "../textTable.js?v=0.10.0";
+import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.10.0";
+import { countActive } from "../relationship/store.js?v=0.10.0";
+import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.10.0";
+import { versionState } from "../update/state.js?v=0.10.0";
+import { renderReferenceCard } from "../reference/card.js?v=0.10.0";
+import { renderModeGroups } from "./modeGroups.js?v=0.10.0";
+import { collectInput } from "../generate/collectInput.js?v=0.10.0";
+import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.10.0";
+import { connectionSummary } from "../connection/payload.js?v=0.10.0";
+import { currentPersona } from "../host/personas.js?v=0.10.0";
+import { errorText } from "../shared/text.js?v=0.10.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.10.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.10.0";
 const BANNER_KEY = 'totos_update_banner_v1';
 export function renderMainPage(api) {
     const settings = getSettings();
@@ -52,7 +51,7 @@ export function renderMainPage(api) {
     const version = h('button', { type: 'button', class: 'sx-ver-tag', attrs: { 'aria-label': sxT("GX9cW1P3YF_Ua4") } });
     const banner = h('div', { class: 'sx-update-bar', attrs: { role: 'status' } });
     const openUpdates = async () => {
-        const { openUpdateSheet } = await import("../update/sheet.js?v=0.9.1");
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.10.0");
         openUpdateSheet(paintVersion);
     };
     function paintVersion() {
@@ -70,7 +69,7 @@ export function renderMainPage(api) {
     paintVersion();
     const checkTimer = setTimeout(async () => {
         try {
-            const { checkUpdate } = await import("../update/check.js?v=0.9.1");
+            const { checkUpdate } = await import("../update/check.js?v=0.10.0");
             await checkUpdate();
             paintVersion();
         }
@@ -78,7 +77,6 @@ export function renderMainPage(api) {
     }, 4000);
     appendAll(body, [reference.node, relation, groupsHost, loadExisting]);
     const symbol = h('textarea', { class: 'sx-field', id: 'sx-symbol', rows: 2, maxLength: MAX_INPUT_CHARS });
-    const helper = helperButton(() => api.go('assistant'));
     const label = h('label', { class: 'sx-compose-label', htmlFor: 'sx-symbol' });
     const draftKey = () => (getJob().revising ? 'reviseDraft' : 'symbol');
     symbol.addEventListener('input', () => { settings[draftKey()] = symbol.value; saveSettingsLater(); });
@@ -90,7 +88,6 @@ export function renderMainPage(api) {
         label.textContent = job.revising ? sxT("pJLeWxJkLUa") : sxT("aP8");
         symbol.placeholder = job.revising ? sxT("Is4ymG5PiYgyyF_Klw0I_yomtfKaEnNGKhNvS-DQwB7Tkfe8RRZgXz05") : sxT("AQZHCxmK0mkDNJlSFsSy9d8Tm2p8KePh6GBtYvVTKzfr3-Wi");
         symbol.value = settings[draftKey()] || '';
-        helper.hidden = job.revising;
         loadExisting.textContent = job.revising ? sxT("vt5YVftX9rvV2xqD_9VnrI") : sxT("K3G9Sq6omcpX2he9Ir547w");
     }
     const connection = h('button', { type: 'button', class: 'sx-conn', on: { click: () => api.go('connection') } });
@@ -140,6 +137,6 @@ export function renderMainPage(api) {
         paintFoot(job);
     });
     paintFoot();
-    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, h('h2', { text: sxT("wHEst4") }), version, h('span', { class: 'sx-head-gap' }), iconButton('people', sxT("qpCIgUOkVTf"), () => api.go('library')), iconButton('clock', sxT("9NJLdfSEz5U"), () => api.go('history')), iconButton('right', sxT("k1yf0o5tTCuwaI"), () => api.showStage(), 'sx-only-narrow'), iconButton('close', sxT("8YJxKy"), () => api.close())), body, h('footer', { class: 'sx-foot' }, banner, h('div', { class: 'sx-compose-top' }, label, helper), symbol, note, h('div', { class: 'sx-compose-row' }, connection, action)));
+    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, h('h2', { text: sxT("wHEst4") }), version, h('span', { class: 'sx-head-gap' }), iconButton('people', sxT("qpCIgUOkVTf"), () => api.go('library')), iconButton('clock', sxT("9NJLdfSEz5U"), () => api.go('history')), iconButton('right', sxT("k1yf0o5tTCuwaI"), () => api.showStage(), 'sx-only-narrow'), iconButton('close', sxT("8YJxKy"), () => api.close())), body, h('footer', { class: 'sx-foot' }, banner, h('div', { class: 'sx-compose-top' }, label), symbol, note, h('div', { class: 'sx-compose-row' }, connection, action)));
     return { node, dispose() { unwatch(); reference.dispose(); clearTimeout(checkTimer); } };
 }

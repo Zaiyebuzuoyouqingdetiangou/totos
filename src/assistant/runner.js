@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.9.1";
-import { isInside, applyInside, undoInside } from "./actions.js?v=0.9.1";
-import { handsOff } from "./store.js?v=0.9.1";
-import { getJob, startJob, watchJob } from "../generate/job.js?v=0.9.1";
-import { collectInput } from "../generate/collectInput.js?v=0.9.1";
-import { errorText, formatCount } from "../shared/text.js?v=0.9.1";
+import { sxT } from "../textTable.js?v=0.10.0";
+import { isInside, applyInside, undoInside } from "./actions.js?v=0.10.0";
+import { handsOff } from "./store.js?v=0.10.0";
+import { getJob, startJob, watchJob } from "../generate/job.js?v=0.10.0";
+import { collectInput } from "../generate/collectInput.js?v=0.10.0";
+import { errorText, formatCount } from "../shared/text.js?v=0.10.0";
 const MAX_SPENDS = 2;
 export function askText(action) {
     if (action.do === 'generate')
@@ -13,6 +13,21 @@ export function askText(action) {
     if (action.do === 'continue')
         return { label: sxT("-5I7o7oacJu7T3w7gdi4XeSWDALhLLeFUvU"), yes: sxT("qzZQ1f2r") };
     return { label: action.target === 'current' ? sxT("w0lwP6OI1tvSAeqTcQ9zfwU9ReJPxS9H5qcdcpTa1bc9w_jaX8sQvS3W4VIS8NLdDzf") : sxT("yA-3F4Wca_18ebUmHv_o4_cdqQAGvbKwtUBFCmYXSWk"), yes: sxT("WHhh4y") };
+}
+export async function startSpend(action) {
+    const job = getJob();
+    if (job.status === 'running')
+        throw new Error(sxT("ucqfizd_8S7yrbw75_IMbwh16NkV8D0Fftv"));
+    const base = String(job.output || '');
+    if (action.do !== 'generate' && !base.trim())
+        throw new Error(sxT("0qQnoeHwVJRZL90nQUS87D7n-iGJ3vmc3TUA04"));
+    const input = await collectInput();
+    if (action.do === 'generate') {
+        await startJob('generate', input);
+        return;
+    }
+    const symbol = job.revising ? (action.do === 'continue' ? sxT("zYtT27jescj4VNrvnaEItw") : '') : (job.symbol || input.symbol);
+    await startJob(action.do, { ...input, symbol, previousOutput: base, ...(action.do === 'rewrite' ? { rewriteInstruction: action.how } : {}) });
 }
 function jobFinished() {
     return new Promise(resolve => {
@@ -33,7 +48,7 @@ export function createRunner(host) {
         if (getJob().status === 'running' || !String(output || '').trim())
             return fail(sxT("eK0zbCxJw1d_DmFANWsuMijuLQ2F_4"));
         try {
-            const [{ writePersona }, { getSettings }] = await Promise.all([import("../personaWrite/write.js?v=0.9.1"), import("../settings.js?v=0.9.1")]);
+            const [{ writePersona }, { getSettings }] = await Promise.all([import("../personaWrite/write.js?v=0.10.0"), import("../settings.js?v=0.10.0")]);
             const message = await writePersona({ output, target: action.target, mode: action.mode, switchTo: getSettings().write.switchTo !== false });
             host.push({ t: 'done', label: message, undo: action.target === 'current' ? { kind: 'write' } : null });
             return true;
@@ -43,20 +58,8 @@ export function createRunner(host) {
         }
     }
     async function spend(action) {
-        const job = getJob();
-        if (job.status === 'running')
-            return fail(sxT("ucqfizd_8S7yrbw75_IMbwh16NkV8D0Fftv"));
-        const base = String(job.output || '');
-        if (action.do !== 'generate' && !base.trim())
-            return fail(sxT("0qQnoeHwVJRZL90nQUS87D7n-iGJ3vmc3TUA04"));
         try {
-            const input = await collectInput();
-            if (action.do === 'generate')
-                await startJob('generate', input);
-            else {
-                const symbol = job.revising ? (action.do === 'continue' ? sxT("zYtT27jescj4VNrvnaEItw") : '') : (job.symbol || input.symbol);
-                await startJob(action.do, { ...input, symbol, previousOutput: base, ...(action.do === 'rewrite' ? { rewriteInstruction: action.how } : {}) });
-            }
+            await startSpend(action);
         }
         catch (error) {
             return fail(errorText(error));
@@ -107,7 +110,7 @@ export function createRunner(host) {
             return;
         try {
             if (entry.undo.kind === 'write') {
-                const { undoLastWrite } = await import("../personaWrite/write.js?v=0.9.1");
+                const { undoLastWrite } = await import("../personaWrite/write.js?v=0.10.0");
                 await undoLastWrite();
             }
             else if (!undoInside(entry.undo))
