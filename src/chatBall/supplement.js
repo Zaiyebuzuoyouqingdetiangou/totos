@@ -1,0 +1,168 @@
+import { sxT } from "../textTable.js?v=0.11.0";
+import { errorText } from "../shared/text.js?v=0.11.0";
+import { sendChat } from "../connection/send.js?v=0.11.0";
+import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.11.0";
+import { readWorldBook, loadRawWorldBook, saveWorldBook } from "../host/worldInfo.js?v=0.11.0";
+const listeners = new Set();
+const logs = new Map();
+const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
+let controller = null;
+let core = null;
+const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.11.0"));
+export function getSupplement() {
+    return { ...state, log: logs.get(state.personaId) || [] };
+}
+export function watchSupplement(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+}
+function emit() {
+    for (const fn of listeners) {
+        try {
+            fn(getSupplement());
+        }
+        catch { }
+    }
+}
+function logOf(id) {
+    if (!logs.has(id))
+        logs.set(id, []);
+    return logs.get(id);
+}
+export async function refreshPersona() {
+    const persona = await currentPersona();
+    Object.assign(state, { personaId: persona?.id || '', personaName: persona?.name || '' });
+    emit();
+    return persona;
+}
+async function readParts(persona) {
+    const parts = [];
+    if (String(persona.description || '').trim())
+        parts.push({ id: 'desc', title: sxT("HYfi8Hrb9WU"), text: persona.description });
+    if (persona.lorebook) {
+        const entries = (await readWorldBook(persona.lorebook)) || [];
+        const usable = entries.filter(entry => entry.enabled && entry.content.trim());
+        const ours = usable.filter(entry => entry.title.startsWith(sxT("qfljf8J4Cp4")));
+        for (const entry of [...ours, ...usable.filter(entry => !ours.includes(entry))]) {
+            parts.push({ id: `wb:${entry.uid}`, title: entry.title, text: entry.content });
+        }
+    }
+    return parts;
+}
+export async function askSupplement(text) {
+    const said = String(text || '').trim();
+    if (!said || state.status === 'thinking')
+        return false;
+    const persona = await refreshPersona();
+    if (!persona)
+        throw new Error(sxT("nuPUfYSA1o5qHdv9YNM7vCYl6Ij2RWu4tObaE370cq318eUYicF6fGKWQqYcOI-shZy-p4"));
+    const log = logOf(persona.id);
+    const before = log.filter(item => item.who !== 'note').map(item => ({ who: item.who, text: item.who === 'user' ? item.text : [item.text, item.conflict, item.edit?.after].filter(Boolean).join('\n') }));
+    for (const item of log)
+        if (item.status === 'proposed')
+            item.status = 'dropped';
+    log.push({ id: `u${Date.now()}`, who: 'user', text: said });
+    Object.assign(state, { status: 'thinking', chars: 0 });
+    emit();
+    const own = controller = new AbortController();
+    try {
+        const parts = await readParts(persona);
+        const { buildSupplementRequest, parseSupplementReply } = await loadCore();
+        const request = buildSupplementRequest({ parts, user: said, log: before });
+        const raw = await sendChat({
+            system: request.systemPrompt, user: request.userPrompt, maxTokens: 2000, signal: own.signal,
+            onText(textSoFar) { state.chars = textSoFar.length; emit(); },
+        });
+        const reply = parseSupplementReply(raw, parts.map(part => part.id));
+        const where = reply.edit ? parts.find(part => part.id === reply.edit.part) : null;
+        log.push({
+            id: `x${Date.now()}`, who: 'xiaowa', text: reply.say, conflict: reply.conflict,
+            ...(reply.edit ? { edit: reply.edit, where: where.title, book: persona.lorebook || '', personaId: persona.id, status: 'proposed' } : {}),
+        });
+    }
+    catch (error) {
+        log.push({ id: `n${Date.now()}`, who: 'note', text: own.signal.aborted ? sxT("pNMkdOK68t4") : errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl")), retry: own.signal.aborted ? '' : said });
+    }
+    finally {
+        if (controller === own)
+            controller = null;
+        Object.assign(state, { status: 'idle', chars: 0 });
+        emit();
+    }
+    return true;
+}
+export function stopSupplement() {
+    controller?.abort();
+}
+async function readPart(item) {
+    if (item.edit.part === 'desc')
+        return { text: String((await currentPersona())?.description || '') };
+    const data = await loadRawWorldBook(item.book);
+    const entry = data?.entries?.[item.edit.part.slice(3)];
+    if (!entry)
+        throw new Error(sxT("rl11xEIcFH64qoxS3Drr-GQ_ZkzbK2EEFcz4mLYSoCHBaTkG"));
+    return { text: String(entry.content || ''), data, entry };
+}
+async function writePart(item, part, next) {
+    if (item.edit.part === 'desc') {
+        await writeCurrentDescription(next);
+        return;
+    }
+    part.entry.content = next;
+    await saveWorldBook(item.book, part.data);
+}
+async function samePersona(item) {
+    const persona = await currentPersona();
+    if (persona?.id !== item.personaId)
+        throw new Error(sxT("PwJVD29OPYSpWoe0b6Jj05T0YoaKf1sBZYp55ACB4DpGEy1GH9MPgOyKcqNGETxbDLyNJ2P0"));
+}
+async function guarded(item, run) {
+    if (item.busy)
+        return;
+    item.busy = true;
+    item.error = '';
+    emit();
+    try {
+        await run();
+    }
+    catch (error) {
+        item.error = errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl"));
+    }
+    item.busy = false;
+    emit();
+}
+export async function writeSupplement(itemId) {
+    const item = logOf(state.personaId).find(entry => entry.id === itemId);
+    if (!item?.edit || item.status !== 'proposed')
+        return;
+    await guarded(item, async () => {
+        await samePersona(item);
+        const part = await readPart(item);
+        const { applySupplement } = await loadCore();
+        const next = applySupplement(part.text, item.edit);
+        if (next === null)
+            throw new Error(sxT("mqHdabGFli0JfMWx2mY3WB9SAfaTPb7ykSuIRUOfwu5CV95P7z6YrvWQpZs2XvbR2uq-5-a_NqTddaTDoUGM5uus"));
+        await writePart(item, part, next);
+        Object.assign(item, { status: 'written', undo: { before: part.text, after: next } });
+    });
+}
+export async function undoSupplement(itemId) {
+    const item = logOf(state.personaId).find(entry => entry.id === itemId);
+    if (!item?.undo || item.status !== 'written')
+        return;
+    await guarded(item, async () => {
+        await samePersona(item);
+        const part = await readPart(item);
+        if (part.text !== item.undo.after)
+            throw new Error(sxT("-r53GWpdUhJfYIQQlYb20_mZG1b-aVhesbgevZzOEWjixtPw0QCp06tI6Oq84x3sNvDN5lRVCmGpqs-7"));
+        await writePart(item, part, item.undo.before);
+        item.status = 'undone';
+    });
+}
+export function dropProposal(itemId) {
+    const item = logOf(state.personaId).find(entry => entry.id === itemId);
+    if (item?.status === 'proposed') {
+        item.status = 'dropped';
+        emit();
+    }
+}
