@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.8.2";
-import { getContext } from "../host/context.js?v=0.8.2";
-import { getSettings } from "../settings.js?v=0.8.2";
-import { backendPayload, listProfiles } from "./payload.js?v=0.8.2";
+import { sxT } from "../textTable.js?v=0.8.3";
+import { getContext } from "../host/context.js?v=0.8.3";
+import { getSettings } from "../settings.js?v=0.8.3";
+import { backendPayload, listProfiles } from "./payload.js?v=0.8.3";
 export async function sendChat({ system, user, maxTokens, signal, onText }) {
     const ctx = getContext();
     if (!ctx?.ChatCompletionService?.processRequest) {

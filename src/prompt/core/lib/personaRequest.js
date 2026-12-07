@@ -1,10 +1,10 @@
-import { sxT } from "../../../textTable.js?v=0.8.2";
-import { buildSystemPrompt } from "../prompt.js?v=0.8.2";
-import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.8.2";
-import { normalizeGenderMode, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.8.2";
-import { normalizeSpecialWorld, buildSpecialWorldPrompt, specialWorldUserLine } from "./worldview.js?v=0.8.2";
-import "../public/char-reference.js?v=0.8.2";
-import "../public/relationship-context.js?v=0.8.2";
+import { sxT } from "../../../textTable.js?v=0.8.3";
+import { buildSystemPrompt } from "../prompt.js?v=0.8.3";
+import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.8.3";
+import { normalizeGenderMode, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.8.3";
+import { normalizeSpecialWorld, buildSpecialWorldPrompt, specialWorldUserLine } from "./worldview.js?v=0.8.3";
+import "../public/char-reference.js?v=0.8.3";
+import "../public/relationship-context.js?v=0.8.3";
 const { normalizeRelationshipContext, buildRelationshipPrompts } = globalThis.SuxiangRelationships;
 const { normalizeReferences, buildReferencePrompts } = globalThis.SuxiangReferences;
 export const MAX_INPUT_CHARS = 12000;

@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.8.2";
+import { sxT } from "../../../textTable.js?v=0.8.3";
 export const ASSISTANT_SETTINGS = Object.freeze([
     { key: "genderMode", label: sxT("zQub44"), help: sxT("hBvULmgQrWh3P-jkM1poFxqy1bLF_4"), options: [["female", sxT("CgC")], ["male", sxT("z3f")], ["intersex_f", sxT("E44AruBrL7vxQTNZJQa")], ["intersex_m", sxT("E44AruBrL7zlXTNZJQa")]] },
     { key: "healthMode", label: sxT("-lFgFfTE_Af"), help: sxT("qB5TFQsWJ3DhDzCO-_H7kl_NSYVyN4dN7rxYURWaHvs2WO_ue3DOi0pfvBhQ8fdFYFo37lghcYhVPWoBI_h-lMD5ECP_lUoMA6PMrCDQ"), options: [["healthy", sxT("MOd7f3PzyT0Duy")], ["tragic", sxT("JMwtfEcY4_ePuy")]] },

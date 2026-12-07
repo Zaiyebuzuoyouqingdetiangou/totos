@@ -335,9 +335,13 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-px-q { fill: var(--sx-px-mark); }
 .sx-px-f2 { fill: var(--sx-px-board); }
 .sx-px-x { fill: var(--sx-px-tick); }
-.sx-compose-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sx-helper { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -8px -6px -8px 0; padding: 0 10px; border: 0; border-radius: 22px; background: transparent; color: var(--sx-text-2); font-size: 13px; }
-.sx-helper:hover { background: var(--sx-raised); color: var(--sx-text); }
+.sx-compose-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.sx-compose-top .sx-compose-label { padding-bottom: 2px; }
+.sx-helper { display: inline-flex; align-items: flex-end; gap: 4px; min-height: 44px; margin: -6px 6px -10px 0; padding: 0; border: 0; background: transparent; font-size: 13px; }
+.sx-helper > svg { flex: none; }
+.sx-helper-say { margin-bottom: 16px; padding: 4px 11px; border: 1px solid var(--sx-primary-soft); border-radius: 14px; background: var(--sx-primary-dim); color: var(--sx-primary); white-space: nowrap; }
+.sx-helper[data-first="true"] .sx-helper-say { border-radius: 12px 12px 3px 12px; color: var(--sx-text); }
+.sx-helper:hover .sx-helper-say { border-color: var(--sx-primary); }
 .sx-as-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .sx-as-title h2 { font-size: 18px; letter-spacing: 1px; line-height: 1.3; }
 .sx-as-title small { color: var(--sx-text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

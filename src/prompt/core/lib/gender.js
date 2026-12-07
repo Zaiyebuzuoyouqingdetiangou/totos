@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.8.2";
+import { sxT } from "../../../textTable.js?v=0.8.3";
 export const GENDER_MODES = Object.freeze(["female", "male", "intersex_f", "intersex_m"]);
 const PROFILES = Object.freeze({
     male: Object.freeze({ noun: sxT("ttNJvI"), label: sxT("ttNJvI"), pronoun: sxT("jD4"), villain: sxT("J8utty") }),
