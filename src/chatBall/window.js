@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.13.0";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.13.0";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.13.0";
-import { lift, setBallMood } from "./start.js?v=0.13.0";
-import { makeRoom } from "./room.js?v=0.13.0";
-import { getSupplement, watchSupplement } from "./supplement.js?v=0.13.0";
-import { supplementRoom } from "./supplementView.js?v=0.13.0";
-import { isFreshChat, chatKey } from "../host/greetings.js?v=0.13.0";
+import { sxT } from "../textTable.js?v=0.13.1";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.13.1";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.13.1";
+import { lift, setBallMood } from "./start.js?v=0.13.1";
+import { makeRoom } from "./room.js?v=0.13.1";
+import { getSupplement, watchSupplement } from "./supplement.js?v=0.13.1";
+import { supplementRoom } from "./supplementView.js?v=0.13.1";
+import { isFreshChat, chatKey } from "../host/greetings.js?v=0.13.1";
 const BIG_KEY = 'totos_chatwin_big_v1';
 const TABS = [['supplement', sxT("CVVRdvOkVTf")], ['opening', sxT("koI1fylUnUEqn4")]];
 let open = null;
@@ -32,7 +32,7 @@ export async function toggleSupplement(ball) {
         return;
     }
     if (!flow) {
-        flow = await import("../opening/flow.js?v=0.13.0");
+        flow = await import("../opening/flow.js?v=0.13.1");
         flow.watchOpening(mood);
     }
     if (open)
@@ -95,7 +95,7 @@ function build(ball, startTab) {
             current = supplementRoom(body, foot);
             return;
         }
-        const { openingRoom } = await import("../opening/chatTab.js?v=0.13.0");
+        const { openingRoom } = await import("../opening/chatTab.js?v=0.13.1");
         if (tab !== 'opening' || !open)
             return;
         current = openingRoom(body, foot);

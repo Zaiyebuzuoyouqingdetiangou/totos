@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.13.0";
+import { sxT } from "../textTable.js?v=0.13.1";
 const ENTRY_ID = 'totos_wand_entry';
 const INFLIGHT_KEY = 'totos_inflight_v1';
 let loading = null;
 async function open(view) {
-    loading ??= import("./boot.js?v=0.13.0");
+    loading ??= import("./boot.js?v=0.13.1");
     try {
         const { openFromEntry } = await loading;
         await openFromEntry(view);

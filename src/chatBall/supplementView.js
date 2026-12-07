@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.13.0";
-import { h, icon, revealNewest } from "../shared/dom.js?v=0.13.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.13.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.13.0";
-import { changeView } from "./changeView.js?v=0.13.0";
-import { getSupplement, watchSupplement, askSupplement, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal } from "./supplement.js?v=0.13.0";
+import { sxT } from "../textTable.js?v=0.13.1";
+import { h, icon, revealNewest } from "../shared/dom.js?v=0.13.1";
+import { formatCount, errorText } from "../shared/text.js?v=0.13.1";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.13.1";
+import { changeView } from "./changeView.js?v=0.13.1";
+import { getSupplement, watchSupplement, askSupplement, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal } from "./supplement.js?v=0.13.1";
 const MAX_TEXT = 1000;
 const row = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 export function supplementRoom(body, foot) {
