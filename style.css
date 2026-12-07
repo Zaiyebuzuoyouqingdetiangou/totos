@@ -464,3 +464,28 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-ask-pick[hidden] { display: none; }
 .sx-stage { position: relative; }
 .sx-dock-tools[hidden] { display: none; }
+.sx-dock-item-sep { margin-top: 4px; border-top: 1px solid var(--sx-line); border-radius: 0 0 8px 8px; }
+.sx-chat-ball, .sx-chat-win { margin: 0; z-index: var(--sx-z-float); }
+.sx-chat-ball {
+  position: fixed; inset: auto 0 auto auto; width: 46px; height: 46px; padding: 0 0 0 4px;
+  border: 1px solid var(--sx-primary-soft); border-right: 0; border-radius: 23px 0 0 23px;
+  background: var(--sx-card); box-shadow: var(--sx-shadow); opacity: .92;
+  display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; overflow: visible;
+}
+.sx-chat-ball.sx-chat-ball-on { display: none; }
+.sx-chat-win {
+  position: fixed; inset: auto 6px calc(6px + env(safe-area-inset-bottom)) 6px; width: auto; height: min(60vh, 560px); max-height: calc(100vh - 24px); padding: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--sx-primary-soft); border-radius: 14px; background: var(--sx-bg); color: var(--sx-text);
+  box-shadow: var(--sx-shadow); font-size: 14px; line-height: 1.5;
+}
+@media (min-width: 900px) { .sx-chat-win { inset: auto 16px 16px auto; width: 400px; } }
+.sx-chat-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 4px 0 14px; border-bottom: 1px solid var(--sx-line); background: var(--sx-card); }
+.sx-chat-head b { font-weight: 600; }
+.sx-chat-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sx-text-3); font-size: 13px; }
+.sx-chat-win .sx-foot { padding-bottom: 10px; }
+.sx-chat-add { padding: 6px 10px; border-left: 3px solid var(--sx-primary-soft); border-radius: 0 8px 8px 0; background: var(--sx-primary-dim); color: var(--sx-text); }
+.sx-chat-old { padding: 6px 10px; border-left: 3px solid var(--sx-border); color: var(--sx-text-3); text-decoration: line-through; }
+.sx-chat-clash { color: var(--sx-primary); }
+.sx-btn-row { display: flex; gap: 8px; }
+.sx-btn-row > .sx-btn { flex: 1 1 0; }

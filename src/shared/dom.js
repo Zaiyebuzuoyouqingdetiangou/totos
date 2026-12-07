@@ -65,6 +65,7 @@ const ICONS = {
     search: 'M11 4.500a6.500 6.500 0 100 13 6.500 6.500 0 000-13zM16 16l4 4',
     up: 'M12 19V5M6 11l6-6 6 6',
     minimize: 'M6 12h12',
+    chat: 'M5 5h14v10H9l-4 4z',
     layout: 'M4 5h16v14H4zM4 13h16',
     'dock-float': 'M4 4h16v16H4zM7 12h10v5H7z',
     'dock-split': 'M4 4h16v16H4zM4 12h16',

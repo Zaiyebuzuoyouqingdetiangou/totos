@@ -1,7 +1,9 @@
-import { sxT } from "../textTable.js?v=0.10.0";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.10.0";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.10.0";
-import { createFab } from "./fab.js?v=0.10.0";
+import { sxT } from "../textTable.js?v=0.11.0";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.11.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.11.0";
+import { createFab } from "./fab.js?v=0.11.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.11.0";
+import { setChatBall } from "../chatBall/start.js?v=0.11.0";
 const KEY = 'totos_dock_v1';
 const MODES = [['float', sxT("X6V0jvNd")], ['split', sxT("rhlKXI")], ['full', sxT("JkYY2I")]];
 const ROOMS = [['chat', sxT("L_21Ejej")], ['discuss', sxT("D9FS-hEdXSt8DdKN")]];
@@ -58,15 +60,19 @@ export function createDock({ dialog, shell, panelApi }) {
         paintTabs();
         if (!rooms[key]) {
             rooms[key] = key === 'chat'
-                ? (await import("./page.js?v=0.10.0")).renderAssistantPage(roomApi, { docked: true })
-                : (await import("./discussView.js?v=0.10.0")).renderDiscussRoom(roomApi);
+                ? (await import("./page.js?v=0.11.0")).renderAssistantPage(roomApi, { docked: true })
+                : (await import("./discussView.js?v=0.11.0")).renderDiscussRoom(roomApi);
             if (current !== key || dialog.dataset.dock === 'closed')
                 return;
         }
         content.replaceChildren(rooms[key].node);
     }
     function paintMenu() {
-        menu.replaceChildren(...MODES.map(([key, label]) => {
+        const ballOn = getSettings().chatBall !== false;
+        const ball = h('button', { type: 'button', class: 'sx-dock-item sx-dock-item-sep', attrs: { role: 'menuitemcheckbox', 'aria-checked': String(ballOn) } }, icon('chat', 18), h('span', { text: sxT("6jPhkIRk5Md02xnNpl8xty") }), ballOn ? icon('check', 16) : null);
+        ball.addEventListener('click', () => { getSettings().chatBall = !ballOn; saveSettings(); setChatBall(!ballOn); paintMenu(); });
+        menu.replaceChildren(ball);
+        menu.prepend(...MODES.map(([key, label]) => {
             const item = h('button', { type: 'button', class: 'sx-dock-item', attrs: { role: 'menuitemradio', 'aria-checked': String(key === prefs.mode) } }, icon(`dock-${key}`, 18), h('span', { text: label }), key === prefs.mode ? icon('check', 16) : null);
             item.addEventListener('click', () => { prefs.mode = key; save(); dialog.dataset.dock = key; toggleMenu(false); });
             return item;
@@ -129,7 +135,7 @@ export function createDock({ dialog, shell, panelApi }) {
         fab.show(false);
         dialog.dataset.dock = prefs.mode;
         if (!modules) {
-            const [session, discuss] = await Promise.all([import("./session.js?v=0.10.0"), import("./discuss.js?v=0.10.0")]);
+            const [session, discuss] = await Promise.all([import("./session.js?v=0.11.0"), import("./discuss.js?v=0.11.0")]);
             modules = { session, discuss };
         }
         const viewingResult = window.innerWidth < 900 && shell.dataset.view === 'stage' && !modules.discuss.cannotDiscuss();

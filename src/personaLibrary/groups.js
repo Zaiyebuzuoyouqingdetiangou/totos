@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.10.0";
-import { getSettings, saveSettings } from "../settings.js?v=0.10.0";
-import { getContext } from "../host/context.js?v=0.10.0";
+import { sxT } from "../textTable.js?v=0.11.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.11.0";
+import { getContext } from "../host/context.js?v=0.11.0";
 export const UNGROUPED = '';
 export const UNGROUPED_LABEL = sxT("WEeBSpse");
 function library() {

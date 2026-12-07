@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.10.0";
-import { h, icon } from "../shared/dom.js?v=0.10.0";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.10.0";
+import { sxT } from "../textTable.js?v=0.11.0";
+import { h, icon } from "../shared/dom.js?v=0.11.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.11.0";
 const OPEN_KEY = 'totos_native_current_open_v1';
 let host = null;
 let head = null;
