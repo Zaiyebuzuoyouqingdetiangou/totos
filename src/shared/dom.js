@@ -79,6 +79,9 @@ const ICONS = {
     'dock-float': 'M4 4h16v16H4zM7 12h10v5H7z',
     'dock-split': 'M4 4h16v16H4zM4 12h16',
     'dock-full': 'M4 4h16v16H4z',
+    expand: 'M14 4h6v6M10 20H4v-6M20 4l-6.500 6.500M4 20l6.500-6.500',
+    shrink: 'M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6',
+    dice: 'M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01M12 12h.01',
 };
 export function icon(name, size = 20) {
     const svg = document.createElementNS(SVG_NS, 'svg');
@@ -88,6 +91,8 @@ export function icon(name, size = 20) {
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', 'currentColor');
     svg.setAttribute('stroke-width', name === 'more' ? '2.8' : '1.6');
+    if (name === 'dice')
+        svg.setAttribute('stroke-width', '1.8');
     svg.setAttribute('stroke-linecap', 'round');
     svg.setAttribute('stroke-linejoin', 'round');
     svg.setAttribute('aria-hidden', 'true');

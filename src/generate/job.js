@@ -1,14 +1,15 @@
-import { sxT } from "../textTable.js?v=0.12.1";
-import { sendChat } from "../connection/send.js?v=0.12.1";
-import { errorText } from "../shared/text.js?v=0.12.1";
-import { outputLimitFromError } from "../connection/tokenLimit.js?v=0.12.1";
-import { saveInflight, clearInflight } from "./inflight.js?v=0.12.1";
-import { addHistory } from "../history/store.js?v=0.12.1";
+import { sxT } from "../textTable.js?v=0.13.0";
+import { sendChat } from "../connection/send.js?v=0.13.0";
+import { errorText } from "../shared/text.js?v=0.13.0";
+import { outputLimitFromError } from "../connection/tokenLimit.js?v=0.13.0";
+import { saveInflight, clearInflight } from "./inflight.js?v=0.13.0";
+import { addHistory } from "../history/store.js?v=0.13.0";
 const listeners = new Set();
 let controller = null;
 let lastSaved = 0;
 let starting = false;
-const state = { status: 'idle', kind: '', text: '', output: '', error: '', symbol: '', startedAt: 0, revising: false };
+const state = { status: 'idle', kind: '', text: '', output: '', error: '', symbol: '', startedAt: 0, revising: false, carry: null };
+const CARRY_KEYS = ['genderMode', 'worldMode', 'wealthMode', 'healthMode', 'nonHumanMode'];
 export function getJob() {
     return { ...state };
 }
@@ -33,7 +34,7 @@ function joinOutput(kind, base, text) {
 export function loadOutput(output, { status = 'done', symbol = '', revise = false } = {}) {
     if (state.status === 'running')
         return false;
-    Object.assign(state, { status, kind: '', text: '', output: String(output || ''), error: '', symbol, startedAt: 0, revising: !!revise });
+    Object.assign(state, { status, kind: '', text: '', output: String(output || ''), error: '', symbol, startedAt: 0, revising: !!revise, carry: null });
     emit();
     return true;
 }
@@ -49,7 +50,7 @@ export async function startJob(kind, input) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("../prompt/request.js?v=0.12.1");
+        const { buildRequest } = await import("../prompt/request.js?v=0.13.0");
         request = buildRequest(kind, input);
     }
     finally {
@@ -57,8 +58,10 @@ export async function startJob(kind, input) {
     }
     const base = kind === 'generate' ? '' : String(input.previousOutput || '');
     controller = new AbortController();
-    if (kind === 'generate')
+    if (kind === 'generate') {
         state.revising = false;
+        state.carry = input.opening ? { opening: input.opening, symbol: String(input.symbol || ''), ...Object.fromEntries(CARRY_KEYS.map(key => [key, input[key]])) } : null;
+    }
     Object.assign(state, { status: 'running', kind, text: '', output: kind === 'continue' ? base : '', error: '', symbol: String(input.symbol || ''), startedAt: Date.now() });
     lastSaved = 0;
     emit();

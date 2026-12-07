@@ -1,7 +1,7 @@
 export function makeRoom(win) {
     const chat = document.getElementById('chat');
     if (!chat)
-        return () => { };
+        return { fit() { }, undo() { } };
     const atBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
     const fit = () => {
         const a = chat.getBoundingClientRect();
@@ -16,10 +16,13 @@ export function makeRoom(win) {
         chat.scrollTop = chat.scrollHeight;
     window.addEventListener('resize', fit);
     window.visualViewport?.addEventListener('resize', fit);
-    return () => {
-        window.removeEventListener('resize', fit);
-        window.visualViewport?.removeEventListener('resize', fit);
-        chat.classList.remove('sx-chat-covered');
-        chat.style.removeProperty('--sx-chat-cover');
+    return {
+        fit,
+        undo() {
+            window.removeEventListener('resize', fit);
+            window.visualViewport?.removeEventListener('resize', fit);
+            chat.classList.remove('sx-chat-covered');
+            chat.style.removeProperty('--sx-chat-cover');
+        },
     };
 }

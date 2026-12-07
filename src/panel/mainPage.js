@@ -1,17 +1,17 @@
-import { sxT } from "../textTable.js?v=0.12.1";
-import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.12.1";
-import { countActive } from "../relationship/store.js?v=0.12.1";
-import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.12.1";
-import { versionState } from "../update/state.js?v=0.12.1";
-import { renderReferenceCard } from "../reference/card.js?v=0.12.1";
-import { renderModeGroups } from "./modeGroups.js?v=0.12.1";
-import { collectInput } from "../generate/collectInput.js?v=0.12.1";
-import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.12.1";
-import { connectionSummary } from "../connection/payload.js?v=0.12.1";
-import { currentPersona } from "../host/personas.js?v=0.12.1";
-import { errorText } from "../shared/text.js?v=0.12.1";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.12.1";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.12.1";
+import { sxT } from "../textTable.js?v=0.13.0";
+import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.13.0";
+import { countActive } from "../relationship/store.js?v=0.13.0";
+import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.13.0";
+import { versionState } from "../update/state.js?v=0.13.0";
+import { renderReferenceCard } from "../reference/card.js?v=0.13.0";
+import { renderModeGroups } from "./modeGroups.js?v=0.13.0";
+import { collectInput } from "../generate/collectInput.js?v=0.13.0";
+import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.13.0";
+import { connectionSummary } from "../connection/payload.js?v=0.13.0";
+import { currentPersona } from "../host/personas.js?v=0.13.0";
+import { errorText } from "../shared/text.js?v=0.13.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.13.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.13.0";
 const BANNER_KEY = 'totos_update_banner_v1';
 export function renderMainPage(api) {
     const settings = getSettings();
@@ -26,6 +26,8 @@ export function renderMainPage(api) {
         relation.hidden = !on;
         const active = on ? countActive(info.cardKey) : 0;
         relationMeta.textContent = active ? ("" + String(active) + sxT("z-LBnk6F42y")) : '';
+        shownMode = null;
+        paintFoot();
     });
     const loadExisting = h('button', { type: 'button', class: 'sx-btn' });
     loadExisting.addEventListener('click', async () => {
@@ -51,7 +53,7 @@ export function renderMainPage(api) {
     const version = h('button', { type: 'button', class: 'sx-ver-tag', attrs: { 'aria-label': sxT("GX9cW1P3YF_Ua4") } });
     const banner = h('div', { class: 'sx-update-bar', attrs: { role: 'status' } });
     const openUpdates = async () => {
-        const { openUpdateSheet } = await import("../update/sheet.js?v=0.12.1");
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.13.0");
         openUpdateSheet(paintVersion);
     };
     function paintVersion() {
@@ -69,7 +71,7 @@ export function renderMainPage(api) {
     paintVersion();
     const checkTimer = setTimeout(async () => {
         try {
-            const { checkUpdate } = await import("../update/check.js?v=0.12.1");
+            const { checkUpdate } = await import("../update/check.js?v=0.13.0");
             await checkUpdate();
             paintVersion();
         }
@@ -81,12 +83,14 @@ export function renderMainPage(api) {
     const draftKey = () => (getJob().revising ? 'reviseDraft' : 'symbol');
     symbol.addEventListener('input', () => { settings[draftKey()] = symbol.value; saveSettingsLater(); });
     let shownMode = null;
+    const byOpening = () => settings.opening.on && settings.reference.enabled;
     function paintMode(job) {
-        if (shownMode === job.revising)
+        const mode = `${job.revising}|${byOpening()}`;
+        if (shownMode === mode)
             return;
-        shownMode = job.revising;
+        shownMode = mode;
         label.textContent = job.revising ? sxT("pJLeWxJkLUa") : sxT("aP8");
-        symbol.placeholder = job.revising ? sxT("Is4ymG5PiYgyyF_Klw0I_yomtfKaEnNGKhNvS-DQwB7Tkfe8RRZgXz05") : sxT("AQZHCxmK0mkDNJlSFsSy9d8Tm2p8KePh6GBtYvVTKzfr3-Wi");
+        symbol.placeholder = job.revising ? sxT("Is4ymG5PiYgyyF_Klw0I_yomtfKaEnNGKhNvS-DQwB7Tkfe8RRZgXz05") : byOpening() ? sxT("tjxfVTOIP8LuoMqyHnhhbWGF5xZq0aaNmMS2xWeaLJYVw2jtRZlnT2nUNDhBL63nbbQ") : sxT("AQZHCxmK0mkDNJlSFsSy9d8Tm2p8KePh6GBtYvVTKzfr3-Wi");
         symbol.value = settings[draftKey()] || '';
         loadExisting.textContent = job.revising ? sxT("vt5YVftX9rvV2xqD_9VnrI") : sxT("K3G9Sq6omcpX2he9Ir547w");
     }
@@ -107,7 +111,7 @@ export function renderMainPage(api) {
         note.textContent = '';
         note.dataset.kind = 'error';
         const job = getJob();
-        if (!symbol.value.trim()) {
+        if (!symbol.value.trim() && (job.revising || !byOpening())) {
             note.textContent = job.revising ? sxT("23eSSFjChU1VpmKRVrVZO4") : sxT("zsqFkEqCv7OkdEZntopuauDl");
             symbol.focus();
             return;

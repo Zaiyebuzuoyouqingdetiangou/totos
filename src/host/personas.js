@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.12.1";
-import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.12.1";
-import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.12.1";
+import { sxT } from "../textTable.js?v=0.13.0";
+import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.13.0";
+import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.13.0";
 function powerUser() {
     const power = getContext()?.powerUserSettings;
     return power && typeof power === 'object' ? power : null;
@@ -180,5 +180,22 @@ export async function switchPersona(id) {
     if (typeof module?.setUserAvatar !== 'function')
         return false;
     await module.setUserAvatar(id, { toastPersonaNameChange: false });
+    return true;
+}
+export async function lockPersonaToChat() {
+    const module = await loadPersonasModule();
+    try {
+        if (typeof module?.setPersonaLockState === 'function') {
+            await module.setPersonaLockState(true, 'chat');
+            return true;
+        }
+    }
+    catch { }
+    const ctx = getContext();
+    const avatar = module?.user_avatar;
+    if (!ctx?.chatMetadata || !avatar)
+        return false;
+    ctx.chatMetadata.persona = avatar;
+    await ctx.saveMetadata?.();
     return true;
 }

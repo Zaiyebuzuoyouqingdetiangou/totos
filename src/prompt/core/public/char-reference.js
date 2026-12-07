@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.12.1";
+import { sxT } from "../../../textTable.js?v=0.13.0";
 (() => {
     "use strict";
     const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -250,6 +250,28 @@ import { sxT } from "../../../textTable.js?v=0.12.1";
             user: sxT("9fyJ3oJK35yUbDklbYDI_dwHul2M9thXRjhr_m05ZEgBgr4rq8Wb_6tc65df3bCe") + JSON.stringify({ references })
         };
     }
+    function cleanGreeting(text) {
+        return String(text ?? "")
+            .replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+            .replace(/<br\s*\/?>/gi, "\n")
+            .replace(/<\/(?:p|div|li|h[1-6]|tr|details|summary)\s*>/gi, "\n")
+            .replace(/<\/?[a-zA-Z][^>]*>/g, "")
+            .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+            .replace(/[ \t]+\n/g, "\n")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim();
+    }
+    function greetingTitle(text) {
+        const lines = String(text ?? "").split("\n").map(line => line.trim()).filter(Boolean);
+        if (lines.length < 2)
+            return "";
+        const bare = lines[0].replace(/^#+\s*/, "").replace(/^\*+|\*+$/g, "").replace(new RegExp(sxT("bvcZiq9Eu9h5oolW2adhNv7QSXIg23iyjX8dNHhDI279k4"), ""), "$1")
+            .replace(new RegExp(sxT("AZE6SFX7OfmR2cupiOQk-gXaF_BBjSPmUy618EXk2Sh2mYYGCEE15qEC3t0dAaczVQ62lK490CIexC8cWZ7PQZ9nkU7J7xhFbSTeodLk"), "i"), "").trim();
+        return bare && bare.length <= 24 && !new RegExp(sxT("0BfgI9M2Y5b1EuVJa38B8Cdg"), "").test(bare) ? bare : "";
+    }
+    function readableGreeting(text, charName) {
+        return String(text ?? "").replace(/\{\{char\}\}|<BOT>/gi, charName || sxT("jD4")).replace(/\{\{user\}\}|<USER>/gi, sxT("8L7"));
+    }
     globalThis.SuxiangReferences = Object.freeze({ MAX_FILE_BYTES, MAX_CONTEXT_CHARS, MAX_SOURCES,
-        parseFile, validateSources, normalizeReferences, buildReferencePrompts });
+        parseFile, validateSources, normalizeReferences, buildReferencePrompts, cleanGreeting, greetingTitle, readableGreeting });
 })();

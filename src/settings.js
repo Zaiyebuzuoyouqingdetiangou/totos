@@ -1,6 +1,6 @@
-import { getContext, saveHostSettings } from "./host/context.js?v=0.12.1";
+import { getContext, saveHostSettings } from "./host/context.js?v=0.13.0";
 export const SETTINGS_KEY = 'totos';
-export const VERSION = '0.12.1';
+export const VERSION = '0.13.0';
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     healthMode: 'healthy',
@@ -29,6 +29,7 @@ const DEFAULTS = Object.freeze({
     backups: [],
     library: { native: true, groups: {}, collapsed: [] },
     chatBall: true,
+    opening: { on: false, index: null, char: '', saved: null },
 });
 function clone(value) {
     return JSON.parse(JSON.stringify(value));
