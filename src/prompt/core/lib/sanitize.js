@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.8.3";
+import { sxT } from "../../../textTable.js?v=0.8.4";
 const BASE_PROFILE_TITLE = sxT("kBfsf09zQXeGGnNRrKkhTcSl");
 const EXTRACTION_TARGET_ZH = sxT("UuY8JMriHLD6db4nI16oZ4i8o4scwl-L6E8fGEqhRPIevTLBL0AIcoSuZ5WYkXYhWm7OFUztQ0yoEFhMJ-yCccWTw4bCQ52R1qinrykOyri5EaTQQt0Ib6nbMrQ") + sxT("IcUumSKb7gs0Hi3ZGD9kAvsYZf2uTZV51djm_Dte5-KQzWNdhL2-BHtt_t5OyDv74S2-WhiI4Cu97QbXJDvTeWQW3fIxDKVGUeY6l04x7KHWQnVib6VTfXJKER4pTFqzxivQMpeqjOSy54O29jMBNT1bTiEaSLaLoFz_WAH1nS7EZ-a56Uad3aIDUSTeELGp");
 const EXTRACTION_VERB_ZH = sxT("AY3wRhUA9ED_4qR1eBbSx9Ig6YhbGUH9Dt-xW2VxBh9ElloAz685eZTxssECFKMWMTpC6QmUMv16fxNqwpCRy7DE6UD1AiSGZCpqVl0SD9jJwayNFCHcIir4ZCc32CxElbPrQ16gmyhpIEESKThoP8FhgTHrZrpIhnhIpIimVtU9SA0CwGC");
@@ -73,7 +73,7 @@ export function removeReasoningLeak(text) {
     let content = String(text || "").trim();
     const leakPatterns = [
         new RegExp(sxT("yzbkK657wdMOEz0QT-ETFude2NzE7DnFUxOz65Yw4Pyfbh5o8X8BOyK-6pJC2DZtyH2Fp5kp3A_nwpdI-V1-Wo_1SgJThBgRVM0lZIekbe7MJ2kkjsZk5UjlW4CpyiliW3dYZ0l1b82VzFjZ8jDoSM_BUIQhHbUs2TUwYNPCAELzpxrvumdEPzyjDYvmf5YbX9Nb7t1Is1sDPvJ_fUuzl7JSaBQkskF_qEjFE0k6-jSRvjJJmjqI1HJrw7OvS1vt1SDwNiMLo00tB97ZZaA0VH5itN5kkQDySQeGBwG6qaMV0ItOFkIis69N1AVsYiUVk5W6dT0Np4Cbf8Un0NJztLnNwFeAmYRVubcaMYZhiHN3Bj5fRlqeGsTQqI-R2CeJ1RqFYTLPOn4"), "g"),
-        new RegExp(sxT("okglVmg21Es9Wl-HAXxan4AHAaSSz6htI6ZbELFkvGMF3yxLacb70FJR0T5LATUEQFDAEolaP43B2rxO0118u6HZG4-SrKZ5NITHpDsNp8Dddddxr5UQcz9bQmLKVJ-ZXd2S2UOkJRxjTN1v4e5RKpIbjmOB-qA6jgRgko2Fnj5QUgJw7atRQFfxaH8FDz3F5QpF36EnqUKQ4ScLVF1p027JIosgGGoT0288uRixxC2XcpWXzMcNI5UiHFrAA2OKu4Ne8dDG1Dyo7SCOzJ1-xKsqNhdODKWp2akEYJIu3h6ocgn66SP86QcZiF5u6MxlypRySMWd3jlytKH4GxvWSJGzlh5zXt6s59U"), "g"),
+        new RegExp(sxT("AimMK_mzdvGb4beLfMo-P-vA9Hyt20JVUmn5sop4jgpFNQKs9Svk7lNxZbSre5Ov3HsEp_-dnKl3fmCX3AtwRvfFKz81CKzzOSEgKkqT2eP9MC_6LfKsKQReM8kNZVp_iL7SeRSvTKv9BuTC9iUn3js5RF9684k4hr19Qo-BALYGn9fQ9PzvZDD4OpPZZ8KrUvQP3H04gG-Tojs4he8itTFP_6WpoJNyKGtLCCHVEHviwYWUdNrj_-02_0EBBvhOjTeNTB01WlBfEG4we0riO5sxejNfsrkMZX7laU4hPNN1bfnLzIUzyvfFYmMbkS3TZ4KPAGEBIQVdKfpwOEqZX6f5UeZYfNEX1s-LxZfI4aIyhlkTpgl-2TnpUNJU49NmdLI2tyHvhoQQsUhtjZbZjLl7X7FARMu0z8nV1W0_mVzl_I"), "g"),
         new RegExp(sxT("q0iGw4vCKBQRouKHqsFjCmBDtUBAunFbQ_aXz1l1DMJiP_A97rG-mVEJCjdt6CATjqZ5RvC-upUM4_yXuyN5wXE6Y_JmXFDIG_f"), "g")
     ];
     for (const pattern of leakPatterns) {

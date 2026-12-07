@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.8.3";
-import { h, iconButton } from "../shared/dom.js?v=0.8.3";
-import { rabbitSurvey } from "./rabbit.js?v=0.8.3";
-import { planTable } from "./messageViews.js?v=0.8.3";
-import { setAnswer, setPreference, swapQuestion } from "./session.js?v=0.8.3";
-import { flatQuestions } from "./quizRules.js?v=0.8.3";
+import { sxT } from "../textTable.js?v=0.8.4";
+import { h, iconButton } from "../shared/dom.js?v=0.8.4";
+import { rabbitSurvey } from "./rabbit.js?v=0.8.4";
+import { planTable } from "./messageViews.js?v=0.8.4";
+import { setAnswer, setPreference, swapQuestion } from "./session.js?v=0.8.4";
+import { flatQuestions } from "./quizRules.js?v=0.8.4";
 export { flatQuestions };
 const NUMERALS = [sxT("4L4"), sxT("ML4"), sxT("Ts4"), sxT("DgI"), sxT("3L4"), sxT("hPU"), sxT("404"), sxT("igU")];
 function answered(answer) {

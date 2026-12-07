@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.8.3";
-import { getSettings } from "../settings.js?v=0.8.3";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.8.3";
-import { getRelations } from "../relationship/store.js?v=0.8.3";
-import { RELATIONS } from "../relationship/options.js?v=0.8.3";
-import { specialLabel } from "../panel/specialWorld.js?v=0.8.3";
-import { getJob } from "../generate/job.js?v=0.8.3";
-import { ASSISTANT_SETTINGS, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.8.3";
+import { sxT } from "../textTable.js?v=0.8.4";
+import { getSettings } from "../settings.js?v=0.8.4";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.8.4";
+import { getRelations } from "../relationship/store.js?v=0.8.4";
+import { RELATIONS } from "../relationship/options.js?v=0.8.4";
+import { specialLabel } from "../panel/specialWorld.js?v=0.8.4";
+import { getJob } from "../generate/job.js?v=0.8.4";
+import { ASSISTANT_SETTINGS, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.8.4";
 function markOf(sources) {
     let hash = 5381;
     const feed = value => {

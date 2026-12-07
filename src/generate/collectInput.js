@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.8.3";
-import { getSettings } from "../settings.js?v=0.8.3";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.8.3";
-import { toContext } from "../relationship/store.js?v=0.8.3";
-import { specialPayload } from "../panel/specialWorld.js?v=0.8.3";
+import { sxT } from "../textTable.js?v=0.8.4";
+import { getSettings } from "../settings.js?v=0.8.4";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.8.4";
+import { toContext } from "../relationship/store.js?v=0.8.4";
+import { specialPayload } from "../panel/specialWorld.js?v=0.8.4";
 export async function collectInput() {
     const settings = getSettings();
     let sources = [];
