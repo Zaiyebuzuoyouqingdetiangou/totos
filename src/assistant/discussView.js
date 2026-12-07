@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.11.0";
-import { h, icon } from "../shared/dom.js?v=0.11.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.11.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.11.0";
-import { getJob, watchJob } from "../generate/job.js?v=0.11.0";
-import { rabbitRow } from "./messageViews.js?v=0.11.0";
-import { getDiscuss, watchDiscuss, askDiscuss, stopDiscuss, clearDiscuss, threadFor, cannotDiscuss, reviseWith } from "./discuss.js?v=0.11.0";
+import { sxT } from "../textTable.js?v=0.12.0";
+import { h, icon } from "../shared/dom.js?v=0.12.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.12.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.12.0";
+import { getJob, watchJob } from "../generate/job.js?v=0.12.0";
+import { rabbitRow } from "./messageViews.js?v=0.12.0";
+import { getDiscuss, watchDiscuss, askDiscuss, stopDiscuss, clearDiscuss, threadFor, cannotDiscuss, reviseWith } from "./discuss.js?v=0.12.0";
 const MAX_TEXT = 2000;
 const STARTERS = [sxT("7k5MDxn-kfpPXtpmbD3kXI"), sxT("jka_Nn2T8oKIjftOplJ4q4"), sxT("f8aIvMiA5cU4VtzyZVhdQ4")];
 export function renderDiscussRoom(api) {
