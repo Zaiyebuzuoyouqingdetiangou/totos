@@ -1,17 +1,19 @@
-import { sxT } from "../textTable.js?v=0.8.0";
-import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.8.0";
-import { countActive } from "../relationship/store.js?v=0.8.0";
-import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.8.0";
-import { versionState } from "../update/state.js?v=0.8.0";
-import { renderReferenceCard } from "../reference/card.js?v=0.8.0";
-import { renderModeGroups } from "./modeGroups.js?v=0.8.0";
-import { collectInput } from "../generate/collectInput.js?v=0.8.0";
-import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.8.0";
-import { connectionSummary } from "../connection/payload.js?v=0.8.0";
-import { currentPersona } from "../host/personas.js?v=0.8.0";
-import { errorText } from "../shared/text.js?v=0.8.0";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.8.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.8.0";
+import { sxT } from "../textTable.js?v=0.8.1";
+import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.8.1";
+import { countActive } from "../relationship/store.js?v=0.8.1";
+import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.8.1";
+import { versionState } from "../update/state.js?v=0.8.1";
+import { renderReferenceCard } from "../reference/card.js?v=0.8.1";
+import { renderModeGroups } from "./modeGroups.js?v=0.8.1";
+import { collectInput } from "../generate/collectInput.js?v=0.8.1";
+import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.8.1";
+import { connectionSummary } from "../connection/payload.js?v=0.8.1";
+import { currentPersona } from "../host/personas.js?v=0.8.1";
+import { errorText } from "../shared/text.js?v=0.8.1";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.8.1";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.8.1";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.8.1";
+const BANNER_KEY = 'totos_update_banner_v1';
 export function renderMainPage(api) {
     const settings = getSettings();
     const body = h('div', { class: 'sx-body' });
@@ -47,26 +49,34 @@ export function renderMainPage(api) {
         note.textContent = (sxT("pNRc8RFghn4") + String(persona.name || sxT("OiHndUOkVTf")) + sxT("PFuU8I"));
         symbol.focus();
     });
-    const version = h('button', { type: 'button', class: 'sx-ver' });
+    const version = h('button', { type: 'button', class: 'sx-ver-tag', attrs: { 'aria-label': sxT("GX9cW1P3YF_Ua4") } });
+    const banner = h('div', { class: 'sx-update-bar', attrs: { role: 'status' } });
+    const openUpdates = async () => {
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.8.1");
+        openUpdateSheet(paintVersion);
+    };
     function paintVersion() {
         const state = versionState();
-        version.textContent = state.available ? sxT("Vb1q1wAaJBRhb_zRgdfy9KnKv3ri7fcP") : state.updated ? (sxT("sRhPWG5BSdffzw") + String(VERSION) + sxT("k_dof09zBVjJIddUUMWxYScn")) : (sxT("SC_9Vgla") + String(VERSION));
+        const label = state.available ? sxT("PpQaMXJ7xfC") : state.updated ? sxT("k1yk0k5Bl_WjhI") : VERSION;
+        version.replaceChildren(...(state.available ? [h('i', { class: 'sx-ver-dot' }), label] : [label]));
         version.dataset.hot = String(state.available || state.updated);
+        version.title = state.available ? sxT("2G2bjyr5PsjuT0dn6T0gqj5T") : (sxT("SC_9Vgla") + String(VERSION));
+        banner.hidden = !state.available || readLocal(BANNER_KEY) === VERSION;
     }
-    version.addEventListener('click', async () => {
-        const { openUpdateSheet } = await import("../update/sheet.js?v=0.8.0");
-        openUpdateSheet(paintVersion);
-    });
+    version.addEventListener('click', openUpdates);
+    const go = h('button', { type: 'button', class: 'sx-as-link', text: sxT("sdpUV_LK") });
+    go.addEventListener('click', openUpdates);
+    banner.append(h('span', { text: sxT("iw-w4_Q6nV8GT5ieS1w") }), go, iconButton('close', sxT("zOD3tXfJR8NpEFeXtwI"), () => { writeLocal(BANNER_KEY, VERSION); paintVersion(); }));
     paintVersion();
     const checkTimer = setTimeout(async () => {
         try {
-            const { checkUpdate } = await import("../update/check.js?v=0.8.0");
+            const { checkUpdate } = await import("../update/check.js?v=0.8.1");
             await checkUpdate();
             paintVersion();
         }
         catch { }
     }, 4000);
-    appendAll(body, [reference.node, relation, groupsHost, loadExisting, version]);
+    appendAll(body, [reference.node, relation, groupsHost, loadExisting]);
     const symbol = h('textarea', { class: 'sx-field', id: 'sx-symbol', rows: 2, maxLength: MAX_INPUT_CHARS });
     const helper = h('button', { type: 'button', class: 'sx-helper', on: { click: () => api.go('assistant') } }, rabbitFace(), h('span', { text: sxT("PYdvT4") }));
     const label = h('label', { class: 'sx-compose-label', htmlFor: 'sx-symbol' });
@@ -130,6 +140,6 @@ export function renderMainPage(api) {
         paintFoot(job);
     });
     paintFoot();
-    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, h('h2', { text: sxT("wHEst4") }), iconButton('people', sxT("qpCIgUOkVTf"), () => api.go('library')), iconButton('clock', sxT("9NJLdfSEz5U"), () => api.go('history')), iconButton('right', sxT("k1yf0o5tTCuwaI"), () => api.showStage(), 'sx-only-narrow'), iconButton('close', sxT("8YJxKy"), () => api.close())), body, h('footer', { class: 'sx-foot' }, h('div', { class: 'sx-compose-top' }, label, helper), symbol, note, h('div', { class: 'sx-compose-row' }, connection, action)));
+    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, h('h2', { text: sxT("wHEst4") }), version, h('span', { class: 'sx-head-gap' }), iconButton('people', sxT("qpCIgUOkVTf"), () => api.go('library')), iconButton('clock', sxT("9NJLdfSEz5U"), () => api.go('history')), iconButton('right', sxT("k1yf0o5tTCuwaI"), () => api.showStage(), 'sx-only-narrow'), iconButton('close', sxT("8YJxKy"), () => api.close())), body, h('footer', { class: 'sx-foot' }, banner, h('div', { class: 'sx-compose-top' }, label, helper), symbol, note, h('div', { class: 'sx-compose-row' }, connection, action)));
     return { node, dispose() { unwatch(); reference.dispose(); clearTimeout(checkTimer); } };
 }

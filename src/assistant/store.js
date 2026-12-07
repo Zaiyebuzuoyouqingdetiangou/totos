@@ -1,5 +1,5 @@
-import { readLocal, writeLocal, removeLocal } from "../shared/localStore.js?v=0.8.0";
-import { getSettings, saveSettings } from "../settings.js?v=0.8.0";
+import { readLocal, writeLocal, removeLocal } from "../shared/localStore.js?v=0.8.1";
+import { getSettings, saveSettings } from "../settings.js?v=0.8.1";
 const KEY = 'totos_assistant_v1';
 const MAX_CARDS = 6;
 const MAX_LOG = 60;
