@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.8.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.8.1";
-import { MAX_TARGETS } from "./options.js?v=0.8.1";
+import { sxT } from "../textTable.js?v=0.8.3";
+import { getSettings, saveSettings } from "../settings.js?v=0.8.3";
+import { MAX_TARGETS } from "./options.js?v=0.8.3";
 export function getRelations(cardKey) {
     const settings = getSettings();
     if (!settings.relationships || typeof settings.relationships !== 'object')

@@ -1,18 +1,18 @@
-import { sxT } from "../textTable.js?v=0.8.1";
-import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.8.1";
-import { countActive } from "../relationship/store.js?v=0.8.1";
-import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.8.1";
-import { versionState } from "../update/state.js?v=0.8.1";
-import { renderReferenceCard } from "../reference/card.js?v=0.8.1";
-import { renderModeGroups } from "./modeGroups.js?v=0.8.1";
-import { collectInput } from "../generate/collectInput.js?v=0.8.1";
-import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.8.1";
-import { connectionSummary } from "../connection/payload.js?v=0.8.1";
-import { currentPersona } from "../host/personas.js?v=0.8.1";
-import { errorText } from "../shared/text.js?v=0.8.1";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.8.1";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.8.1";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.8.1";
+import { sxT } from "../textTable.js?v=0.8.3";
+import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.8.3";
+import { countActive } from "../relationship/store.js?v=0.8.3";
+import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.8.3";
+import { versionState } from "../update/state.js?v=0.8.3";
+import { renderReferenceCard } from "../reference/card.js?v=0.8.3";
+import { renderModeGroups } from "./modeGroups.js?v=0.8.3";
+import { collectInput } from "../generate/collectInput.js?v=0.8.3";
+import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.8.3";
+import { connectionSummary } from "../connection/payload.js?v=0.8.3";
+import { currentPersona } from "../host/personas.js?v=0.8.3";
+import { errorText } from "../shared/text.js?v=0.8.3";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.8.3";
+import { helperButton } from "../assistant/entryButton.js?v=0.8.3";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.8.3";
 const BANNER_KEY = 'totos_update_banner_v1';
 export function renderMainPage(api) {
     const settings = getSettings();
@@ -52,7 +52,7 @@ export function renderMainPage(api) {
     const version = h('button', { type: 'button', class: 'sx-ver-tag', attrs: { 'aria-label': sxT("GX9cW1P3YF_Ua4") } });
     const banner = h('div', { class: 'sx-update-bar', attrs: { role: 'status' } });
     const openUpdates = async () => {
-        const { openUpdateSheet } = await import("../update/sheet.js?v=0.8.1");
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.8.3");
         openUpdateSheet(paintVersion);
     };
     function paintVersion() {
@@ -70,7 +70,7 @@ export function renderMainPage(api) {
     paintVersion();
     const checkTimer = setTimeout(async () => {
         try {
-            const { checkUpdate } = await import("../update/check.js?v=0.8.1");
+            const { checkUpdate } = await import("../update/check.js?v=0.8.3");
             await checkUpdate();
             paintVersion();
         }
@@ -78,7 +78,7 @@ export function renderMainPage(api) {
     }, 4000);
     appendAll(body, [reference.node, relation, groupsHost, loadExisting]);
     const symbol = h('textarea', { class: 'sx-field', id: 'sx-symbol', rows: 2, maxLength: MAX_INPUT_CHARS });
-    const helper = h('button', { type: 'button', class: 'sx-helper', on: { click: () => api.go('assistant') } }, rabbitFace(), h('span', { text: sxT("PYdvT4") }));
+    const helper = helperButton(() => api.go('assistant'));
     const label = h('label', { class: 'sx-compose-label', htmlFor: 'sx-symbol' });
     const draftKey = () => (getJob().revising ? 'reviseDraft' : 'symbol');
     symbol.addEventListener('input', () => { settings[draftKey()] = symbol.value; saveSettingsLater(); });

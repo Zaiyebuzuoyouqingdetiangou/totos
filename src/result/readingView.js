@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.8.1";
-import { h } from "../shared/dom.js?v=0.8.1";
-import { splitSections } from "../prompt/sections.js?v=0.8.1";
+import { sxT } from "../textTable.js?v=0.8.3";
+import { h } from "../shared/dom.js?v=0.8.3";
+import { splitSections } from "../prompt/sections.js?v=0.8.3";
 function inline(text) {
     const parts = [];
     const pattern = /\*\*([^*\n]+?)\*\*/g;
