@@ -1,12 +1,14 @@
-import { sxT } from "../textTable.js?v=0.12.1";
-import { h, icon } from "../shared/dom.js?v=0.12.1";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.12.1";
-import { MODE_FIELDS, fieldLabel, optionText, worldModeFor } from "./modeOptions.js?v=0.12.1";
-import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.12.1";
+import { sxT } from "../textTable.js?v=0.13.0";
+import { h, icon } from "../shared/dom.js?v=0.13.0";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.13.0";
+import { MODE_FIELDS, fieldLabel, optionText, worldModeFor } from "./modeOptions.js?v=0.13.0";
+import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.13.0";
+import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.13.0";
 function selectRow(field, modes, onChange, { disabledValues = [], shown = modes[field] } = {}) {
     const spec = MODE_FIELDS[field];
     const label = fieldLabel(field, modes);
-    const select = h('select', { attrs: { 'aria-label': label } }, spec.options.map(([value, label]) => h('option', { value, text: label, disabled: disabledValues.includes(value) })));
+    const scene = getSettings().opening.on && FOLLOW_FIELDS.includes(field) ? [['scene', sxT("0LB9F9ORPE8")]] : [];
+    const select = h('select', { attrs: { 'aria-label': label } }, [...scene, ...spec.options].map(([value, label]) => h('option', { value, text: label, disabled: disabledValues.includes(value) })));
     select.value = shown;
     select.addEventListener('change', () => { modes[field] = select.value; saveSettings(); onChange(); });
     return h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: label }), select);

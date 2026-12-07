@@ -1,13 +1,14 @@
-import { sxT } from "../textTable.js?v=0.12.1";
-import { currentPersona, writeCurrentDescription, createPersona, switchPersona } from "../host/personas.js?v=0.12.1";
-import { refreshWorldList } from "../host/worldInfo.js?v=0.12.1";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.12.1";
-import { planWrite } from "./split.js?v=0.12.1";
-import { writeSectionsToBook, freeBookName } from "./book.js?v=0.12.1";
-import { addBackup, backupFor, dropBackup } from "./backup.js?v=0.12.1";
-import { currentCharacter } from "../host/characters.js?v=0.12.1";
-import { getSettings } from "../settings.js?v=0.12.1";
-import { assignGroup } from "../personaLibrary/groups.js?v=0.12.1";
+import { sxT } from "../textTable.js?v=0.13.0";
+import { currentPersona, writeCurrentDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.13.0";
+import { chatKey } from "../host/greetings.js?v=0.13.0";
+import { refreshWorldList } from "../host/worldInfo.js?v=0.13.0";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.13.0";
+import { planWrite } from "./split.js?v=0.13.0";
+import { writeSectionsToBook, freeBookName } from "./book.js?v=0.13.0";
+import { addBackup, backupFor, dropBackup } from "./backup.js?v=0.13.0";
+import { currentCharacter } from "../host/characters.js?v=0.13.0";
+import { getSettings } from "../settings.js?v=0.13.0";
+import { assignGroup } from "../personaLibrary/groups.js?v=0.13.0";
 let listTimer = 0;
 export function refreshWorldListLater(bookName) {
     const run = () => {
@@ -23,7 +24,7 @@ export function refreshWorldListLater(bookName) {
         run();
     } });
 }
-export async function writePersona({ output, target, mode, switchTo }) {
+export async function writePersona({ output, target, mode, switchTo, card = false, lockChat = '' }) {
     const plan = planWrite(output);
     const split = mode === 'split' && plan.core.length > 0 && plan.rest.length > 0;
     const description = split ? plan.coreText : plan.fullText;
@@ -37,11 +38,12 @@ export async function writePersona({ output, target, mode, switchTo }) {
             await writeSectionsToBook(book, plan.rest);
             refreshWorldListLater(book);
         }
-        const cardName = getSettings().reference.enabled ? String((await currentCharacter())?.name || '').trim() : '';
+        const cardName = card || getSettings().reference.enabled ? String((await currentCharacter())?.name || '').trim() : '';
         const id = await createPersona({ name, description, lorebook: book, onReady: newId => { if (cardName)
                 assignGroup(newId, cardName); } });
         const switched = switchTo ? await switchPersona(id) : false;
-        return (sxT("Itjyap25oNtCPjZK") + String(name) + sxT("Xqk") + String(split ? (sxT("sIHodT6pwe4") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("Xqk")) : '') + String(switched ? sxT("zNKuNK9g777TsRjTjW9") : '') + sxT("4Kk"));
+        const locked = switched && lockChat && lockChat === chatKey() ? await lockPersonaToChat() : false;
+        return (sxT("Itjyap25oNtCPjZK") + String(name) + sxT("Xqk") + String(split ? (sxT("sIHodT6pwe4") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("Xqk")) : '') + String(switched ? sxT("zNKuNK9g777TsRjTjW9") : '') + String(locked ? sxT("1bvDkU5Il1VNv6wLGfOTRyt6RR4") : '') + sxT("4Kk"));
     }
     const persona = await currentPersona();
     if (!persona)
