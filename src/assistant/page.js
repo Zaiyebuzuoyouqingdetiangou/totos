@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.9.0";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.9.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.9.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.9.0";
-import { openSheet } from "../panel/sheet.js?v=0.9.0";
-import { getJob, watchJob } from "../generate/job.js?v=0.9.0";
-import { rabbitRow, renderEntry } from "./messageViews.js?v=0.9.0";
-import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.9.0";
-import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.9.0";
+import { sxT } from "../textTable.js?v=0.9.1";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.9.1";
+import { tapTwice } from "../shared/tapTwice.js?v=0.9.1";
+import { formatCount, errorText } from "../shared/text.js?v=0.9.1";
+import { openSheet } from "../panel/sheet.js?v=0.9.1";
+import { getJob, watchJob } from "../generate/job.js?v=0.9.1";
+import { rabbitRow, renderEntry } from "./messageViews.js?v=0.9.1";
+import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.9.1";
+import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.9.1";
 const THINKING = { quiz: sxT("yq1QJjZkQBWaHw"), plan: sxT("LncYwwid6neDZ2Lo"), swap: sxT("WuHeDfjv"), chat: sxT("BZqzvI") };
 const MAX_TEXT = 2000;
 export function renderAssistantPage(api) {

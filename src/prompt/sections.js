@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.9.0";
-const HEADING = new RegExp(sxT("DkgQ35YFHN9iW2jjTBG5uVCZYYJ2JS9RN1WA5EVBz72TAQMzC3_rSuwAvjDuH9nvzR75sUJ8-cRfcX91stV2II"), "");
+import { sxT } from "../textTable.js?v=0.9.1";
+const HEADING = new RegExp(sxT("w0mbzz81FuDHRjCJqbki7BI98dLXnkQVrhpnY4ATRZlAhdfqATHP8_aca2akApqQJ4exoStUaNY5dYKvrLcjA3NoZIweJash-98lVFPpA9_4E8Umpcwytx_FQ6qFvjZufMrKv-1w9wGIxYZAqrkwTsvDuRlfqCx4EfygHsb3U9AAZwf0c7guz_RXzupOkkO9LXN2U7UhTcql4nJ68-rqYq58p874EsX3BW4"), "");
 export function splitSections(text) {
     const sections = [];
     let current = { title: '', lines: [] };
@@ -20,12 +20,11 @@ export function splitSections(text) {
 }
 export function fieldValue(text, label) {
     const base = splitSections(text).find(section => section.title === sxT("ZNY99OjuNfI"));
-    if (!base)
-        return '';
-    for (const raw of base.body.split('\n')) {
-        const line = raw.replace(/^\s*(?:[-*•]\s+)?/, '').replace(/\*\*/g, '').trim();
+    const want = label.replace(/\s/g, '');
+    for (const raw of (base ? base.body : String(text || '')).split('\n')) {
+        const line = raw.replace(/^\s*(?:[-*•+]\s+)?/, '').replace(/\*\*/g, '').replace(new RegExp(sxT("xcLmDLUsAS4"), "g"), '').trim();
         const at = line.search(new RegExp(sxT("xcL_r9wDAS4"), ""));
-        if (at > 0 && line.slice(0, at).trim() === label)
+        if (at > 0 && line.slice(0, at).replace(/\s/g, '') === want)
             return line.slice(at + 1).trim();
     }
     return '';

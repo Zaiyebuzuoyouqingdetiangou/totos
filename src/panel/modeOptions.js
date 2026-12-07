@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.9.0";
+import { sxT } from "../textTable.js?v=0.9.1";
 export const MODE_FIELDS = Object.freeze({
     genderMode: { label: sxT("zQub44"), options: [['female', sxT("CgC")], ['male', sxT("z3f")], ['intersex_f', sxT("E44AruBrL7vxQTNZJQa")], ['intersex_m', sxT("E44AruBrL7zlXTNZJQa")], ['futa', sxT("J8lPTy")], ['cuntboy', sxT("Q84AJyj-T-8")]] },
     healthMode: { label: sxT("-lFgFfTE_Af"), options: [['healthy', sxT("MOd7f3PzyT0Duy")], ['tragic', sxT("JMwtfEcY4_ePuy")]] },
@@ -20,6 +20,15 @@ export const MODE_FIELDS = Object.freeze({
     nonHumanMode: { label: sxT("osQunjtOvuU"), options: [['off', sxT("HAAtSBjc")], ['on', sxT("aH8sDw")]] },
     analysisMode: { label: sxT("OSjCgpD5UfC"), options: [['on', sxT("7ZWOqI")], ['off', sxT("8YJxKy")]] },
 });
+export function worldModeFor(settings, hasCharacter) {
+    const modes = settings.modes;
+    if (!settings.worldFollowReady) {
+        if (modes.worldMode === 'modern_cn')
+            modes.worldMode = 'reference';
+        settings.worldFollowReady = true;
+    }
+    return modes.worldMode === 'reference' && !hasCharacter ? 'modern_cn' : modes.worldMode;
+}
 export function fieldLabel(field, modes) {
     if (field === 'villainessMode' && ['male', 'intersex_m', 'cuntboy'].includes(modes?.genderMode))
         return sxT("8tLxg7q0C5w");

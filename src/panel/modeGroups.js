@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.9.0";
-import { h, icon } from "../shared/dom.js?v=0.9.0";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.9.0";
-import { MODE_FIELDS, fieldLabel, optionText } from "./modeOptions.js?v=0.9.0";
-import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.9.0";
-function selectRow(field, modes, onChange, { disabledValues = [] } = {}) {
+import { sxT } from "../textTable.js?v=0.9.1";
+import { h, icon } from "../shared/dom.js?v=0.9.1";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.9.1";
+import { MODE_FIELDS, fieldLabel, optionText, worldModeFor } from "./modeOptions.js?v=0.9.1";
+import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.9.1";
+function selectRow(field, modes, onChange, { disabledValues = [], shown = modes[field] } = {}) {
     const spec = MODE_FIELDS[field];
     const label = fieldLabel(field, modes);
     const select = h('select', { attrs: { 'aria-label': label } }, spec.options.map(([value, label]) => h('option', { value, text: label, disabled: disabledValues.includes(value) })));
-    select.value = modes[field];
+    select.value = shown;
     select.addEventListener('change', () => { modes[field] = select.value; saveSettings(); onChange(); });
     return h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: label }), select);
 }
@@ -24,8 +24,7 @@ function group(title, open, body) {
 export function renderModeGroups({ hasCharacter }) {
     const settings = getSettings();
     const modes = settings.modes;
-    if (modes.worldMode === 'reference' && !hasCharacter)
-        modes.worldMode = 'modern_cn';
+    const world = () => worldModeFor(settings, hasCharacter);
     const personaBody = h('div');
     const outputBody = h('div');
     const persona = group(sxT("HYfi8fTE_Af"), true, personaBody);
@@ -39,7 +38,7 @@ export function renderModeGroups({ hasCharacter }) {
     function paint() {
         personaBody.replaceChildren(selectRow('genderMode', modes, paint), renderSpecialWorld({ hasCharacter, onChange: paintMeta }), selectRow('healthMode', modes, paint), ...(modes.healthMode === 'tragic'
             ? [switchRow(sxT("ivwQ6dD_IDRZ3LKW7w09MFt3LQyj9y"), modes.traumaMode === 'on', on => { modes.traumaMode = on ? 'on' : 'off'; saveSettings(); })]
-            : []), selectRow('worldMode', modes, paint, { disabledValues: hasCharacter ? [] : ['reference'] }), ...(modes.worldMode === 'custom' ? [h('div', { class: 'sx-row sx-row-block' }, customWorld)] : []), selectRow('wealthMode', modes, paint), selectRow('villainessMode', modes, paint), switchRow(sxT("EY4rfMyzwyGVEiXJbPJ2T_Xk"), modes.momaMode === 'on', on => { modes.momaMode = on ? 'on' : 'off'; saveSettings(); }));
+            : []), selectRow('worldMode', modes, paint, { disabledValues: hasCharacter ? [] : ['reference'], shown: world() }), ...(world() === 'custom' ? [h('div', { class: 'sx-row sx-row-block' }, customWorld)] : []), selectRow('wealthMode', modes, paint), selectRow('villainessMode', modes, paint), switchRow(sxT("EY4rfMyzwyGVEiXJbPJ2T_Xk"), modes.momaMode === 'on', on => { modes.momaMode = on ? 'on' : 'off'; saveSettings(); }));
         if (modes.healthMode !== 'tragic')
             modes.traumaMode = 'off';
         outputBody.replaceChildren(selectRow('detailMode', modes, paint), selectRow('outputLengthMode', modes, paint), selectRow('adultBodyMode', modes, paint), selectRow('nonHumanMode', modes, paint), selectRow('analysisMode', modes, paint));

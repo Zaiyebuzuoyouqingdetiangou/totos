@@ -1,13 +1,13 @@
-import { getContext, saveHostSettings } from "./host/context.js?v=0.9.0";
+import { getContext, saveHostSettings } from "./host/context.js?v=0.9.1";
 export const SETTINGS_KEY = 'totos';
-export const VERSION = '0.9.0';
+export const VERSION = '0.9.1';
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     healthMode: 'healthy',
     traumaMode: 'off',
     momaMode: 'off',
     villainessMode: 'off',
-    worldMode: 'modern_cn',
+    worldMode: 'reference',
     customWorld: '',
     wealthMode: 'middle',
     detailMode: 'standard',
