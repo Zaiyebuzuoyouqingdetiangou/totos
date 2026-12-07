@@ -1,9 +1,9 @@
-import { sxT } from "../../../textTable.js?v=0.9.0";
+import { sxT } from "../../../textTable.js?v=0.9.1";
 export const MAX_PROFILE_CHARS = 60000;
 const MAX_MODEL_CHARS = 50000;
 export function profileSections(profile) {
     const sections = new Map();
-    const headings = [...profile.matchAll(new RegExp(sxT("Kt3Y-3wOcYL_nyhdSId9zRNXM8AukEAuSTKxgdZQgUFKHSF60yi4eH9K8bDQ5vCqAWKeVcmdIQ1h_iV4tYvI6zc_KWzyfw"), "gm"))];
+    const headings = [...profile.matchAll(new RegExp(sxT("vgu7KzVbltMIkH1Lahwh2t9x1c654AWzM2JmqVvrmS-2johMHxZgPhb79Je4mGYhnF3gicLMAZQU2trPIhVUTqArC7VTf1-h_5bzsClCeqdVXyyTYB4MNSTG_W2q_8psxIQoTGjCbghSYmhIgxAWKgcWMDqu3tuwqOQ3PA-2A_hccUp3WCAK_KMjZDPsdiCXAVBXy4"), "gm"))];
     for (let i = 0; i < headings.length; i++) {
         const name = headings[i][1];
         if (name === sxT("OSjCgpD5UfC"))

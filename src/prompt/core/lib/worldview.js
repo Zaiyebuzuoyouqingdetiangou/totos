@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.9.0";
+import { sxT } from "../../../textTable.js?v=0.9.1";
 export const SPECIAL_WORLDS = Object.freeze({
     abo: Object.freeze({
         label: "ABO",
@@ -64,7 +64,7 @@ const TYPE_RULES = Object.freeze({
 const SOURCE_RULES = Object.freeze({
     reference: sxT("DW-hzE4rpp_LJAOkWMf_NbCxzFVXSua_C7v6Ja15hvL4r3qgSWbzTj3gmQi87HlvE4_r3Uc-qxpQEhTYFdAjKWuSYOpmlOF-tGRixTrbt1kkU-s2RocVtBbNiidf-vGBZJbxHPnq2rvN5WuBChexfqMRbhxNJdeYA7JFiJm6WcqWp41elpOwlegA"),
     own: sxT("YWqK9hvSKfUom3eeqmL1HmvwS56VtJ5wvwfGuE7UWEI0AyPOdjFD6gWMT4FTHuUJZUJKlWLjnc8Y92FvrnWvg9OT7XhO-Vc_vjtcFYji3VGzihcZ7POibaf8Oc5OToNvZTFQcqiOSe1nsBVv5VZqYzLjI9a"),
-    common: sxT("zeR71-8kS0AUny_SmNHsm8Tdkcis9xEZbDNtdMAPG_o-mdjAOgbCjX4G7hudkxRZwRh_MSU2LTnvSqXsgGW9Ms_8zSzHX5bIlPZiG1eFImeTHj-zOcgdGqnzCtcokLsLKHQ0NRC3CjXOlB0ZGAx_wV_eW7VLiOjFk1is9DbdG0U")
+    common: sxT("QHZm-P6AvWfMfEjiDlSHHSC9mpBT2w31X83mCinvp-oSXiuZvH9QHUblpEcdVIuz3aIpgEmK40s-GcvTOgnLHclkVi_vcz4LyS9hwTRFi1X0O9XH8rpWX3vpg6hqtRvyTN1P0KEG10G16kCO9o-mIPie2sCFowCDYsgOdQJSC1roBAlxhUsEXjXeiQYJhPwBWTSrpJFgSjb-TDOF2gDavIDFd7FGCA0AoI_lYpt3vpQyh9JOqvM0XA6n5fssePoEzZfYt7-KJYk-3R_TN0J_HA51L3ABTA9j4uzUAWOVhoDP2DleC-_uPtT9UOXl59yzehC")
 });
 const SHARED_RULES = (sxT("_hPcs4iNMoWBG595vtUcpDA7WG0GMIeGnM82vXao5fWGQw6xutAHs5Ql3EITgpyFYJ82Q5tUHnuy49xZ79TE4_UNnNzOMwmEPQbeVM4eGbCRB2z2XAYwRbGButuBmDDULY6kq66G0EinR-3ai1G351mWMXEVS5dsd2qhQEKflMF1P7-_cxS5ivIJGHt33-_SQ6Hw8FAvynEO8fVFj5JUcVglWl3TU0aC-gyHY70HU-If5XITJGAHp7FcgXDLErThEgCcDYZmDPveAh4WcybMJ3NoIfsqc3KfQ-drG1jQD-Dflq3fmbiR17Yam1V4wN8PDMEWnifihLow9QAbxr0pl0n5wM7nddv2TzONSZcAwcAfGoMCyK8J5XATYfikHGVqMILUB6q2mtOb-ux8O_-a85FzrPy_Cq8Fc9EDvCdBfcnYzZ1Q7J90aVv0JiTfwgcK7i3FKvycP9mKipRS-Oav-1YbHkQYln0tBk6qutKTLMPUvX2aksjnRgecBoC6sfnOTiEicRydyvDW1wR4OeiylM5bXOJPteYtxCzPI9sDenHJPCFg6SuLLvayN6YAcWELHZFjNV09BOpNi5du3kEnzu-kFoaBFmkpKxmWBi3UkvAcNyBsSVFrDWJgNW3aVxPGYvNTqKZehag5GHKmIuTL0iqLITaNHpoXbmwEPOENic6aqRvWpkhZdesfdYrEbe-j3dFo-dmCxkjQurp_c8jv9yNe73aWl7m0mGMI-yKUwoP3a3CF7uJ_7UzDTEh-sQDRZ309E6DyF0tjJupVybqZNTGFs9yf_kuq2uK1lF-RB7W7toowCo2XjE2jTP3ZIq0NAuWzhUd6EYk6fVmcS_akTpoivgukSF8j1cxkf5lw3dcy1r5QipXldnX7ORPS-ulBgwDrobUWb_HIagqiJ1oeEIA1xzOWp2QN5IYXqCFfqHMNuckuzIk_61QR8g-0B89zRhpIMw6Yg21y_jBaFNSDh2985v_mOeHaHvSFPAQa0G33pVOpl8QvJ1aFOR6eWuz4"));
 export function buildSpecialWorldPrompt(world) {
