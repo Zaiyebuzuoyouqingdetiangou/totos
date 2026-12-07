@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.12.0";
-import { h, icon } from "../shared/dom.js?v=0.12.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.12.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.12.0";
-import { getJob, watchJob } from "../generate/job.js?v=0.12.0";
-import { rabbitRow } from "./messageViews.js?v=0.12.0";
-import { getDiscuss, watchDiscuss, askDiscuss, stopDiscuss, clearDiscuss, threadFor, cannotDiscuss, reviseWith } from "./discuss.js?v=0.12.0";
+import { sxT } from "../textTable.js?v=0.12.1";
+import { h, icon, revealNewest } from "../shared/dom.js?v=0.12.1";
+import { tapTwice } from "../shared/tapTwice.js?v=0.12.1";
+import { formatCount, errorText } from "../shared/text.js?v=0.12.1";
+import { getJob, watchJob } from "../generate/job.js?v=0.12.1";
+import { rabbitRow } from "./messageViews.js?v=0.12.1";
+import { getDiscuss, watchDiscuss, askDiscuss, stopDiscuss, clearDiscuss, threadFor, cannotDiscuss, reviseWith } from "./discuss.js?v=0.12.1";
 const MAX_TEXT = 2000;
 const STARTERS = [sxT("7k5MDxn-kfpPXtpmbD3kXI"), sxT("jka_Nn2T8oKIjftOplJ4q4"), sxT("f8aIvMiA5cU4VtzyZVhdQ4")];
 export function renderDiscussRoom(api) {
@@ -17,6 +17,7 @@ export function renderDiscussRoom(api) {
     let quote = '';
     let live = null;
     let shown = '';
+    let painted = -1;
     let frame = 0;
     let alive = true;
     const fitInput = () => { input.style.height = 'auto'; input.style.height = `${Math.min(120, input.scrollHeight + 2)}px`; };
@@ -102,14 +103,16 @@ export function renderDiscussRoom(api) {
             }));
             rows.push(rabbitRow(h('p', { class: 'sx-as-say', text: sxT("79QZqKcUjBedBMuNn5w3aLSzNcolm5AnHzTmCOXMsvuMucdjXHI99nzFQcivDSyT0fSrQv9wwGMlR-pOz8u5zeO2zM_7c5G8EGKJe4rowIHAJwb4JYHOcm7CWaiWiAb3854WM_4yoL32dBZvOa4wrFBeI9a") }), chips));
         }
-        else
-            rows.push(...log.map(item => entryView(item, busy)));
+        const entries = problem ? [] : log.map(item => entryView(item, busy));
+        rows.push(...entries);
+        const last = log[log.length - 1];
+        const newest = log.length > painted && last && last.who !== 'user' ? entries[entries.length - 1] : null;
+        painted = log.length;
         live = busy ? h('p', { class: 'sx-as-live', text: (sxT("r88qDDwzNS1JR5J2csgJ64") + String(formatCount(snap.chars)) + sxT("v_cnTw")), attrs: { role: 'status' } }) : null;
         if (live)
             rows.push(rabbitRow(live));
         body.replaceChildren(...rows);
-        if (nearBottom || busy)
-            body.scrollTop = body.scrollHeight;
+        revealNewest(body, newest, nearBottom || busy);
         send.dataset.stop = String(busy);
         send.setAttribute('aria-label', busy ? sxT("xZcCBw") : sxT("yHo5yI"));
         send.replaceChildren(icon(busy ? 'stop' : 'up'));

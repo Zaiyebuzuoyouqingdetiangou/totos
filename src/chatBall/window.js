@@ -1,9 +1,11 @@
-import { sxT } from "../textTable.js?v=0.12.0";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.12.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.12.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.12.0";
-import { lift, setBallMood } from "./start.js?v=0.12.0";
-import { getSupplement, watchSupplement, askSupplement, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal } from "./supplement.js?v=0.12.0";
+import { sxT } from "../textTable.js?v=0.12.1";
+import { h, icon, iconButton, revealNewest } from "../shared/dom.js?v=0.12.1";
+import { formatCount, errorText } from "../shared/text.js?v=0.12.1";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.12.1";
+import { lift, setBallMood } from "./start.js?v=0.12.1";
+import { changeView } from "./changeView.js?v=0.12.1";
+import { makeRoom } from "./room.js?v=0.12.1";
+import { getSupplement, watchSupplement, askSupplement, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal } from "./supplement.js?v=0.12.1";
 const MAX_TEXT = 1000;
 let open = null;
 let seen = 0;
@@ -36,10 +38,12 @@ function build(ball) {
     const node = h('section', { class: 'sx-root sx-chat-win', attrs: { 'aria-label': sxT("1YClSrA2b8QlnQssBoxnYj7f") } }, h('header', { class: 'sx-chat-head' }, h('b', { text: sxT("PYdvT4") }), name, h('span', { class: 'sx-head-gap' }), iconButton('minimize', sxT("QtXxJPreaAG"), () => close())), body, h('footer', { class: 'sx-foot' }, h('div', { class: 'sx-as-compose' }, input, send)));
     document.body.append(node);
     lift(node);
+    const unroom = makeRoom(node);
     ball?.classList.add('sx-chat-ball-on');
     let shown = '';
     let live = null;
     let frame = 0;
+    let painted = -1;
     const fit = () => { input.style.height = 'auto'; input.style.height = `${Math.min(110, input.scrollHeight + 2)}px`; };
     input.addEventListener('input', fit);
     input.addEventListener('keydown', event => {
@@ -61,13 +65,7 @@ function build(ball) {
     }
     send.addEventListener('click', () => (getSupplement().status === 'thinking' ? stopSupplement() : submit()));
     function proposal(item) {
-        const { edit } = item;
-        const added = edit.after.startsWith(edit.before) ? edit.after.slice(edit.before.length).trim() : '';
-        const where = `${item.where || sxT("ei94Dw")}${edit.section && !String(item.where).includes(edit.section) ? (sxT("Ihm5dal9") + String(edit.section) + sxT("7qk")) : ''}`;
-        const view = added
-            ? [h('small', { text: (sxT("4u_IZgla") + String(where) + sxT("PEu8CI") + String(edit.before.trim().slice(-14)) + sxT("HQDsZx6X")) }), h('p', { class: 'sx-chat-add', text: added })]
-            : [h('small', { text: (sxT("NGNuaI") + String(where) + sxT("af4vn_NlNDAWDdue")) }), h('p', { class: 'sx-chat-old', text: edit.before }), h('p', { class: 'sx-chat-add', text: edit.after })];
-        const card = h('div', { class: 'sx-as-card' }, view);
+        const card = h('div', { class: 'sx-as-card' }, changeView(item.edit, item.where || sxT("ei94Dw")));
         if (item.status === 'proposed') {
             const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: item.busy ? sxT("WuGOSPAm") : sxT("BBKxzdSP"), disabled: !!item.busy });
             write.addEventListener('click', () => writeSupplement(item.id));
@@ -115,12 +113,17 @@ function build(ball) {
         const rows = snap.personaId ? [] : [row(h('p', { class: 'sx-as-say', text: sxT("Nsrqz1WdiQV1W_P8B6NtpD9hOGI9tidGELYgcEEXHeZ6rYcfLncruWUtB2AGGL-qXUB50P5pGbfKCI") }))];
         if (snap.personaId && !snap.log.length)
             rows.push(row(h('p', { class: 'sx-as-say', text: (sxT("aFjOKjg9") + String(snap.personaName) + sxT("BfSt8PYhFGj1Sr19O6kW3LTy8gaqtZuIC_4RaDMFUdilVDlcT_6-TKBMwNRNoV4M3qi3FPaZ9eojIVA3ZLBB4ItE8263q9GdlREyPckkEa9")) })));
-        rows.push(...snap.log.map(item => entry(item, busy)));
+        const entries = snap.log.map(item => entry(item, busy));
+        rows.push(...entries);
         live = busy ? h('p', { class: 'sx-as-live', text: (sxT("r88qDDwzNS1JR5J2csgJ64") + String(formatCount(snap.chars)) + sxT("v_cnTw")), attrs: { role: 'status' } }) : null;
         if (live)
             rows.push(row(live));
+        const nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+        const last = snap.log[snap.log.length - 1];
+        const newest = snap.log.length > painted && last && last.who !== 'user' ? entries[entries.length - 1] : null;
         body.replaceChildren(...rows);
-        body.scrollTop = body.scrollHeight;
+        revealNewest(body, newest, nearBottom || busy || painted < 0);
+        painted = snap.log.length;
         send.dataset.stop = String(busy);
         send.setAttribute('aria-label', busy ? sxT("xZcCBw") : sxT("yHo5yI"));
         send.replaceChildren(icon(busy ? 'stop' : 'up'));
@@ -139,6 +142,7 @@ function build(ball) {
         unwatch();
         clearTimeout(frame);
         document.removeEventListener('keydown', onKey);
+        unroom();
         node.remove();
         ball?.classList.remove('sx-chat-ball-on');
         open = null;

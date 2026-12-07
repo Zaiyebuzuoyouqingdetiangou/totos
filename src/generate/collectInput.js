@@ -1,8 +1,8 @@
-import { getSettings } from "../settings.js?v=0.12.0";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.12.0";
-import { toContext } from "../relationship/store.js?v=0.12.0";
-import { specialPayload } from "../panel/specialWorld.js?v=0.12.0";
-import { worldModeFor } from "../panel/modeOptions.js?v=0.12.0";
+import { getSettings } from "../settings.js?v=0.12.1";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.12.1";
+import { toContext } from "../relationship/store.js?v=0.12.1";
+import { specialPayload } from "../panel/specialWorld.js?v=0.12.1";
+import { worldModeFor } from "../panel/modeOptions.js?v=0.12.1";
 export async function collectInput() {
     const settings = getSettings();
     let sources = [];
