@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.9.1";
-import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.9.1";
-import { listPersonas, currentPersonaId, switchPersona } from "../host/personas.js?v=0.9.1";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.9.1";
-import { currentCharacter } from "../host/characters.js?v=0.9.1";
-import { buildGroups, isCollapsed, toggleCollapsed, nativeEnabled, setNativeEnabled, UNGROUPED } from "./groups.js?v=0.9.1";
-import { personaSummary } from "./summary.js?v=0.9.1";
-import { openRowMenu } from "./rowMenu.js?v=0.9.1";
+import { sxT } from "../textTable.js?v=0.10.0";
+import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.10.0";
+import { listPersonas, currentPersonaId, switchPersona } from "../host/personas.js?v=0.10.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.10.0";
+import { currentCharacter } from "../host/characters.js?v=0.10.0";
+import { buildGroups, isCollapsed, toggleCollapsed, nativeEnabled, setNativeEnabled, UNGROUPED } from "./groups.js?v=0.10.0";
+import { personaSummary } from "./summary.js?v=0.10.0";
+import { openRowMenu } from "./rowMenu.js?v=0.10.0";
 const FILTERS = [['all', sxT("uZJLyI")], ['card', sxT("dKO_-dmWeXFFJI")], ['none', sxT("WEeBSpse")], ['blank', sxT("iJVXt4")]];
 function avatar(persona) {
     const letter = h('span', { class: 'sx-lib-avatar', attrs: { 'aria-hidden': 'true' }, text: (persona.name || sxT("PF7")).trim().slice(0, 1) });
@@ -97,7 +97,7 @@ export function renderLibraryPage(api) {
     const native = h('input', { type: 'checkbox', checked: nativeEnabled(), attrs: { 'aria-label': sxT("ReHVvC5wUfPrVTPpkiL4IvLfBHSw79Vh") } });
     native.addEventListener('change', async () => {
         setNativeEnabled(native.checked);
-        const { startNative, stopNative } = await import("./native.js?v=0.9.1");
+        const { startNative, stopNative } = await import("./native.js?v=0.10.0");
         await (native.checked ? startNative() : stopNative());
         if (state.alive)
             say(native.checked ? sxT("o4HTn9TE28DMmTjMOvSnhJgyAQd7bN6cftv") : sxT("ReHVvC5wUfPrVTPpxYhHIUSg8JBJPPLo"));

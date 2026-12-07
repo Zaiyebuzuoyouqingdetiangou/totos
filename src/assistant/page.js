@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.9.1";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.9.1";
-import { tapTwice } from "../shared/tapTwice.js?v=0.9.1";
-import { formatCount, errorText } from "../shared/text.js?v=0.9.1";
-import { openSheet } from "../panel/sheet.js?v=0.9.1";
-import { getJob, watchJob } from "../generate/job.js?v=0.9.1";
-import { rabbitRow, renderEntry } from "./messageViews.js?v=0.9.1";
-import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.9.1";
-import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.9.1";
+import { sxT } from "../textTable.js?v=0.10.0";
+import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.10.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.10.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.10.0";
+import { openSheet } from "../panel/sheet.js?v=0.10.0";
+import { getJob, watchJob } from "../generate/job.js?v=0.10.0";
+import { rabbitRow, renderEntry } from "./messageViews.js?v=0.10.0";
+import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.10.0";
+import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.10.0";
 const THINKING = { quiz: sxT("yq1QJjZkQBWaHw"), plan: sxT("LncYwwid6neDZ2Lo"), swap: sxT("WuHeDfjv"), chat: sxT("BZqzvI") };
 const MAX_TEXT = 2000;
-export function renderAssistantPage(api) {
+export function renderAssistantPage(api, { docked = false } = {}) {
     const head = h('header', { class: 'sx-head sx-as-head' });
     const body = h('div', { class: 'sx-body sx-as-body' });
     const foot = h('footer', { class: 'sx-foot' });
@@ -92,7 +92,7 @@ export function renderAssistantPage(api) {
         toggle.addEventListener('change', () => toggleHandsOff(toggle.checked));
         const { card } = snap;
         const sub = !ready ? '' : card.available ? `${card.charName} · ${card.bookCount ? (sxT("4Y-GgqRkwe4") + String(card.bookCount) + sxT("v_uozw")) : sxT("C1xSB1oP")}` : card.reason;
-        head.replaceChildren(iconButton('back', sxT("KDRIq4"), () => api.go('main'), 'sx-back'), h('div', { class: 'sx-as-title' }, h('h2', { text: sxT("PYdvT4") }), h('small', { text: sub })), h('label', { class: 'sx-as-hands' }, h('span', { text: sxT("Y8Yjv4") }), h('span', { class: 'sx-switch' }, toggle, h('span'))), iconButton('more', sxT("QrjHUbrJROZYve5eVZWQmUiwRYnlYSGn"), openMore), iconButton('close', sxT("8YJxKy"), () => api.close()));
+        replace(head, docked ? null : iconButton('back', sxT("KDRIq4"), () => api.go('main'), 'sx-back'), h('div', { class: 'sx-as-title' }, docked ? null : h('h2', { text: sxT("PYdvT4") }), h('small', { text: sub })), h('label', { class: 'sx-as-hands' }, h('span', { text: sxT("Y8Yjv4") }), h('span', { class: 'sx-switch' }, toggle, h('span'))), iconButton('more', sxT("QrjHUbrJROZYve5eVZWQmUiwRYnlYSGn"), openMore), docked ? null : iconButton('close', sxT("8YJxKy"), () => api.close()));
     }
     function paintChat(snap) {
         const { record, card } = snap;
