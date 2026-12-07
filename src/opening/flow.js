@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.13.1";
-import { getJob, startJob, watchJob } from "../generate/job.js?v=0.13.1";
-import { collectInput } from "../generate/collectInput.js?v=0.13.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.13.1";
-import { readGreetings, switchGreeting, chatKey } from "../host/greetings.js?v=0.13.1";
+import { sxT } from "../textTable.js?v=0.13.2";
+import { getJob, startJob, watchJob } from "../generate/job.js?v=0.13.2";
+import { collectInput } from "../generate/collectInput.js?v=0.13.2";
+import { getSettings, saveSettings } from "../settings.js?v=0.13.2";
+import { readGreetings, switchGreeting, chatKey } from "../host/greetings.js?v=0.13.2";
 const SCENE = 'scene';
 const listeners = new Set();
 const state = { startedAt: 0, chat: '', index: null, used: '', seen: true, error: '' };
@@ -68,25 +68,28 @@ export async function useOpening() {
     const job = getJob();
     if (!isOurs(job) || job.status !== 'done')
         throw new Error(sxT("sDo7V9qeebf-Hri-1MMFSdDl"));
-    const { writePersona } = await import("../personaWrite/write.js?v=0.13.1");
+    const { writePersona } = await import("../personaWrite/write.js?v=0.13.2");
     const settings = getSettings();
     const message = await writePersona({ output: job.output, target: 'new', mode: settings.write.mode, switchTo: true, card: true, lockChat: state.chat });
     state.used = message;
     emit();
     return message;
 }
+export async function useGreetingNow(index) {
+    return switchGreeting(index);
+}
 export function restartOpening() {
     Object.assign(state, { startedAt: 0, used: '', seen: true, error: '' });
     emit();
 }
 export async function openInPanel(index) {
-    const { turnOpeningOn } = await import("./panelRow.js?v=0.13.1");
+    const { turnOpeningOn } = await import("./panelRow.js?v=0.13.2");
     await turnOpeningOn(index);
-    const { openPanel } = await import("../panel/panel.js?v=0.13.1");
+    const { openPanel } = await import("../panel/panel.js?v=0.13.2");
     await openPanel('side', 'main');
 }
 export async function openResult() {
     markSeen();
-    const { openPanel } = await import("../panel/panel.js?v=0.13.1");
+    const { openPanel } = await import("../panel/panel.js?v=0.13.2");
     await openPanel('stage', 'main');
 }

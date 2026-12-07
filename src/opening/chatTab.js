@@ -1,14 +1,15 @@
-import { sxT } from "../textTable.js?v=0.13.1";
-import { h, icon } from "../shared/dom.js?v=0.13.1";
-import { formatCount, errorText } from "../shared/text.js?v=0.13.1";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.13.1";
-import { getJob, stopJob } from "../generate/job.js?v=0.13.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.13.1";
-import { MODE_FIELDS } from "../panel/modeOptions.js?v=0.13.1";
-import { readGreetings } from "../host/greetings.js?v=0.13.1";
-import { summaryLine, fieldValue } from "../prompt/sections.js?v=0.13.1";
-import { greetingPicker } from "./picker.js?v=0.13.1";
-import { getOpening, watchOpening, isOurs, markSeen, startOpening, useOpening, restartOpening, openInPanel, openResult } from "./flow.js?v=0.13.1";
+import { sxT } from "../textTable.js?v=0.13.2";
+import { h, icon } from "../shared/dom.js?v=0.13.2";
+import { formatCount, errorText } from "../shared/text.js?v=0.13.2";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.13.2";
+import { getJob, stopJob } from "../generate/job.js?v=0.13.2";
+import { getSettings, saveSettings } from "../settings.js?v=0.13.2";
+import { MODE_FIELDS } from "../panel/modeOptions.js?v=0.13.2";
+import { readGreetings } from "../host/greetings.js?v=0.13.2";
+import { summaryLine, fieldValue } from "../prompt/sections.js?v=0.13.2";
+import { greetingPicker } from "./picker.js?v=0.13.2";
+import { pickerTools } from "./tools.js?v=0.13.2";
+import { getOpening, watchOpening, isOurs, markSeen, startOpening, useOpening, restartOpening, openInPanel, openResult } from "./flow.js?v=0.13.2";
 const say = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const text = (value, extra = '') => h('p', { class: `sx-as-say ${extra}`.trim(), text: value });
 const button = (label, run, primary = false) => {
@@ -20,6 +21,7 @@ export function openingRoom(body, foot) {
     body.className = 'sx-body sx-as-body sx-op-body';
     let info;
     let picker = null;
+    let tools = null;
     let chosen = null;
     let note = '';
     let working = false;
@@ -28,7 +30,8 @@ export function openingRoom(body, foot) {
     let alive = true;
     function pickView() {
         if (!picker) {
-            picker = greetingPicker({ list: info.list, index: chosen ?? info.current, current: info.current, onChange: index => { chosen = index; } });
+            picker = greetingPicker({ list: info.list, index: chosen ?? info.current, current: info.current, onChange: index => { chosen = index; tools?.refresh(); } });
+            tools = pickerTools(picker, info);
             chosen = picker.index();
         }
         const settings = getSettings();
@@ -52,11 +55,9 @@ export function openingRoom(body, foot) {
         }, true);
         const tweak = h('button', { type: 'button', class: 'sx-as-link', text: sxT("B7f") });
         tweak.addEventListener('click', () => openInPanel(picker.index()));
-        const dice = h('button', { type: 'button', class: 'sx-btn' }, icon('dice', 18), sxT("0Lvhngpk4UC"));
-        dice.addEventListener('click', () => picker.random());
-        dice.disabled = info.list.length < 2;
         body.replaceChildren(picker.node);
-        foot.replaceChildren(note ? h('p', { class: 'sx-as-say sx-as-note', text: note }) : '', h('div', { class: 'sx-op-tools' }, button(sxT("5JPHXw"), () => picker.showList()), dice, h('label', { class: 'sx-op-gender-row' }, h('span', { text: sxT("zQub44") }), gender)), h('div', { class: 'sx-op-go' }, h('small', { class: 'sx-op-follow' }, sxT("fkKPcnmi_sOvb-xokPU6Q0DQVaouRr5DxwkGvFTLu8evBHeNnoAu_e43QHI8gPBai9VhboYtCbQ"), tweak), go));
+        tools.refresh();
+        foot.replaceChildren(note ? h('p', { class: 'sx-as-say sx-as-note', text: note }) : '', tools.node, h('div', { class: 'sx-op-go' }, h('label', { class: 'sx-op-gender-row' }, h('span', { text: sxT("zQub44") }), gender), go), h('small', { class: 'sx-op-follow' }, sxT("h8E6g1JYPiGfnWuE6I6zAWLzPPtkGCoHHrqSriQPeJiNn8dNwuU0gZlxV5S5Ht0XowyWG7sncpzycaBOo6ZLaCzuQYr7lj21NSqdod_k"), tweak));
     }
     function resultView(job, state) {
         markSeen();

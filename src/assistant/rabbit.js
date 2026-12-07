@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.13.1";
+import { sxT } from "../textTable.js?v=0.13.2";
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const W = 64;
 const H = 52;

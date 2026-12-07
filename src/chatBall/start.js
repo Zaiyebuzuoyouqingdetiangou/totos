@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.13.1";
-import { rabbitPeek } from "../assistant/rabbit.js?v=0.13.1";
+import { sxT } from "../textTable.js?v=0.13.2";
+import { rabbitPeek } from "../assistant/rabbit.js?v=0.13.2";
 const KEY = 'totos';
 const POS_KEY = 'totos_ball_v2';
 const SIZE = 38;
@@ -10,6 +10,10 @@ let pos = null;
 let mood = 'rest';
 let frame = 0;
 let observer = null;
+let wanted = false;
+let guard = null;
+let settle = [];
+let chatOff = null;
 export function lift(node) {
     if (typeof node.showPopover !== 'function')
         return;
@@ -30,9 +34,11 @@ function loadPos() {
 }
 const num = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const viewW = () => document.documentElement.clientWidth || window.innerWidth || 0;
+const viewH = () => window.innerHeight || document.documentElement.clientHeight || 0;
 const bar = () => {
     const box = document.getElementById('send_form')?.getBoundingClientRect();
-    return box && box.width > 0 && box.height > 0 ? box : null;
+    return box && box.width > 0 && box.height > 0 && box.bottom > 0 && box.top < viewH() ? box : null;
 };
 const sideNow = () => (pos.side === 'bottom' && !bar() ? 'right' : pos.side);
 function paintRabbit() {
@@ -45,19 +51,27 @@ function place() {
     frame = 0;
     if (!ball?.isConnected)
         return;
+    const vw = viewW();
+    const vh = viewH();
+    if (!vw || !vh)
+        return;
     if (ball.dataset.side !== sideNow())
         paintRabbit();
     const box = bar();
     const width = ball.offsetWidth;
     const height = ball.offsetHeight;
+    let left;
+    let top;
     if (ball.dataset.side === 'bottom') {
-        ball.style.left = `${Math.round(box.left + clamp(pos.x, 0, 1) * Math.max(0, box.width - width))}px`;
-        ball.style.top = `${Math.round(box.top - height + 2)}px`;
+        left = box.left + clamp(pos.x, 0, 1) * Math.max(0, box.width - width);
+        top = box.top - height + 2;
     }
     else {
-        ball.style.left = ball.dataset.side === 'left' ? '0px' : `${Math.round(window.innerWidth - width)}px`;
-        ball.style.top = `${Math.round(clamp(pos.y, 0.08, 0.86) * window.innerHeight)}px`;
+        left = ball.dataset.side === 'left' ? 0 : vw - width;
+        top = clamp(pos.y, 0.08, 0.86) * vh;
     }
+    ball.style.left = `${Math.round(clamp(left, 0, Math.max(0, vw - width)))}px`;
+    ball.style.top = `${Math.round(clamp(top, 0, Math.max(0, vh - height)))}px`;
 }
 const schedule = () => { if (!frame)
     frame = requestAnimationFrame(place); };
@@ -81,6 +95,7 @@ function build() {
         const box = node.getBoundingClientRect();
         start = { x: event.clientX, y: event.clientY, dx: event.clientX - box.left, dy: event.clientY - box.top };
         dragged = false;
+        node.dataset.press = 'true';
         node.setPointerCapture?.(event.pointerId);
     });
     node.addEventListener('pointermove', event => {
@@ -105,6 +120,7 @@ function build() {
             schedule();
         }
         delete node.dataset.drag;
+        delete node.dataset.press;
         start = null;
     };
     node.addEventListener('pointerup', end);
@@ -120,7 +136,7 @@ function build() {
     return node;
 }
 async function openWindow() {
-    opening ??= import("./window.js?v=0.13.1");
+    opening ??= import("./window.js?v=0.13.2");
     try {
         const { toggleSupplement } = await opening;
         toggleSupplement(ball);
@@ -141,20 +157,76 @@ export function setBallMood(next) {
     if (ball)
         paintRabbit();
 }
+const onVisible = () => { if (document.visibilityState === 'visible')
+    schedule(); };
+function toTop() {
+    if (!ball?.isConnected || !ball.hasAttribute('popover') || ball.dataset.press)
+        return;
+    try {
+        if (document.querySelector('dialog:modal'))
+            return;
+        if (ball.matches(':popover-open'))
+            ball.hidePopover();
+        ball.showPopover();
+    }
+    catch { }
+}
+function observeBar() {
+    observer?.disconnect();
+    observer = null;
+    if (typeof ResizeObserver !== 'function')
+        return;
+    observer = new ResizeObserver(schedule);
+    for (const id of ['send_form', 'form_sheld', 'sheld']) {
+        const node = document.getElementById(id);
+        if (node)
+            observer.observe(node, { box: 'border-box' });
+    }
+    observer.observe(document.documentElement);
+}
 function follow(on) {
     const method = on ? 'addEventListener' : 'removeEventListener';
     window[method]('resize', schedule);
+    window[method]('orientationchange', schedule);
+    window[method]('pageshow', schedule);
+    document[method]('visibilitychange', onVisible);
     window.visualViewport?.[method]('resize', schedule);
     window.visualViewport?.[method]('scroll', schedule);
-    observer?.disconnect();
-    observer = null;
-    const form = on ? document.getElementById('send_form') : null;
-    if (form && typeof ResizeObserver === 'function') {
-        observer = new ResizeObserver(schedule);
-        observer.observe(form);
+    settle.forEach(clearTimeout);
+    settle = [];
+    chatOff?.();
+    chatOff = null;
+    if (!on) {
+        observer?.disconnect();
+        observer = null;
+        return;
     }
+    observeBar();
+    settle = [400, 1500, 4000, 9000].map(ms => setTimeout(() => { toTop(); schedule(); }, ms));
+    try {
+        const ctx = globalThis.SillyTavern?.getContext?.();
+        const type = ctx?.eventTypes?.CHAT_CHANGED;
+        const onChat = () => { toTop(); observeBar(); schedule(); };
+        if (type && typeof ctx.eventSource?.on === 'function') {
+            ctx.eventSource.on(type, onChat);
+            chatOff = () => { try {
+                ctx.eventSource.removeListener?.(type, onChat);
+            }
+            catch { } };
+        }
+    }
+    catch { }
+}
+function keep() {
+    if (!wanted || !ball || ball.isConnected)
+        return;
+    document.body.append(ball);
+    lift(ball);
+    observeBar();
+    schedule();
 }
 export function setChatBall(on) {
+    wanted = !!on;
     if (on && !ball) {
         pos = loadPos();
         ball = build();
@@ -168,17 +240,20 @@ export function setChatBall(on) {
         follow(true);
         schedule();
     }
-    if (!on && ball.isConnected) {
-        ball.remove();
+    if (on && !guard && typeof MutationObserver === 'function') {
+        guard = new MutationObserver(keep);
+        guard.observe(document.body, { childList: true });
+    }
+    if (!on) {
+        guard?.disconnect();
+        guard = null;
+        if (ball.isConnected)
+            ball.remove();
         follow(false);
     }
 }
 export function scheduleChatBall() {
-    let done = false;
     const run = () => {
-        if (done)
-            return;
-        done = true;
         try {
             if (globalThis.SillyTavern?.getContext?.()?.extensionSettings?.[KEY]?.chatBall === false)
                 return;
@@ -195,5 +270,6 @@ export function scheduleChatBall() {
             ctx.eventSource?.once?.(ready, run);
     }
     catch { }
-    setTimeout(run, 4000);
+    for (const ms of [1500, 4000, 10000])
+        setTimeout(run, ms);
 }

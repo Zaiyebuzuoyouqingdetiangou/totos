@@ -1,5 +1,5 @@
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.13.1";
-import { VERSION } from "../settings.js?v=0.13.1";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.13.2";
+import { VERSION } from "../settings.js?v=0.13.2";
 export function versionState() {
     const check = readLocal('totos_update_v1');
     let seen = readLocal('totos_seen_version_v1');
