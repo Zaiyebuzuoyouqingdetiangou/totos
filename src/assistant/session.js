@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.8.1";
-import { sendChat } from "../connection/send.js?v=0.8.1";
-import { outputLimitFromError } from "../connection/tokenLimit.js?v=0.8.1";
-import { errorText } from "../shared/text.js?v=0.8.1";
-import { getSettings } from "../settings.js?v=0.8.1";
-import { quizRequest, swapRequest, chatRequest, formatQuizAnswers } from "../prompt/assistantRequest.js?v=0.8.1";
-import { readCard, settingsForModel, relationsForModel, resultForModel, knownPeople } from "./context.js?v=0.8.1";
-import { loadCard, saveCard, clearCard, newId, handsOff, setHandsOff } from "./store.js?v=0.8.1";
-import { createRunner } from "./runner.js?v=0.8.1";
-import { trackHelper } from "../generate/pill.js?v=0.8.1";
-import { prepareQuiz, chosenLevel, dropSkipped, pinLevel } from "./quizRules.js?v=0.8.1";
+import { sxT } from "../textTable.js?v=0.8.2";
+import { sendChat } from "../connection/send.js?v=0.8.2";
+import { outputLimitFromError } from "../connection/tokenLimit.js?v=0.8.2";
+import { errorText } from "../shared/text.js?v=0.8.2";
+import { getSettings } from "../settings.js?v=0.8.2";
+import { quizRequest, swapRequest, chatRequest, formatQuizAnswers } from "../prompt/assistantRequest.js?v=0.8.2";
+import { readCard, settingsForModel, relationsForModel, resultForModel, knownPeople } from "./context.js?v=0.8.2";
+import { loadCard, saveCard, clearCard, newId, handsOff, setHandsOff } from "./store.js?v=0.8.2";
+import { createRunner } from "./runner.js?v=0.8.2";
+import { trackHelper } from "../generate/pill.js?v=0.8.2";
+import { prepareQuiz, chosenLevel, dropSkipped, pinLevel } from "./quizRules.js?v=0.8.2";
 const NO_CARD = '_none';
 const listeners = new Set();
 let controller = null;
@@ -163,10 +163,11 @@ export function setPreference(text) {
     state.record.quiz.preference = String(text || '').slice(0, 600);
     saveCard(state.key, state.record);
 }
-function logForModel(skipId) {
+function logForModel(skipId, fromQuiz = false) {
     const { record } = state;
     const out = [];
-    for (const item of record.log) {
+    const start = fromQuiz ? Math.max(0, record.log.map(item => item.quiz === true).lastIndexOf(true)) : 0;
+    for (const item of record.log.slice(start)) {
         if (item.id === skipId)
             continue;
         if (item.t === 'me')
@@ -190,7 +191,7 @@ async function converse(userText, wants, skipId) {
     const material = !card.available ? null : fresh ? { digest: record.digest } : { references: card.sources };
     const reply = await think(wants === 'plan' ? 'plan' : 'chat', () => chatRequest({
         card: material, settings: settingsForModel(), symbol: getSettings().symbol, relations: relationsForModel(card.cardKey),
-        result: resultForModel(), handsOff: handsOff(), log: logForModel(skipId), user: userText, wants,
+        result: resultForModel(), handsOff: handsOff(), log: logForModel(skipId, wants === 'plan'), user: userText, wants,
     }, knownPeople(card, record.digest)));
     if (reply?.digest) {
         record.digest = reply.digest;

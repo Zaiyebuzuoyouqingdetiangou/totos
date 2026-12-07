@@ -1,18 +1,18 @@
-import { sxT } from "../textTable.js?v=0.8.1";
-import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.8.1";
-import { countActive } from "../relationship/store.js?v=0.8.1";
-import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.8.1";
-import { versionState } from "../update/state.js?v=0.8.1";
-import { renderReferenceCard } from "../reference/card.js?v=0.8.1";
-import { renderModeGroups } from "./modeGroups.js?v=0.8.1";
-import { collectInput } from "../generate/collectInput.js?v=0.8.1";
-import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.8.1";
-import { connectionSummary } from "../connection/payload.js?v=0.8.1";
-import { currentPersona } from "../host/personas.js?v=0.8.1";
-import { errorText } from "../shared/text.js?v=0.8.1";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.8.1";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.8.1";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.8.1";
+import { sxT } from "../textTable.js?v=0.8.2";
+import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.8.2";
+import { countActive } from "../relationship/store.js?v=0.8.2";
+import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.8.2";
+import { versionState } from "../update/state.js?v=0.8.2";
+import { renderReferenceCard } from "../reference/card.js?v=0.8.2";
+import { renderModeGroups } from "./modeGroups.js?v=0.8.2";
+import { collectInput } from "../generate/collectInput.js?v=0.8.2";
+import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.8.2";
+import { connectionSummary } from "../connection/payload.js?v=0.8.2";
+import { currentPersona } from "../host/personas.js?v=0.8.2";
+import { errorText } from "../shared/text.js?v=0.8.2";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.8.2";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.8.2";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.8.2";
 const BANNER_KEY = 'totos_update_banner_v1';
 export function renderMainPage(api) {
     const settings = getSettings();
@@ -52,7 +52,7 @@ export function renderMainPage(api) {
     const version = h('button', { type: 'button', class: 'sx-ver-tag', attrs: { 'aria-label': sxT("GX9cW1P3YF_Ua4") } });
     const banner = h('div', { class: 'sx-update-bar', attrs: { role: 'status' } });
     const openUpdates = async () => {
-        const { openUpdateSheet } = await import("../update/sheet.js?v=0.8.1");
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.8.2");
         openUpdateSheet(paintVersion);
     };
     function paintVersion() {
@@ -70,7 +70,7 @@ export function renderMainPage(api) {
     paintVersion();
     const checkTimer = setTimeout(async () => {
         try {
-            const { checkUpdate } = await import("../update/check.js?v=0.8.1");
+            const { checkUpdate } = await import("../update/check.js?v=0.8.2");
             await checkUpdate();
             paintVersion();
         }

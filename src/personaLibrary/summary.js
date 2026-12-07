@@ -1,4 +1,4 @@
-import { summaryLine } from "../prompt/sections.js?v=0.8.1";
+import { summaryLine } from "../prompt/sections.js?v=0.8.2";
 const cache = new Map();
 const MAX_CACHE = 400;
 function firstLine(text) {
