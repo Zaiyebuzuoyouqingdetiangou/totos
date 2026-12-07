@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.13.2";
-import { h, iconButton, replace } from "../shared/dom.js?v=0.13.2";
-import { getSettings, saveSettingsLater } from "../settings.js?v=0.13.2";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.13.2";
-import { openSheet } from "../panel/sheet.js?v=0.13.2";
-import { ensureCardRow, saveRelations, addTarget, removeTarget } from "./store.js?v=0.13.2";
-import { RELATIONS, MAX_TARGETS, UNSET } from "./options.js?v=0.13.2";
-import { listCandidates } from "./people.js?v=0.13.2";
-import { openPicker } from "./picker.js?v=0.13.2";
+import { sxT } from "../textTable.js?v=0.13.3";
+import { h, iconButton, replace } from "../shared/dom.js?v=0.13.3";
+import { getSettings, saveSettingsLater } from "../settings.js?v=0.13.3";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.13.3";
+import { openSheet } from "../panel/sheet.js?v=0.13.3";
+import { ensureCardRow, saveRelations, addTarget, removeTarget } from "./store.js?v=0.13.3";
+import { RELATIONS, MAX_TARGETS, UNSET } from "./options.js?v=0.13.3";
+import { listCandidates } from "./people.js?v=0.13.3";
+import { openPicker } from "./picker.js?v=0.13.3";
 function targetCard(row, cardKey, repaint) {
     const select = h('select', { attrs: { 'aria-label': (sxT("gZBuaI") + String(row.name) + sxT("z-aIgyjg06y")) } }, RELATIONS.map(([value, label]) => h('option', { value, text: label })));
     select.value = row.relation;

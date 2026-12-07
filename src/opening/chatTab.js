@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.13.2";
-import { h, icon } from "../shared/dom.js?v=0.13.2";
-import { formatCount, errorText } from "../shared/text.js?v=0.13.2";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.13.2";
-import { getJob, stopJob } from "../generate/job.js?v=0.13.2";
-import { getSettings, saveSettings } from "../settings.js?v=0.13.2";
-import { MODE_FIELDS } from "../panel/modeOptions.js?v=0.13.2";
-import { readGreetings } from "../host/greetings.js?v=0.13.2";
-import { summaryLine, fieldValue } from "../prompt/sections.js?v=0.13.2";
-import { greetingPicker } from "./picker.js?v=0.13.2";
-import { pickerTools } from "./tools.js?v=0.13.2";
-import { getOpening, watchOpening, isOurs, markSeen, startOpening, useOpening, restartOpening, openInPanel, openResult } from "./flow.js?v=0.13.2";
+import { sxT } from "../textTable.js?v=0.13.3";
+import { h, icon } from "../shared/dom.js?v=0.13.3";
+import { formatCount, errorText } from "../shared/text.js?v=0.13.3";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.13.3";
+import { getJob, stopJob } from "../generate/job.js?v=0.13.3";
+import { getSettings, saveSettings } from "../settings.js?v=0.13.3";
+import { MODE_FIELDS } from "../panel/modeOptions.js?v=0.13.3";
+import { readGreetings } from "../host/greetings.js?v=0.13.3";
+import { summaryLine, fieldValue } from "../prompt/sections.js?v=0.13.3";
+import { greetingPicker } from "./picker.js?v=0.13.3";
+import { pickerTools } from "./tools.js?v=0.13.3";
+import { getOpening, watchOpening, isOurs, markSeen, startOpening, useOpening, restartOpening, openInPanel, openResult } from "./flow.js?v=0.13.3";
 const say = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const text = (value, extra = '') => h('p', { class: `sx-as-say ${extra}`.trim(), text: value });
 const button = (label, run, primary = false) => {
