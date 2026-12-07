@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.8.4";
+import { sxT } from "../textTable.js?v=0.8.5";
 export function formatCount(n) {
     return Math.max(0, Math.round(Number(n) || 0)).toLocaleString('en-US');
 }

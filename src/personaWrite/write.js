@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.8.4";
-import { currentPersona, writeCurrentDescription, createPersona, switchPersona } from "../host/personas.js?v=0.8.4";
-import { refreshWorldList } from "../host/worldInfo.js?v=0.8.4";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.8.4";
-import { planWrite } from "./split.js?v=0.8.4";
-import { writeSectionsToBook, freeBookName } from "./book.js?v=0.8.4";
-import { addBackup, backupFor, dropBackup } from "./backup.js?v=0.8.4";
-import { currentCharacter } from "../host/characters.js?v=0.8.4";
-import { getSettings } from "../settings.js?v=0.8.4";
-import { assignGroup } from "../personaLibrary/groups.js?v=0.8.4";
+import { sxT } from "../textTable.js?v=0.8.5";
+import { currentPersona, writeCurrentDescription, createPersona, switchPersona } from "../host/personas.js?v=0.8.5";
+import { refreshWorldList } from "../host/worldInfo.js?v=0.8.5";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.8.5";
+import { planWrite } from "./split.js?v=0.8.5";
+import { writeSectionsToBook, freeBookName } from "./book.js?v=0.8.5";
+import { addBackup, backupFor, dropBackup } from "./backup.js?v=0.8.5";
+import { currentCharacter } from "../host/characters.js?v=0.8.5";
+import { getSettings } from "../settings.js?v=0.8.5";
+import { assignGroup } from "../personaLibrary/groups.js?v=0.8.5";
 let listTimer = 0;
 export function refreshWorldListLater(bookName) {
     const run = () => {

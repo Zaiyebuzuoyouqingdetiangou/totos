@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.8.4";
-import { h } from "../shared/dom.js?v=0.8.4";
-import { openSheet } from "../panel/sheet.js?v=0.8.4";
-import { tapTwice } from "../shared/tapTwice.js?v=0.8.4";
-import { errorText } from "../shared/text.js?v=0.8.4";
-import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.8.4";
-import { assignGroup, forgetPersona, resolveGroup, readFacts, UNGROUPED, UNGROUPED_LABEL } from "./groups.js?v=0.8.4";
+import { sxT } from "../textTable.js?v=0.8.5";
+import { h } from "../shared/dom.js?v=0.8.5";
+import { openSheet } from "../panel/sheet.js?v=0.8.5";
+import { tapTwice } from "../shared/tapTwice.js?v=0.8.5";
+import { errorText } from "../shared/text.js?v=0.8.5";
+import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.8.5";
+import { assignGroup, forgetPersona, resolveGroup, readFacts, UNGROUPED, UNGROUPED_LABEL } from "./groups.js?v=0.8.5";
 export function openRowMenu(persona, { groupNames, cardName, inUse, onDone }) {
     const name = persona.name || sxT("WEHjZbW4");
     openSheet(name, close => {

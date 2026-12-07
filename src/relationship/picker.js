@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.8.4";
-import { h, icon, replace } from "../shared/dom.js?v=0.8.4";
-import { openSheet } from "../panel/sheet.js?v=0.8.4";
-import { getRelations, saveRelations } from "./store.js?v=0.8.4";
-import { MAX_TARGETS } from "./options.js?v=0.8.4";
+import { sxT } from "../textTable.js?v=0.8.5";
+import { h, icon, replace } from "../shared/dom.js?v=0.8.5";
+import { openSheet } from "../panel/sheet.js?v=0.8.5";
+import { getRelations, saveRelations } from "./store.js?v=0.8.5";
+import { MAX_TARGETS } from "./options.js?v=0.8.5";
 export function openPicker({ cardKey, candidates, onDone }) {
     openSheet(sxT("ERm_BSCACbDfSzz6j1w"), close => {
         const bag = getRelations(cardKey);

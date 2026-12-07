@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.8.4";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.8.4";
-import { fieldValue } from "../prompt/sections.js?v=0.8.4";
+import { sxT } from "../textTable.js?v=0.8.5";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.8.5";
+import { fieldValue } from "../prompt/sections.js?v=0.8.5";
 const KEY = 'totos_history_v1';
 const MAX_ITEMS = 12;
 export function listHistory() {
