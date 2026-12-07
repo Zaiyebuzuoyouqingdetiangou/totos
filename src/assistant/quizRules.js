@@ -1,7 +1,8 @@
-import { sxT } from "../textTable.js?v=0.8.3";
-import { ASSISTANT_SETTINGS } from "../prompt/assistantRequest.js?v=0.8.3";
-const LEVEL_HINTS = { off: sxT("s0w35N3VA3ky83i-ZBSIZTIG"), aesthetic: sxT("RNPTSlpX5fcjutj_UbxO_w"), detailed: sxT("SprliOsyGiAWDf0A"), explicit: sxT("1TLzrgQHs_KFzyoh7dG") };
+import { sxT } from "../textTable.js?v=0.8.5";
+import { ASSISTANT_SETTINGS } from "../prompt/assistantRequest.js?v=0.8.5";
+const LEVEL_HINTS = { off: sxT("s0w35N3VA3ky83i-ZBSIZTIG"), aesthetic: sxT("NhImmi3CzrzuT0dnOTOnYkVv"), detailed: sxT("Gwt4tBur-lX_Ee0xU27"), explicit: sxT("SpsGJDGuqnnPESJN") };
 const LEVELS = ASSISTANT_SETTINGS.find(item => item.key === 'adultBodyMode').options;
+const OLD_LEVELS = { [sxT("4B8sK9BP")]: 'aesthetic', [sxT("ELKkY4")]: 'detailed', [sxT("Ql4L24")]: 'explicit' };
 export function levelQuestion() {
     return { text: sxT("T-g_C6LcEZL8TdsIYUNwlr5ffYdKoXFkHby"), max: 1, setting: 'adultBodyMode', options: LEVELS.map(([value, label]) => ({ label, hint: LEVEL_HINTS[value] || '' })) };
 }
@@ -13,7 +14,7 @@ export function chosenLevel(quiz) {
     if (c < 0)
         return '';
     const label = quiz.answers[`${c}-0`]?.picks?.[0];
-    return LEVELS.find(([, text]) => text === label)?.[0] || '';
+    return LEVELS.find(([, text]) => text === label)?.[0] || OLD_LEVELS[label] || '';
 }
 export function flatQuestions(quiz) {
     const off = chosenLevel(quiz) === 'off';

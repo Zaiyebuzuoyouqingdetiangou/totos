@@ -1,11 +1,12 @@
-import { sxT } from "../textTable.js?v=0.8.3";
-import { h, icon } from "../shared/dom.js?v=0.8.3";
-import { getContext } from "../host/context.js?v=0.8.3";
-import { listPersonas } from "../host/personas.js?v=0.8.3";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.8.3";
-import { nativeEnabled, toggleCollapsed, isCollapsed, compareGroups, UNGROUPED, UNGROUPED_LABEL } from "./groups.js?v=0.8.3";
-import { hookFilter, unhookFilter, groupMap, activeGroup, setActiveGroup, searching } from "./nativeFilter.js?v=0.8.3";
-import { personaSummary } from "./summary.js?v=0.8.3";
+import { sxT } from "../textTable.js?v=0.8.5";
+import { h, icon } from "../shared/dom.js?v=0.8.5";
+import { getContext } from "../host/context.js?v=0.8.5";
+import { listPersonas } from "../host/personas.js?v=0.8.5";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.8.5";
+import { nativeEnabled, toggleCollapsed, isCollapsed, compareGroups, UNGROUPED, UNGROUPED_LABEL } from "./groups.js?v=0.8.5";
+import { hookFilter, unhookFilter, groupMap, activeGroup, setActiveGroup, searching } from "./nativeFilter.js?v=0.8.5";
+import { personaSummary } from "./summary.js?v=0.8.5";
+import { startCurrentTop, stopCurrentTop } from "./nativeCurrent.js?v=0.8.5";
 const ROW = ':scope > .avatar-container[data-avatar-id]';
 let block = null;
 let observer = null;
@@ -117,6 +118,7 @@ export async function startNative() {
     observer.observe(block, { childList: true });
     document.getElementById('persona_description')?.addEventListener('input', onDescriptionInput);
     listen('on');
+    startCurrentTop();
     if (!await refreshPersonaList())
         decorate();
 }
@@ -129,6 +131,7 @@ export async function stopNative() {
     document.getElementById('persona_description')?.removeEventListener('input', onDescriptionInput);
     listen('removeListener');
     unhookFilter();
+    stopCurrentTop();
     chips?.remove();
     chips = null;
     for (const node of block.querySelectorAll('.sx-native-head, .sx-native-summary'))

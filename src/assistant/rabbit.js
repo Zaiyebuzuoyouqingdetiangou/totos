@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.8.3";
+import { sxT } from "../textTable.js?v=0.8.5";
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SOLO = ['...kk..kk', '..kpk.kpRk', '..kpk.kprk', '..kprkkprk', '.kkrrrrrrkk', 'krrrrrrrrrRk', 'kreerrrrrrRk', 'kreerrrrrRRk', 'kbbrrrrrrRRk', '.kkrrrrrrRRRk', '..krrrrrrRRRk', '.krrrrrrRRRRk', '.krrkrrRRRRkrk', '..kkkkkkkkkk'];
 const SURVEY = ['...kkkkkkk..................', 'kkkgggggggkkk....kk..kk.....', 'kFFGGGGGGGFFk...kpk.kpRk....', 'kFlllllllllFk...kpk.kprk....', 'kFllklqqqqlFkk..kprkkprk....', 'kFlllllllllFrr.kkrrrrrrkk...', 'kFlllllllllFkkkrrrrrrrrrRk..', 'kFllklqqlllFk.kreerrrrrrRk..', 'kFlllllllllFk.kreerrrrrRRk..', 'kFlllllllllFkkkbbrrrrrrRRk..', 'kFllklqqqqlFrr.kkrrrrrrRRRk.', 'kFlllllllllFkk..krrrrrrRRRk.', 'kFFFFFFFFFFFk..krrrrrrRRRRk.', 'kkkkkkkkkkkkk..krrkrrRRRRkrk', '................kkkkkkkkkk..'];

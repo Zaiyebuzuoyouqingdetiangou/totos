@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.8.3";
-import { h } from "../shared/dom.js?v=0.8.3";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.8.3";
-import { rabbitPeek } from "./rabbit.js?v=0.8.3";
+import { sxT } from "../textTable.js?v=0.8.5";
+import { h } from "../shared/dom.js?v=0.8.5";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.8.5";
+import { rabbitPeek } from "./rabbit.js?v=0.8.5";
 const SEEN_KEY = 'totos_helper_seen_v1';
 export function helperButton(onOpen) {
     const say = h('span', { class: 'sx-helper-say' });

@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.8.3";
-import { getContext } from "../host/context.js?v=0.8.3";
-import { getSettings } from "../settings.js?v=0.8.3";
+import { sxT } from "../textTable.js?v=0.8.5";
+import { getContext } from "../host/context.js?v=0.8.5";
+import { getSettings } from "../settings.js?v=0.8.5";
 const INVISIBLE = /[\u200B-\u200F\u2028-\u202F\u2060-\u206F\uFEFF\u00AD]/g;
 export function cleanUrl(value) {
     return String(value || '').replace(INVISIBLE, '').trim().replace(/\/+$/, '');
