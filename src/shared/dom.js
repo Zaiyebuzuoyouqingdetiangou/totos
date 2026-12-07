@@ -47,6 +47,15 @@ export function appendAll(parent, children) {
     }
     return parent;
 }
+export function revealNewest(body, newest, stick) {
+    const bottom = Math.max(0, body.scrollHeight - body.clientHeight);
+    if (newest?.isConnected) {
+        const top = newest.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 8;
+        body.scrollTop = Math.min(bottom, Math.max(0, Math.round(top)));
+    }
+    else if (stick)
+        body.scrollTop = bottom;
+}
 export function replace(parent, ...children) {
     parent.replaceChildren();
     return appendAll(parent, children);

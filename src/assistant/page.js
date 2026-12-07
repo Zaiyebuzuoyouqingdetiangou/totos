@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.12.0";
-import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.12.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.12.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.12.0";
-import { openSheet } from "../panel/sheet.js?v=0.12.0";
-import { getJob, watchJob } from "../generate/job.js?v=0.12.0";
-import { rabbitRow, renderEntry } from "./messageViews.js?v=0.12.0";
-import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.12.0";
-import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.12.0";
+import { sxT } from "../textTable.js?v=0.12.1";
+import { h, icon, iconButton, replace, revealNewest } from "../shared/dom.js?v=0.12.1";
+import { tapTwice } from "../shared/tapTwice.js?v=0.12.1";
+import { formatCount, errorText } from "../shared/text.js?v=0.12.1";
+import { openSheet } from "../panel/sheet.js?v=0.12.1";
+import { getJob, watchJob } from "../generate/job.js?v=0.12.1";
+import { rabbitRow, renderEntry } from "./messageViews.js?v=0.12.1";
+import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.12.1";
+import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.12.1";
 const THINKING = { quiz: sxT("yq1QJjZkQBWaHw"), plan: sxT("LncYwwid6neDZ2Lo"), swap: sxT("WuHeDfjv"), chat: sxT("BZqzvI") };
 const MAX_TEXT = 2000;
 export function renderAssistantPage(api, { docked = false } = {}) {
@@ -21,6 +21,7 @@ export function renderAssistantPage(api, { docked = false } = {}) {
     let shown = '';
     let live = null;
     let jobLive = null;
+    let painted = -1;
     let timer = 0;
     let frame = 0;
     let alive = true;
@@ -102,6 +103,10 @@ export function renderAssistantPage(api, { docked = false } = {}) {
         const nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 120;
         const latestQuiz = [...record.log].reverse().find(item => item.quiz)?.id || '';
         const rows = record.log.map((entry, index) => renderEntry(entry, { record, busy, latestQuiz, isLast: index === record.log.length - 1 && !busy, act }));
+        const last = record.log[record.log.length - 1];
+        const newest = ready && record.log.length > painted && last && last.t !== 'me' ? rows[rows.length - 1] : null;
+        if (ready)
+            painted = record.log.length;
         if (!ready)
             rows.length = 0;
         else if (!record.log.length) {
@@ -118,8 +123,7 @@ export function renderAssistantPage(api, { docked = false } = {}) {
             rows.push(h('div', { class: 'sx-as-done' }, jobLive, see));
         }
         body.replaceChildren(...rows.filter(Boolean));
-        if (nearBottom || busy)
-            body.scrollTop = body.scrollHeight;
+        revealNewest(body, newest, nearBottom || busy);
         const unsent = !!record.quiz && !record.quiz.submitted && Object.keys(record.quiz.answers).length > 0;
         const working = busy || job.status === 'running';
         const quick = (working ? [[sxT("PhzB4w"), () => api.close()]] : [
