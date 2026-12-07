@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.8.5";
-import { getSettings } from "../settings.js?v=0.8.5";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.8.5";
-import { getRelations } from "../relationship/store.js?v=0.8.5";
-import { RELATIONS } from "../relationship/options.js?v=0.8.5";
-import { specialLabel } from "../panel/specialWorld.js?v=0.8.5";
-import { getJob } from "../generate/job.js?v=0.8.5";
-import { ASSISTANT_SETTINGS, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.8.5";
+import { sxT } from "../textTable.js?v=0.9.0";
+import { getSettings } from "../settings.js?v=0.9.0";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.9.0";
+import { getRelations } from "../relationship/store.js?v=0.9.0";
+import { RELATIONS } from "../relationship/options.js?v=0.9.0";
+import { specialLabel } from "../panel/specialWorld.js?v=0.9.0";
+import { getJob } from "../generate/job.js?v=0.9.0";
+import { ASSISTANT_SETTINGS, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.9.0";
 function markOf(sources) {
     let hash = 5381;
     const feed = value => {
@@ -55,7 +55,7 @@ export function relationsForModel(cardKey) {
     if (!cardKey)
         return [];
     const labels = new Map(RELATIONS);
-    return getRelations(cardKey).rows.filter(row => row.relation !== 'stranger' && row.name).map(row => ({
+    return getRelations(cardKey).rows.filter(row => row.relation !== 'stranger' && row.relation !== 'unset' && row.name).map(row => ({
         name: row.name,
         relation: row.relation === 'custom' ? String(row.custom || '') : labels.get(row.relation) || row.relation,
         ...(row.notes ? { notes: String(row.notes).slice(0, 300) } : {}),

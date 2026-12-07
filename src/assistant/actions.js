@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.8.5";
-import { getSettings, saveSettings } from "../settings.js?v=0.8.5";
-import { specialState, specialLabel } from "../panel/specialWorld.js?v=0.8.5";
-import { getRelations, ensureCardRow, addTarget, saveRelations } from "../relationship/store.js?v=0.8.5";
-import { RELATIONS } from "../relationship/options.js?v=0.8.5";
-import { settingLabel, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.8.5";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.8.5";
+import { sxT } from "../textTable.js?v=0.9.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.9.0";
+import { specialState, specialLabel } from "../panel/specialWorld.js?v=0.9.0";
+import { getRelations, ensureCardRow, addTarget, saveRelations } from "../relationship/store.js?v=0.9.0";
+import { RELATIONS } from "../relationship/options.js?v=0.9.0";
+import { settingLabel, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.9.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.9.0";
 const INSIDE = new Set(['symbol', 'modes', 'special', 'relation']);
 const clone = value => JSON.parse(JSON.stringify(value));
 export function isInside(action) {
@@ -127,7 +127,7 @@ export function undoInside(undo) {
         if (undo.value)
             bag.rows[index] = clone(undo.value);
         else if (bag.rows[index].type === 'char')
-            Object.assign(bag.rows[index], { relation: 'stranger', custom: '', notes: '' });
+            Object.assign(bag.rows[index], { relation: 'unset', custom: '', notes: '' });
         else
             bag.rows.splice(index, 1);
     }

@@ -1,15 +1,28 @@
-import { sxT } from "../textTable.js?v=0.8.5";
-import { h, icon } from "../shared/dom.js?v=0.8.5";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.8.5";
+import { sxT } from "../textTable.js?v=0.9.0";
+import { h, icon } from "../shared/dom.js?v=0.9.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.9.0";
 const OPEN_KEY = 'totos_native_current_open_v1';
 let host = null;
 let head = null;
 let toggle = null;
+let list = null;
 function paint() {
     const open = readLocal(OPEN_KEY) === true;
     host.classList.toggle('sx-native-cur-folded', !open);
     toggle.setAttribute('aria-expanded', String(open));
     toggle.replaceChildren(open ? sxT("t8YtVy") : sxT("OHd_Xw"), icon('down', 16));
+}
+function onPick(event) {
+    if (!toggle || !toggle.getClientRects().length)
+        return;
+    const row = event.target instanceof Element ? event.target.closest('.avatar-container[data-avatar-id]') : null;
+    if (!row || event.target.closest('button, a, input, .sx-native-head'))
+        return;
+    if (readLocal(OPEN_KEY) !== true) {
+        writeLocal(OPEN_KEY, true);
+        paint();
+    }
+    setTimeout(() => head?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
 }
 export function startCurrentTop() {
     if (host)
@@ -26,11 +39,15 @@ export function startCurrentTop() {
     head.classList.add('sx-native-cur-head');
     head.append(toggle);
     host.classList.add('sx-native-top');
+    list = document.getElementById('user_avatar_block');
+    list?.addEventListener('click', onPick);
     paint();
 }
 export function stopCurrentTop() {
     if (!host)
         return;
+    list?.removeEventListener('click', onPick);
+    list = null;
     toggle.remove();
     head.classList.remove('sx-native-cur-head');
     host.classList.remove('sx-native-top', 'sx-native-cur-folded');
