@@ -15,18 +15,12 @@
   --sx-primary-soft: #3a2f1a;
   --sx-primary-dim: #2b2418;
   
-  --sx-px-ink: #8f8798;
-  --sx-px-fur: #3b3740;
-  --sx-px-fur-dk: #2a272e;
-  --sx-px-eye: #f4eef0;
+  
   --sx-px-pink: #f2a7ba;
   --sx-px-blush: #f7c6d1;
-  --sx-px-gold: #d9b25e;
-  --sx-px-gold-dk: #a8843c;
-  --sx-px-paper: #eef6f9;
-  --sx-px-mark: #2b2628;
-  --sx-px-board: #80522f;
-  --sx-px-tick: #d65a50;
+  
+  --sx-ball-ink: var(--SmartThemeBodyColor, #8a837a);
+  --sx-ball-bg: var(--SmartThemeBlurTintColor, #fbf8f3);
   --sx-error: #dc6a63;
   --sx-ok: #9cd3a8;
   --sx-scrim: rgba(0, 0, 0, .6);
@@ -337,19 +331,13 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-root .sx-row > select option { background-color: var(--sx-card) !important; color: var(--sx-text) !important; }
 .sx-root .sx-field::placeholder,
 .sx-root .sx-lib-search input::placeholder { color: var(--sx-text-3) !important; -webkit-text-fill-color: var(--sx-text-3) !important; opacity: 1 !important; }
-.sx-rabbit { flex: none; display: block; }
-.sx-px-k { fill: var(--sx-px-ink); }
-.sx-px-r { fill: var(--sx-px-fur); }
-.sx-px-r2 { fill: var(--sx-px-fur-dk); }
-.sx-px-e { fill: var(--sx-px-eye); }
-.sx-px-p { fill: var(--sx-px-pink); }
-.sx-px-b { fill: var(--sx-px-blush); }
-.sx-px-g { fill: var(--sx-px-gold); }
-.sx-px-g2 { fill: var(--sx-px-gold-dk); }
-.sx-px-l { fill: var(--sx-px-paper); }
-.sx-px-q { fill: var(--sx-px-mark); }
-.sx-px-f2 { fill: var(--sx-px-board); }
-.sx-px-x { fill: var(--sx-px-tick); }
+.sx-rabbit { flex: none; display: block; overflow: visible; }
+.sx-rabbit .sx-rb-fill { fill: var(--sx-rb-bg, none); }
+.sx-rabbit .sx-rb-pink { stroke: var(--sx-px-pink); }
+.sx-rabbit .sx-rb-blush { fill: var(--sx-px-blush); stroke: none; opacity: .85; }
+.sx-rabbit .sx-rb-dot { fill: currentColor; stroke: none; }
+.sx-as-ai > .sx-rabbit { color: var(--sx-text-2); }
+.sx-quiz-ask > .sx-rabbit { color: var(--sx-text-2); }
 .sx-as-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .sx-as-title h2 { font-size: 18px; letter-spacing: 1px; line-height: 1.3; }
 .sx-as-title small { color: var(--sx-text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -455,11 +443,9 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-dock-quote[hidden] { display: none; }
 .sx-dock-quote span { flex: 1 1 auto; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .sx-dock-cite { display: block; margin-bottom: 4px; color: var(--sx-text-3); font-size: 12px; }
-.sx-fab { position: absolute; right: 0; z-index: 4; width: 46px; height: 46px; padding: 0 0 0 4px; border: 1px solid var(--sx-primary-soft); border-right: 0; border-radius: 23px 0 0 23px; background: var(--sx-card); box-shadow: var(--sx-shadow); display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
+.sx-fab { position: absolute; right: 0; z-index: 4; width: 44px; height: 52px; padding: 0 0 0 8px; border: 0; background: transparent; color: var(--sx-text-2); --sx-rb-bg: var(--sx-bg); display: flex; align-items: center; justify-content: flex-end; touch-action: none; cursor: grab; }
 .sx-fab[hidden] { display: none; }
-.sx-fab-dot { position: absolute; top: 5px; left: 8px; width: 9px; height: 9px; border-radius: 50%; display: none; }
-.sx-fab-dot[data-state="busy"] { display: block; background: var(--sx-primary); }
-.sx-fab-dot[data-state="news"] { display: block; background: var(--sx-error); }
+.sx-fab:hover, .sx-fab:focus-visible { color: var(--sx-text); }
 .sx-ask-pick { position: absolute; left: 50%; bottom: 84px; z-index: 2; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--sx-primary-soft); border-radius: 20px; background: var(--sx-raised); color: var(--sx-primary); box-shadow: var(--sx-shadow); font-size: 14px; white-space: nowrap; cursor: pointer; }
 .sx-ask-pick[hidden] { display: none; }
 .sx-stage { position: relative; }
@@ -467,11 +453,15 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-dock-item-sep { margin-top: 4px; border-top: 1px solid var(--sx-line); border-radius: 0 0 8px 8px; }
 .sx-chat-ball, .sx-chat-win { margin: 0; z-index: var(--sx-z-float); }
 .sx-chat-ball {
-  position: fixed; inset: auto 0 auto auto; width: 46px; height: 46px; padding: 0 0 0 4px;
-  border: 1px solid var(--sx-primary-soft); border-right: 0; border-radius: 23px 0 0 23px;
-  background: var(--sx-card); box-shadow: var(--sx-shadow); opacity: .92;
-  display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; overflow: visible;
+  position: fixed; inset: auto; left: 0; top: 0; padding: 8px 4px 0; border: 0; border-radius: 0; background: transparent;
+  color: var(--sx-ball-ink); --sx-rb-bg: var(--sx-ball-bg); opacity: .95;
+  display: block; line-height: 0; touch-action: none; cursor: grab; overflow: visible;
 }
+.sx-chat-ball[data-side="right"] { padding: 4px 0 4px 8px; }
+.sx-chat-ball[data-side="left"] { padding: 4px 8px 4px 0; }
+.sx-chat-ball:hover, .sx-chat-ball:focus-visible { opacity: 1; outline: none; }
+.sx-chat-ball:focus-visible .sx-rabbit { filter: drop-shadow(0 0 2px var(--sx-primary)); }
+.sx-chat-ball[data-drag] { cursor: grabbing; opacity: .8; }
 .sx-chat-ball.sx-chat-ball-on { display: none; }
 .sx-chat-win {
   position: fixed; inset: auto 6px calc(6px + env(safe-area-inset-bottom)) 6px; width: auto; height: min(60vh, 560px); max-height: calc(100vh - 24px); padding: 0;

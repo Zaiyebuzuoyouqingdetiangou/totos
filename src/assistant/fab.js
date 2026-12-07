@@ -1,12 +1,11 @@
-import { sxT } from "../textTable.js?v=0.11.0";
-import { h } from "../shared/dom.js?v=0.11.0";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.11.0";
-import { rabbitPeek } from "./rabbit.js?v=0.11.0";
+import { sxT } from "../textTable.js?v=0.12.0";
+import { h } from "../shared/dom.js?v=0.12.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.12.0";
+import { rabbitPeek } from "./rabbit.js?v=0.12.0";
 const KEY = 'totos_fab_y_v1';
 const DRAG = 6;
 export function createFab({ host, onOpen }) {
-    const dot = h('i', { class: 'sx-fab-dot' });
-    const node = h('button', { type: 'button', class: 'sx-fab', attrs: { 'aria-label': sxT("PYdvT4"), title: sxT("PYdvT4") } }, rabbitPeek(2.5), dot);
+    const node = h('button', { type: 'button', class: 'sx-fab', attrs: { 'aria-label': sxT("PYdvT4"), title: sxT("PYdvT4") } }, rabbitPeek({ side: 'right', size: 34 }));
     let y = Number(readLocal(KEY));
     if (!(y > 0 && y < 1))
         y = 0.62;
@@ -50,7 +49,11 @@ export function createFab({ host, onOpen }) {
     });
     return {
         node,
-        setDot(state) { dot.dataset.state = state || ''; node.title = state === 'busy' ? sxT("si0LfjJR9C4") : state === 'news' ? sxT("pKCqFMhvq1Yk-I") : sxT("PYdvT4"); },
+        setDot(state) {
+            const mood = state === 'busy' ? 'think' : state === 'news' ? 'news' : 'rest';
+            node.replaceChildren(rabbitPeek({ side: 'right', size: 34, mood }));
+            node.title = state === 'busy' ? sxT("si0LfjJR9C4") : state === 'news' ? sxT("pKCqFMhvq1Yk-I") : sxT("PYdvT4");
+        },
         show(on) { node.hidden = !on; },
     };
 }

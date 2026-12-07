@@ -1,11 +1,24 @@
-import { sxT } from "../textTable.js?v=0.11.0";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.11.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.11.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.11.0";
-import { lift } from "./start.js?v=0.11.0";
-import { getSupplement, watchSupplement, askSupplement, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal } from "./supplement.js?v=0.11.0";
+import { sxT } from "../textTable.js?v=0.12.0";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.12.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.12.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.12.0";
+import { lift, setBallMood } from "./start.js?v=0.12.0";
+import { getSupplement, watchSupplement, askSupplement, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal } from "./supplement.js?v=0.12.0";
 const MAX_TEXT = 1000;
 let open = null;
+let seen = 0;
+function mood() {
+    const snap = getSupplement();
+    if (snap.log.length < seen)
+        seen = snap.log.length;
+    if (open) {
+        seen = snap.log.length;
+        setBallMood('rest');
+        return;
+    }
+    setBallMood(snap.status === 'thinking' ? 'think' : snap.log.length > seen ? 'news' : 'rest');
+}
+watchSupplement(mood);
 const row = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 export function toggleSupplement(ball) {
     if (open) {
@@ -13,6 +26,7 @@ export function toggleSupplement(ball) {
         return;
     }
     open = build(ball);
+    mood();
 }
 function build(ball) {
     const name = h('span', { class: 'sx-chat-who' });
@@ -128,6 +142,8 @@ function build(ball) {
         node.remove();
         ball?.classList.remove('sx-chat-ball-on');
         open = null;
+        seen = getSupplement().log.length;
+        mood();
     }
     return { close };
 }
