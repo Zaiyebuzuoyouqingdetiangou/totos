@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.15.0";
-import { h } from "../shared/dom.js?v=0.15.0";
-import { flushSettings } from "../settings.js?v=0.15.0";
-import { renderMainPage } from "./mainPage.js?v=0.15.0";
-import { renderResultPage } from "../result/resultPage.js?v=0.15.0";
-import { createDock } from "../assistant/dock.js?v=0.15.0";
-import { checkRabbit } from "../chatBall/start.js?v=0.15.0";
+import { sxT } from "../textTable.js?v=0.16.0";
+import { h } from "../shared/dom.js?v=0.16.0";
+import { flushSettings } from "../settings.js?v=0.16.0";
+import { renderMainPage } from "./mainPage.js?v=0.16.0";
+import { renderResultPage } from "../result/resultPage.js?v=0.16.0";
+import { createDock } from "../assistant/dock.js?v=0.16.0";
+import { checkRabbit } from "../chatBall/start.js?v=0.16.0";
 const SIDE_PAGES = {
     main: async () => renderMainPage,
-    connection: async () => (await import("../connection/page.js?v=0.15.0")).renderConnectionPage,
-    history: async () => (await import("../history/page.js?v=0.15.0")).renderHistoryPage,
-    library: async () => (await import("../personaLibrary/page.js?v=0.15.0")).renderLibraryPage,
-    relationship: async () => (await import("../relationship/page.js?v=0.15.0")).renderRelationshipPage,
+    connection: async () => (await import("../connection/page.js?v=0.16.0")).renderConnectionPage,
+    history: async () => (await import("../history/page.js?v=0.16.0")).renderHistoryPage,
+    library: async () => (await import("../personaLibrary/page.js?v=0.16.0")).renderLibraryPage,
+    relationship: async () => (await import("../relationship/page.js?v=0.16.0")).renderRelationshipPage,
 };
 let open = null;
 const openListeners = new Set();

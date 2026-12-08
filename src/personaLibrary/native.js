@@ -1,12 +1,12 @@
-import { h } from "../shared/dom.js?v=0.15.0";
-import { getContext } from "../host/context.js?v=0.15.0";
-import { listPersonas } from "../host/personas.js?v=0.15.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.15.0";
-import { nativeEnabled, UNGROUPED, UNGROUPED_LABEL } from "./groups.js?v=0.15.0";
-import { hookFilter, unhookFilter, groupMap, activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.15.0";
-import { personaSummary } from "./summary.js?v=0.15.0";
-import { startCurrentTop, stopCurrentTop, paintCurrent } from "./nativeCurrent.js?v=0.15.0";
-import { createGroupPicker } from "./nativeGroups.js?v=0.15.0";
+import { h } from "../shared/dom.js?v=0.16.0";
+import { getContext } from "../host/context.js?v=0.16.0";
+import { listPersonas } from "../host/personas.js?v=0.16.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.16.0";
+import { nativeEnabled, viewBy, setViewBy, tagSizes, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.16.0";
+import { hookFilter, unhookFilter, groupMap, cardMap, groupSizes, activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.16.0";
+import { personaSummary } from "./summary.js?v=0.16.0";
+import { startCurrentTop, stopCurrentTop, paintCurrent } from "./nativeCurrent.js?v=0.16.0";
+import { createGroupPicker } from "./nativeGroups.js?v=0.16.0";
 const ROW = ':scope > .avatar-container[data-avatar-id]';
 let block = null;
 let observer = null;
@@ -16,7 +16,7 @@ let extras = [];
 let grouped = false;
 let typing = 0;
 function label(name, count) {
-    return h('div', { class: 'sx-native sx-native-label' }, h('span', { text: name || UNGROUPED_LABEL }), h('small', { text: String(count) }));
+    return h('div', { class: 'sx-native sx-native-label' }, h('span', { text: name || (viewBy() === 'tag' ? UNTAGGED_LABEL : UNGROUPED_LABEL) }), h('small', { text: String(count) }));
 }
 function setSummary(row, text) {
     const holder = row.querySelector('.character_select_container') || row;
@@ -44,10 +44,18 @@ function decorate() {
     if (!block)
         return;
     const personas = new Map(listPersonas().map(persona => [persona.id, persona]));
+    const ids = [...personas.keys()];
+    if (grouped && viewBy() === 'tag' && !tagSizes(ids).size) {
+        setViewBy('card');
+        setActiveGroup(null);
+        refreshPersonaList();
+        return;
+    }
     const map = groupMap();
-    const sizes = new Map();
+    const shown = new Map();
     for (const name of map.values())
-        sizes.set(name, (sizes.get(name) || 0) + 1);
+        shown.set(name, (shown.get(name) || 0) + 1);
+    const sizes = groupSizes(map);
     if (grouped && activeGroup() !== null && !sizes.has(activeGroup())) {
         setActiveGroup(null);
         refreshPersonaList();
@@ -61,13 +69,13 @@ function decorate() {
         setSummary(row, persona ? personaSummary(persona.id, persona.description) : '');
     }
     if (grouped) {
-        picker.paint(sizes, personas.size);
+        picker.paint(sizes, personas.size, viewBy() === 'tag' ? new Set(cardMap().values()).size > 1 : tagSizes(ids).size > 0);
         const order = rows.map(row => map.get(row.getAttribute('data-avatar-id')) ?? UNGROUPED);
         const tidy = order.every((name, index) => index === 0 || name === order[index - 1] || !order.slice(0, index).includes(name));
-        if (tidy && sizes.size > 1 && activeGroup() === null) {
+        if (tidy && shown.size > 1 && activeGroup() === null) {
             rows.forEach((row, index) => {
                 if (index === 0 || order[index] !== order[index - 1])
-                    row.before(label(order[index], sizes.get(order[index]) || 0));
+                    row.before(label(order[index], shown.get(order[index]) || 0));
             });
         }
     }

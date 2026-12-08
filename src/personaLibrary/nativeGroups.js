@@ -1,11 +1,12 @@
-import { sxT } from "../textTable.js?v=0.15.0";
-import { h, icon } from "../shared/dom.js?v=0.15.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.15.0";
-import { compareGroups, UNGROUPED_LABEL } from "./groups.js?v=0.15.0";
-import { activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.15.0";
+import { sxT } from "../textTable.js?v=0.16.0";
+import { h, icon } from "../shared/dom.js?v=0.16.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.16.0";
+import { compareGroups, viewBy, setViewBy, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.16.0";
+import { activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.16.0";
+const WORDS = { card: sxT("sGxc4w"), tag: sxT("ezSAmod-") };
 export function createGroupPicker() {
     const button = h('button', { type: 'button', class: 'sx-native sx-native-groups', attrs: { 'aria-expanded': 'false', 'aria-haspopup': 'listbox' } });
-    const menu = h('div', { class: 'sx-native sx-native-menu', hidden: true, attrs: { role: 'listbox', 'aria-label': sxT("HYfi8gR9nFk") } });
+    const menu = h('div', { class: 'sx-native sx-native-menu', hidden: true, attrs: { role: 'listbox', 'aria-label': sxT("HYfi8gR9s6y") } });
     let open = false;
     const setOpen = next => {
         open = next;
@@ -32,20 +33,35 @@ export function createGroupPicker() {
         });
         return node;
     }
+    function modes(by) {
+        return h('div', { class: 'sx-native-seg', attrs: { role: 'group', 'aria-label': sxT("PpJ9n1JkJAQ") } }, Object.entries(WORDS).map(([key, text]) => {
+            const node = h('button', { type: 'button', text, attrs: { 'aria-pressed': String(key === by) } });
+            node.addEventListener('click', () => {
+                if (key === viewBy())
+                    return;
+                setViewBy(key);
+                setActiveGroup(null);
+                refreshPersonaList();
+            });
+            return node;
+        }));
+    }
     return {
         button,
         menu,
-        paint(sizes, total) {
+        paint(sizes, total, other) {
+            const by = viewBy();
+            const none = by === 'tag' ? UNTAGGED_LABEL : UNGROUPED_LABEL;
             const names = [...sizes.keys()].sort(compareGroups);
-            button.hidden = names.length < 2;
+            button.hidden = names.length < 2 && !other;
             if (button.hidden)
                 setOpen(false);
             const current = activeGroup();
-            const label = current === null ? sxT("uZJLyI") : current || UNGROUPED_LABEL;
+            const label = current === null ? sxT("uZJLyI") : current || none;
             const count = current === null ? total : sizes.get(current) || 0;
-            button.replaceChildren(h('span', { class: 'sx-native-groups-text', text: (sxT("n_EvKmUH") + String(label)) }), h('small', { text: String(count) }), icon('down', 16));
-            button.setAttribute('aria-label', (sxT("n_EvKmUH") + String(label) + sxT("X67") + String(count) + sxT("v_uaP4")));
-            menu.replaceChildren(option(sxT("uZJLyI"), total, null), ...names.map(name => option(name || UNGROUPED_LABEL, sizes.get(name), name)));
+            button.replaceChildren(h('span', { class: 'sx-native-groups-text', text: ("" + String(WORDS[by]) + sxT("sE7") + String(label)) }), h('small', { text: String(count) }), icon('down', 16));
+            button.setAttribute('aria-label', ("" + String(WORDS[by]) + sxT("sE7") + String(label) + sxT("X67") + String(count) + sxT("v_uaP4")));
+            menu.replaceChildren(modes(by), option(sxT("uZJLyI"), total, null), ...names.map(name => option(name || none, sizes.get(name), name)));
         },
         remove() {
             button.remove();

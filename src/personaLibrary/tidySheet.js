@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.15.0";
-import { h } from "../shared/dom.js?v=0.15.0";
-import { openSheet } from "../panel/sheet.js?v=0.15.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.15.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.15.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.15.0";
-import { deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.15.0";
-import { assignMany, forgetPersona } from "./groups.js?v=0.15.0";
-import { tidySnapshot, askTidy } from "./tidy.js?v=0.15.0";
+import { sxT } from "../textTable.js?v=0.16.0";
+import { h } from "../shared/dom.js?v=0.16.0";
+import { openSheet } from "../panel/sheet.js?v=0.16.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.16.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.16.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.16.0";
+import { deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.16.0";
+import { applyMany, forgetPersona, cleanTag, TAG_MAX } from "./groups.js?v=0.16.0";
+import { tidySnapshot, askTidy } from "./tidy.js?v=0.16.0";
 const label = persona => `${persona.name || sxT("WEHjZbW4")}${persona.title ? ` · ${persona.title}` : ''}`;
 export function openTidySheet({ currentId, onDone }) {
     const controller = new AbortController();
@@ -15,78 +15,86 @@ export function openTidySheet({ currentId, onDone }) {
         const snapshot = tidySnapshot();
         const byId = new Map(snapshot.personas.map(persona => [persona.id, persona]));
         const gone = new Set();
-        let suggestions = null;
+        let advice = null;
         let said = '';
         const lead = h('p', { class: 'sx-note' });
-        const groupsHost = h('div', { class: 'sx-tool-stack' });
+        const adviceHost = h('div', { class: 'sx-tool-stack' });
         const twinsHost = h('div', { class: 'sx-tool-stack' });
-        const apply = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("koMe8Kl3VB-Qoy"), disabled: true });
-        const chosen = () => (suggestions || []).map(group => ({ name: group.name.trim(), ids: group.members.filter(member => member.on && !gone.has(member.id)).map(member => member.id) })).filter(group => group.name && group.ids.length);
+        const apply = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("koMe8Kl3HFyNww"), disabled: true });
+        const live = member => member.on && byId.has(member.id) && !gone.has(member.id);
+        const picked = groups => (groups || []).flatMap(group => (group.name.trim() ? group.members.filter(live).map(member => ({ id: member.id, name: group.name.trim() })) : []));
+        const chosen = () => ({ cards: picked(advice?.cards).map(item => ({ id: item.id, group: item.name })), tags: picked(advice?.tags).map(item => ({ id: item.id, tag: item.name })) });
         function paintLead() {
-            const moves = chosen().reduce((sum, group) => sum + group.ids.length, 0);
+            const { cards, tags } = chosen();
+            const tagged = new Set(tags.map(item => item.id)).size;
             const pairs = snapshot.twins.filter(pair => !gone.has(pair.a.id) && !gone.has(pair.b.id)).length;
-            apply.disabled = !moves;
-            if (!suggestions) {
+            apply.disabled = !cards.length && !tags.length;
+            if (!advice) {
                 lead.textContent = '';
                 return;
             }
-            lead.textContent = moves || pairs
-                ? (sxT("efGBEVla") + String(snapshot.personas.length) + sxT("27fJGGl3JXQL2I") + String([moves ? (sxT("ZNfN8e6Qwe4") + String(moves) + sxT("z-LBnVR9nFk")) : '', pairs ? (sxT("sGTuaI") + String(pairs) + sxT("af4ph8iy-NYWD0Ln")) : ''].filter(Boolean).join(sxT("X67"))) + sxT("4Kk")) : said || sxT("edRfi7TE6JPJtLN8f5VSJpz6EhdoO1bmftv");
+            const parts = [cards.length ? (sxT("L_v0vgla") + String(cards.length) + sxT("27fJG0VmSdFFJI")) : '', tagged ? (sxT("2n0uaI") + String(tagged) + sxT("27fJGIf0V6r2xI")) : '', pairs ? (sxT("sGTuaI") + String(pairs) + sxT("af4ph8iy-NYWD0Ln")) : ''].filter(Boolean);
+            lead.textContent = parts.length ? (sxT("efGBEVla") + String(snapshot.personas.length) + sxT("27fJGGl3JXQL2I") + String(parts.join(sxT("X67"))) + sxT("4Kk")) : said || sxT("J7RJ5pQnc_6qzr7ApQNrPvSyjHastgLo");
         }
-        function groupCard(group) {
+        function groupCard(group, kind) {
             const count = h('small');
             const title = h('b', { text: group.name });
-            const rename = h('button', { type: 'button', class: 'sx-as-link', text: sxT("NGN1qI") });
-            const tag = h('span', { class: 'sx-tidy-tag', text: sxT("Gkt7X4") });
             const paint = () => {
-                const on = group.members.filter(member => member.on && !gone.has(member.id)).length;
-                const fresh = !snapshot.groups.includes(group.name.trim());
-                tag.hidden = !fresh;
-                count.textContent = fresh ? ("" + String(on) + sxT("v_uaP4")) : `+${on}`;
+                const on = group.members.filter(live).length;
+                count.textContent = kind === 'tag' && group.isNew ? ("" + String(on) + sxT("v_uaP4")) : `+${on}`;
                 paintLead();
             };
-            rename.addEventListener('click', () => {
-                const input = h('input', { value: group.name, maxLength: 30, attrs: { 'aria-label': sxT("jp01qI") } });
-                const done = () => { group.name = input.value.trim() || group.name; title.textContent = group.name; input.replaceWith(title); rename.hidden = false; paint(); };
-                input.addEventListener('blur', done, { once: true });
-                input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing)
-                    input.blur(); });
-                title.replaceWith(input);
-                rename.hidden = true;
-                input.focus();
-                input.select();
-            });
+            const head = h('div', { class: 'sx-tidy-head' }, title, group.isNew ? h('span', { class: 'sx-tidy-tag', text: sxT("76WAmod-") }) : null, count);
+            if (group.isNew) {
+                const rename = h('button', { type: 'button', class: 'sx-as-link', text: sxT("NGN1qI") });
+                rename.addEventListener('click', () => {
+                    const input = h('input', { value: group.name, maxLength: TAG_MAX, attrs: { 'aria-label': sxT("nFlDy3W4") } });
+                    const done = () => { group.name = cleanTag(input.value) || group.name; title.textContent = group.name; input.replaceWith(title); rename.hidden = false; paint(); };
+                    input.addEventListener('blur', done, { once: true });
+                    input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing)
+                        input.blur(); });
+                    title.replaceWith(input);
+                    rename.hidden = true;
+                    input.focus();
+                    input.select();
+                });
+                head.append(rename);
+            }
             const chips = group.members.filter(member => byId.has(member.id) && !gone.has(member.id)).map(member => {
                 const persona = byId.get(member.id);
-                const chip = h('button', { type: 'button', class: 'sx-lib-chip', attrs: { 'aria-pressed': 'true' } }, persona.name || sxT("WEHjZbW4"), persona.title ? h('small', { text: persona.title }) : null);
+                const chip = h('button', { type: 'button', class: 'sx-lib-chip', attrs: { 'aria-pressed': String(member.on) } }, persona.name || sxT("WEHjZbW4"), persona.title ? h('small', { text: persona.title }) : null);
                 chip.addEventListener('click', () => { member.on = !member.on; chip.setAttribute('aria-pressed', String(member.on)); paint(); });
                 return chip;
             });
             paint();
-            return h('div', { class: 'sx-tidy-group' }, h('div', { class: 'sx-tidy-head' }, title, tag, count, rename), h('div', { class: 'sx-lib-chips' }, chips));
+            return h('div', { class: 'sx-tidy-group', dataset: { kind } }, head, h('div', { class: 'sx-lib-chips' }, chips));
         }
-        function paintGroups() {
-            const cards = suggestions.filter(group => group.members.some(member => byId.has(member.id) && !gone.has(member.id))).map(groupCard);
-            groupsHost.replaceChildren(...(cards.length ? [h('span', { class: 'sx-label', text: sxT("rhbSY4") }), ...cards] : []));
+        function paintAdvice() {
+            const column = (title, groups, kind) => {
+                const cards = groups.filter(group => group.members.some(member => byId.has(member.id) && !gone.has(member.id))).map(group => groupCard(group, kind));
+                return cards.length ? [h('span', { class: 'sx-label', text: title }), ...cards] : [];
+            };
+            adviceHost.replaceChildren(...column(sxT("U_NkS1oP"), advice.cards, 'card'), ...column(sxT("3xTAmod-"), advice.tags, 'tag'));
             paintLead();
         }
         async function think() {
-            const live = h('span', { text: (sxT("yqyk0j59lfUfzw") + String(snapshot.personas.length) + sxT("27fJGGl3JXQerw")) });
-            groupsHost.replaceChildren(h('div', { class: 'sx-tidy-wait', attrs: { role: 'status' } }, rabbitFace(), live));
+            const status = h('span', { text: (sxT("yqyk0j59lfUfzw") + String(snapshot.personas.length) + sxT("27fJGGl3JXQerw")) });
+            adviceHost.replaceChildren(h('div', { class: 'sx-tidy-wait', attrs: { role: 'status' } }, rabbitFace(), status));
             try {
-                const reply = await askTidy(snapshot, { signal: controller.signal, onText: text => { live.textContent = (sxT("r88qDDwzNS1JR5J2csgJ64") + String(formatCount(text.length)) + sxT("v_cnTw")); } });
+                const reply = await askTidy(snapshot, { signal: controller.signal, onText: text => { status.textContent = (sxT("r88qDDwzNS1JR5J2csgJ64") + String(formatCount(text.length)) + sxT("v_cnTw")); } });
                 if (!alive)
                     return;
-                suggestions = reply.groups.map(group => ({ name: group.name, members: group.members.map(id => ({ id, on: true })) }));
+                const members = group => ({ ...group, members: group.members.map(id => ({ id, on: true })) });
+                advice = { cards: reply.cards.map(members), tags: reply.tags.map(members) };
                 said = reply.say;
-                paintGroups();
+                paintAdvice();
             }
             catch (error) {
                 if (!alive)
                     return;
                 const again = h('button', { type: 'button', class: 'sx-btn', text: sxT("0SOK8gpkwUf") });
                 again.addEventListener('click', think);
-                groupsHost.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl")) }), again);
+                adviceHost.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl")) }), again);
             }
         }
         function twinCard(pair) {
@@ -108,8 +116,8 @@ export function openTidySheet({ currentId, onDone }) {
                     onDone((sxT("pNW7dKeIhn4") + String(label(victim)) + sxT("PFuU8I")));
                     if (alive) {
                         paintTwins();
-                        if (suggestions)
-                            paintGroups();
+                        if (advice)
+                            paintAdvice();
                     }
                 }
                 catch (error) {
@@ -126,22 +134,23 @@ export function openTidySheet({ currentId, onDone }) {
             paintLead();
         }
         apply.addEventListener('click', async () => {
-            const moves = chosen().flatMap(group => group.ids.map(id => ({ id, group: group.name })));
-            if (!moves.length)
+            const moves = chosen();
+            const touched = new Set([...moves.cards, ...moves.tags].map(item => item.id)).size;
+            if (!touched)
                 return;
-            const undo = assignMany(moves);
+            const undo = applyMany(moves);
             await refreshPersonaList();
             close();
-            onDone((sxT("a_4TDVla") + String(moves.length) + sxT("P6P8EcpXQWc5jl3DQahZO4")), async () => { undo(); await refreshPersonaList(); });
+            onDone((sxT("sRJPWxgcn_4fzw") + String(touched) + sxT("27fJGGl3JXQBqw")), async () => { undo(); await refreshPersonaList(); });
         });
         const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("HABI1zBi") });
         cancel.addEventListener('click', close);
         paintTwins();
         if (snapshot.personas.length < 2)
-            groupsHost.replaceChildren(h('p', { class: 'sx-note', text: sxT("hglAQjHSKfrcslk-fRo7HudYWeLG4PLo") }));
+            adviceHost.replaceChildren(h('p', { class: 'sx-note', text: sxT("hglAQjHSKfrcslk-fRo7HudYWeLG4PLo") }));
         else
             think();
-        return [lead, groupsHost, twinsHost, h('div', { class: 'sx-row-btns' }, cancel, apply)];
+        return [lead, adviceHost, twinsHost, h('div', { class: 'sx-row-btns' }, cancel, apply)];
     }, { onClose() { alive = false; controller.abort(); } });
 }
 function openCompare(pair) {
