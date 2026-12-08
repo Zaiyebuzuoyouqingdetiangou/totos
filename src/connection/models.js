@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.17.1";
-import { requestHeaders } from "../host/context.js?v=0.17.1";
-import { getSettings } from "../settings.js?v=0.17.1";
-import { backendPayload } from "./payload.js?v=0.17.1";
-import { sendChat } from "./send.js?v=0.17.1";
-import { errorText } from "../shared/text.js?v=0.17.1";
+import { sxT } from "../textTable.js?v=0.17.2";
+import { requestHeaders } from "../host/context.js?v=0.17.2";
+import { getSettings } from "../settings.js?v=0.17.2";
+import { backendPayload } from "./payload.js?v=0.17.2";
+import { sendChat } from "./send.js?v=0.17.2";
+import { errorText } from "../shared/text.js?v=0.17.2";
 export async function fetchModels() {
     const { connection } = getSettings();
     if (connection.source === 'profile')
@@ -36,10 +36,14 @@ export async function testConnection() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 60000);
     try {
-        const text = await sendChat({ system: sxT("GSwNjtuT3L9J046oVow84_Dl"), user: sxT("zsXAkJ6hAbzod5WlQ2jtgnY_"), maxTokens: 64, signal: controller.signal });
-        return text.trim() ? { ok: true, message: sxT("zfoLMj14kdCBqw") } : { ok: false, message: sxT("SWeNJU1nGHSuB9SBZ3IbFXXZSFmXzISaXfo2bXFyHwPBDMbn3adueSWBo8QGpNJRKdXNWnGrK2Yw3LeDoUdA5dus") };
+        await sendChat({ system: sxT("GSwNjtuT3L9J046oVow84_Dl"), user: sxT("zsXAkJ6hAbzod5WlQ2jtgnY_"), maxTokens: 64, signal: controller.signal, exact: true });
+        return { ok: true, message: sxT("zfoLMj14kdCBqw") };
     }
     catch (error) {
+        if (error?.reason === 'thinking')
+            return { ok: true, message: sxT("JXGuJJUBAp5XljbEfoDhmKdDUaxXPYmdwgpD_gU3") };
+        if (error?.reason === 'empty' && !controller.signal.aborted)
+            return { ok: false, message: sxT("SWeNJU1nGHSuB9SBZ3IbFXXZSFmXzISaXfo2bXFyHwPBDMbn3adueSWBo8QGpNJRKdXNWnGrK2Yw3LeDoUdA5dus") };
         return { ok: false, message: controller.signal.aborted ? sxT("Wz6i5dcpIBq5S15SI-nwwYpDqVf") : errorText(error, sxT("zfoLMyZ251wBqw")) };
     }
     finally {

@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.17.1";
+import { sxT } from "../textTable.js?v=0.17.2";
 const HEADING = new RegExp(sxT("w0mbzz81FuDHRjCJqbki7BI98dLXnkQVrhpnY4ATRZlAhdfqATHP8_aca2akApqQJ4exoStUaNY5dYKvrLcjA3NoZIweJash-98lVFPpA9_4E8Umpcwytx_FQ6qFvjZufMrKv-1w9wGIxYZAqrkwTsvDuRlfqCx4EfygHsb3U9AAZwf0c7guz_RXzupOkkO9LXN2U7UhTcql4nJ68-rqYq58p874EsX3BW4"), "");
 export function splitSections(text) {
     const sections = [];

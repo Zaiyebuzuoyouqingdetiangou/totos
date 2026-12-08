@@ -1,8 +1,7 @@
-import { sxT } from "../textTable.js?v=0.17.1";
-import { sendChat } from "../connection/send.js?v=0.17.1";
-import { outputLimitFromError } from "../connection/tokenLimit.js?v=0.17.1";
-import { errorText } from "../shared/text.js?v=0.17.1";
-import { readLocal, writeLocal, removeLocal } from "../shared/localStore.js?v=0.17.1";
+import { sxT } from "../textTable.js?v=0.17.2";
+import { sendChat } from "../connection/send.js?v=0.17.2";
+import { errorText } from "../shared/text.js?v=0.17.2";
+import { readLocal, writeLocal, removeLocal } from "../shared/localStore.js?v=0.17.2";
 const KEY = 'totos_behavior_v1';
 const listeners = new Set();
 let controller = null;
@@ -37,7 +36,7 @@ export function isStale(profile) {
 export async function startBehavior(profile) {
     if (state.status === 'running')
         throw new Error(sxT("j8uScjC4F9GCq87aunO69GBA3enwmHHxkT6VDQ-PPAmjiWkG"));
-    const { buildBehavior } = await import("../prompt/behaviorRequest.js?v=0.17.1");
+    const { buildBehavior } = await import("../prompt/behaviorRequest.js?v=0.17.2");
     const request = buildBehavior(String(profile || ''));
     const own = controller = new AbortController();
     const previous = state.status === 'done' ? { rules: state.rules, entries: state.entries, profile: state.profile } : null;
@@ -48,17 +47,7 @@ export async function startBehavior(profile) {
         onText(text) { state.chars = text.length; emit(); },
     });
     try {
-        let raw;
-        try {
-            raw = await send(request.maxTokens);
-        }
-        catch (error) {
-            const limit = own.signal.aborted ? null : outputLimitFromError(errorText(error, ''), request.maxTokens);
-            if (!limit)
-                throw error;
-            raw = await send(limit);
-        }
-        const book = request.parse(raw);
+        const book = request.parse(await send(request.maxTokens));
         Object.assign(state, { status: 'done', rules: book.rules, entries: book.entries });
         writeLocal(KEY, { rules: state.rules, entries: state.entries, profile: state.profile });
     }

@@ -1,4 +1,4 @@
-import { readLocal, writeLocal, removeLocal } from "../shared/localStore.js?v=0.17.1";
+import { readLocal, writeLocal, removeLocal } from "../shared/localStore.js?v=0.17.2";
 const KEY = 'totos_inflight_v1';
 export function saveInflight(record) {
     writeLocal(KEY, record);

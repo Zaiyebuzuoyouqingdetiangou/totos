@@ -1,14 +1,13 @@
-import { sxT } from "../textTable.js?v=0.17.1";
-import { sendChat } from "../connection/send.js?v=0.17.1";
-import { outputLimitFromError } from "../connection/tokenLimit.js?v=0.17.1";
-import { errorText } from "../shared/text.js?v=0.17.1";
-import { getSettings } from "../settings.js?v=0.17.1";
-import { quizRequest, swapRequest, chatRequest, formatQuizAnswers } from "../prompt/assistantRequest.js?v=0.17.1";
-import { readCard, settingsForModel, relationsForModel, resultForModel, knownPeople } from "./context.js?v=0.17.1";
-import { loadCard, saveCard, clearCard, newId, handsOff, setHandsOff } from "./store.js?v=0.17.1";
-import { createRunner } from "./runner.js?v=0.17.1";
-import { trackHelper } from "../generate/pill.js?v=0.17.1";
-import { prepareQuiz, chosenLevel, dropSkipped, pinLevel } from "./quizRules.js?v=0.17.1";
+import { sxT } from "../textTable.js?v=0.17.2";
+import { sendChat } from "../connection/send.js?v=0.17.2";
+import { errorText } from "../shared/text.js?v=0.17.2";
+import { getSettings } from "../settings.js?v=0.17.2";
+import { quizRequest, swapRequest, chatRequest, formatQuizAnswers } from "../prompt/assistantRequest.js?v=0.17.2";
+import { readCard, settingsForModel, relationsForModel, resultForModel, knownPeople } from "./context.js?v=0.17.2";
+import { loadCard, saveCard, clearCard, newId, handsOff, setHandsOff } from "./store.js?v=0.17.2";
+import { createRunner } from "./runner.js?v=0.17.2";
+import { trackHelper } from "../generate/pill.js?v=0.17.2";
+import { prepareQuiz, chosenLevel, dropSkipped, pinLevel } from "./quizRules.js?v=0.17.2";
 const NO_CARD = '_none';
 const listeners = new Set();
 let controller = null;
@@ -64,17 +63,7 @@ async function think(kind, build) {
         onText(text) { state.chars = text.length; emit(); },
     });
     try {
-        let raw;
-        try {
-            raw = await send(request.maxTokens);
-        }
-        catch (error) {
-            const limit = own.signal.aborted ? null : outputLimitFromError(errorText(error, ''), request.maxTokens);
-            if (!limit)
-                throw error;
-            raw = await send(limit);
-        }
-        return request.parse(raw);
+        return request.parse(await send(request.maxTokens));
     }
     catch (error) {
         if (own.signal.aborted)

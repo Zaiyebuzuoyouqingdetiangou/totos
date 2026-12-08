@@ -662,4 +662,4 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-gr-picks .sx-op-chip small { min-width: 0; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sx-text-3); font-size: 11px; }
 .sx-gr-picks .sx-op-chip:disabled { opacity: .6; }
 .sx-root .sx-gr-trope { min-height: 64px; }
-:root { --sx-style-version: "0.17.1"; }
+:root { --sx-style-version: "0.17.2"; }
