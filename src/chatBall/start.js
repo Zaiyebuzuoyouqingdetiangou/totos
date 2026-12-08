@@ -1,9 +1,11 @@
-import { sxT } from "../textTable.js?v=0.13.3";
-import { rabbitPeek } from "../assistant/rabbit.js?v=0.13.3";
+import { sxT } from "../textTable.js?v=0.13.4";
+import { rabbitPeek } from "../assistant/rabbit.js?v=0.13.4";
+import { buildBallButton } from "./ballButton.js?v=0.13.4";
+import { VERSION } from "../version.js?v=0.13.4";
+import { ensureStyle, styleVersion } from "../shared/styleCheck.js?v=0.13.4";
 const KEY = 'totos';
 const POS_KEY = 'totos_ball_v2';
 const SIZE = 38;
-const DRAG = 6;
 let ball = null;
 let opening = null;
 let pos = null;
@@ -14,6 +16,15 @@ let wanted = false;
 let guard = null;
 let settle = [];
 let chatOff = null;
+let last = 'off';
+let missedStart = false;
+let startError = '';
+const isOpen = node => { try {
+    return node.matches(':popover-open');
+}
+catch {
+    return true;
+} };
 export function lift(node) {
     if (typeof node.showPopover !== 'function')
         return;
@@ -22,6 +33,8 @@ export function lift(node) {
         node.showPopover();
     }
     catch { }
+    if (!isOpen(node))
+        node.removeAttribute('popover');
 }
 function loadPos() {
     try {
@@ -81,62 +94,18 @@ function save() {
     }
     catch { }
 }
-function build() {
-    const node = document.createElement('button');
-    node.type = 'button';
-    node.className = 'sx-root sx-chat-ball';
-    node.setAttribute('aria-label', sxT("1YClSrA2b8QlnQssBoxnYj7f"));
-    node.title = sxT("1YClSrA2b8QlnQssBoxnYj7f");
-    let start = null;
-    let dragged = false;
-    node.addEventListener('pointerdown', event => {
-        if (event.button !== 0)
-            return;
-        const box = node.getBoundingClientRect();
-        start = { x: event.clientX, y: event.clientY, dx: event.clientX - box.left, dy: event.clientY - box.top };
-        dragged = false;
-        node.dataset.press = 'true';
-        node.setPointerCapture?.(event.pointerId);
-    });
-    node.addEventListener('pointermove', event => {
-        if (!start)
-            return;
-        if (!dragged && Math.hypot(event.clientX - start.x, event.clientY - start.y) < DRAG)
-            return;
-        dragged = true;
-        node.dataset.drag = 'true';
-        node.style.left = `${Math.round(event.clientX - start.dx)}px`;
-        node.style.top = `${Math.round(event.clientY - start.dy)}px`;
-    });
-    const end = event => {
-        if (start && dragged) {
-            const box = bar();
-            if (box && event.clientY > box.top - 80)
-                pos = { ...pos, side: 'bottom', x: clamp((event.clientX - start.dx - box.left) / Math.max(1, box.width - node.offsetWidth), 0, 1) };
-            else
-                pos = { ...pos, side: event.clientX < window.innerWidth / 2 ? 'left' : 'right', y: clamp((event.clientY - start.dy) / Math.max(1, window.innerHeight), 0.08, 0.86) };
-            save();
-            paintRabbit();
-            schedule();
-        }
-        delete node.dataset.drag;
-        delete node.dataset.press;
-        start = null;
-    };
-    node.addEventListener('pointerup', end);
-    node.addEventListener('pointercancel', end);
-    node.addEventListener('click', event => {
-        if (dragged) {
-            dragged = false;
-            event.preventDefault();
-            return;
-        }
-        openWindow();
-    });
-    return node;
+function drop(event, start) {
+    const box = bar();
+    if (box && event.clientY > box.top - 80)
+        pos = { ...pos, side: 'bottom', x: clamp((event.clientX - start.dx - box.left) / Math.max(1, box.width - ball.offsetWidth), 0, 1) };
+    else
+        pos = { ...pos, side: event.clientX < window.innerWidth / 2 ? 'left' : 'right', y: clamp((event.clientY - start.dy) / Math.max(1, window.innerHeight), 0.08, 0.86) };
+    save();
+    paintRabbit();
+    schedule();
 }
 async function openWindow() {
-    opening ??= import("./window.js?v=0.13.3");
+    opening ??= import("./window.js?v=0.13.4");
     try {
         const { toggleSupplement } = await opening;
         toggleSupplement(ball);
@@ -157,20 +126,100 @@ export function setBallMood(next) {
     if (ball)
         paintRabbit();
 }
-const onVisible = () => { if (document.visibilityState === 'visible')
-    schedule(); };
+const modalOpen = () => { try {
+    return !!document.querySelector('dialog:modal');
+}
+catch {
+    return false;
+} };
 function toTop() {
-    if (!ball?.isConnected || !ball.hasAttribute('popover') || ball.dataset.press)
+    if (!ball?.isConnected || !ball.hasAttribute('popover') || ball.dataset.press || modalOpen())
         return;
     try {
-        if (document.querySelector('dialog:modal'))
-            return;
-        if (ball.matches(':popover-open'))
+        if (isOpen(ball))
             ball.hidePopover();
         ball.showPopover();
     }
     catch { }
+    if (!isOpen(ball))
+        ball.removeAttribute('popover');
 }
+function who(node) {
+    const tag = node.tagName.toLowerCase();
+    const cls = typeof node.className === 'string' ? node.className.trim().split(/\s+/)[0] : '';
+    return `${tag}${node.id ? `#${node.id}` : ''}${cls ? `.${cls}` : ''}`;
+}
+function check() {
+    if (!wanted)
+        return 'off';
+    if (!ball)
+        return 'missing';
+    if (ball.classList.contains('sx-chat-ball-on'))
+        return 'ok';
+    if (!ball.isConnected)
+        return 'removed';
+    if (ball.parentNode !== document.body)
+        return 'moved';
+    if (ball.hasAttribute('popover') && !isOpen(ball))
+        return 'closed';
+    if (styleVersion() !== VERSION)
+        return 'style';
+    const style = getComputedStyle(ball);
+    if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < 0.05)
+        return 'hidden';
+    const box = ball.getBoundingClientRect();
+    if (box.width < 8 || box.height < 8)
+        return 'empty';
+    if (box.right < 8 || box.bottom < 8 || box.left > viewW() - 8 || box.top > viewH() - 8)
+        return 'offscreen';
+    if (modalOpen())
+        return 'ok';
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height * 0.6);
+    if (hit && hit !== ball && !ball.contains(hit))
+        return `covered:${who(hit)}`;
+    return 'ok';
+}
+function heal() {
+    let code = check();
+    if (code !== 'ok' && code !== 'off' && code !== 'missing') {
+        if (code === 'removed' || code === 'moved') {
+            document.body.append(ball);
+            lift(ball);
+            observeBar();
+        }
+        else if (code === 'style')
+            ensureStyle().then(ok => { if (ok)
+                heal(); });
+        else
+            toTop();
+        place();
+        code = check();
+    }
+    last = code;
+    return code;
+}
+const enabled = () => globalThis.SillyTavern?.getContext?.()?.extensionSettings?.[KEY]?.chatRabbit !== false;
+export function checkRabbit() {
+    if (!wanted && enabled()) {
+        missedStart = true;
+        try {
+            setChatBall(true);
+        }
+        catch (error) {
+            startError = String(error?.message || error);
+        }
+    }
+    return heal();
+}
+export function rabbitState() {
+    return { wanted, last, layer: !!ball?.hasAttribute('popover'), missedStart, startError };
+}
+const onVisible = () => { if (document.visibilityState === 'visible') {
+    schedule();
+    heal();
+} };
+const onFocus = event => { if (event.target?.id === 'send_textarea')
+    heal(); };
 function observeBar() {
     observer?.disconnect();
     observer = null;
@@ -190,6 +239,7 @@ function follow(on) {
     window[method]('orientationchange', schedule);
     window[method]('pageshow', schedule);
     document[method]('visibilitychange', onVisible);
+    document[method]('focusin', onFocus);
     window.visualViewport?.[method]('resize', schedule);
     window.visualViewport?.[method]('scroll', schedule);
     settle.forEach(clearTimeout);
@@ -202,11 +252,11 @@ function follow(on) {
         return;
     }
     observeBar();
-    settle = [400, 1500, 4000, 9000].map(ms => setTimeout(() => { toTop(); schedule(); }, ms));
+    settle = [400, 1500, 4000, 9000].map(ms => setTimeout(() => { place(); heal(); }, ms));
     try {
         const ctx = globalThis.SillyTavern?.getContext?.();
         const type = ctx?.eventTypes?.CHAT_CHANGED;
-        const onChat = () => { toTop(); observeBar(); schedule(); };
+        const onChat = () => { observeBar(); place(); heal(); };
         if (type && typeof ctx.eventSource?.on === 'function') {
             ctx.eventSource.on(type, onChat);
             chatOff = () => { try {
@@ -218,18 +268,16 @@ function follow(on) {
     catch { }
 }
 function keep() {
-    if (!wanted || !ball || ball.isConnected)
+    if (!wanted || !ball || (ball.isConnected && ball.parentNode === document.body))
         return;
-    document.body.append(ball);
-    lift(ball);
-    observeBar();
-    schedule();
+    heal();
 }
 export function setChatBall(on) {
     wanted = !!on;
     if (on && !ball) {
         pos = loadPos();
-        ball = build();
+        ball = buildBallButton({ onDrop: drop, onOpen: openWindow, onClosed: () => setTimeout(() => { if (wanted && ball?.isConnected)
+                heal(); }, 0) });
         paintRabbit();
     }
     if (!ball)
@@ -250,16 +298,18 @@ export function setChatBall(on) {
         if (ball.isConnected)
             ball.remove();
         follow(false);
+        last = 'off';
     }
 }
 export function scheduleChatBall() {
     const run = () => {
         try {
-            if (globalThis.SillyTavern?.getContext?.()?.extensionSettings?.[KEY]?.chatBall === false)
+            if (!enabled())
                 return;
             setChatBall(true);
         }
         catch (error) {
+            startError = String(error?.message || error);
             console.warn(sxT("khlelIwxLfPHGvJ2fMHD1AtDhVD77JQakttEJg6h"), error);
         }
     };

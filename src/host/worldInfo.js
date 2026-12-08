@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.13.3";
-import { getContext } from "./context.js?v=0.13.3";
+import { sxT } from "../textTable.js?v=0.13.4";
+import { getContext } from "./context.js?v=0.13.4";
 export function worldBookNames() {
     try {
         const names = getContext()?.getWorldInfoNames?.();

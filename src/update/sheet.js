@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.13.3";
-import { h, icon } from "../shared/dom.js?v=0.13.3";
-import { openSheet } from "../panel/sheet.js?v=0.13.3";
-import { errorText } from "../shared/text.js?v=0.13.3";
-import { VERSION } from "../settings.js?v=0.13.3";
-import { NOTES } from "./notes.js?v=0.13.3";
-import { checkUpdate, lastCheck, runUpdate, updatedFrom, markSeen, compareVersions } from "./check.js?v=0.13.3";
+import { sxT } from "../textTable.js?v=0.13.4";
+import { h, icon } from "../shared/dom.js?v=0.13.4";
+import { openSheet } from "../panel/sheet.js?v=0.13.4";
+import { errorText } from "../shared/text.js?v=0.13.4";
+import { VERSION } from "../settings.js?v=0.13.4";
+import { NOTES } from "./notes.js?v=0.13.4";
+import { checkUpdate, lastCheck, runUpdate, updatedFrom, markSeen, compareVersions } from "./check.js?v=0.13.4";
 function noteCard(note, open, fresh) {
     return h('details', { class: 'sx-card sx-group sx-rule', open }, h('summary', null, h('span', { class: 'sx-group-title', text: note.version }), fresh ? h('span', { class: 'sx-chip', dataset: { kind: 'core' }, text: sxT("faf") }) : null, icon('right', 16)), h('ul', { class: 'sx-note-list' }, note.items.map(item => h('li', { text: item }))));
 }
