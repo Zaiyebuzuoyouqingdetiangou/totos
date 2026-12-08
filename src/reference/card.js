@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.16.0";
-import { h, icon, replace } from "../shared/dom.js?v=0.16.0";
-import { getSettings, saveSettings } from "../settings.js?v=0.16.0";
-import { readCurrentReferences } from "./currentCard.js?v=0.16.0";
-import { renderOpeningRow } from "../opening/panelRow.js?v=0.16.0";
+import { sxT } from "../textTable.js?v=0.17.0";
+import { h, icon, replace } from "../shared/dom.js?v=0.17.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.17.0";
+import { readCurrentReferences } from "./currentCard.js?v=0.17.0";
+import { renderOpeningRow } from "../opening/panelRow.js?v=0.17.0";
 export function renderReferenceCard(onLoaded) {
     const settings = getSettings();
     const card = h('div', { class: 'sx-card' });
@@ -35,7 +35,7 @@ export function renderReferenceCard(onLoaded) {
             });
             const pick = h('button', { type: 'button', class: 'sx-check-more', disabled: !book.used || !book.count, attrs: { 'aria-label': ("" + String(book.name) + sxT("Qeypr0H1vaV9XZdeIyy")) } }, h('span', { text: book.usedCount === book.count ? ("" + String(book.count) + sxT("v_cczw")) : ("" + String(book.usedCount) + " / " + String(book.count) + sxT("v_cczw")) }), icon('right', 14));
             pick.addEventListener('click', async () => {
-                const { openEntryPicker } = await import("./entryPicker.js?v=0.16.0");
+                const { openEntryPicker } = await import("./entryPicker.js?v=0.17.0");
                 openEntryPicker(book, paint);
             });
             return h('div', { class: 'sx-check' }, h('label', null, box, h('span', { text: book.name })), pick);

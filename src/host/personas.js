@@ -1,6 +1,7 @@
-import { sxT } from "../textTable.js?v=0.16.0";
-import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.16.0";
-import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.16.0";
+import { sxT } from "../textTable.js?v=0.17.0";
+import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.17.0";
+import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.17.0";
+import { rememberGreeting } from "./greetingSwipes.js?v=0.17.0";
 function powerUser() {
     const power = getContext()?.powerUserSettings;
     return power && typeof power === 'object' ? power : null;
@@ -211,6 +212,10 @@ export async function switchPersona(id) {
     const module = await loadPersonasModule();
     if (typeof module?.setUserAvatar !== 'function')
         return false;
+    try {
+        rememberGreeting();
+    }
+    catch { }
     await module.setUserAvatar(id, { toastPersonaNameChange: false });
     return true;
 }

@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.16.0";
-import { currentCharacter, characterFields, characterBookNames } from "../host/characters.js?v=0.16.0";
-import { readWorldBook } from "../host/worldInfo.js?v=0.16.0";
-import { getContext, inGroupChat } from "../host/context.js?v=0.16.0";
-import { getSettings } from "../settings.js?v=0.16.0";
+import { sxT } from "../textTable.js?v=0.17.0";
+import { currentCharacter, characterFields, characterBookNames } from "../host/characters.js?v=0.17.0";
+import { readWorldBook } from "../host/worldInfo.js?v=0.17.0";
+import { getContext, inGroupChat } from "../host/context.js?v=0.17.0";
+import { getSettings } from "../settings.js?v=0.17.0";
 const MAX_ENTRIES = 1000;
 const KEEP_MS = 20000;
 let kept = null;

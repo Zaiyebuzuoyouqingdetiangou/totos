@@ -1,6 +1,6 @@
-import { personasFilter } from "../host/personaAdmin.js?v=0.16.0";
-import { listPersonas } from "../host/personas.js?v=0.16.0";
-import { readFacts, resolveGroup, compareGroups, viewBy, tagsOf, tagSizes, primaryTags } from "./groups.js?v=0.16.0";
+import { personasFilter } from "../host/personaAdmin.js?v=0.17.0";
+import { listPersonas } from "../host/personas.js?v=0.17.0";
+import { readFacts, resolveGroup, compareGroups, viewBy, tagsOf, tagSizes, primaryTags } from "./groups.js?v=0.17.0";
 const KEY = 'totos_group';
 let hooked = null;
 let active = null;

@@ -1,16 +1,17 @@
-import { sxT } from "../textTable.js?v=0.16.0";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.16.0";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.16.0";
-import { lift, setBallMood } from "./start.js?v=0.16.0";
-import { makeRoom } from "./room.js?v=0.16.0";
-import { getSupplement, watchSupplement } from "./supplement.js?v=0.16.0";
-import { supplementRoom } from "./supplementView.js?v=0.16.0";
-import { isFreshChat, chatKey } from "../host/greetings.js?v=0.16.0";
+import { sxT } from "../textTable.js?v=0.17.0";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.17.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.17.0";
+import { lift, setBallMood } from "./start.js?v=0.17.0";
+import { makeRoom } from "./room.js?v=0.17.0";
+import { getSupplement, watchSupplement } from "./supplement.js?v=0.17.0";
+import { supplementRoom } from "./supplementView.js?v=0.17.0";
+import { isFreshChat, chatKey } from "../host/greetings.js?v=0.17.0";
 const BIG_KEY = 'totos_chatwin_big_v1';
-const TABS = [['supplement', sxT("CVVRdvOkVTf")], ['opening', sxT("koI1fylUnUEqn4")]];
+const TABS = [['supplement', sxT("CVVRdvOkVTf")], ['opening', sxT("koI1fylUnUEqn4")], ['greeting', sxT("MSo9F9ORPE8")]];
 let open = null;
 let seen = 0;
 let flow = null;
+let greet = null;
 let lastTab = { chat: '', tab: '' };
 function mood() {
     const snap = getSupplement();
@@ -22,14 +23,14 @@ function mood() {
         return;
     }
     const own = snap.status === 'thinking' ? 'think' : snap.log.length > seen ? 'news' : 'rest';
-    const other = flow?.openingMood() || 'rest';
-    setBallMood([own, other].includes('think') ? 'think' : [own, other].includes('news') ? 'news' : 'rest');
+    const moods = [own, flow?.openingMood() || 'rest', greet?.greetingMood() || 'rest'];
+    setBallMood(moods.includes('think') ? 'think' : moods.includes('news') ? 'news' : 'rest');
 }
 watchSupplement(mood);
 async function loadFlow() {
     if (flow)
         return;
-    flow = await import("../opening/flow.js?v=0.16.0");
+    flow = await import("../opening/flow.js?v=0.17.0");
     flow.watchOpening(mood);
 }
 export async function toggleSupplement(ball) {
@@ -53,6 +54,8 @@ export async function showChatWindow(tab) {
     mood();
 }
 function firstTab() {
+    if (greet?.greetingMood() === 'news')
+        return 'greeting';
     if (flow?.openingMood() === 'news')
         return 'opening';
     if (getSupplement().log.length > seen)
@@ -67,7 +70,7 @@ function build(ball, startTab) {
     const tabs = h('div', { class: 'sx-chat-tabs', attrs: { role: 'tablist' } });
     let big = readLocal(BIG_KEY, false) === true;
     const sizeButton = h('button', { type: 'button', class: 'sx-icon-btn' });
-    const node = h('section', { class: 'sx-root sx-chat-win', attrs: { 'aria-label': sxT("PYdvT4") } }, h('header', { class: 'sx-chat-head' }, h('b', { text: sxT("PYdvT4") }), tabs, h('span', { class: 'sx-head-gap' }), sizeButton, iconButton('minimize', sxT("QtXxJPreaAG"), () => close())), body, foot);
+    const node = h('section', { class: 'sx-root sx-chat-win', attrs: { 'aria-label': sxT("PYdvT4") } }, h('header', { class: 'sx-chat-head' }, tabs, h('span', { class: 'sx-head-gap' }), sizeButton, iconButton('minimize', sxT("QtXxJPreaAG"), () => close())), body, foot);
     document.body.append(node);
     lift(node);
     const room = makeRoom(node);
@@ -107,7 +110,18 @@ function build(ball, startTab) {
             current = supplementRoom(body, foot);
             return;
         }
-        const { openingRoom } = await import("../opening/chatTab.js?v=0.16.0");
+        if (tab === 'greeting') {
+            if (!greet) {
+                greet = await import("../greeting/flow.js?v=0.17.0");
+                greet.watchGreeting(mood);
+            }
+            const { greetingRoom } = await import("../greeting/chatTab.js?v=0.17.0");
+            if (tab !== 'greeting' || !open)
+                return;
+            current = greetingRoom(body, foot);
+            return;
+        }
+        const { openingRoom } = await import("../opening/chatTab.js?v=0.17.0");
         if (tab !== 'opening' || !open)
             return;
         current = openingRoom(body, foot);

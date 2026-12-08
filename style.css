@@ -653,4 +653,12 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-as-quick small { color: var(--sx-text-3); font-size: 12px; }
 .sx-as-ai.sx-as-follow > .sx-rabbit { visibility: hidden; }
 .sx-as-ai.sx-as-follow { margin-top: -6px; }
-:root { --sx-style-version: "0.16.0"; }
+.sx-gr-samples { display: flex; align-items: center; gap: 8px; min-height: 24px; color: var(--sx-text-3); font-size: 12px; }
+.sx-gr-samples > span { flex: 1 1 auto; min-width: 0; }
+.sx-gr-samples .sx-as-link { min-height: 32px; margin: -6px -8px -6px 0; font-size: 12px; }
+.sx-gr-picks { display: flex; flex-wrap: wrap; gap: 6px; max-height: 132px; overflow-y: auto; overscroll-behavior: contain; }
+.sx-gr-picks .sx-op-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 36px; }
+.sx-gr-picks .sx-op-chip small { min-width: 0; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sx-text-3); font-size: 11px; }
+.sx-gr-picks .sx-op-chip:disabled { opacity: .6; }
+.sx-root .sx-gr-trope { min-height: 64px; }
+:root { --sx-style-version: "0.17.0"; }
