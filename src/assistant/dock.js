@@ -1,9 +1,10 @@
-import { sxT } from "../textTable.js?v=0.13.3";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.13.3";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.13.3";
-import { createFab } from "./fab.js?v=0.13.3";
-import { getSettings, saveSettings } from "../settings.js?v=0.13.3";
-import { setChatBall } from "../chatBall/start.js?v=0.13.3";
+import { sxT } from "../textTable.js?v=0.13.4";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.13.4";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.13.4";
+import { createFab } from "./fab.js?v=0.13.4";
+import { getSettings, saveSettingsNow } from "../settings.js?v=0.13.4";
+import { setChatBall } from "../chatBall/start.js?v=0.13.4";
+import { rabbitProblem } from "../chatBall/status.js?v=0.13.4";
 const KEY = 'totos_dock_v1';
 const MODES = [['float', sxT("X6V0jvNd")], ['split', sxT("rhlKXI")], ['full', sxT("JkYY2I")]];
 const ROOMS = [['chat', sxT("L_21Ejej")], ['discuss', sxT("D9FS-hEdXSt8DdKN")]];
@@ -27,7 +28,7 @@ export function createDock({ dialog, shell, panelApi }) {
     const save = () => writeLocal(KEY, { mode: prefs.mode, h: Number(prefs.h.toFixed(3)), room: prefs.room });
     const content = h('div', { class: 'sx-dock-content' });
     const tabs = h('div', { class: 'sx-dock-tabs', attrs: { role: 'tablist', 'aria-label': sxT("PYdvT4") } });
-    const modeButton = iconButton('layout', sxT("NtBu9v6xhcU"), () => toggleMenu());
+    const modeButton = iconButton('more', sxT("qMaoXrQcs71fY6eoPWf"), () => toggleMenu());
     const menu = h('div', { class: 'sx-dock-menu', hidden: true, attrs: { role: 'menu' } });
     const grip = h('div', { class: 'sx-dock-grip', attrs: { 'aria-hidden': 'true' } }, h('span'));
     const bar = h('div', { class: 'sx-dock-bar' }, grip, tabs, modeButton, iconButton('minimize', sxT("QtXxJPreaAG"), () => close()), menu);
@@ -60,18 +61,29 @@ export function createDock({ dialog, shell, panelApi }) {
         paintTabs();
         if (!rooms[key]) {
             rooms[key] = key === 'chat'
-                ? (await import("./page.js?v=0.13.3")).renderAssistantPage(roomApi, { docked: true })
-                : (await import("./discussView.js?v=0.13.3")).renderDiscussRoom(roomApi);
+                ? (await import("./page.js?v=0.13.4")).renderAssistantPage(roomApi, { docked: true })
+                : (await import("./discussView.js?v=0.13.4")).renderDiscussRoom(roomApi);
             if (current !== key || dialog.dataset.dock === 'closed')
                 return;
         }
         content.replaceChildren(rooms[key].node);
     }
+    function rabbitRow() {
+        const on = getSettings().chatRabbit !== false;
+        const input = h('input', { attrs: { type: 'checkbox', role: 'switch', 'aria-label': sxT("CFvqYNCA68x9XELOl24") } });
+        input.checked = on;
+        input.addEventListener('change', () => {
+            getSettings().chatRabbit = input.checked;
+            saveSettingsNow();
+            setChatBall(input.checked);
+            paintMenu();
+        });
+        const row = h('label', { class: 'sx-dock-item sx-dock-item-sep sx-dock-switch' }, icon('chat', 18), h('span', { text: sxT("CFvqYNCA68x9XELOl24") }), h('span', { class: 'sx-switch' }, input, h('span')));
+        const problem = on ? rabbitProblem() : '';
+        return [row, problem ? h('p', { class: 'sx-dock-note', text: (sxT("sfw7ovImz8KlDVsW_dhT0JlfLJ0KOb2-ery") + String(problem)) }) : null];
+    }
     function paintMenu() {
-        const ballOn = getSettings().chatBall !== false;
-        const ball = h('button', { type: 'button', class: 'sx-dock-item sx-dock-item-sep', attrs: { role: 'menuitemcheckbox', 'aria-checked': String(ballOn) } }, icon('chat', 18), h('span', { text: sxT("6jPhkIRk5Md02xnNpl8xty") }), ballOn ? icon('check', 16) : null);
-        ball.addEventListener('click', () => { getSettings().chatBall = !ballOn; saveSettings(); setChatBall(!ballOn); paintMenu(); });
-        menu.replaceChildren(ball);
+        menu.replaceChildren(...rabbitRow().filter(Boolean));
         menu.prepend(...MODES.map(([key, label]) => {
             const item = h('button', { type: 'button', class: 'sx-dock-item', attrs: { role: 'menuitemradio', 'aria-checked': String(key === prefs.mode) } }, icon(`dock-${key}`, 18), h('span', { text: label }), key === prefs.mode ? icon('check', 16) : null);
             item.addEventListener('click', () => { prefs.mode = key; save(); dialog.dataset.dock = key; toggleMenu(false); });
@@ -89,7 +101,7 @@ export function createDock({ dialog, shell, panelApi }) {
         toggleMenu(false); });
     let drag = null;
     bar.addEventListener('pointerdown', event => {
-        if (event.button !== 0 || event.target.closest('button') || prefs.mode === 'full')
+        if (event.button !== 0 || event.target.closest('button, .sx-dock-menu') || prefs.mode === 'full')
             return;
         if (prefs.mode === 'split' && window.innerWidth >= 900)
             return;
@@ -135,7 +147,7 @@ export function createDock({ dialog, shell, panelApi }) {
         fab.show(false);
         dialog.dataset.dock = prefs.mode;
         if (!modules) {
-            const [session, discuss] = await Promise.all([import("./session.js?v=0.13.3"), import("./discuss.js?v=0.13.3")]);
+            const [session, discuss] = await Promise.all([import("./session.js?v=0.13.4"), import("./discuss.js?v=0.13.4")]);
             modules = { session, discuss };
         }
         const viewingResult = window.innerWidth < 900 && shell.dataset.view === 'stage' && !modules.discuss.cannotDiscuss();

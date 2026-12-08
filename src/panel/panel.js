@@ -1,15 +1,16 @@
-import { sxT } from "../textTable.js?v=0.13.3";
-import { h } from "../shared/dom.js?v=0.13.3";
-import { flushSettings } from "../settings.js?v=0.13.3";
-import { renderMainPage } from "./mainPage.js?v=0.13.3";
-import { renderResultPage } from "../result/resultPage.js?v=0.13.3";
-import { createDock } from "../assistant/dock.js?v=0.13.3";
+import { sxT } from "../textTable.js?v=0.13.4";
+import { h } from "../shared/dom.js?v=0.13.4";
+import { flushSettings } from "../settings.js?v=0.13.4";
+import { renderMainPage } from "./mainPage.js?v=0.13.4";
+import { renderResultPage } from "../result/resultPage.js?v=0.13.4";
+import { createDock } from "../assistant/dock.js?v=0.13.4";
+import { checkRabbit } from "../chatBall/start.js?v=0.13.4";
 const SIDE_PAGES = {
     main: async () => renderMainPage,
-    connection: async () => (await import("../connection/page.js?v=0.13.3")).renderConnectionPage,
-    history: async () => (await import("../history/page.js?v=0.13.3")).renderHistoryPage,
-    library: async () => (await import("../personaLibrary/page.js?v=0.13.3")).renderLibraryPage,
-    relationship: async () => (await import("../relationship/page.js?v=0.13.3")).renderRelationshipPage,
+    connection: async () => (await import("../connection/page.js?v=0.13.4")).renderConnectionPage,
+    history: async () => (await import("../history/page.js?v=0.13.4")).renderHistoryPage,
+    library: async () => (await import("../personaLibrary/page.js?v=0.13.4")).renderLibraryPage,
+    relationship: async () => (await import("../relationship/page.js?v=0.13.4")).renderRelationshipPage,
 };
 let open = null;
 const openListeners = new Set();
@@ -76,6 +77,10 @@ export async function openPanel(view = 'side', page = 'main') {
     };
     viewport?.addEventListener('resize', fit);
     viewport?.addEventListener('scroll', fit);
+    dialog.addEventListener('scroll', () => { if (dialog.scrollTop || dialog.scrollLeft)
+        dialog.scrollTo(0, 0); });
+    const refit = () => setTimeout(fit, 350);
+    dialog.addEventListener('focusout', refit);
     dialog.addEventListener('cancel', event => { event.preventDefault(); if (dock.isOpen())
         dock.close();
     else
@@ -87,6 +92,7 @@ export async function openPanel(view = 'side', page = 'main') {
         destroy() {
             viewport?.removeEventListener('resize', fit);
             viewport?.removeEventListener('scroll', fit);
+            dialog.removeEventListener('focusout', refit);
             sidePage?.dispose?.();
             stagePage?.dispose?.();
             dock.dispose();
@@ -120,4 +126,8 @@ export function closePanel() {
     open = null;
     current.destroy();
     announce();
+    try {
+        checkRabbit();
+    }
+    catch { }
 }

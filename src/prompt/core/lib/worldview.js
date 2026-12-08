@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.13.3";
+import { sxT } from "../../../textTable.js?v=0.13.4";
 export const SPECIAL_WORLDS = Object.freeze({
     abo: Object.freeze({
         label: "ABO",

@@ -1,6 +1,6 @@
-import { getContext, saveHostSettings } from "./host/context.js?v=0.13.3";
+import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.13.4";
 export const SETTINGS_KEY = 'totos';
-export const VERSION = '0.13.3';
+export { VERSION } from "./version.js?v=0.13.4";
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     healthMode: 'healthy',
@@ -28,7 +28,7 @@ const DEFAULTS = Object.freeze({
     write: { target: 'current', mode: 'split', switchTo: true },
     backups: [],
     library: { native: true, groups: {}, collapsed: [] },
-    chatBall: true,
+    chatRabbit: true,
     opening: { on: false, index: null, char: '', chatAt: null, saved: null },
 });
 function clone(value) {
@@ -41,6 +41,7 @@ export function getSettings() {
     if (!store[SETTINGS_KEY] || typeof store[SETTINGS_KEY] !== 'object')
         store[SETTINGS_KEY] = {};
     const settings = store[SETTINGS_KEY];
+    delete settings.chatBall;
     for (const [key, value] of Object.entries(DEFAULTS)) {
         if (settings[key] === undefined || settings[key] === null)
             settings[key] = clone(value);
@@ -62,6 +63,11 @@ let laterTimer = 0;
 export function saveSettingsLater() {
     clearTimeout(laterTimer);
     laterTimer = setTimeout(saveSettings, 2500);
+}
+export function saveSettingsNow() {
+    clearTimeout(laterTimer);
+    laterTimer = 0;
+    return saveHostSettingsNow();
 }
 export function flushSettings() {
     if (laterTimer)
