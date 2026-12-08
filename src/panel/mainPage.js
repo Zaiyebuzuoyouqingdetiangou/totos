@@ -1,17 +1,17 @@
-import { sxT } from "../textTable.js?v=0.15.0";
-import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.15.0";
-import { countActive } from "../relationship/store.js?v=0.15.0";
-import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.15.0";
-import { versionState } from "../update/state.js?v=0.15.0";
-import { renderReferenceCard } from "../reference/card.js?v=0.15.0";
-import { renderModeGroups } from "./modeGroups.js?v=0.15.0";
-import { collectInput } from "../generate/collectInput.js?v=0.15.0";
-import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.15.0";
-import { connectionSummary } from "../connection/payload.js?v=0.15.0";
-import { currentPersona } from "../host/personas.js?v=0.15.0";
-import { errorText } from "../shared/text.js?v=0.15.0";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.15.0";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.15.0";
+import { sxT } from "../textTable.js?v=0.16.0";
+import { h, icon, iconButton, appendAll } from "../shared/dom.js?v=0.16.0";
+import { countActive } from "../relationship/store.js?v=0.16.0";
+import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.16.0";
+import { versionState } from "../update/state.js?v=0.16.0";
+import { renderReferenceCard } from "../reference/card.js?v=0.16.0";
+import { renderModeGroups } from "./modeGroups.js?v=0.16.0";
+import { collectInput } from "../generate/collectInput.js?v=0.16.0";
+import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.16.0";
+import { connectionSummary } from "../connection/payload.js?v=0.16.0";
+import { currentPersona } from "../host/personas.js?v=0.16.0";
+import { errorText } from "../shared/text.js?v=0.16.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.16.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.16.0";
 const BANNER_KEY = 'totos_update_banner_v1';
 export function renderMainPage(api) {
     const settings = getSettings();
@@ -42,7 +42,7 @@ export function renderMainPage(api) {
             note.textContent = sxT("LPX5DoEDTVjKBvSdcXgHZ9eyfsWVLFpF5YV0ZqDH18SgVvgBnyVVQsY5");
             return;
         }
-        const { readWholePersona } = await import("../personaTools/whole.js?v=0.15.0");
+        const { readWholePersona } = await import("../personaTools/whole.js?v=0.16.0");
         const whole = await readWholePersona(persona);
         if (!loadOutput(whole.text, { revise: true })) {
             note.textContent = sxT("D6SxauvwrSA0ZG4zmRIpkI0yJjT6Y_IcPik6hgU3");
@@ -55,7 +55,7 @@ export function renderMainPage(api) {
     const version = h('button', { type: 'button', class: 'sx-ver-tag', attrs: { 'aria-label': sxT("GX9cW1P3YF_Ua4") } });
     const banner = h('div', { class: 'sx-update-bar', attrs: { role: 'status' } });
     const openUpdates = async () => {
-        const { openUpdateSheet } = await import("../update/sheet.js?v=0.15.0");
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.16.0");
         openUpdateSheet(paintVersion);
     };
     function paintVersion() {
@@ -73,7 +73,7 @@ export function renderMainPage(api) {
     paintVersion();
     const checkTimer = setTimeout(async () => {
         try {
-            const { checkUpdate } = await import("../update/check.js?v=0.15.0");
+            const { checkUpdate } = await import("../update/check.js?v=0.16.0");
             await checkUpdate();
             paintVersion();
         }

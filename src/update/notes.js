@@ -1,5 +1,12 @@
-import { sxT } from "../textTable.js?v=0.15.0";
+import { sxT } from "../textTable.js?v=0.16.0";
 export const NOTES = Object.freeze([
+    { version: '0.16.0', date: '2026-12-08', items: [
+            sxT("zOUvmDKw56qdUBaayh62pB6t4ziVRRLlwn7rPaGPlN6qkyxLp95S-Myls0IjswpgyUoHJFCaVHMif2uy4YvuizrgYe6inTQJtGEZgkiT-17owh1Y5DZr5h35JGbQCRmUGuxGCFGZMIK25mF-9W5_x7LNN9VUTYlSXlKyuE7rHPI86TeJPShRHJAr-FZnMzblxzppCSQ-8-GXd6rn_IG281R682fDaKXrc1NYl3rSQ4Zl_cXvlMg5OrTWd6a4UangqLvC7pEFKRlZr4"),
+            sxT("Exnj82wtJuxkcUd_vH305pWgSVwooAGTGJrWuxhMcOrrrB0VlSmdNwgP1CKt7aeDOqepqP93EV7EPlM8zbEeA2ZVl3thdIh2b1GysKBJ4PNPlByGCOBj9Eige9NhFFSpkYZo9dLy5tWH8DcedrZmGDLKZld0T4fWXgNXPtwKQV-36JwANFBhSy"),
+            sxT("Y04DCsGnU5Gyyi1ISL1hKqJBr0Hog6Bv4IDdG0RR2wHJpSvo-eI4ksFfjpTfq0iUn0Qe_KbK8Dzc8MTRULdJA2W7EEMOvm2f8t4i6F3juptCYVayI01smO3gLMDHKFiGQkBGPUl_nanWd7pnTtopVxEdN-c2611YwT-WuRfr_xrdy1RnjZCZ97J66xSXX11ZmsS0gRNuimNm8lK-5Oo4taJ6XmBmRa46"),
+            sxT("rpHUtquRBJx05rOpPqOauxG1HQ36BJc5iBqGwLAtrF6PG2B1us09fFpdBE0LFDi1sjLsVGxNj-9d6DWPUsB1IrL6T_k3Q98mZZlWsPI_4-sJYodmyyNw-aikIKYlzEJu-CcXAReS7xRJxcHrEok"),
+            sxT("rJ7zopQrVZoylmzAq-trab7shf0KmKO4PswiA5eNf9UZ0gNZlrHKm9b0YbloArCTq4bKdMEemLVbjwkELv2Re6c95dZh48JpHZMDDLYM9GTfEWr93YpN4RjAylJVgeOkP3zmNT6VSQa"),
+        ] },
     { version: '0.15.0', date: '2026-12-08', items: [
             sxT("qDMzUP9mj5kqKpD6kLYEegrMDCtuvO-mBSqu0dTyL8xRl5N8LZrPAg4r6oWTTd1esAmtQayys20RqN0WBXSJQpB2IjgtSrpqY8K_ARAIENe2fn4BC28uwMqaVgKCrGtR3RvD0nE43UujWQwdvBm5BwOc0DyW07naZnxYAqUyDB7dMgCn66Vuk8aPv73P4g7VUcHeRd9bgPAalxC6C1D6xjZJAoS7m5s0aj8SdarRRJHikGnq2Ti2xdRzL-pnOz0ePLyDKIr20BhZCKkXpv7mSMSLfwW3YMBmk1evg1fo00CwbMkJ4O48MIKq8mM5qxX8g6DMFCh7XOd3lEjuItEbjMheKn9TrI9W"),
             sxT("eZKW88qDd8L80txrvnYoQQM-rvT0QR_HYO6mnKuQKftV6rEd98BcxRi86u9etDEqm11Ky6r0VmGbT81cB9cZmNpMieWX2Fe5lJOvpA4_ER0IkGW8L4AGvf7zmVM1aTWGiWE0UhpqKyWfSjyUHWx9hP3iwMYkiJ_7OX1KlkaOMW-aaLTxNhRU--4UbARFL6FwiZMYGclaNj2sHQFsxJL-n4X_8hSRR5ROP3LdihMWxAN8Gq7QJuXUz0BcBeAtfGtN-NOIx6rFSznanhJ6_pZdcp1Cz-kK1NPI0Ey5HTlhyiw_wXG68k1o6FW4XwjeiuCI"),

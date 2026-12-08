@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.15.0";
-import { h, icon } from "../shared/dom.js?v=0.15.0";
+import { sxT } from "../textTable.js?v=0.16.0";
+import { h, icon } from "../shared/dom.js?v=0.16.0";
 const FIRST = 12;
-export function cardPicker({ cards, selected = [], multiple = false, currentAvatar = '', onChange }) {
-    let chosen = selected.filter(avatar => cards.some(card => card.avatar === avatar));
+export function cardPicker({ cards, selected = [], multiple = false, currentAvatar = '', onChange, none = '' }) {
+    let chosen = selected.filter(avatar => (none && avatar === '') || cards.some(card => card.avatar === avatar));
     let query = '';
     let all = cards.length <= FIRST;
     const search = h('input', { type: 'search', maxLength: 40, placeholder: sxT("VE5nS3W4"), attrs: { 'aria-label': sxT("VE5nS3W4") } });
@@ -18,13 +18,16 @@ export function cardPicker({ cards, selected = [], multiple = false, currentAvat
     function paint() {
         const hit = query ? cards.filter(card => card.name.toLowerCase().includes(query)) : cards;
         const shown = all || query ? hit : hit.filter((card, index) => index < FIRST || chosen.includes(card.avatar));
-        const chips = shown.map(card => {
-            const chip = h('button', { type: 'button', class: 'sx-lib-chip', attrs: { 'aria-pressed': String(chosen.includes(card.avatar)) } }, card.name, card.avatar === currentAvatar ? h('small', { text: sxT("nGiv-eupw-U") }) : null);
-            chip.addEventListener('click', () => toggle(card.avatar));
+        const block = (avatar, label, sub) => {
+            const chip = h('button', { type: 'button', class: 'sx-lib-chip', attrs: { 'aria-pressed': String(chosen.includes(avatar)) } }, label, sub ? h('small', { text: sub }) : null);
+            chip.addEventListener('click', () => toggle(avatar));
             return chip;
-        });
+        };
+        const chips = shown.map(card => block(card.avatar, card.name, card.avatar === currentAvatar ? sxT("nGiv-eupw-U") : ''));
+        if (none)
+            chips.unshift(block('', none, ''));
         if (!shown.length)
-            chips.push(h('p', { class: 'sx-note', text: sxT("8vXbjy19l1VNvJATVv8N87FZqVf") }));
+            chips.push(h('p', { class: 'sx-note', text: cards.length ? sxT("8vXbjy19l1VNvJATVv8N87FZqVf") : sxT("91jiNof0lMjq7pcKLOxU37FZqVf") }));
         if (shown.length < hit.length) {
             const more = h('button', { type: 'button', class: 'sx-lib-chip sx-card-more', text: (sxT("2uKINlla") + String(hit.length) + sxT("v_uuXw")) });
             more.addEventListener('click', () => { all = true; paint(); });
