@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.13.4";
-import { getContext, inGroupChat } from "./context.js?v=0.13.4";
-import { currentCharacter } from "./characters.js?v=0.13.4";
-import "../prompt/core/public/char-reference.js?v=0.13.4";
+import { sxT } from "../textTable.js?v=0.14.0";
+import { getContext, inGroupChat } from "./context.js?v=0.14.0";
+import { currentCharacter } from "./characters.js?v=0.14.0";
+import "../prompt/core/public/char-reference.js?v=0.14.0";
 const str = value => (typeof value === 'string' ? value : '');
 function rawGreetings(character) {
     const data = character?.data && typeof character.data === 'object' ? character.data : {};

@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.13.4";
-import { h, iconButton } from "../shared/dom.js?v=0.13.4";
-import { getSettings, saveSettings } from "../settings.js?v=0.13.4";
-import { listProfiles, currentConnectionInfo, cleanUrl, cleanKey } from "./payload.js?v=0.13.4";
-import { fetchModels, testConnection } from "./models.js?v=0.13.4";
-import { errorText } from "../shared/text.js?v=0.13.4";
+import { sxT } from "../textTable.js?v=0.14.0";
+import { h, iconButton } from "../shared/dom.js?v=0.14.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.14.0";
+import { listProfiles, currentConnectionInfo, cleanUrl, cleanKey } from "./payload.js?v=0.14.0";
+import { fetchModels, testConnection } from "./models.js?v=0.14.0";
+import { errorText } from "../shared/text.js?v=0.14.0";
 export function renderConnectionPage(api) {
     const { connection } = getSettings();
     const body = h('div', { class: 'sx-body' });

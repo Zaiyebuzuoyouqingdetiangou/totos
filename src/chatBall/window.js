@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.13.4";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.13.4";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.13.4";
-import { lift, setBallMood } from "./start.js?v=0.13.4";
-import { makeRoom } from "./room.js?v=0.13.4";
-import { getSupplement, watchSupplement } from "./supplement.js?v=0.13.4";
-import { supplementRoom } from "./supplementView.js?v=0.13.4";
-import { isFreshChat, chatKey } from "../host/greetings.js?v=0.13.4";
+import { sxT } from "../textTable.js?v=0.14.0";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.14.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.14.0";
+import { lift, setBallMood } from "./start.js?v=0.14.0";
+import { makeRoom } from "./room.js?v=0.14.0";
+import { getSupplement, watchSupplement } from "./supplement.js?v=0.14.0";
+import { supplementRoom } from "./supplementView.js?v=0.14.0";
+import { isFreshChat, chatKey } from "../host/greetings.js?v=0.14.0";
 const BIG_KEY = 'totos_chatwin_big_v1';
 const TABS = [['supplement', sxT("CVVRdvOkVTf")], ['opening', sxT("koI1fylUnUEqn4")]];
 let open = null;
@@ -26,18 +26,30 @@ function mood() {
     setBallMood([own, other].includes('think') ? 'think' : [own, other].includes('news') ? 'news' : 'rest');
 }
 watchSupplement(mood);
+async function loadFlow() {
+    if (flow)
+        return;
+    flow = await import("../opening/flow.js?v=0.14.0");
+    flow.watchOpening(mood);
+}
 export async function toggleSupplement(ball) {
     if (open) {
         open.close();
         return;
     }
-    if (!flow) {
-        flow = await import("../opening/flow.js?v=0.13.4");
-        flow.watchOpening(mood);
-    }
+    await loadFlow();
     if (open)
         return;
     open = build(ball, firstTab());
+    mood();
+}
+export async function showChatWindow(tab) {
+    await loadFlow();
+    if (open) {
+        await open.show(tab, true);
+        return;
+    }
+    open = build(document.querySelector('.sx-chat-ball'), tab);
     mood();
 }
 function firstTab() {
@@ -95,7 +107,7 @@ function build(ball, startTab) {
             current = supplementRoom(body, foot);
             return;
         }
-        const { openingRoom } = await import("../opening/chatTab.js?v=0.13.4");
+        const { openingRoom } = await import("../opening/chatTab.js?v=0.14.0");
         if (tab !== 'opening' || !open)
             return;
         current = openingRoom(body, foot);
@@ -114,5 +126,5 @@ function build(ball, startTab) {
         seen = getSupplement().log.length;
         mood();
     }
-    return { close };
+    return { close, show };
 }

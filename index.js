@@ -1,7 +1,7 @@
-import { sxT } from "./src/textTable.js?v=0.13.4";
-import { mountEntry } from "./src/panel/entry.js?v=0.13.4";
-import { scheduleNative } from "./src/personaLibrary/autostart.js?v=0.13.4";
-import { scheduleChatBall } from "./src/chatBall/start.js?v=0.13.4";
+import { sxT } from "./src/textTable.js?v=0.14.0";
+import { mountEntry } from "./src/panel/entry.js?v=0.14.0";
+import { scheduleNative } from "./src/personaLibrary/autostart.js?v=0.14.0";
+import { scheduleChatBall } from "./src/chatBall/start.js?v=0.14.0";
 function start() {
     try {
         mountEntry();

@@ -1,7 +1,7 @@
-import { buildQuizRequest, buildSwapRequest, buildChatRequest, formatQuizAnswers } from "./core/lib/assistant.js?v=0.13.4";
-import { parseQuiz, parseSwap, parseChat } from "./core/lib/assistantParse.js?v=0.13.4";
+import { buildQuizRequest, buildSwapRequest, buildChatRequest, formatQuizAnswers } from "./core/lib/assistant.js?v=0.14.0";
+import { parseQuiz, parseSwap, parseChat } from "./core/lib/assistantParse.js?v=0.14.0";
 export { formatQuizAnswers };
-export { ASSISTANT_SETTINGS, settingLabel, settingOptionLabel } from "./core/lib/assistantGuide.js?v=0.13.4";
+export { ASSISTANT_SETTINGS, settingLabel, settingOptionLabel } from "./core/lib/assistantGuide.js?v=0.14.0";
 const pack = (request, parse) => ({ system: request.systemPrompt, user: request.userPrompt, maxTokens: request.maxOutputTokens, parse });
 export function quizRequest(input) {
     return pack(buildQuizRequest(input), parseQuiz);
