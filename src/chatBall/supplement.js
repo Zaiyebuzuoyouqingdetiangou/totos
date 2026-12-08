@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.13.4";
-import { errorText } from "../shared/text.js?v=0.13.4";
-import { sendChat } from "../connection/send.js?v=0.13.4";
-import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.13.4";
-import { readWorldBook, loadRawWorldBook, saveWorldBook } from "../host/worldInfo.js?v=0.13.4";
+import { sxT } from "../textTable.js?v=0.14.0";
+import { errorText } from "../shared/text.js?v=0.14.0";
+import { sendChat } from "../connection/send.js?v=0.14.0";
+import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.14.0";
+import { readWorldBook, loadRawWorldBook, saveWorldBook } from "../host/worldInfo.js?v=0.14.0";
 const listeners = new Set();
 const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.13.4"));
+const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.14.0"));
 export function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }

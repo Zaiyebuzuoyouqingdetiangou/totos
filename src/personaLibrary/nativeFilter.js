@@ -1,6 +1,6 @@
-import { personasFilter } from "../host/personaAdmin.js?v=0.13.4";
-import { listPersonas } from "../host/personas.js?v=0.13.4";
-import { readFacts, resolveGroup, compareGroups, isCollapsed } from "./groups.js?v=0.13.4";
+import { personasFilter } from "../host/personaAdmin.js?v=0.14.0";
+import { listPersonas } from "../host/personas.js?v=0.14.0";
+import { readFacts, resolveGroup, compareGroups } from "./groups.js?v=0.14.0";
 const KEY = 'totos_group';
 let hooked = null;
 let active = null;
@@ -10,9 +10,6 @@ export function activeGroup() {
 export function setActiveGroup(name) {
     active = name;
 }
-export function searching() {
-    return !!String(document.getElementById('persona_search_bar')?.value || '').trim();
-}
 export function groupMap() {
     const facts = readFacts();
     const map = new Map();
@@ -20,7 +17,7 @@ export function groupMap() {
         map.set(persona.id, resolveGroup(persona, facts));
     return map;
 }
-export function arrange(ids, map, { collapse = true } = {}) {
+export function arrange(ids, map) {
     const buckets = new Map();
     for (const id of ids) {
         const name = map.get(id) ?? '';
@@ -29,13 +26,8 @@ export function arrange(ids, map, { collapse = true } = {}) {
         buckets.get(name).push(id);
     }
     const out = [];
-    for (const name of [...buckets.keys()].sort(compareGroups)) {
-        const members = buckets.get(name);
-        if (collapse && isCollapsed(name))
-            out.push(members[0]);
-        else
-            out.push(...members);
-    }
+    for (const name of [...buckets.keys()].sort(compareGroups))
+        out.push(...buckets.get(name));
     return out;
 }
 function filterStep(ids) {
@@ -49,7 +41,7 @@ function filterStep(ids) {
         configurable: true, writable: true, enumerable: false,
         value(compare) {
             Array.prototype.sort.call(this, compare);
-            const next = arrange(Array.from(this), map, { collapse: !searching() });
+            const next = arrange(Array.from(this), map);
             this.length = 0;
             for (const id of next)
                 this.push(id);
