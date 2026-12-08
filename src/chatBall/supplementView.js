@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.17.0";
-import { h, icon, revealNewest } from "../shared/dom.js?v=0.17.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.17.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.17.0";
-import { changeView } from "./changeView.js?v=0.17.0";
-import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal } from "./supplement.js?v=0.17.0";
-import { storyRange } from "./story.js?v=0.17.0";
-import { getContext } from "../host/context.js?v=0.17.0";
+import { sxT } from "../textTable.js?v=0.17.1";
+import { h, icon, revealNewest } from "../shared/dom.js?v=0.17.1";
+import { formatCount, errorText } from "../shared/text.js?v=0.17.1";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.17.1";
+import { changeView } from "./changeView.js?v=0.17.1";
+import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal, proposalDraft, editedChange, editProposal } from "./supplement.js?v=0.17.1";
+import { storyRange } from "./story.js?v=0.17.1";
+import { getContext } from "../host/context.js?v=0.17.1";
 const MAX_TEXT = 1000;
 const row = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const CHAT_EVENTS = ['CHAT_CHANGED', 'MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_DELETED'];
@@ -21,6 +21,7 @@ export function supplementRoom(body, foot) {
     let live = null;
     let frame = 0;
     let painted = -1;
+    let editing = null;
     const fit = () => { input.style.height = 'auto'; input.style.height = `${Math.min(110, input.scrollHeight + 2)}px`; };
     input.addEventListener('input', fit);
     input.addEventListener('keydown', event => {
@@ -56,14 +57,35 @@ export function supplementRoom(body, foot) {
         ask(text);
     }
     send.addEventListener('click', () => (getSupplement().status === 'thinking' ? stopSupplement() : submit()));
+    function editor(item) {
+        const area = h('textarea', { class: 'sx-field sx-as-edit', value: editing.text, rows: 3, placeholder: sxT("F3RR2G-G4vr1eTkh5n2k-_28VnQgrVp6"), attrs: { 'aria-label': sxT("077Kij_7NDAWD3i8") } });
+        const save = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("0zMjkzBi") });
+        const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy") });
+        const fitArea = () => { area.style.height = 'auto'; area.style.height = `${Math.min(220, area.scrollHeight + 2)}px`; };
+        const check = () => { save.disabled = !editedChange(item.edit, area.value); };
+        area.addEventListener('input', () => { editing.text = area.value; fitArea(); check(); });
+        save.addEventListener('click', () => { if (editProposal(item.id, area.value)) {
+            editing = null;
+            shown = '';
+            paint();
+        } });
+        cancel.addEventListener('click', () => { editing = null; shown = ''; paint(); });
+        check();
+        requestAnimationFrame(() => { fitArea(); area.focus(); });
+        return h('div', { class: 'sx-as-card' }, changeView(item.edit, item.where || sxT("ei94Dw"))[0], area, h('div', { class: 'sx-btn-row' }, cancel, save));
+    }
     function proposal(item) {
+        if (editing?.id === item.id && item.status === 'proposed')
+            return editor(item);
         const card = h('div', { class: 'sx-as-card' }, changeView(item.edit, item.where || sxT("ei94Dw")));
         if (item.status === 'proposed') {
             const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: item.busy ? sxT("WuGOSPAm") : sxT("BBKxzdSP"), disabled: !!item.busy });
             write.addEventListener('click', () => writeSupplement(item.id));
             const again = h('button', { type: 'button', class: 'sx-btn', text: sxT("6tiBnkeEFUy") });
             again.addEventListener('click', () => { dropProposal(item.id); ask(sxT("6tiBnkeEFUy"), item.story ? { about: item.id } : undefined); });
-            card.append(h('div', { class: 'sx-btn-row' }, again, write));
+            const own = h('button', { type: 'button', class: 'sx-btn', text: sxT("o1Kpps2K"), disabled: !!item.busy });
+            own.addEventListener('click', () => { editing = { id: item.id, text: proposalDraft(item) }; shown = ''; paint(); });
+            card.append(h('div', { class: 'sx-btn-row' }, again, own, write));
         }
         else if (item.status === 'written') {
             const undo = h('button', { type: 'button', class: 'sx-as-link', text: sxT("FkzIq4"), disabled: !!item.busy });
@@ -97,7 +119,9 @@ export function supplementRoom(body, foot) {
         frame = 0;
         const snap = getSupplement();
         const busy = snap.status === 'thinking';
-        const key = [snap.personaId, busy, snap.log.length, snap.log.map(item => `${item.status || ''}${item.busy ? '*' : ''}${item.error || ''}`).join(',')].join('|');
+        if (editing && !snap.log.some(item => item.id === editing.id && item.status === 'proposed'))
+            editing = null;
+        const key = [snap.personaId, busy, snap.log.length, editing?.id || '', snap.log.map(item => `${item.status || ''}${item.busy ? '*' : ''}${item.error || ''}`).join(',')].join('|');
         if (key === shown) {
             if (live)
                 live.textContent = (sxT("r88qDDwzNS1JR5J2csgJ64") + String(formatCount(snap.chars)) + sxT("v_cnTw"));

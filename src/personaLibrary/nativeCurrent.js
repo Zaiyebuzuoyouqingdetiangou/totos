@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.17.0";
-import { h } from "../shared/dom.js?v=0.17.0";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.17.0";
-import { currentPersona } from "../host/personas.js?v=0.17.0";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.17.0";
-import { personaSummary } from "./summary.js?v=0.17.0";
-import { cardMap } from "./nativeFilter.js?v=0.17.0";
+import { sxT } from "../textTable.js?v=0.17.1";
+import { h } from "../shared/dom.js?v=0.17.1";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.17.1";
+import { currentPersona } from "../host/personas.js?v=0.17.1";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.17.1";
+import { personaSummary } from "./summary.js?v=0.17.1";
+import { cardMap } from "./nativeFilter.js?v=0.17.1";
 const OPEN_KEY = 'totos_native_current_open_v1';
 let host = null;
 let card = null;
@@ -45,13 +45,13 @@ async function readAll() {
     const persona = await currentPersona().catch(() => null);
     if (!persona)
         return;
-    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.17.0"), import("../result/readingView.js?v=0.17.0")]);
+    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.17.1"), import("../result/readingView.js?v=0.17.1")]);
     const text = String(persona.description || '').trim();
     openSheet(persona.name || sxT("ei94Dw"), () => [text ? renderReading(text) : h('p', { class: 'sx-note', text: sxT("sTAD53VpBX9kUX5S7fKq66egqVf") })]);
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("../chatBall/window.js?v=0.17.0");
+        const { showChatWindow } = await import("../chatBall/window.js?v=0.17.1");
         await showChatWindow('supplement');
     }
     catch (error) {
