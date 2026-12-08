@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.17.2";
-import { getJob, startJob } from "../generate/job.js?v=0.17.2";
-import { buildSlimInstruction, slimTarget, TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.17.2";
-import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.17.2";
-import { planSlim } from "../personaWrite/split.js?v=0.17.2";
-import { addSectionsToBook, freeBookName } from "../personaWrite/book.js?v=0.17.2";
-import { addBackup, backupFor } from "../personaWrite/backup.js?v=0.17.2";
-import { refreshWorldListLater, undoWriteOf } from "../personaWrite/write.js?v=0.17.2";
-import { formatCount } from "../shared/text.js?v=0.17.2";
-import { taskInput } from "./taskInput.js?v=0.17.2";
+import { sxT } from "../textTable.js?v=0.17.3";
+import { getJob, startJob } from "../generate/job.js?v=0.17.3";
+import { buildSlimInstruction, slimTarget, TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.17.3";
+import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.17.3";
+import { planSlim } from "../personaWrite/split.js?v=0.17.3";
+import { addSectionsToBook, freeBookName } from "../personaWrite/book.js?v=0.17.3";
+import { addBackup, backupFor } from "../personaWrite/backup.js?v=0.17.3";
+import { refreshWorldListLater, undoWriteOf } from "../personaWrite/write.js?v=0.17.3";
+import { formatCount } from "../shared/text.js?v=0.17.3";
+import { taskInput } from "./taskInput.js?v=0.17.3";
 export const SLIM_LIMITS = TASK_LIMITS;
 export { slimTarget };
 export async function slimPlan(personaId) {

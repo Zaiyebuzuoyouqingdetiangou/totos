@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.17.2";
-import { h, iconButton } from "../shared/dom.js?v=0.17.2";
+import { sxT } from "../textTable.js?v=0.17.3";
+import { h, iconButton } from "../shared/dom.js?v=0.17.3";
 export function openSheet(title, build, { onClose } = {}) {
     const inner = h('div', { class: 'sx-sheet-inner' });
     const dialog = h('dialog', { class: 'sx-root sx-sheet', attrs: { 'aria-label': title } }, inner);

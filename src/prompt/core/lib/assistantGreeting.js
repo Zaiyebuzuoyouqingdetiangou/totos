@@ -1,7 +1,7 @@
-import { sxT } from "../../../textTable.js?v=0.17.2";
-import { isPromptExtractionAttempt } from "./sanitize.js?v=0.17.2";
-import { withoutGreetings } from "./opening.js?v=0.17.2";
-import "../public/char-reference.js?v=0.17.2";
+import { sxT } from "../../../textTable.js?v=0.17.3";
+import { isPromptExtractionAttempt } from "./sanitize.js?v=0.17.3";
+import { withoutGreetings } from "./opening.js?v=0.17.3";
+import "../public/char-reference.js?v=0.17.3";
 const { normalizeReferences } = globalThis.SuxiangReferences;
 export const GREETING_LIMITS = Object.freeze({ samples: 3, sample: 6000, samplesTotal: 14000, persona: 8000, name: 60, trope: 1000, change: 1000, avoid: 2, avoidEach: 1500, previous: 16000, output: 20000 });
 export const GREETING_MAX_TOKENS = 6000;
