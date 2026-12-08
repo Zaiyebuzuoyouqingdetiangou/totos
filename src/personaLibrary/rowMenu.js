@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.16.0";
-import { h, icon } from "../shared/dom.js?v=0.16.0";
-import { openSheet } from "../panel/sheet.js?v=0.16.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.16.0";
-import { errorText } from "../shared/text.js?v=0.16.0";
-import { listPersonas } from "../host/personas.js?v=0.16.0";
-import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.16.0";
-import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.16.0";
-import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.16.0";
-import { cardPicker } from "./cardPicker.js?v=0.16.0";
+import { sxT } from "../textTable.js?v=0.17.0";
+import { h, icon } from "../shared/dom.js?v=0.17.0";
+import { openSheet } from "../panel/sheet.js?v=0.17.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.17.0";
+import { errorText } from "../shared/text.js?v=0.17.0";
+import { listPersonas } from "../host/personas.js?v=0.17.0";
+import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.17.0";
+import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.17.0";
+import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.17.0";
+import { cardPicker } from "./cardPicker.js?v=0.17.0";
 const NO_CARD = sxT("sZ-DF9p945v");
 export function openRowMenu(persona, { inUse, onDone, api }) {
     const name = persona.name || sxT("WEHjZbW4");
@@ -135,7 +135,7 @@ export function openRowMenu(persona, { inUse, onDone, api }) {
             });
             return button;
         };
-        const helpers = h('div', { class: 'sx-lib-help' }, helper(sxT("KTUX-RxplfEFJI"), async () => (await import("../personaTools/moveSheet.js?v=0.16.0")).openMoveSheet), helper(sxT("zJ7bV4"), async () => (await import("../personaTools/slimSheet.js?v=0.16.0")).openSlimSheet), helper(sxT("2PeadKE3iBk"), async () => (await import("./linkSheet.js?v=0.16.0")).openLinkSheet));
+        const helpers = h('div', { class: 'sx-lib-help' }, helper(sxT("KTUX-RxplfEFJI"), async () => (await import("../personaTools/moveSheet.js?v=0.17.0")).openMoveSheet), helper(sxT("zJ7bV4"), async () => (await import("../personaTools/slimSheet.js?v=0.17.0")).openSlimSheet), helper(sxT("2PeadKE3iBk"), async () => (await import("./linkSheet.js?v=0.17.0")).openLinkSheet));
         return [
             h('label', { class: 'sx-label', htmlFor: 'sx-lib-title', text: sxT("rYpLAI") }), title,
             h('span', { class: 'sx-label', text: sxT("dRwX-Fl5_dJFJI") }), cardButton, cardHost,

@@ -1,23 +1,23 @@
-import { sxT } from "../textTable.js?v=0.16.0";
-import { characterByAvatar, characterFields, characterBookNames } from "../host/characters.js?v=0.16.0";
-import { readWorldBook } from "../host/worldInfo.js?v=0.16.0";
-import { getSettings } from "../settings.js?v=0.16.0";
-import { skippedEntriesOf } from "./currentCard.js?v=0.16.0";
+import { sxT } from "../textTable.js?v=0.17.0";
+import { characterByAvatar, characterFields, characterBookNames } from "../host/characters.js?v=0.17.0";
+import { readWorldBook } from "../host/worldInfo.js?v=0.17.0";
+import { getSettings } from "../settings.js?v=0.17.0";
+import { skippedEntriesOf } from "./currentCard.js?v=0.17.0";
 const BUDGET = 96000;
 const MAX_ENTRIES = 1000;
 const MAX_BOOKS = 5;
 const sizeOf = entry => entry.title.length + entry.content.length + entry.keys.join('').length + 80;
-export async function readCardReferences(avatar) {
+export async function readCardReferences(avatar, { chat = false, budget = BUDGET } = {}) {
     const character = await characterByAvatar(avatar);
     if (!character)
         return null;
     const fields = characterFields(character);
     const charName = fields.name || sxT("yLZvm4");
     const sources = [{ kind: 'character', name: charName, fileName: String(character.avatar || charName), entries: [], warnings: [], character: fields }];
-    let room = BUDGET - JSON.stringify(fields).length;
+    let room = budget - JSON.stringify(fields).length;
     let dropped = 0;
     const skippedBooks = getSettings().reference.skippedBooks || [];
-    for (const { name } of await characterBookNames(character, { chat: false })) {
+    for (const { name } of await characterBookNames(character, { chat })) {
         if (skippedBooks.includes(name) || sources.length > MAX_BOOKS)
             continue;
         const skipped = new Set(skippedEntriesOf(name));
