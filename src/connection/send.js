@@ -1,48 +1,89 @@
-import { sxT } from "../textTable.js?v=0.17.2";
-import { getContext } from "../host/context.js?v=0.17.2";
-import { getSettings } from "../settings.js?v=0.17.2";
-import { backendPayload, listProfiles } from "./payload.js?v=0.17.2";
-import { outputLimitFromError } from "./tokenLimit.js?v=0.17.2";
-const ROOM = 8000;
-const LIMIT_WORDS = new RegExp(sxT("enw8CTi6P1eznzmgoBTEjiC0Yzyg3RICgui24tXfAPxVTi5oPS0fhVOuk2iSh7eWO6D2kXSpsdEvZSuxCM76EpC6EQKkGwROX1soeQsTA9yPMFC9EEFbXy"), "i");
-function emptyError(reasoning, stream) {
-    const thinking = !!String(reasoning || '').trim();
-    const error = new Error(thinking
-        ? sxT("fp_N6CTBoa-1mSMHG-xmITt7X43u54uqlswER6Ey5jTfWRB9r8zvFwH713ga5IYzNYhAnuU3BqBPQ7T84dBDJkUY4AjL-iEYvRf8cxk38vFbXnTwgsok-ukCBKX-RyWPnLoRIsUI_KUjjFLl1AP1ja-k") : stream
-        ? sxT("FN7m4DmOpM8sfoVjyfJhIn1yTcMxKauoOgiX3U0HYNrUsd6Z8eZMtFDlRwW56iwx7MSKVAQuz9c3Fu6t3xZCZYfznyShHkv9twVhxFMh2d62XOLNIgZ8W0-pBF5xW-WvUb978f_c") : sxT("SWeNJyI-GQiEGVNZ2mQwYAkFcFWHz62uFi5DMyuKafwSBUj-_9Gaju-xtYSOtljiwQcNWnGrGvP6GaSfp5XOQdus"));
-    error.reason = thinking ? 'thinking' : 'empty';
-    return error;
+import { sxT } from "../textTable.js?v=0.17.3";
+import { getContext } from "../host/context.js?v=0.17.3";
+import { getSettings } from "../settings.js?v=0.17.3";
+import { errorText } from "../shared/text.js?v=0.17.3";
+import { backendPayload, listProfiles, currentConnectionInfo, cleanUrl } from "./payload.js?v=0.17.3";
+import { ROOM, outputRoom, outputLimitFromError, wantsMoreRoom, limitTrouble } from "./tokenLimit.js?v=0.17.3";
+import { readRaw, emptyError, explainError } from "./replyCheck.js?v=0.17.3";
+const learned = new Map();
+const SMALL = 6000;
+let plainNext = '';
+const markOf = text => `${text.length}:${text.slice(0, 200)}:${text.slice(-200)}`;
+function connectionKey(connection) {
+    if (connection.source === 'manual')
+        return `manual|${cleanUrl(connection.manualUrl)}|${connection.manualModel}`;
+    if (connection.source === 'profile')
+        return `profile|${connection.profileId}|${connection.model}`;
+    const oai = getContext()?.chatCompletionSettings || {};
+    return `current|${oai.chat_completion_source || ''}|${oai.custom_url || ''}|${connection.model || currentConnectionInfo().model}`;
 }
+const hostMax = connection => (connection.source === 'current' ? Number(getContext()?.chatCompletionSettings?.openai_max_tokens) || 0 : 0);
+const sourceOf = connection => (connection.source === 'manual' ? 'custom' : connection.source === 'current' ? getContext()?.chatCompletionSettings?.chat_completion_source : undefined);
 export async function sendChat({ system, user, maxTokens, signal, onText, exact = false }) {
     const ctx = getContext();
     if (!ctx?.ChatCompletionService?.processRequest) {
         throw new Error(sxT("XZDwx5q6Yu40DkxvTvrUYM2JVLe-If63PdSg8mMkgdvIkKKH0gB-bajYqiUAxYNrkmwiBLeA2ra4iZWVhUbph3bA8Lj_y1Zc"));
     }
     const { connection } = getSettings();
-    const stream = connection.stream !== false;
+    const mark = markOf(String(system || ''));
+    const small = maxTokens <= SMALL;
+    const plain = connection.stream === false || (small && plainNext === mark);
+    if (plainNext === mark)
+        plainNext = '';
     const messages = [{ role: 'system', content: system }, { role: 'user', content: user }];
+    const key = connectionKey(connection);
     let wrote = false;
     const seen = text => { wrote = true; onText?.(text); };
-    const once = async (limit) => readResult(connection.source === 'profile'
-        ? await sendThroughProfile(ctx, connection, messages, limit, stream, signal)
-        : await ctx.ChatCompletionService.processRequest({ ...backendPayload(), stream, messages, max_tokens: limit }, {}, true, signal || null), seen);
-    const first = exact ? maxTokens : Math.max(maxTokens, ROOM);
+    const once = async (limit) => {
+        const result = connection.source === 'profile'
+            ? await sendThroughProfile(ctx, connection, messages, limit, !plain, signal)
+            : await ctx.ChatCompletionService.processRequest({ ...backendPayload(), stream: !plain, messages, max_tokens: limit }, {}, !plain, signal || null);
+        if (!plain || typeof result === 'function')
+            return readStream(result, seen);
+        const raw = await readRaw(result, sourceOf(connection));
+        if (raw.text)
+            seen(raw.text);
+        return raw;
+    };
+    let limit = exact ? maxTokens : outputRoom(maxTokens, hostMax(connection));
+    if (!exact && learned.has(key))
+        limit = Math.min(limit, learned.get(key));
+    const tried = new Set();
     let reply;
-    try {
-        reply = await once(first);
+    for (;;) {
+        tried.add(limit);
+        try {
+            reply = await once(limit);
+            break;
+        }
+        catch (error) {
+            if (wrote || signal?.aborted || exact)
+                throw explainError(error);
+            const next = nextLimit(errorText(error, ''), limit, maxTokens, key);
+            if (!next || tried.has(next))
+                throw explainError(error);
+            limit = next;
+        }
     }
-    catch (error) {
-        if (wrote || signal?.aborted)
-            throw error;
-        const message = String(error?.message || error || '');
-        const limit = outputLimitFromError(message, first) ?? (first > maxTokens && LIMIT_WORDS.test(message) ? maxTokens : null);
-        if (!limit)
-            throw error;
-        reply = await once(limit);
+    if (!reply.text.trim() && !signal?.aborted) {
+        const error = emptyError(reply, { plain, retryPlain: !plain && small });
+        if (error.reason === 'empty' && !plain && small)
+            plainNext = mark;
+        throw error;
     }
-    if (!reply.text.trim() && !signal?.aborted)
-        throw emptyError(reply.reasoning, stream);
     return reply.text;
+}
+function nextLimit(message, limit, need, key) {
+    const cap = outputLimitFromError(message, limit);
+    if (cap) {
+        learned.set(key, cap);
+        return cap;
+    }
+    if (wantsMoreRoom(message) && limit < ROOM.ceil)
+        return ROOM.ceil;
+    if (limitTrouble(message) && limit > need)
+        return need;
+    return null;
 }
 function sendThroughProfile(ctx, connection, messages, maxTokens, stream, signal) {
     const service = ctx.ConnectionManagerRequestService;
@@ -53,24 +94,24 @@ function sendThroughProfile(ctx, connection, messages, maxTokens, stream, signal
         throw new Error(sxT("Mq3-konEF_cGqYkLBPfzqTKfbTc91M0yt3eGfCLCSwYwyDpDPIVgDLu4-xS-k7Q0kaJqN2PtPNmpZ7nEszAafI"));
     }
     const overrides = connection.model ? { model: connection.model } : {};
-    return service.sendRequest(connection.profileId, messages, maxTokens, { stream, signal: signal || null, extractData: true, includePreset: false, includeInstruct: false }, overrides);
+    return service.sendRequest(connection.profileId, messages, maxTokens, { stream, signal: signal || null, extractData: stream, includePreset: false, includeInstruct: false }, overrides);
 }
-async function readResult(result, onText) {
-    if (typeof result === 'function') {
-        let text = '';
-        let reasoning = '';
-        for await (const chunk of result()) {
-            if (typeof chunk?.state?.reasoning === 'string')
-                reasoning = chunk.state.reasoning;
-            if (typeof chunk?.text === 'string' && chunk.text !== text) {
-                text = chunk.text;
-                onText?.(text);
-            }
-        }
-        return { text, reasoning };
+async function readStream(result, onText) {
+    if (typeof result !== 'function') {
+        const text = typeof result?.content === 'string' ? result.content : '';
+        if (text)
+            onText?.(text);
+        return { text, reasoning: typeof result?.reasoning === 'string' ? result.reasoning : '' };
     }
-    const text = typeof result?.content === 'string' ? result.content : '';
-    if (text)
-        onText?.(text);
-    return { text, reasoning: typeof result?.reasoning === 'string' ? result.reasoning : '' };
+    let text = '';
+    let reasoning = '';
+    for await (const chunk of result()) {
+        if (typeof chunk?.state?.reasoning === 'string')
+            reasoning = chunk.state.reasoning;
+        if (typeof chunk?.text === 'string' && chunk.text !== text) {
+            text = chunk.text;
+            onText?.(text);
+        }
+    }
+    return { text, reasoning };
 }

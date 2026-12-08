@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.17.2";
-import { getSettings } from "../settings.js?v=0.17.2";
-import { fieldValue } from "../prompt/sections.js?v=0.17.2";
-import { moveModes, slimModes, genderModeFromRecord } from "../prompt/core/lib/personaTasks.js?v=0.17.2";
-import { readCardReferences } from "../reference/otherCard.js?v=0.17.2";
-import { toContext } from "../relationship/store.js?v=0.17.2";
+import { sxT } from "../textTable.js?v=0.17.3";
+import { getSettings } from "../settings.js?v=0.17.3";
+import { fieldValue } from "../prompt/sections.js?v=0.17.3";
+import { moveModes, slimModes, genderModeFromRecord } from "../prompt/core/lib/personaTasks.js?v=0.17.3";
+import { readCardReferences } from "../reference/otherCard.js?v=0.17.3";
+import { toContext } from "../relationship/store.js?v=0.17.3";
 function base(text, modes) {
     const settings = getSettings();
     return {

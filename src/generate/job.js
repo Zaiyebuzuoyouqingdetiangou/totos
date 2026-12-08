@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.17.2";
-import { sendChat } from "../connection/send.js?v=0.17.2";
-import { errorText } from "../shared/text.js?v=0.17.2";
-import { saveInflight, clearInflight } from "./inflight.js?v=0.17.2";
-import { addHistory } from "../history/store.js?v=0.17.2";
+import { sxT } from "../textTable.js?v=0.17.3";
+import { sendChat } from "../connection/send.js?v=0.17.3";
+import { errorText } from "../shared/text.js?v=0.17.3";
+import { saveInflight, clearInflight } from "./inflight.js?v=0.17.3";
+import { addHistory } from "../history/store.js?v=0.17.3";
 const listeners = new Set();
 let controller = null;
 let lastSaved = 0;
@@ -49,7 +49,7 @@ export async function startJob(kind, input, { task } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("../prompt/request.js?v=0.17.2");
+        const { buildRequest } = await import("../prompt/request.js?v=0.17.3");
         request = buildRequest(kind, input);
     }
     finally {

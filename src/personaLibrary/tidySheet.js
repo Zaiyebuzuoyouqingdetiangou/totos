@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.17.2";
-import { h } from "../shared/dom.js?v=0.17.2";
-import { openSheet } from "../panel/sheet.js?v=0.17.2";
-import { tapTwice } from "../shared/tapTwice.js?v=0.17.2";
-import { formatCount, errorText } from "../shared/text.js?v=0.17.2";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.17.2";
-import { deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.17.2";
-import { applyMany, forgetPersona, cleanTag, TAG_MAX } from "./groups.js?v=0.17.2";
-import { tidySnapshot, askTidy } from "./tidy.js?v=0.17.2";
+import { sxT } from "../textTable.js?v=0.17.3";
+import { h } from "../shared/dom.js?v=0.17.3";
+import { openSheet } from "../panel/sheet.js?v=0.17.3";
+import { tapTwice } from "../shared/tapTwice.js?v=0.17.3";
+import { formatCount, errorText } from "../shared/text.js?v=0.17.3";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.17.3";
+import { deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.17.3";
+import { applyMany, forgetPersona, cleanTag, TAG_MAX } from "./groups.js?v=0.17.3";
+import { tidySnapshot, askTidy } from "./tidy.js?v=0.17.3";
 const label = persona => `${persona.name || sxT("WEHjZbW4")}${persona.title ? ` · ${persona.title}` : ''}`;
 export function openTidySheet({ currentId, onDone }) {
     const controller = new AbortController();

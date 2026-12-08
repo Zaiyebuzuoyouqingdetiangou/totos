@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.17.2";
-import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.17.2";
-import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.17.2";
-import { rememberGreeting } from "./greetingSwipes.js?v=0.17.2";
+import { sxT } from "../textTable.js?v=0.17.3";
+import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.17.3";
+import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.17.3";
+import { rememberGreeting } from "./greetingSwipes.js?v=0.17.3";
 function powerUser() {
     const power = getContext()?.powerUserSettings;
     return power && typeof power === 'object' ? power : null;
