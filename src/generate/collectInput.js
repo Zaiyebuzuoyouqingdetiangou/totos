@@ -1,9 +1,10 @@
-import { getSettings } from "../settings.js?v=0.14.0";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.14.0";
-import { toContext } from "../relationship/store.js?v=0.14.0";
-import { specialPayload } from "../panel/specialWorld.js?v=0.14.0";
-import { worldModeFor } from "../panel/modeOptions.js?v=0.14.0";
-import { panelOpening } from "../opening/panelRow.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { getSettings } from "../settings.js?v=0.15.0";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.15.0";
+import { toContext } from "../relationship/store.js?v=0.15.0";
+import { specialPayload } from "../panel/specialWorld.js?v=0.15.0";
+import { worldModeFor } from "../panel/modeOptions.js?v=0.15.0";
+import { panelOpening } from "../opening/panelRow.js?v=0.15.0";
 export async function collectInput({ forceReference = false } = {}) {
     const settings = getSettings();
     let sources = [];
@@ -16,4 +17,15 @@ export async function collectInput({ forceReference = false } = {}) {
     const modes = { ...settings.modes, worldMode: worldModeFor(settings, sources.length > 0) };
     const opening = sources.length && !forceReference ? await panelOpening() : null;
     return { symbol: String(settings.symbol || '').trim(), ...modes, ...specialPayload(), charReferences: sources, relationshipContext, opening };
+}
+export async function nextInput(kind, job) {
+    const filler = kind === 'continue' ? sxT("zYtT27jescj4VNrvnaEItw") : '';
+    if (job.task) {
+        const { taskInput } = await import("../personaTools/taskInput.js?v=0.15.0");
+        const { input } = await taskInput(job.task, job.output);
+        return { ...input, symbol: filler, previousOutput: job.output };
+    }
+    const input = await collectInput({ forceReference: !!job.carry });
+    const symbol = job.revising ? filler : job.carry ? job.carry.symbol : (job.symbol || input.symbol);
+    return { ...input, ...(job.carry || { opening: null }), symbol, previousOutput: job.output };
 }

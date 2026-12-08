@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { h } from "../shared/dom.js?v=0.14.0";
-import { openSheet } from "../panel/sheet.js?v=0.14.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.14.0";
-import { errorText } from "../shared/text.js?v=0.14.0";
-import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.14.0";
-import { assignGroup, forgetPersona, resolveGroup, readFacts, UNGROUPED, UNGROUPED_LABEL } from "./groups.js?v=0.14.0";
-export function openRowMenu(persona, { groupNames, cardName, inUse, onDone }) {
+import { sxT } from "../textTable.js?v=0.15.0";
+import { h } from "../shared/dom.js?v=0.15.0";
+import { openSheet } from "../panel/sheet.js?v=0.15.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.15.0";
+import { errorText } from "../shared/text.js?v=0.15.0";
+import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.15.0";
+import { assignGroup, forgetPersona, resolveGroup, readFacts, UNGROUPED, UNGROUPED_LABEL } from "./groups.js?v=0.15.0";
+export function openRowMenu(persona, { groupNames, cardName, inUse, onDone, api }) {
     const name = persona.name || sxT("WEHjZbW4");
     openSheet(name, close => {
         const before = resolveGroup(persona, readFacts());
@@ -62,11 +62,30 @@ export function openRowMenu(persona, { groupNames, cardName, inUse, onDone }) {
                 remove.disabled = false;
             }
         });
+        const helper = (text, load) => {
+            const button = h('button', { type: 'button', class: 'sx-btn', text });
+            button.addEventListener('click', async () => {
+                button.disabled = true;
+                try {
+                    const open = await load();
+                    close();
+                    open(persona, { onDone, api });
+                }
+                catch (error) {
+                    note.textContent = errorText(error);
+                    button.disabled = false;
+                }
+            });
+            return button;
+        };
+        const helpers = h('div', { class: 'sx-lib-help' }, helper(sxT("KTUX-RxplfEFJI"), async () => (await import("../personaTools/moveSheet.js?v=0.15.0")).openMoveSheet), helper(sxT("zJ7bV4"), async () => (await import("../personaTools/slimSheet.js?v=0.15.0")).openSlimSheet), helper(sxT("2PeadKE3iBk"), async () => (await import("./linkSheet.js?v=0.15.0")).openLinkSheet));
         return [
             h('label', { class: 'sx-label', htmlFor: 'sx-lib-title', text: sxT("rYpLAI") }), title,
             h('span', { class: 'sx-label', text: sxT("rhbSY4") }),
             h('div', { class: 'sx-lib-picks', attrs: { role: 'group', 'aria-label': sxT("rhbSY4") } }, picks.map(pick => pick.button)), fresh,
-            note, save, remove,
+            note, save,
+            h('span', { class: 'sx-label', text: sxT("wC4Uf4VKEBcbiI") }), helpers,
+            remove,
             inUse ? h('p', { class: 'sx-note', text: sxT("j8uSc_89cHoCqcfL6rgslNUWm2ShDTxwlTpNS7cI1cKVa2kG") }) : null,
         ];
     });

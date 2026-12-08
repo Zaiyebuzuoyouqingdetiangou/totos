@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { splitSections, fieldValue } from "../prompt/sections.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { splitSections, fieldValue } from "../prompt/sections.js?v=0.15.0";
 export const CORE_TITLES = Object.freeze([sxT("ZNY99OjuNfI"), sxT("4N2v-RKn42y"), sxT("zQuTBI")]);
 const SKIP_TITLES = Object.freeze([sxT("OSjCgpD5UfC")]);
 const TRIGGERS = Object.freeze({
@@ -29,4 +29,12 @@ export function planWrite(output) {
         fullText: joinSections(sections) || String(output || '').trim(),
         coreText: joinSections(core),
     };
+}
+export function planSlim(description) {
+    const leaves = section => !!section.title && !!section.body && !CORE_TITLES.includes(section.title) && !SKIP_TITLES.includes(section.title);
+    const sections = splitSections(description);
+    const rest = sections.filter(leaves).map(section => ({ ...section, keys: TRIGGERS[section.title] || [section.title] }));
+    const keep = sections.filter(section => !leaves(section));
+    const keepText = keep.map(section => (section.title ? (sxT("zcLPSbkDCn4") + String(section.title) + sxT("4FumaI") + String(section.body)).trim() : section.body)).filter(Boolean).join('\n\n').trim();
+    return { rest, keepText, canSplit: rest.length > 0 && keep.some(section => CORE_TITLES.includes(section.title)) };
 }

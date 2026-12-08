@@ -1,16 +1,22 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { h, icon, revealNewest } from "../shared/dom.js?v=0.14.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.14.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.14.0";
-import { changeView } from "./changeView.js?v=0.14.0";
-import { getSupplement, watchSupplement, askSupplement, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal } from "./supplement.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { h, icon, revealNewest } from "../shared/dom.js?v=0.15.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.15.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.15.0";
+import { changeView } from "./changeView.js?v=0.15.0";
+import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal } from "./supplement.js?v=0.15.0";
+import { storyRange } from "./story.js?v=0.15.0";
+import { getContext } from "../host/context.js?v=0.15.0";
 const MAX_TEXT = 1000;
 const row = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
+const CHAT_EVENTS = ['CHAT_CHANGED', 'MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_DELETED'];
 export function supplementRoom(body, foot) {
     body.className = 'sx-body sx-as-body';
     const input = h('textarea', { class: 'sx-field sx-as-input', rows: 1, maxLength: MAX_TEXT, placeholder: sxT("s2FLJPHSs-67uy"), attrs: { 'aria-label': sxT("1H7HKcpXQWuCXmr_tliKBI") } });
     const send = h('button', { type: 'button', class: 'sx-as-send' });
-    foot.replaceChildren(h('div', { class: 'sx-as-compose' }, input, send));
+    const story = h('button', { type: 'button', class: 'sx-as-chip', text: sxT("WzIMB_f6Kn19XZDceqG"), disabled: true });
+    const storyNote = h('small');
+    foot.replaceChildren(h('div', { class: 'sx-as-quick' }, story, storyNote), h('div', { class: 'sx-as-compose' }, input, send));
+    let alive = true;
     let shown = '';
     let live = null;
     let frame = 0;
@@ -25,7 +31,22 @@ export function supplementRoom(body, foot) {
         event.preventDefault();
         submit();
     });
-    const ask = text => askSupplement(text).catch(error => body.append(row(h('p', { class: 'sx-as-say sx-as-note', text: errorText(error) }))));
+    const failed = error => body.append(row(h('p', { class: 'sx-as-say sx-as-note', text: errorText(error) })));
+    const ask = (text, options) => askSupplement(text, options).catch(failed);
+    const record = () => askStory().catch(failed);
+    story.addEventListener('click', record);
+    async function paintStory() {
+        let range = null;
+        try {
+            range = await storyRange();
+        }
+        catch { }
+        if (!alive)
+            return;
+        const snap = getSupplement();
+        story.disabled = !range?.count || !snap.personaId || snap.status === 'thinking';
+        storyNote.textContent = !range?.total ? '' : range.count ? (sxT("h5B9ygla") + String(range.from) + sxT("P6sxVPOcYz5OmTw-aMMJ64") + String(range.count) + sxT("v_cczw")) : sxT("mS1ta6i76nerKnuR");
+    }
     function submit() {
         const text = input.value.trim();
         if (!text || getSupplement().status === 'thinking')
@@ -41,7 +62,7 @@ export function supplementRoom(body, foot) {
             const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: item.busy ? sxT("WuGOSPAm") : sxT("BBKxzdSP"), disabled: !!item.busy });
             write.addEventListener('click', () => writeSupplement(item.id));
             const again = h('button', { type: 'button', class: 'sx-btn', text: sxT("6tiBnkeEFUy") });
-            again.addEventListener('click', () => { dropProposal(item.id); ask(sxT("6tiBnkeEFUy")); });
+            again.addEventListener('click', () => { dropProposal(item.id); ask(sxT("6tiBnkeEFUy"), item.story ? { about: item.id } : undefined); });
             card.append(h('div', { class: 'sx-btn-row' }, again, write));
         }
         else if (item.status === 'written') {
@@ -60,14 +81,17 @@ export function supplementRoom(body, foot) {
             return h('div', { class: 'sx-as-me', text: item.text });
         if (item.who === 'note') {
             const parts = [h('p', { class: 'sx-as-say sx-as-note', text: item.text })];
-            if (item.retry) {
+            if (item.retry || item.retryStory) {
                 const again = h('button', { type: 'button', class: 'sx-btn', text: sxT("0SOK8gpkwUf"), disabled: busy });
-                again.addEventListener('click', () => ask(item.retry));
+                again.addEventListener('click', () => (item.retryStory ? record() : ask(item.retry)));
                 parts.push(again);
             }
             return row(...parts);
         }
-        return row(item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit ? proposal(item) : null);
+        const node = row(item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit ? proposal(item) : null);
+        if (item.follow)
+            node.classList.add('sx-as-follow');
+        return node;
     }
     function paint() {
         frame = 0;
@@ -80,6 +104,7 @@ export function supplementRoom(body, foot) {
             return;
         }
         shown = key;
+        paintStory();
         const rows = snap.personaId ? [] : [row(h('p', { class: 'sx-as-say', text: sxT("Nsrqz1WdiQV1W_P8B6NtpD9hOGI9tidGELYgcEEXHeZ6rYcfLncruWUtB2AGGL-qXUB50P5pGbfKCI") }))];
         if (snap.personaId && !snap.log.length)
             rows.push(row(h('p', { class: 'sx-as-say', text: (sxT("aFjOKjg9") + String(snap.personaName) + sxT("BfSt8PYhFGj1Sr19O6kW3LTy8gaqtZuIC_4RaDMFUdilVDlcT_6-TKBMwNRNoV4M3qi3FPaZ9eojIVA3ZLBB4ItE8263q9GdlREyPckkEa9")) })));
@@ -90,7 +115,10 @@ export function supplementRoom(body, foot) {
             rows.push(row(live));
         const nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
         const last = snap.log[snap.log.length - 1];
-        const newest = snap.log.length > painted && last && last.who !== 'user' ? entries[entries.length - 1] : null;
+        let lead = snap.log.length - 1;
+        while (lead > 0 && snap.log[lead].follow)
+            lead -= 1;
+        const newest = snap.log.length > painted && last && last.who !== 'user' ? entries[lead] : null;
         body.replaceChildren(...rows);
         revealNewest(body, newest, nearBottom || busy || painted < 0);
         painted = snap.log.length;
@@ -102,13 +130,32 @@ export function supplementRoom(body, foot) {
     const schedule = () => { if (!frame)
         frame = setTimeout(paint, 100); };
     const unwatch = watchSupplement(schedule);
+    const ctx = getContext();
+    const onChat = () => { paintStory(); };
+    for (const name of CHAT_EVENTS) {
+        const type = ctx?.eventTypes?.[name];
+        if (type)
+            try {
+                ctx.eventSource?.on?.(type, onChat);
+            }
+            catch { }
+    }
     paint();
     refreshPersona().then(() => { if (!input.disabled && !window.matchMedia?.('(pointer: coarse)').matches)
         input.focus(); }).catch(() => { });
     return {
         dispose() {
+            alive = false;
             unwatch();
             clearTimeout(frame);
+            for (const name of CHAT_EVENTS) {
+                const type = ctx?.eventTypes?.[name];
+                if (type)
+                    try {
+                        ctx.eventSource?.removeListener?.(type, onChat);
+                    }
+                    catch { }
+            }
         },
     };
 }
