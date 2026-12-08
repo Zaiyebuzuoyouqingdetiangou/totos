@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { getSettings, saveSettings } from "../settings.js?v=0.14.0";
-import { getContext } from "../host/context.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.15.0";
+import { getContext } from "../host/context.js?v=0.15.0";
 export const UNGROUPED = '';
 export const UNGROUPED_LABEL = sxT("WEeBSpse");
 function library() {
@@ -67,6 +67,23 @@ export function buildGroups(personas, facts = readFacts()) {
 export function assignGroup(id, name) {
     library().groups[id] = String(name || '').trim().slice(0, 40);
     saveSettings();
+}
+export function assignMany(moves) {
+    const groups = library().groups;
+    const before = moves.map(({ id }) => [id, id in groups ? groups[id] : undefined]);
+    for (const { id, group } of moves)
+        groups[id] = String(group || '').trim().slice(0, 40);
+    saveSettings();
+    return () => {
+        const now = library().groups;
+        for (const [id, old] of before) {
+            if (old === undefined)
+                delete now[id];
+            else
+                now[id] = old;
+        }
+        saveSettings();
+    };
 }
 export function forgetPersona(id) {
     const lib = library();

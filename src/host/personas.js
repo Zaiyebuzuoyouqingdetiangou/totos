@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.14.0";
-import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.15.0";
+import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.15.0";
 function powerUser() {
     const power = getContext()?.powerUserSettings;
     return power && typeof power === 'object' ? power : null;
@@ -53,6 +53,14 @@ export function listPersonas() {
     if (!power)
         return [];
     return Object.keys(power.personas || {}).map(id => describe(id, power));
+}
+export function personaById(id) {
+    const power = powerUser();
+    return power?.personas && id in power.personas ? describe(id, power) : null;
+}
+export async function readPersona(id) {
+    const current = await currentPersona();
+    return current?.id === id ? current : personaById(id);
 }
 async function emitUpdated(id) {
     const ctx = getContext();
@@ -115,6 +123,30 @@ export async function writeCurrentDescription(description, { lorebook } = {}) {
         await emitUpdated(id);
     if (!landed(id, description))
         throw new Error(sxT("JLEeCLHPcSwzymRbiTu0gwjeTE-Jfk_Vyb-pJRchFBS4MU7D1TvyenCNjh1eoHXNm6ydO_5bO8jhwlGZtlksWERUJz1-FkG67fLHVsw4Ea9"));
+    if (!saved)
+        throw new Error(sxT("_tmCJ1gDdhjJKa3bz_iYT6tmAqFxjJobI344aChNJ7tFZvfEmKcCfP5fuJjZbIG8XUKpLG1OP2maQkwIADQ20XTMlvZFPQG6lR_HVsw4Ea9"));
+    return id;
+}
+export async function writePersonaDescription(id, description, { lorebook } = {}) {
+    if (id && id === await currentPersonaId())
+        return writeCurrentDescription(description, { lorebook });
+    const power = powerUser();
+    if (!power?.personas || !(id in power.personas))
+        throw new Error(sxT("meT8KoEDTVDqkXjxUUcGPvO6f63GLZjFqXofVP3Sv_vp_0ED0TndQLY5"));
+    power.persona_descriptions ||= {};
+    const descriptor = power.persona_descriptions[id] ||= { description: '', position: 0, depth: 2, role: 0, lorebook: '', title: '' };
+    descriptor.description = description;
+    if (typeof lorebook === 'string' && lorebook)
+        descriptor.lorebook = lorebook;
+    for (const node of document.querySelectorAll('#user_avatar_block .avatar-container')) {
+        if (node.getAttribute('data-avatar-id') !== id)
+            continue;
+        const target = node.querySelector('.ch_description');
+        if (target)
+            target.textContent = description || '';
+    }
+    const saved = await saveHostSettingsNow();
+    await emitUpdated(id);
     if (!saved)
         throw new Error(sxT("_tmCJ1gDdhjJKa3bz_iYT6tmAqFxjJobI344aChNJ7tFZvfEmKcCfP5fuJjZbIG8XUKpLG1OP2maQkwIADQ20XTMlvZFPQG6lR_HVsw4Ea9"));
     return id;

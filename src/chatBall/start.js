@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { rabbitPeek } from "../assistant/rabbit.js?v=0.14.0";
-import { buildBallButton } from "./ballButton.js?v=0.14.0";
-import { VERSION } from "../version.js?v=0.14.0";
-import { ensureStyle, styleVersion } from "../shared/styleCheck.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { rabbitPeek } from "../assistant/rabbit.js?v=0.15.0";
+import { buildBallButton } from "./ballButton.js?v=0.15.0";
+import { VERSION } from "../version.js?v=0.15.0";
+import { ensureStyle, styleVersion } from "../shared/styleCheck.js?v=0.15.0";
 const KEY = 'totos';
 const POS_KEY = 'totos_ball_v2';
 const SIZE = 38;
@@ -105,7 +105,7 @@ function drop(event, start) {
     schedule();
 }
 async function openWindow() {
-    opening ??= import("./window.js?v=0.14.0");
+    opening ??= import("./window.js?v=0.15.0");
     try {
         const { toggleSupplement } = await opening;
         toggleSupplement(ball);

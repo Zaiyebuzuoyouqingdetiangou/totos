@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { getContext, inGroupChat } from "./context.js?v=0.14.0";
-import { loadWorldInfoModule } from "./stModules.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { getContext, inGroupChat } from "./context.js?v=0.15.0";
+import { loadWorldInfoModule } from "./stModules.js?v=0.15.0";
 const text = value => (typeof value === 'string' ? value : '');
 const list = value => (Array.isArray(value) ? value.filter(item => typeof item === 'string' && item.trim()) : []);
 export async function currentCharacter() {
@@ -32,7 +32,7 @@ export function characterFields(character) {
         tags: list(data.tags?.length ? data.tags : character?.tags),
     };
 }
-export async function characterBookNames(character) {
+export async function characterBookNames(character, { chat = true } = {}) {
     const ctx = getContext();
     const found = [];
     const add = (name, origin) => {
@@ -46,6 +46,34 @@ export async function characterBookNames(character) {
     const extra = worldInfo?.world_info?.charLore?.find?.(item => item?.name === fileName);
     for (const name of list(extra?.extraBooks))
         add(name, sxT("SFniES5fFmrDzpikT1w"));
-    add(ctx?.chatMetadata?.world_info, sxT("CFvqYXG7MaRDzpikT1w"));
+    if (chat)
+        add(ctx?.chatMetadata?.world_info, sxT("CFvqYXG7MaRDzpikT1w"));
     return found;
+}
+export function listCharacters() {
+    const all = getContext()?.characters;
+    if (!Array.isArray(all))
+        return [];
+    return all.map((character, index) => ({ character, index }))
+        .filter(({ character }) => text(character?.avatar) && text(character?.name).trim())
+        .sort((a, b) => (Number(b.character.date_last_chat) || 0) - (Number(a.character.date_last_chat) || 0) || a.index - b.index)
+        .map(({ character }) => ({ avatar: character.avatar, name: character.name.trim() }));
+}
+export async function characterByAvatar(avatar) {
+    const ctx = getContext();
+    const index = Array.isArray(ctx?.characters) ? ctx.characters.findIndex(character => character?.avatar === avatar) : -1;
+    if (index < 0)
+        return null;
+    try {
+        await ctx.unshallowCharacter?.(index);
+    }
+    catch { }
+    return ctx.characters[index] || null;
+}
+export function currentCardAvatar() {
+    const ctx = getContext();
+    if (!ctx || inGroupChat())
+        return '';
+    const id = ctx.characterId;
+    return id === undefined || id === null || id === '' ? '' : text(ctx.characters?.[id]?.avatar);
 }

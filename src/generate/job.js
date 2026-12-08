@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { sendChat } from "../connection/send.js?v=0.14.0";
-import { errorText } from "../shared/text.js?v=0.14.0";
-import { outputLimitFromError } from "../connection/tokenLimit.js?v=0.14.0";
-import { saveInflight, clearInflight } from "./inflight.js?v=0.14.0";
-import { addHistory } from "../history/store.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { sendChat } from "../connection/send.js?v=0.15.0";
+import { errorText } from "../shared/text.js?v=0.15.0";
+import { outputLimitFromError } from "../connection/tokenLimit.js?v=0.15.0";
+import { saveInflight, clearInflight } from "./inflight.js?v=0.15.0";
+import { addHistory } from "../history/store.js?v=0.15.0";
 const listeners = new Set();
 let controller = null;
 let lastSaved = 0;
 let starting = false;
-const state = { status: 'idle', kind: '', text: '', output: '', error: '', symbol: '', startedAt: 0, revising: false, carry: null };
+const state = { status: 'idle', kind: '', text: '', output: '', error: '', symbol: '', startedAt: 0, revising: false, carry: null, task: null };
 const CARRY_KEYS = ['genderMode', 'worldMode', 'wealthMode', 'healthMode', 'nonHumanMode'];
 export function getJob() {
     return { ...state };
@@ -31,10 +31,10 @@ function joinOutput(kind, base, text) {
         return text;
     return text.trim() ? `${String(base).trimEnd()}\n\n${text.trim()}` : String(base);
 }
-export function loadOutput(output, { status = 'done', symbol = '', revise = false } = {}) {
+export function loadOutput(output, { status = 'done', symbol = '', revise = false, task = null } = {}) {
     if (state.status === 'running')
         return false;
-    Object.assign(state, { status, kind: '', text: '', output: String(output || ''), error: '', symbol, startedAt: 0, revising: !!revise, carry: null });
+    Object.assign(state, { status, kind: '', text: '', output: String(output || ''), error: '', symbol, startedAt: 0, revising: !!revise, carry: null, task });
     emit();
     return true;
 }
@@ -44,13 +44,13 @@ export function stopRevising() {
     state.revising = false;
     emit();
 }
-export async function startJob(kind, input) {
+export async function startJob(kind, input, { task } = {}) {
     if (state.status === 'running' || starting)
         throw new Error(sxT("D6SxauvwrSA0ZG4zmRIpkI0yJjT6Y_IcPik6hgU3"));
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("../prompt/request.js?v=0.14.0");
+        const { buildRequest } = await import("../prompt/request.js?v=0.15.0");
         request = buildRequest(kind, input);
     }
     finally {
@@ -61,13 +61,19 @@ export async function startJob(kind, input) {
     if (kind === 'generate') {
         state.revising = false;
         state.carry = input.opening ? { opening: input.opening, symbol: String(input.symbol || ''), ...Object.fromEntries(CARRY_KEYS.map(key => [key, input[key]])) } : null;
+        state.task = null;
+    }
+    if (task !== undefined) {
+        state.task = task;
+        state.revising = false;
+        state.carry = null;
     }
     Object.assign(state, { status: 'running', kind, text: '', output: kind === 'continue' ? base : '', error: '', symbol: String(input.symbol || ''), startedAt: Date.now() });
     lastSaved = 0;
     emit();
-    run(kind, base, request, controller);
+    run(kind, base, request, controller, task !== undefined);
 }
-async function run(kind, base, request, own) {
+async function run(kind, base, request, own, fresh) {
     let raw = '';
     const send = maxTokens => sendChat({
         system: request.system,
@@ -115,7 +121,9 @@ async function run(kind, base, request, own) {
         }
         else {
             clearInflight();
-            Object.assign(state, { status: stopped ? 'idle' : 'error', text: '', output: kind === 'generate' ? '' : base, error: stopped ? '' : errorText(error, sxT("E1kMMIZ251wBqw")) });
+            Object.assign(state, { status: stopped ? 'idle' : 'error', text: '', output: kind === 'generate' || fresh ? '' : base, error: stopped ? '' : errorText(error, sxT("E1kMMIZ251wBqw")) });
+            if (fresh)
+                state.task = null;
             emit();
         }
     }

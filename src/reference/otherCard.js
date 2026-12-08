@@ -1,0 +1,43 @@
+import { sxT } from "../textTable.js?v=0.15.0";
+import { characterByAvatar, characterFields, characterBookNames } from "../host/characters.js?v=0.15.0";
+import { readWorldBook } from "../host/worldInfo.js?v=0.15.0";
+import { getSettings } from "../settings.js?v=0.15.0";
+import { skippedEntriesOf } from "./currentCard.js?v=0.15.0";
+const BUDGET = 96000;
+const MAX_ENTRIES = 1000;
+const MAX_BOOKS = 5;
+const sizeOf = entry => entry.title.length + entry.content.length + entry.keys.join('').length + 80;
+export async function readCardReferences(avatar) {
+    const character = await characterByAvatar(avatar);
+    if (!character)
+        return null;
+    const fields = characterFields(character);
+    const charName = fields.name || sxT("yLZvm4");
+    const sources = [{ kind: 'character', name: charName, fileName: String(character.avatar || charName), entries: [], warnings: [], character: fields }];
+    let room = BUDGET - JSON.stringify(fields).length;
+    let dropped = 0;
+    const skippedBooks = getSettings().reference.skippedBooks || [];
+    for (const { name } of await characterBookNames(character, { chat: false })) {
+        if (skippedBooks.includes(name) || sources.length > MAX_BOOKS)
+            continue;
+        const skipped = new Set(skippedEntriesOf(name));
+        const live = ((await readWorldBook(name)) || []).slice(0, MAX_ENTRIES)
+            .filter(entry => entry.enabled && entry.content.trim() && !skipped.has(String(entry.uid)));
+        const kept = new Set();
+        for (const entry of [...live.filter(item => item.constant), ...live.filter(item => !item.constant)]) {
+            const size = sizeOf(entry);
+            if (size > room) {
+                dropped += 1;
+                continue;
+            }
+            room -= size;
+            kept.add(entry);
+        }
+        const entries = live.filter(entry => kept.has(entry)).map(entry => ({
+            title: entry.title.slice(0, 500), content: entry.content, keys: entry.keys.slice(0, 100).map(key => key.slice(0, 500)), constant: entry.constant, enabled: true,
+        }));
+        if (entries.length)
+            sources.push({ kind: 'worldbook', name, fileName: name, entries, warnings: [] });
+    }
+    return { charName, cardKey: String(character.avatar || charName), sources, dropped };
+}

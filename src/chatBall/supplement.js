@@ -1,14 +1,15 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { errorText } from "../shared/text.js?v=0.14.0";
-import { sendChat } from "../connection/send.js?v=0.14.0";
-import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.14.0";
-import { readWorldBook, loadRawWorldBook, saveWorldBook } from "../host/worldInfo.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { errorText } from "../shared/text.js?v=0.15.0";
+import { sendChat } from "../connection/send.js?v=0.15.0";
+import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.15.0";
+import { readWorldBook, loadRawWorldBook, saveWorldBook } from "../host/worldInfo.js?v=0.15.0";
+import { storyRange, markStory } from "./story.js?v=0.15.0";
 const listeners = new Set();
 const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.14.0"));
+const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.15.0"));
 export function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -49,39 +50,23 @@ async function readParts(persona) {
     }
     return parts;
 }
-export async function askSupplement(text) {
-    const said = String(text || '').trim();
-    if (!said || state.status === 'thinking')
-        return false;
-    const persona = await refreshPersona();
-    if (!persona)
-        throw new Error(sxT("nuPUfYSA1o5qHdv9YNM7vCYl6Ij2RWu4tObaE370cq318eUYicF6fGKWQqYcOI-shZy-p4"));
-    const log = logOf(persona.id);
-    const before = log.filter(item => item.who !== 'note').map(item => ({ who: item.who, text: item.who === 'user' ? item.text : [item.text, item.conflict, item.edit?.after].filter(Boolean).join('\n') }));
-    for (const item of log)
-        if (item.status === 'proposed')
-            item.status = 'dropped';
-    log.push({ id: `u${Date.now()}`, who: 'user', text: said });
+const said = item => (item.who === 'user' ? item.text : [item.text, item.conflict, item.edit?.after].filter(Boolean).join('\n'));
+async function converse(persona, log, retry, maxTokens, make) {
     Object.assign(state, { status: 'thinking', chars: 0 });
     emit();
     const own = controller = new AbortController();
     try {
         const parts = await readParts(persona);
-        const { buildSupplementRequest, parseSupplementReply } = await loadCore();
-        const request = buildSupplementRequest({ parts, user: said, log: before });
+        const { request, take } = await make(parts, await loadCore());
         const raw = await sendChat({
-            system: request.systemPrompt, user: request.userPrompt, maxTokens: 2000, signal: own.signal,
+            system: request.systemPrompt, user: request.userPrompt, maxTokens, signal: own.signal,
             onText(textSoFar) { state.chars = textSoFar.length; emit(); },
         });
-        const reply = parseSupplementReply(raw, parts.map(part => part.id));
-        const where = reply.edit ? parts.find(part => part.id === reply.edit.part) : null;
-        log.push({
-            id: `x${Date.now()}`, who: 'xiaowa', text: reply.say, conflict: reply.conflict,
-            ...(reply.edit ? { edit: reply.edit, where: where.title, book: persona.lorebook || '', personaId: persona.id, status: 'proposed' } : {}),
-        });
+        const proposal = edit => ({ edit, where: parts.find(part => part.id === edit.part).title, book: persona.lorebook || '', personaId: persona.id, status: 'proposed' });
+        log.push(...take(raw, proposal));
     }
     catch (error) {
-        log.push({ id: `n${Date.now()}`, who: 'note', text: own.signal.aborted ? sxT("pNMkdOK68t4") : errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl")), retry: own.signal.aborted ? '' : said });
+        log.push({ id: `n${Date.now()}`, who: 'note', text: own.signal.aborted ? sxT("pNMkdOK68t4") : errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl")), ...(own.signal.aborted ? {} : retry) });
     }
     finally {
         if (controller === own)
@@ -89,6 +74,56 @@ export async function askSupplement(text) {
         Object.assign(state, { status: 'idle', chars: 0 });
         emit();
     }
+}
+export async function askSupplement(text, { about = '' } = {}) {
+    const words = String(text || '').trim();
+    if (!words || state.status === 'thinking')
+        return false;
+    const persona = await refreshPersona();
+    if (!persona)
+        throw new Error(sxT("nuPUfYSA1o5qHdv9YNM7vCYl6Ij2RWu4tObaE370cq318eUYicF6fGKWQqYcOI-shZy-p4"));
+    const log = logOf(persona.id);
+    const target = about ? log.find(item => item.id === about) : null;
+    const siblings = item => !!target?.story && item !== target && item.story?.run === target.story.run;
+    const before = [...log.filter(item => item.who !== 'note' && item !== target && !(siblings(item) && item.edit)), ...(target ? [target] : [])].map(item => ({ who: item.who, text: said(item) }));
+    for (const item of log)
+        if (item.status === 'proposed' && !siblings(item))
+            item.status = 'dropped';
+    log.push({ id: `u${Date.now()}`, who: 'user', text: words });
+    await converse(persona, log, { retry: words }, 2000, (parts, core) => ({
+        request: core.buildSupplementRequest({ parts, user: words, log: before }),
+        take(raw, proposal) {
+            const reply = core.parseSupplementReply(raw, parts.map(part => part.id));
+            return [{ id: `x${Date.now()}`, who: 'xiaowa', text: reply.say, conflict: reply.conflict, ...(reply.edit ? { ...proposal(reply.edit), ...(target?.story ? { story: target.story } : {}) } : {}) }];
+        },
+    }));
+    return true;
+}
+export async function askStory() {
+    if (state.status === 'thinking')
+        return false;
+    const persona = await refreshPersona();
+    if (!persona)
+        throw new Error(sxT("nuPUfYSA1o5qHdv9YNM7vCYl6Ij2RWu4tObaE370cq318eUYicF6fGKWQqYcOI-shZy-p4"));
+    const range = await storyRange();
+    if (!range.count)
+        throw new Error(sxT("oFBnxOvUGr9Ig2oLcTwjIT4c7HezINGXH47A04"));
+    const log = logOf(persona.id);
+    for (const item of log)
+        if (item.status === 'proposed')
+            item.status = 'dropped';
+    log.push({ id: `u${Date.now()}`, who: 'user', text: sxT("WzIMB_f6Kn19XZDceqG") });
+    await converse(persona, log, { retryStory: true }, 3000, (parts, core) => ({
+        request: core.buildSupplementRequest({ parts, user: '', story: { messages: range.messages } }),
+        take(raw, proposal) {
+            const reply = core.parseSupplementReply(raw, parts.map(part => part.id), { story: true });
+            const now = Date.now();
+            const story = { chat: range.chat, upTo: range.total, run: `s${now}` };
+            if (!reply.edits.length)
+                markStory(story.chat, story.upTo);
+            return [{ id: `x${now}`, who: 'xiaowa', text: reply.say }, ...reply.edits.map((edit, index) => ({ id: `x${now}-${index}`, who: 'xiaowa', text: '', follow: true, story, ...proposal(edit) }))];
+        },
+    }));
     return true;
 }
 export function stopSupplement() {
@@ -144,6 +179,8 @@ export async function writeSupplement(itemId) {
             throw new Error(sxT("mqHdabGFli0JfMWx2mY3WB9SAfaTPb7ykSuIRUOfwu5CV95P7z6YrvWQpZs2XvbR2uq-5-a_NqTddaTDoUGM5uus"));
         await writePart(item, part, next);
         Object.assign(item, { status: 'written', undo: { before: part.text, after: next } });
+        if (item.story)
+            markStory(item.story.chat, item.story.upTo);
     });
 }
 export async function undoSupplement(itemId) {

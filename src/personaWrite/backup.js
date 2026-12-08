@@ -1,11 +1,18 @@
-import { getSettings, saveSettings } from "../settings.js?v=0.14.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.15.0";
 const MAX_BACKUPS = 3;
 const MAX_CHARS = 60000;
-export function addBackup({ id, name, description }) {
+export function addBackup({ id, name, description }, extra = {}) {
     if (!String(description || '').trim())
         return;
     const settings = getSettings();
-    settings.backups = [{ id, name, description: String(description).slice(0, MAX_CHARS), at: Date.now() }, ...settings.backups.filter(item => item.id !== id)].slice(0, MAX_BACKUPS);
+    settings.backups = [{ id, name, description: String(description).slice(0, MAX_CHARS), at: Date.now(), ...extra }, ...settings.backups.filter(item => item.id !== id)].slice(0, MAX_BACKUPS);
+    saveSettings();
+}
+export function noteBackup(id, extra) {
+    const backup = backupFor(id);
+    if (!backup)
+        return;
+    Object.assign(backup, extra);
     saveSettings();
 }
 export function backupFor(id) {

@@ -1,14 +1,16 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { currentPersona, writeCurrentDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.14.0";
-import { chatKey } from "../host/greetings.js?v=0.14.0";
-import { refreshWorldList } from "../host/worldInfo.js?v=0.14.0";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.14.0";
-import { planWrite } from "./split.js?v=0.14.0";
-import { writeSectionsToBook, freeBookName } from "./book.js?v=0.14.0";
-import { addBackup, backupFor, dropBackup } from "./backup.js?v=0.14.0";
-import { currentCharacter } from "../host/characters.js?v=0.14.0";
-import { getSettings } from "../settings.js?v=0.14.0";
-import { assignGroup } from "../personaLibrary/groups.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.15.0";
+import { chatKey } from "../host/greetings.js?v=0.15.0";
+import { refreshWorldList } from "../host/worldInfo.js?v=0.15.0";
+import { linkCard } from "../host/personaLinks.js?v=0.15.0";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.15.0";
+import { planWrite } from "./split.js?v=0.15.0";
+import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.15.0";
+import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.15.0";
+import { currentCharacter } from "../host/characters.js?v=0.15.0";
+import { getSettings } from "../settings.js?v=0.15.0";
+import { assignGroup } from "../personaLibrary/groups.js?v=0.15.0";
+import { errorText } from "../shared/text.js?v=0.15.0";
 let listTimer = 0;
 export function refreshWorldListLater(bookName) {
     const run = () => {
@@ -24,7 +26,19 @@ export function refreshWorldListLater(bookName) {
         run();
     } });
 }
-export async function writePersona({ output, target, mode, switchTo, card = false, lockChat = '' }) {
+async function linkAfter(personaId, linkTo) {
+    if (!linkTo?.avatar)
+        return '';
+    try {
+        const { taken } = await linkCard(personaId, linkTo.avatar);
+        const from = [...new Set(taken.map(item => item.from).filter(Boolean))];
+        return (sxT("pYxLGMP5qxw4qw") + String(linkTo.name) + sxT("zLzWECQM5JYQN5NkZW7") + String(from.length ? (sxT("uMEcJwBsYsBWkEiV") + String(from.map(name => (sxT("XOk") + String(name) + sxT("Xqk"))).join('')) + sxT("pNItMPpnijU")) : ''));
+    }
+    catch (error) {
+        return (sxT("uMERLnFRYsAoK3ZK") + String(linkTo.name) + sxT("HQDTEmUH") + String(errorText(error)) + sxT("Tz7"));
+    }
+}
+export async function writePersona({ output, target, mode, switchTo, card = false, lockChat = '', personaId = '', group = '', linkTo = null, keepBook = false }) {
     const plan = planWrite(output);
     const split = mode === 'split' && plan.core.length > 0 && plan.rest.length > 0;
     const description = split ? plan.coreText : plan.fullText;
@@ -38,16 +52,17 @@ export async function writePersona({ output, target, mode, switchTo, card = fals
             await writeSectionsToBook(book, plan.rest);
             refreshWorldListLater(book);
         }
-        const cardName = card || getSettings().reference.enabled ? String((await currentCharacter())?.name || '').trim() : '';
-        const id = await createPersona({ name, description, lorebook: book, onReady: newId => { if (cardName)
-                assignGroup(newId, cardName); } });
+        const groupName = group || (card || getSettings().reference.enabled ? String((await currentCharacter())?.name || '').trim() : '');
+        const id = await createPersona({ name, description, lorebook: book, onReady: newId => { if (groupName)
+                assignGroup(newId, groupName); } });
         const switched = switchTo ? await switchPersona(id) : false;
         const locked = switched && lockChat && lockChat === chatKey() ? await lockPersonaToChat() : false;
-        return (sxT("Itjyap25oNtCPjZK") + String(name) + sxT("Xqk") + String(split ? (sxT("sIHodT6pwe4") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("Xqk")) : '') + String(switched ? sxT("zNKuNK9g777TsRjTjW9") : '') + String(locked ? sxT("1bvDkU5Il1VNv6wLGfOTRyt6RR4") : '') + sxT("4Kk"));
+        const linked = await linkAfter(id, linkTo);
+        return (sxT("Itjyap25oNtCPjZK") + String(name) + sxT("Xqk") + String(split ? (sxT("sIHodT6pwe4") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("Xqk")) : '') + String(switched ? sxT("zNKuNK9g777TsRjTjW9") : '') + String(locked ? sxT("1bvDkU5Il1VNv6wLGfOTRyt6RR4") : '') + String(linked) + sxT("4Kk"));
     }
-    const persona = await currentPersona();
+    const persona = target === 'persona' ? await readPersona(personaId) : await currentPersona();
     if (!persona)
-        throw new Error(sxT("nuPUfYSAYIB9e_v9YNM7vCYl6Ij2RWu4tObaE370cq318eUYicF6fGKWQqYcOI-shZy-p4"));
+        throw new Error(target === 'persona' ? sxT("meT8KoEDTVDqkXjxUUcGPvO6f63GLZjFqXofVP3Sv_vp_0ED0TndQLY5") : sxT("nuPUfYSAYIB9e_v9YNM7vCYl6Ij2RWu4tObaE370cq318eUYicF6fGKWQqYcOI-shZy-p4"));
     let book = '';
     if (split) {
         book = persona.lorebook || freeBookName(persona.name || plan.name);
@@ -56,19 +71,51 @@ export async function writePersona({ output, target, mode, switchTo, card = fals
             refreshWorldListLater(book);
     }
     addBackup(persona);
-    await writeCurrentDescription(description, { lorebook: book });
-    return (sxT("1kKHSWrC15BmjhpRLZAjO4") + String(persona.name) + sxT("Xqk") + String(split ? (sxT("sIHodT6pwe4") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("Xqk")) : '') + sxT("4Kk"));
+    await writePersonaDescription(persona.id, description, { lorebook: book });
+    let retired = 0;
+    if (!split && !keepBook && persona.lorebook) {
+        try {
+            const uids = await setSectionsEnabled(persona.lorebook, false);
+            retired = uids.length;
+            if (retired)
+                noteBackup(persona.id, { retired: { book: persona.lorebook, uids } });
+        }
+        catch {
+            retired = -1;
+        }
+    }
+    const linked = await linkAfter(persona.id, linkTo);
+    const where = persona.id === await currentPersonaId() ? sxT("OiHndUOkVTf") : sxT("ei94Dw");
+    const old = retired > 0 ? (sxT("pYw3GgAu-AC4qw") + String(persona.lorebook) + sxT("zLA9pB7mrjmGTjSZxlG") + String(retired) + sxT("27dKhfVDRd99w4")) : retired < 0 ? (sxT("pYw3GgAu-AC4qw") + String(persona.lorebook) + sxT("_WCAWDFDn5m_DTs1sUT7QcsSDRKuHeGWcaxhmC_t1aJzp3-72mFsUumKPyf")) : '';
+    return (sxT("a_4OSXTr") + String(where) + sxT("XOk") + String(persona.name) + sxT("Xqk") + String(split ? (sxT("sIHodT6pwe4") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("Xqk")) : '') + String(old) + String(linked) + sxT("4Kk"));
 }
 export async function undoInfo() {
     const persona = await currentPersona();
     const backup = persona ? backupFor(persona.id) : null;
     return backup ? { persona, backup } : null;
 }
+export async function undoWriteOf(personaId) {
+    const backup = backupFor(personaId);
+    const persona = personaById(personaId);
+    if (!backup || !persona)
+        throw new Error(sxT("8vXbjyM985K7smX4X_dtxE60qVf"));
+    await writePersonaDescription(personaId, backup.description);
+    if (backup.retired)
+        try {
+            await setSectionsEnabled(backup.retired.book, true, backup.retired.uids);
+        }
+        catch { }
+    if (backup.added)
+        try {
+            await removeSections(backup.added.book, backup.added.titles);
+        }
+        catch { }
+    dropBackup(personaId);
+    return (sxT("a_4TDjg9") + String(persona.name) + sxT("c5q7wN0T40B4Ek2l") + String(backup.added ? sxT("zJ7bV4") : sxT("WHhh4y")) + sxT("nO0V0IMXWdQBqw"));
+}
 export async function undoLastWrite() {
     const info = await undoInfo();
     if (!info)
         throw new Error(sxT("8vXbjyM985K7smX4X_dtxE60qVf"));
-    await writeCurrentDescription(info.backup.description);
-    dropBackup(info.persona.id);
-    return (sxT("a_4TDjg9") + String(info.persona.name) + sxT("rS-4owdGImK5BQiFYUYrlEYycQBzLfjEftv"));
+    return undoWriteOf(info.persona.id);
 }

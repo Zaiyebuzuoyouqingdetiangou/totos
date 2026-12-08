@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { h, icon, replace } from "../shared/dom.js?v=0.14.0";
-import { getBehavior, watchBehavior, startBehavior, stopBehavior, isStale } from "./job.js?v=0.14.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { h, icon, replace } from "../shared/dom.js?v=0.15.0";
+import { getBehavior, watchBehavior, startBehavior, stopBehavior, isStale } from "./job.js?v=0.15.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.15.0";
 function ruleCard(rule, open) {
     return h('details', { class: 'sx-card sx-group sx-rule', open }, h('summary', null, h('span', { class: 'sx-group-title', text: rule.title }), icon('right', 16)), h('div', { class: 'sx-rule-body' }, h('div', { class: 'sx-chips' }, rule.keys.map(key => h('span', { class: 'sx-chip', text: key }))), h('p', { text: rule.behavior }), h('small', { text: rule.variation })));
 }
@@ -74,7 +74,7 @@ export function renderBehaviorTab({ getProfile }) {
             write.addEventListener('click', async () => {
                 write.disabled = true;
                 try {
-                    const { writeBehaviorBook } = await import("./write.js?v=0.14.0");
+                    const { writeBehaviorBook } = await import("./write.js?v=0.15.0");
                     notice = { text: await writeBehaviorBook(getBehavior().entries), kind: 'ok' };
                 }
                 catch (error) {

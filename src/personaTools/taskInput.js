@@ -1,0 +1,25 @@
+import { sxT } from "../textTable.js?v=0.15.0";
+import { getSettings } from "../settings.js?v=0.15.0";
+import { fieldValue } from "../prompt/sections.js?v=0.15.0";
+import { moveModes, slimModes, genderModeFromRecord } from "../prompt/core/lib/personaTasks.js?v=0.15.0";
+import { readCardReferences } from "../reference/otherCard.js?v=0.15.0";
+import { toContext } from "../relationship/store.js?v=0.15.0";
+function base(text, modes) {
+    const settings = getSettings();
+    return {
+        ...settings.modes, ...modes,
+        genderMode: genderModeFromRecord(fieldValue(text, sxT("zQub44")), settings.modes.genderMode),
+        symbol: '', opening: null, charReferences: [], relationshipContext: {},
+    };
+}
+export async function taskInput(task, text) {
+    if (task.kind !== 'move')
+        return { input: base(text, slimModes()), dropped: 0 };
+    const reference = await readCardReferences(task.cardAvatar);
+    if (!reference)
+        throw new Error(sxT("70fPpqh2ZgJTXpOrQVFCUmMMYIyvKPARux96esCJqDVsJo_XvxAfUy"));
+    const input = base(text, moveModes(text));
+    input.charReferences = reference.sources;
+    input.relationshipContext = task.relations === 'none' ? {} : toContext(reference.cardKey, reference.sources);
+    return { input, dropped: reference.dropped };
+}

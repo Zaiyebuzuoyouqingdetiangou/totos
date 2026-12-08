@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { h, icon } from "../shared/dom.js?v=0.14.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.14.0";
-import { compareGroups, UNGROUPED_LABEL } from "./groups.js?v=0.14.0";
-import { activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { h, icon } from "../shared/dom.js?v=0.15.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.15.0";
+import { compareGroups, UNGROUPED_LABEL } from "./groups.js?v=0.15.0";
+import { activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.15.0";
 export function createGroupPicker() {
     const button = h('button', { type: 'button', class: 'sx-native sx-native-groups', attrs: { 'aria-expanded': 'false', 'aria-haspopup': 'listbox' } });
     const menu = h('div', { class: 'sx-native sx-native-menu', hidden: true, attrs: { role: 'listbox', 'aria-label': sxT("HYfi8gR9nFk") } });

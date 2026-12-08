@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { h, iconButton } from "../shared/dom.js?v=0.14.0";
-export function openSheet(title, build) {
+import { sxT } from "../textTable.js?v=0.15.0";
+import { h, iconButton } from "../shared/dom.js?v=0.15.0";
+export function openSheet(title, build, { onClose } = {}) {
     const inner = h('div', { class: 'sx-sheet-inner' });
     const dialog = h('dialog', { class: 'sx-root sx-sheet', attrs: { 'aria-label': title } }, inner);
     const viewport = window.visualViewport;
@@ -16,12 +16,20 @@ export function openSheet(title, build) {
     };
     viewport?.addEventListener('resize', fit);
     viewport?.addEventListener('scroll', fit);
+    let closed = false;
     const close = () => {
+        if (closed)
+            return;
+        closed = true;
         viewport?.removeEventListener('resize', fit);
         viewport?.removeEventListener('scroll', fit);
         if (dialog.open)
             dialog.close();
         dialog.remove();
+        try {
+            onClose?.();
+        }
+        catch { }
     };
     inner.append(h('div', { class: 'sx-sheet-head' }, h('h3', { text: title }), iconButton('close', sxT("8YJxKy"), close)));
     for (const child of build(close))

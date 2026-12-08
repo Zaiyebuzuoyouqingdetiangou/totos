@@ -1,11 +1,12 @@
-import { sxT } from "../textTable.js?v=0.14.0";
-import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.14.0";
-import { listPersonas, currentPersonaId, switchPersona } from "../host/personas.js?v=0.14.0";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.14.0";
-import { currentCharacter } from "../host/characters.js?v=0.14.0";
-import { buildGroups, isCollapsed, toggleCollapsed, nativeEnabled, setNativeEnabled, UNGROUPED } from "./groups.js?v=0.14.0";
-import { personaSummary } from "./summary.js?v=0.14.0";
-import { openRowMenu } from "./rowMenu.js?v=0.14.0";
+import { sxT } from "../textTable.js?v=0.15.0";
+import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.15.0";
+import { listPersonas, currentPersonaId, switchPersona } from "../host/personas.js?v=0.15.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.15.0";
+import { currentCharacter } from "../host/characters.js?v=0.15.0";
+import { buildGroups, isCollapsed, toggleCollapsed, nativeEnabled, setNativeEnabled, UNGROUPED } from "./groups.js?v=0.15.0";
+import { personaSummary } from "./summary.js?v=0.15.0";
+import { openRowMenu } from "./rowMenu.js?v=0.15.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.15.0";
 const FILTERS = [['all', sxT("uZJLyI")], ['card', sxT("dKO_-dmWeXFFJI")], ['none', sxT("WEeBSpse")], ['blank', sxT("iJVXt4")]];
 function avatar(persona) {
     const letter = h('span', { class: 'sx-lib-avatar', attrs: { 'aria-hidden': 'true' }, text: (persona.name || sxT("PF7")).trim().slice(0, 1) });
@@ -20,9 +21,21 @@ export function renderLibraryPage(api) {
     const chips = h('div', { class: 'sx-lib-chips', attrs: { role: 'group', 'aria-label': sxT("ot2VyI") } });
     const list = h('div', { class: 'sx-stack' });
     const note = h('p', { class: 'sx-note', attrs: { role: 'status' } });
-    function say(text, kind = 'ok') {
+    function say(text, kind = 'ok', undo = null) {
         note.dataset.kind = kind;
         note.textContent = text || '';
+        if (!text || !undo)
+            return;
+        const back = h('button', { type: 'button', class: 'sx-as-link', text: sxT("FkzIq4") });
+        back.addEventListener('click', async () => {
+            back.disabled = true;
+            await undo();
+            if (state.alive) {
+                say(sxT("pNI4MiqI8t4"));
+                paint();
+            }
+        });
+        note.append(back);
     }
     function row(persona, groupNames) {
         const inUse = persona.id === state.currentId;
@@ -42,8 +55,8 @@ export function renderLibraryPage(api) {
                 say(sxT("eSF6S4pcw2l5RGEnmOggdL2OOaZsRA9Y5iS5dyNDllGTm4"), 'error');
             paint();
         });
-        const more = iconButton('more', ("" + String(persona.name || sxT("WEHjZbW4")) + sxT("3dyLlMGVkt-HYKgo8_ITd8InzZVod6MZlTpgS4cGwJjVamWB")), () => openRowMenu(persona, {
-            groupNames, cardName: state.cardName, inUse,
+        const more = iconButton('more', ("" + String(persona.name || sxT("WEHjZbW4")) + sxT("dv2lkUOBJxaMd9Xiw42AmiUPEjpIUDkSKDsF2Ga_kScqeQxDIvkZ7x3zxrS8zQOj")), () => openRowMenu(persona, {
+            groupNames, cardName: state.cardName, inUse, api,
             onDone(message) { if (state.alive) {
                 say(message);
                 paint();
@@ -97,7 +110,7 @@ export function renderLibraryPage(api) {
     const native = h('input', { type: 'checkbox', checked: nativeEnabled(), attrs: { 'aria-label': sxT("ReHVvC5wUfPrVTPpkiL4IvLfBHSw79Vh") } });
     native.addEventListener('change', async () => {
         setNativeEnabled(native.checked);
-        const { startNative, stopNative } = await import("./native.js?v=0.14.0");
+        const { startNative, stopNative } = await import("./native.js?v=0.15.0");
         await (native.checked ? startNative() : stopNative());
         if (state.alive)
             say(native.checked ? sxT("o4HTn9TE28DMmTjMOvSnhJgyAQd7bN6cftv") : sxT("ReHVvC5wUfPrVTPpxYhHIUSg8JBJPPLo"));
@@ -111,6 +124,16 @@ export function renderLibraryPage(api) {
         state.cardName = String(card?.name || '').trim();
         paint();
     });
-    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, iconButton('back', sxT("KDRIq4"), () => api.go('main'), 'sx-back'), h('h2', { text: sxT("qpCIgUOkVTf") }), iconButton('close', sxT("8YJxKy"), () => api.close())), h('div', { class: 'sx-lib-tools' }, h('label', { class: 'sx-lib-search' }, icon('search', 18), search), chips), h('div', { class: 'sx-body' }, note, list, nativeRow));
+    const tidy = h('button', { type: 'button', class: 'sx-ai-btn' }, rabbitFace(22), sxT("si0LfynxJzw"));
+    tidy.addEventListener('click', async () => {
+        const { openTidySheet } = await import("./tidySheet.js?v=0.15.0");
+        if (!state.alive)
+            return;
+        openTidySheet({ currentId: state.currentId, onDone(message, undo) { if (state.alive) {
+                say(message, 'ok', undo);
+                paint();
+            } } });
+    });
+    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, iconButton('back', sxT("KDRIq4"), () => api.go('main'), 'sx-back'), h('h2', { text: sxT("qpCIgUOkVTf") }), tidy, iconButton('close', sxT("8YJxKy"), () => api.close())), h('div', { class: 'sx-lib-tools' }, h('label', { class: 'sx-lib-search' }, icon('search', 18), search), chips), h('div', { class: 'sx-body' }, note, list, nativeRow));
     return { node, dispose() { state.alive = false; clearTimeout(timer); } };
 }
