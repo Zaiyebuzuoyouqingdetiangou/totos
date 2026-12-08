@@ -1,15 +1,16 @@
-import { sxT } from "../textTable.js?v=0.17.0";
-import { errorText } from "../shared/text.js?v=0.17.0";
-import { sendChat } from "../connection/send.js?v=0.17.0";
-import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.17.0";
-import { readWorldBook, loadRawWorldBook, saveWorldBook } from "../host/worldInfo.js?v=0.17.0";
-import { storyRange, markStory } from "./story.js?v=0.17.0";
+import { sxT } from "../textTable.js?v=0.17.1";
+import { errorText } from "../shared/text.js?v=0.17.1";
+import { sendChat } from "../connection/send.js?v=0.17.1";
+import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.17.1";
+import { readWorldBook, loadRawWorldBook, saveWorldBook } from "../host/worldInfo.js?v=0.17.1";
+import { storyRange, markStory } from "./story.js?v=0.17.1";
+import { splitChange } from "./changeView.js?v=0.17.1";
 const listeners = new Set();
 const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.17.0"));
+const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.17.1"));
 export function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -195,6 +196,25 @@ export async function undoSupplement(itemId) {
         await writePart(item, part, item.undo.before);
         item.status = 'undone';
     });
+}
+export function proposalDraft(item) {
+    return item?.edit ? splitChange(item.edit.before, item.edit.after).added : '';
+}
+export function editedChange(edit, added) {
+    const parts = splitChange(edit.before, edit.after);
+    const after = parts.head + String(added ?? '') + parts.tail;
+    return after === edit.before ? null : { ...edit, after };
+}
+export function editProposal(itemId, added) {
+    const item = logOf(state.personaId).find(entry => entry.id === itemId);
+    if (item?.status !== 'proposed' || item.busy)
+        return false;
+    const next = editedChange(item.edit, added);
+    if (!next)
+        return false;
+    Object.assign(item, { edit: next, edited: true, error: '' });
+    emit();
+    return true;
 }
 export function dropProposal(itemId) {
     const item = logOf(state.personaId).find(entry => entry.id === itemId);
