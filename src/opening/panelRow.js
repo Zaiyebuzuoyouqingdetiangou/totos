@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.17.1";
-import { h } from "../shared/dom.js?v=0.17.1";
-import { getSettings, saveSettings, DEFAULT_MODES } from "../settings.js?v=0.17.1";
-import { readGreetings } from "../host/greetings.js?v=0.17.1";
-import { greetingPicker } from "./picker.js?v=0.17.1";
-import { pickerTools } from "./tools.js?v=0.17.1";
+import { sxT } from "../textTable.js?v=0.17.2";
+import { h } from "../shared/dom.js?v=0.17.2";
+import { getSettings, saveSettings, DEFAULT_MODES } from "../settings.js?v=0.17.2";
+import { readGreetings } from "../host/greetings.js?v=0.17.2";
+import { greetingPicker } from "./picker.js?v=0.17.2";
+import { pickerTools } from "./tools.js?v=0.17.2";
 export const FOLLOW_FIELDS = Object.freeze(['wealthMode', 'healthMode', 'nonHumanMode']);
 export function setOpening(on, { index = null, char = '', chatAt = null } = {}) {
     const settings = getSettings();

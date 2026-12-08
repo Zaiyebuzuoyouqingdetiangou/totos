@@ -1,8 +1,8 @@
-import { openPanel } from "./panel.js?v=0.17.1";
-import { initPill } from "../generate/pill.js?v=0.17.1";
-import { takeInflight } from "../generate/inflight.js?v=0.17.1";
-import { getJob, loadOutput } from "../generate/job.js?v=0.17.1";
-import { ensureStyle } from "../shared/styleCheck.js?v=0.17.1";
+import { openPanel } from "./panel.js?v=0.17.2";
+import { initPill } from "../generate/pill.js?v=0.17.2";
+import { takeInflight } from "../generate/inflight.js?v=0.17.2";
+import { getJob, loadOutput } from "../generate/job.js?v=0.17.2";
+import { ensureStyle } from "../shared/styleCheck.js?v=0.17.2";
 let first = true;
 export async function openFromEntry(view) {
     await ensureStyle();

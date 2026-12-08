@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.17.1";
-import { h, iconButton } from "../shared/dom.js?v=0.17.1";
-import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.17.1";
-import { nextInput } from "../generate/collectInput.js?v=0.17.1";
-import { renderReading } from "./readingView.js?v=0.17.1";
-import { fieldValue } from "../prompt/sections.js?v=0.17.1";
-import { formatCount, errorText } from "../shared/text.js?v=0.17.1";
-import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.17.1";
+import { sxT } from "../textTable.js?v=0.17.2";
+import { h, iconButton } from "../shared/dom.js?v=0.17.2";
+import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.17.2";
+import { nextInput } from "../generate/collectInput.js?v=0.17.2";
+import { renderReading } from "./readingView.js?v=0.17.2";
+import { fieldValue } from "../prompt/sections.js?v=0.17.2";
+import { formatCount, errorText } from "../shared/text.js?v=0.17.2";
+import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.17.2";
 const STATUS_TEXT = {
     stopped: sxT("Sv88hSiIc127TeNevdbQgngyTeRgcCOxftv"),
     interrupted: sxT("-7_cFxrAaZatO596b9MeACi8MpnPL_VCoCpKT89V0W8ctbej10tGVYaFUb2vWv4-GbsZQI28aDQ"),
@@ -63,7 +63,7 @@ export function renderResultPage(api) {
         rewrite.addEventListener('click', () => openRewriteSheet(instruction => run('rewrite', { rewriteInstruction: instruction })));
         const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("MSxqdvOkVTf"), disabled: !has });
         write.addEventListener('click', async () => {
-            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.17.1");
+            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.17.2");
             openWriteSheet(getJob().output, say, getJob().task);
         });
         foot.replaceChildren(h('div', { class: 'sx-row-btns' }, next, rewrite, write));
@@ -182,7 +182,7 @@ export function renderResultPage(api) {
         if (key !== 'behavior')
             return;
         if (!behavior) {
-            const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.17.1");
+            const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.17.2");
             if (behavior)
                 return;
             behavior = renderBehaviorTab({ getProfile: () => getJob().output });
