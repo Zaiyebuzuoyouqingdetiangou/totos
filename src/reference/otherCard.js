@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.18.0";
-import { characterByAvatar, characterFields, characterBookNames } from "../host/characters.js?v=0.18.0";
-import { readWorldBook } from "../host/worldInfo.js?v=0.18.0";
-import { getSettings } from "../settings.js?v=0.18.0";
-import { skippedEntriesOf } from "./currentCard.js?v=0.18.0";
+import { sxT } from "../textTable.js?v=0.18.1";
+import { characterByAvatar, characterFields, characterBookNames } from "../host/characters.js?v=0.18.1";
+import { readWorldBook } from "../host/worldInfo.js?v=0.18.1";
+import { getSettings } from "../settings.js?v=0.18.1";
+import { skippedEntriesOf } from "./currentCard.js?v=0.18.1";
 const BUDGET = 96000;
 const MAX_ENTRIES = 1000;
 const MAX_BOOKS = 5;

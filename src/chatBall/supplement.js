@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.18.0";
-import { errorText } from "../shared/text.js?v=0.18.0";
-import { sendChat } from "../connection/send.js?v=0.18.0";
-import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.18.0";
-import { readWorldBook, loadRawWorldBook, saveWorldBook } from "../host/worldInfo.js?v=0.18.0";
-import { storyRange, markStory } from "./story.js?v=0.18.0";
-import { splitChange } from "./changeView.js?v=0.18.0";
+import { sxT } from "../textTable.js?v=0.18.1";
+import { errorText } from "../shared/text.js?v=0.18.1";
+import { sendChat } from "../connection/send.js?v=0.18.1";
+import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.18.1";
+import { readWorldBook, loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.18.1";
+import { storyRange, markStory } from "./story.js?v=0.18.1";
+import { splitChange } from "./changeView.js?v=0.18.1";
 const listeners = new Set();
 const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.18.0"));
+const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.18.1"));
 export function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -173,12 +173,15 @@ export async function writeSupplement(itemId) {
         return;
     await guarded(item, async () => {
         await samePersona(item);
-        const part = await readPart(item);
         const { applySupplement } = await loadCore();
-        const next = applySupplement(part.text, item.edit);
-        if (next === null)
-            throw new Error(sxT("mqHdabGFli0JfMWx2mY3WB9SAfaTPb7ykSuIRUOfwu5CV95P7z6YrvWQpZs2XvbR2uq-5-a_NqTddaTDoUGM5uus"));
-        await writePart(item, part, next);
+        const { part, next } = await bookTask(async () => {
+            const read = await readPart(item);
+            const changed = applySupplement(read.text, item.edit);
+            if (changed === null)
+                throw new Error(sxT("mqHdabGFli0JfMWx2mY3WB9SAfaTPb7ykSuIRUOfwu5CV95P7z6YrvWQpZs2XvbR2uq-5-a_NqTddaTDoUGM5uus"));
+            await writePart(item, read, changed);
+            return { part: read, next: changed };
+        });
         Object.assign(item, { status: 'written', undo: { before: part.text, after: next } });
         if (item.story)
             markStory(item.story.chat, item.story.upTo);
@@ -190,10 +193,12 @@ export async function undoSupplement(itemId) {
         return;
     await guarded(item, async () => {
         await samePersona(item);
-        const part = await readPart(item);
-        if (part.text !== item.undo.after)
-            throw new Error(sxT("-r53GWpdUhJfYIQQlYb20_mZG1b-aVhesbgevZzOEWjixtPw0QCp06tI6Oq84x3sNvDN5lRVCmGpqs-7"));
-        await writePart(item, part, item.undo.before);
+        await bookTask(async () => {
+            const part = await readPart(item);
+            if (part.text !== item.undo.after)
+                throw new Error(sxT("-r53GWpdUhJfYIQQlYb20_mZG1b-aVhesbgevZzOEWjixtPw0QCp06tI6Oq84x3sNvDN5lRVCmGpqs-7"));
+            await writePart(item, part, item.undo.before);
+        });
         item.status = 'undone';
     });
 }

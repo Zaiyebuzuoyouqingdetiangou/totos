@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.18.0";
-import { h, icon } from "../shared/dom.js?v=0.18.0";
+import { sxT } from "../textTable.js?v=0.18.1";
+import { h, icon } from "../shared/dom.js?v=0.18.1";
 const FIRST = 12;
 export function cardPicker({ cards, selected = [], multiple = false, currentAvatar = '', onChange, none = '' }) {
     let chosen = selected.filter(avatar => (none && avatar === '') || cards.some(card => card.avatar === avatar));

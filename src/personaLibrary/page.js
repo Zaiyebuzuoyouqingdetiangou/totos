@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.18.0";
-import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.18.0";
-import { listPersonas, currentPersonaId, switchPersona } from "../host/personas.js?v=0.18.0";
-import { personaAvatarUrl, refreshPersonaList } from "../host/personaAdmin.js?v=0.18.0";
-import { currentCharacter } from "../host/characters.js?v=0.18.0";
-import { buildGroups, buildTagGroups, readFacts, resolveGroup, tagsOf, viewBy, setViewBy, isCollapsed, toggleCollapsed, nativeEnabled, setNativeEnabled, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.18.0";
-import { personaSummary } from "./summary.js?v=0.18.0";
-import { openRowMenu } from "./rowMenu.js?v=0.18.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.18.0";
+import { sxT } from "../textTable.js?v=0.18.1";
+import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.18.1";
+import { listPersonas, currentPersonaId, switchPersona } from "../host/personas.js?v=0.18.1";
+import { personaAvatarUrl, refreshPersonaList } from "../host/personaAdmin.js?v=0.18.1";
+import { currentCharacter } from "../host/characters.js?v=0.18.1";
+import { buildGroups, buildTagGroups, readFacts, resolveGroup, tagsOf, viewBy, setViewBy, isCollapsed, toggleCollapsed, nativeEnabled, setNativeEnabled, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.18.1";
+import { personaSummary } from "./summary.js?v=0.18.1";
+import { openRowMenu } from "./rowMenu.js?v=0.18.1";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.18.1";
 const MODES = [['card', sxT("sGxc4w")], ['tag', sxT("ezSAmod-")]];
 const FILTERS = {
     card: [['all', sxT("uZJLyI")], ['card', sxT("dKO_-dmWeXFFJI")], ['none', UNGROUPED_LABEL], ['blank', sxT("iJVXt4")]],
@@ -135,7 +135,7 @@ export function renderLibraryPage(api) {
     const native = h('input', { type: 'checkbox', checked: nativeEnabled(), attrs: { 'aria-label': sxT("91jiNLAqAAKuEBfBjzzl0Oj44K9") } });
     native.addEventListener('change', async () => {
         setNativeEnabled(native.checked);
-        const { startNative, stopNative } = await import("./native.js?v=0.18.0");
+        const { startNative, stopNative } = await import("./native.js?v=0.18.1");
         await (native.checked ? startNative() : stopNative());
         if (state.alive)
             say(native.checked ? sxT("ReHVvC5wUfPrVTPpkibwhAoL_tQGBgLo") : sxT("ReHVvC5wUfPrVTPpxYhHIUSg8JBJPPLo"));
@@ -151,7 +151,7 @@ export function renderLibraryPage(api) {
     });
     const tidy = h('button', { type: 'button', class: 'sx-ai-btn' }, rabbitFace(22), sxT("si0LfynxJzw"));
     tidy.addEventListener('click', async () => {
-        const { openTidySheet } = await import("./tidySheet.js?v=0.18.0");
+        const { openTidySheet } = await import("./tidySheet.js?v=0.18.1");
         if (!state.alive)
             return;
         openTidySheet({ currentId: state.currentId, onDone(message, undo) { if (state.alive) {

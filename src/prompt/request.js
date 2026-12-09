@@ -1,4 +1,4 @@
-import { buildPersonaRequest } from "./core/lib/personaRequest.js?v=0.18.0";
+import { buildPersonaRequest } from "./core/lib/personaRequest.js?v=0.18.1";
 export function buildRequest(kind, input) {
     const request = buildPersonaRequest(kind, input);
     return { system: request.systemPrompt, user: request.userPrompt, maxTokens: request.maxOutputTokens, finalize: request.finalize };
