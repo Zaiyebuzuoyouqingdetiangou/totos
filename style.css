@@ -89,7 +89,8 @@ dialog.sx-panel:not([open]) { display: none; }
 .sx-head h2 { margin: 0; flex: 0 1 auto; min-width: 0; font-family: var(--sx-serif); font-size: 20px; font-weight: 600; letter-spacing: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sx-head .sx-back { margin-left: -12px; }
 .sx-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; }
-.sx-body > * { flex-shrink: 0; }
+.sx-body > *, .sx-body > .sx-contents > * { flex-shrink: 0; }
+.sx-contents { display: contents; }
 .sx-stack { display: flex; flex-direction: column; gap: 10px; }
 .sx-stack:empty { display: none; }
 .sx-foot { flex: none; padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); background: var(--sx-card); border-top: 1px solid var(--sx-line); display: flex; flex-direction: column; gap: 10px; }
@@ -601,7 +602,7 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-ai-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 0 8px; border: 1px solid var(--sx-primary); border-radius: 18px; background: transparent; color: var(--sx-primary-hover); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .sx-ai-btn:hover:not(:disabled) { background: var(--sx-primary-dim); }
 .sx-ai-btn > .sx-rabbit { color: var(--sx-primary-hover); }
-.sx-lib-help { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sx-lib-help { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sx-lib-help .sx-btn { min-width: 0; padding: 0 6px; }
 .sx-lib-chip small { margin-left: 4px; opacity: .75; font-size: 11px; font-weight: 400; }
 .sx-card-picker { display: flex; flex-direction: column; gap: 10px; }
@@ -662,4 +663,42 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-gr-picks .sx-op-chip small { min-width: 0; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sx-text-3); font-size: 11px; }
 .sx-gr-picks .sx-op-chip:disabled { opacity: .6; }
 .sx-root .sx-gr-trope { min-height: 64px; }
-:root { --sx-style-version: "0.17.3"; }
+.sx-home-mode { margin: -4px 0 2px; }
+.sx-home-mode .sx-seg button { min-height: 36px; }
+#sx-symbol { max-height: min(40vh, 240px); overflow-y: auto; }
+.sx-gd-text { max-height: min(45vh, 320px); overflow-y: auto; }
+.sx-gd-top { display: flex; align-items: center; justify-content: space-between; margin: -4px 0 -6px; }
+.sx-gd-back { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; margin-left: -6px; padding: 0 8px 0 2px; border: 0; border-radius: 8px; background: transparent; color: var(--sx-text-2); font-size: 13px; }
+.sx-gd-back:hover { color: var(--sx-text); }
+.sx-gd-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: -4px 0 0 68px; color: var(--sx-text-3); font-size: 12px; }
+.sx-gd-sub .sx-as-link { min-height: 36px; margin: -8px 0; padding: 0 4px; font-size: 12px; }
+.sx-gd-sub i { font-style: normal; opacity: .5; }
+.sx-quiz-option.sx-gd-option { min-height: 74px; padding: 10px 12px; }
+.sx-quiz-option.sx-gd-option b { font-size: 15px; }
+.sx-gd-list { display: flex; flex-direction: column; border: 1px solid var(--sx-border); border-radius: var(--sx-radius); background: var(--sx-raised); overflow: hidden; }
+.sx-gd-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 9px 14px; border: 0; border-top: 1px solid var(--sx-border); background: transparent; color: var(--sx-text); text-align: left; }
+.sx-gd-row:first-child { border-top: 0; }
+.sx-gd-row:hover:not(:disabled) { background: var(--sx-hover); }
+.sx-gd-row[aria-current="true"] { background: var(--sx-primary-dim); }
+.sx-gd-row[aria-current="true"] b { color: var(--sx-primary); }
+.sx-gd-row-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.sx-gd-row-text b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.sx-gd-row-text b em { margin-left: 6px; color: var(--sx-text-3); font-size: 12px; font-style: normal; font-weight: 400; }
+.sx-gd-row-text small { color: var(--sx-text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-gd-av { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: var(--sx-field); color: var(--sx-text-2); font-size: 16px; }
+.sx-gd-av-round { border-radius: 50%; }
+.sx-gd-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px; border: 1px solid var(--sx-border); border-radius: var(--sx-radius); background: var(--sx-raised); }
+.sx-gd-card b { color: var(--sx-text); font-size: 16px; }
+.sx-gd-card small { color: var(--sx-text-2); font-size: 12px; }
+.sx-gd-card p { margin: 0; color: var(--sx-text-2); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.sx-gd-card .sx-as-link { margin: -6px -8px -10px; }
+.sx-gd-fulltext { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sx-text-2); font-size: 13px; line-height: 1.7; }
+.sx-gd-live { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: var(--sx-radius); background: var(--sx-card); color: var(--sx-text-2); font-size: 13px; }
+.sx-gd-live > span { flex: 1 1 auto; min-width: 0; }
+.sx-gd-error { margin: 0; padding: 12px 14px; border-radius: var(--sx-radius); background: var(--sx-card); color: var(--sx-error); font-size: 13px; overflow-wrap: anywhere; }
+.sx-gd-done { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 12px 14px; border-radius: var(--sx-radius); background: var(--sx-card); list-style: none; }
+.sx-gd-done li { display: flex; align-items: flex-start; gap: 8px; color: var(--sx-text-2); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.sx-gd-done svg { flex: none; margin-top: 3px; color: var(--sx-ok); }
+.sx-gd-col { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.sx-gd-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+:root { --sx-style-version: "0.18.0"; }

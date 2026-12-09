@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.17.3";
+import { sxT } from "../textTable.js?v=0.18.0";
 const KEY = 'totos';
 export function scheduleNative() {
     let done = false;
@@ -14,7 +14,7 @@ export function scheduleNative() {
                     return;
                 if (!document.getElementById('user_avatar_block'))
                     return;
-                const { startNative } = await import("./native.js?v=0.17.3");
+                const { startNative } = await import("./native.js?v=0.18.0");
                 await startNative();
             }
             catch (error) {

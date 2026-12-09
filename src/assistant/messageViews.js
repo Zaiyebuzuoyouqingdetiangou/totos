@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.17.3";
-import { h, icon } from "../shared/dom.js?v=0.17.3";
-import { tapTwice } from "../shared/tapTwice.js?v=0.17.3";
-import { rabbitFace } from "./rabbit.js?v=0.17.3";
-import { planRows } from "./actions.js?v=0.17.3";
+import { sxT } from "../textTable.js?v=0.18.0";
+import { h, icon } from "../shared/dom.js?v=0.18.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.18.0";
+import { rabbitFace } from "./rabbit.js?v=0.18.0";
+import { planRows } from "./actions.js?v=0.18.0";
 function quizCount(quiz) {
     return quiz.chapters.reduce((sum, chapter) => sum + chapter.questions.length, 0);
 }

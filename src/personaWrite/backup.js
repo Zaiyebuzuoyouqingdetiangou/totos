@@ -1,4 +1,4 @@
-import { getSettings, saveSettings } from "../settings.js?v=0.17.3";
+import { getSettings, saveSettings } from "../settings.js?v=0.18.0";
 const MAX_BACKUPS = 3;
 const MAX_CHARS = 60000;
 export function addBackup({ id, name, description }, extra = {}) {

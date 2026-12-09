@@ -1,6 +1,6 @@
-import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.17.3";
+import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.18.0";
 export const SETTINGS_KEY = 'totos';
-export { VERSION } from "./version.js?v=0.17.3";
+export { VERSION } from "./version.js?v=0.18.0";
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     healthMode: 'healthy',
@@ -29,6 +29,7 @@ const DEFAULTS = Object.freeze({
     backups: [],
     library: { native: true, groups: {}, tags: {}, by: 'card', collapsed: [], collapsedTags: [] },
     chatRabbit: true,
+    guided: { mode: '', link: true, newChat: true },
     opening: { on: false, index: null, char: '', chatAt: null, saved: null },
 });
 function clone(value) {

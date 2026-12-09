@@ -1,20 +1,21 @@
-import { sxT } from "../textTable.js?v=0.17.3";
-import { h } from "../shared/dom.js?v=0.17.3";
-import { openSheet, radioGroup } from "../panel/sheet.js?v=0.17.3";
-import { getSettings, saveSettings } from "../settings.js?v=0.17.3";
-import { currentPersona, personaById } from "../host/personas.js?v=0.17.3";
-import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.17.3";
-import { linkedCards, personasLinkedTo } from "../host/personaLinks.js?v=0.17.3";
-import { planWrite } from "./split.js?v=0.17.3";
-import { writePersona, undoInfo, undoLastWrite } from "./write.js?v=0.17.3";
-import { formatCount, errorText } from "../shared/text.js?v=0.17.3";
-import { tapTwice } from "../shared/tapTwice.js?v=0.17.3";
+import { sxT } from "../textTable.js?v=0.18.0";
+import { h } from "../shared/dom.js?v=0.18.0";
+import { openSheet, radioGroup } from "../panel/sheet.js?v=0.18.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.18.0";
+import { currentPersona, personaById } from "../host/personas.js?v=0.18.0";
+import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.18.0";
+import { linkedCards, personasLinkedTo } from "../host/personaLinks.js?v=0.18.0";
+import { planWrite } from "./split.js?v=0.18.0";
+import { writePersona, undoInfo, undoLastWrite } from "./write.js?v=0.18.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.18.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.18.0";
 export function openWriteSheet(output, say, task = null) {
     const settings = getSettings();
     const plan = planWrite(output);
     const canSplit = plan.core.length > 0 && plan.rest.length > 0;
     const slim = task?.kind === 'slim' && personaById(task.personaId) ? task : null;
-    const cardAvatar = task?.kind === 'move' ? task.cardAvatar : slim ? '' : currentCardAvatar();
+    const toCard = (task?.kind === 'move' || task?.kind === 'adapt') && !!task.cardAvatar;
+    const cardAvatar = toCard ? task.cardAvatar : slim ? '' : currentCardAvatar();
     const card = cardAvatar ? { avatar: cardAvatar, name: listCharacters().find(item => item.avatar === cardAvatar)?.name || task?.cardName || '' } : null;
     openSheet(sxT("MSxqdvOkVTf"), close => {
         const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
@@ -59,7 +60,7 @@ export function openWriteSheet(output, say, task = null) {
                 ...(persona && !sameAsSlim ? [{ value: 'current', title: (sxT("dKO_-Gl3JXQ4qw") + String(persona.name || sxT("WEHjZbW4")) + sxT("Xqk")), sub: sxT("Njmx2kxrd4qVevf2BZGydT35bnNnY8Hf") }] : []),
                 { value: 'new', title: (sxT("LTZtfGl3JXQ4qw") + String(plan.name || sxT("76I2E_Fc")) + sxT("Xqk")), sub: '' },
             ];
-            const first = slim ? 'persona' : task?.kind === 'move' ? 'new' : persona && settings.write.target !== 'new' ? 'current' : 'new';
+            const first = slim ? 'persona' : toCard ? 'new' : persona && settings.write.target !== 'new' ? 'current' : 'new';
             target = radioGroup(sxT("MSoadpOWHM7"), options, first, () => { paintPreview(); paintLink(); });
             targetHost.replaceChildren(target.node);
             paintPreview();
@@ -98,7 +99,7 @@ export function openWriteSheet(output, say, task = null) {
             try {
                 const message = await writePersona({
                     output, target: target.value, mode: back() ? 'full' : mode.value, switchTo: settings.write.switchTo !== false,
-                    personaId: slim?.personaId || '', keepBook: back(), group: task?.kind === 'move' ? card?.name || '' : '',
+                    personaId: slim?.personaId || '', keepBook: back(), group: toCard ? card?.name || '' : '',
                     linkTo: linkRow && !linkRow.hidden && linkBox.checked ? card : null,
                 });
                 close();
