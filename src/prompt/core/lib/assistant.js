@@ -1,9 +1,9 @@
-import { sxT } from "../../../textTable.js?v=0.18.0";
-import { isPromptExtractionAttempt } from "./sanitize.js?v=0.18.0";
-import { settingsGuideText } from "./assistantGuide.js?v=0.18.0";
-import { SPECIAL_WORLDS } from "./worldview.js?v=0.18.0";
-import "../public/char-reference.js?v=0.18.0";
-import "../public/relationship-context.js?v=0.18.0";
+import { sxT } from "../../../textTable.js?v=0.18.1";
+import { isPromptExtractionAttempt } from "./sanitize.js?v=0.18.1";
+import { settingsGuideText } from "./assistantGuide.js?v=0.18.1";
+import { SPECIAL_WORLDS } from "./worldview.js?v=0.18.1";
+import "../public/char-reference.js?v=0.18.1";
+import "../public/relationship-context.js?v=0.18.1";
 const { normalizeReferences } = globalThis.SuxiangReferences;
 const { relationLabels } = globalThis.SuxiangRelationships;
 export const ASSISTANT_LIMITS = Object.freeze({ message: 2000, result: 12000, log: 24, logItem: 2400, asked: 60 });

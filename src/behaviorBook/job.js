@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.18.0";
-import { sendChat } from "../connection/send.js?v=0.18.0";
-import { errorText } from "../shared/text.js?v=0.18.0";
-import { readLocal, writeLocal, removeLocal } from "../shared/localStore.js?v=0.18.0";
+import { sxT } from "../textTable.js?v=0.18.1";
+import { sendChat } from "../connection/send.js?v=0.18.1";
+import { errorText } from "../shared/text.js?v=0.18.1";
+import { readLocal, writeLocal, removeLocal } from "../shared/localStore.js?v=0.18.1";
 const KEY = 'totos_behavior_v1';
 const listeners = new Set();
 let controller = null;
@@ -36,7 +36,7 @@ export function isStale(profile) {
 export async function startBehavior(profile) {
     if (state.status === 'running')
         throw new Error(sxT("j8uScjC4F9GCq87aunO69GBA3enwmHHxkT6VDQ-PPAmjiWkG"));
-    const { buildBehavior } = await import("../prompt/behaviorRequest.js?v=0.18.0");
+    const { buildBehavior } = await import("../prompt/behaviorRequest.js?v=0.18.1");
     const request = buildBehavior(String(profile || ''));
     const own = controller = new AbortController();
     const previous = state.status === 'done' ? { rules: state.rules, entries: state.entries, profile: state.profile } : null;

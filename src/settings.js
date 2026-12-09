@@ -1,6 +1,6 @@
-import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.18.0";
+import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.18.1";
 export const SETTINGS_KEY = 'totos';
-export { VERSION } from "./version.js?v=0.18.0";
+export { VERSION } from "./version.js?v=0.18.1";
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     healthMode: 'healthy',
@@ -27,6 +27,7 @@ const DEFAULTS = Object.freeze({
     relationships: {},
     write: { target: 'current', mode: 'split', switchTo: true },
     backups: [],
+    bookUpgrade: 0,
     library: { native: true, groups: {}, tags: {}, by: 'card', collapsed: [], collapsedTags: [] },
     chatRabbit: true,
     guided: { mode: '', link: true, newChat: true },

@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.18.0";
-import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames } from "../host/worldInfo.js?v=0.18.0";
-import { loadWorldInfoModule } from "../host/stModules.js?v=0.18.0";
-const MARK = sxT("qfljf8J4Cp4");
+import { sxT } from "../textTable.js?v=0.18.1";
+import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.18.1";
+import { loadWorldInfoModule } from "../host/stModules.js?v=0.18.1";
+export const MARK = sxT("qfljf8J4Cp4");
 const FALLBACK_ENTRY = Object.freeze({
     key: [], keysecondary: [], comment: '', content: '', constant: false, vectorized: false, selective: true, selectiveLogic: 0,
     addMemo: true, order: 100, position: 0, disable: false, ignoreBudget: false, excludeRecursion: false, preventRecursion: false,
@@ -23,7 +23,10 @@ export function freeBookName(personaName) {
             return `${base} ${n}`;
     return `${base} ${Date.now()}`;
 }
-export async function writeMarkedEntries(bookName, mark, items, { keepOthers = false } = {}) {
+export function writeMarkedEntries(bookName, mark, items, { keepOthers = false } = {}) {
+    return bookTask(() => writeNow(bookName, mark, items, keepOthers));
+}
+async function writeNow(bookName, mark, items, keepOthers) {
     const data = (await loadRawWorldBook(bookName)) || { entries: {} };
     const template = await entryTemplate();
     const replacing = new Set(items.map(item => `${mark}${item.title}`));
@@ -57,7 +60,8 @@ export async function writeMarkedEntries(bookName, mark, items, { keepOthers = f
     createdHere.add(bookName);
     return items.length;
 }
-const toItem = section => ({ title: section.title, keys: section.keys, content: (sxT("0hL8qFK3r5syGAc2Z0AtdclR0w-Dx6jB8cZQqbmb") + String(section.title) + sxT("4FumaI") + String(section.body)) });
+export const SECTION_FIELDS = Object.freeze({ excludeRecursion: true, preventRecursion: true });
+const toItem = section => ({ title: section.title, keys: section.keys, content: (sxT("0hL8qFK3r5syGAc2Z0AtdclR0w-Dx6jB8cZQqbmb") + String(section.title) + sxT("4FumaI") + String(section.body)), fields: { ...SECTION_FIELDS } });
 export function writeSectionsToBook(bookName, sections) {
     return writeMarkedEntries(bookName, MARK, sections.map(toItem));
 }
@@ -71,24 +75,28 @@ export async function addSectionsToBook(bookName, sections) {
     await writeMarkedEntries(bookName, MARK, sections.map(toItem), { keepOthers: true });
     return sections.map(section => section.title).filter(title => !had.has(`${MARK}${title}`));
 }
-export async function removeSections(bookName, titles) {
-    const { data, list } = await ownEntries(bookName);
-    const gone = list.filter(entry => titles.includes(entry.comment.slice(MARK.length)));
-    if (!gone.length)
-        return 0;
-    for (const entry of gone)
-        delete data.entries[entry.uid];
-    await saveWorldBook(bookName, data);
-    return gone.length;
+export function removeSections(bookName, titles) {
+    return bookTask(async () => {
+        const { data, list } = await ownEntries(bookName);
+        const gone = list.filter(entry => titles.includes(entry.comment.slice(MARK.length)));
+        if (!gone.length)
+            return 0;
+        for (const entry of gone)
+            delete data.entries[entry.uid];
+        await saveWorldBook(bookName, data);
+        return gone.length;
+    });
 }
-export async function setSectionsEnabled(bookName, enabled, uids = null) {
-    const { data, list } = await ownEntries(bookName);
-    const only = uids ? new Set(uids.map(String)) : null;
-    const changed = list.filter(entry => (!only || only.has(String(entry.uid))) && (entry.disable === true) === enabled);
-    if (!changed.length)
-        return [];
-    for (const entry of changed)
-        entry.disable = !enabled;
-    await saveWorldBook(bookName, data);
-    return changed.map(entry => entry.uid);
+export function setSectionsEnabled(bookName, enabled, uids = null) {
+    return bookTask(async () => {
+        const { data, list } = await ownEntries(bookName);
+        const only = uids ? new Set(uids.map(String)) : null;
+        const changed = list.filter(entry => (!only || only.has(String(entry.uid))) && (entry.disable === true) === enabled);
+        if (!changed.length)
+            return [];
+        for (const entry of changed)
+            entry.disable = !enabled;
+        await saveWorldBook(bookName, data);
+        return changed.map(entry => entry.uid);
+    });
 }

@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.18.0";
-import { getContext } from "../host/context.js?v=0.18.0";
-import { getSettings } from "../settings.js?v=0.18.0";
-import { errorText } from "../shared/text.js?v=0.18.0";
-import { backendPayload, listProfiles, currentConnectionInfo, cleanUrl } from "./payload.js?v=0.18.0";
-import { ROOM, outputRoom, outputLimitFromError, wantsMoreRoom, limitTrouble } from "./tokenLimit.js?v=0.18.0";
-import { readRaw, emptyError, explainError } from "./replyCheck.js?v=0.18.0";
+import { sxT } from "../textTable.js?v=0.18.1";
+import { getContext } from "../host/context.js?v=0.18.1";
+import { getSettings } from "../settings.js?v=0.18.1";
+import { errorText } from "../shared/text.js?v=0.18.1";
+import { backendPayload, listProfiles, currentConnectionInfo, cleanUrl } from "./payload.js?v=0.18.1";
+import { ROOM, outputRoom, outputLimitFromError, wantsMoreRoom, limitTrouble } from "./tokenLimit.js?v=0.18.1";
+import { readRaw, emptyError, explainError } from "./replyCheck.js?v=0.18.1";
 const learned = new Map();
 const SMALL = 6000;
 let plainNext = '';

@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.18.0";
-import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.18.0";
-import { chatKey } from "../host/greetings.js?v=0.18.0";
-import { refreshWorldList } from "../host/worldInfo.js?v=0.18.0";
-import { linkCard } from "../host/personaLinks.js?v=0.18.0";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.18.0";
-import { planWrite } from "./split.js?v=0.18.0";
-import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.18.0";
-import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.18.0";
-import { currentCharacter } from "../host/characters.js?v=0.18.0";
-import { getSettings } from "../settings.js?v=0.18.0";
-import { assignGroup } from "../personaLibrary/groups.js?v=0.18.0";
-import { errorText } from "../shared/text.js?v=0.18.0";
+import { sxT } from "../textTable.js?v=0.18.1";
+import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.18.1";
+import { chatKey } from "../host/greetings.js?v=0.18.1";
+import { refreshWorldList } from "../host/worldInfo.js?v=0.18.1";
+import { linkCard } from "../host/personaLinks.js?v=0.18.1";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.18.1";
+import { planWrite } from "./split.js?v=0.18.1";
+import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.18.1";
+import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.18.1";
+import { currentCharacter } from "../host/characters.js?v=0.18.1";
+import { getSettings } from "../settings.js?v=0.18.1";
+import { assignGroup } from "../personaLibrary/groups.js?v=0.18.1";
+import { errorText } from "../shared/text.js?v=0.18.1";
 let listTimer = 0;
 export function refreshWorldListLater(bookName) {
     const run = () => {

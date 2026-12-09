@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.18.0";
-import { getContext } from "./context.js?v=0.18.0";
+import { sxT } from "../textTable.js?v=0.18.1";
+import { getContext } from "./context.js?v=0.18.1";
 export function worldBookNames() {
     try {
         const names = getContext()?.getWorldInfoNames?.();
@@ -56,6 +56,12 @@ export async function loadRawWorldBook(name) {
     if (!ok && exists)
         throw new Error((sxT("4Y-GgqRkhn4") + String(name) + sxT("G7l_kAH-8n30GtMoZMHo-3mj5CDGHXLkwoVn24fkRoMeEs-39PCNeYDOG6CcytwNDLK0gTP0")));
     return ok ? data : null;
+}
+let queue = Promise.resolve();
+export function bookTask(task) {
+    const run = queue.then(task, task);
+    queue = run.catch(() => { });
+    return run;
 }
 export async function saveWorldBook(name, data) {
     const ctx = getContext();
