@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.18.1";
+import { sxT } from "../textTable.js?v=0.19.0";
 const TRIGGERS = Object.freeze({
     [sxT("E2DdtdamvPzC7hWocOI")]: [sxT("Hdr_V727"), sxT("EnVNX4"), sxT("Vig144"), sxT("Eeg144"), sxT("jsIr4w"), sxT("9ZIjP4"), sxT("wYMNX4"), sxT("fPcNX4"), sxT("Vt9k4w"), sxT("hPNJTy"), sxT("nh1cP4"), sxT("70CQTw"), sxT("1hrkXw")],
     [sxT("xp4LihrQpAv")]: [sxT("6h2cBI"), sxT("sig8Tw"), sxT("Ss18P4"), sxT("pHM8P4"), sxT("zYZ8Tw"), sxT("2VDxP4"), sxT("XHLxP4"), sxT("PY-8Tw"), sxT("70uDX4"), sxT("PZA8Tw"), sxT("KG29P4"), sxT("4kblY4"), sxT("7s6HDw"), sxT("4N09P4"), sxT("6hyk4w"), sxT("sZ3LKy"), sxT("6h17m4"), sxT("6igCK4"), sxT("mnZ4TI")],

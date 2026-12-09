@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.18.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.18.1";
-import { listPersonas } from "../host/personas.js?v=0.18.1";
-import { getContext } from "../host/context.js?v=0.18.1";
-import { loadRawWorldBook, saveWorldBook, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.18.1";
-import { MARK, SECTION_FIELDS } from "./book.js?v=0.18.1";
-import { OLD_TRIGGERS, sectionKeys, sameKeys } from "./keys.js?v=0.18.1";
+import { sxT } from "../textTable.js?v=0.19.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.19.0";
+import { listPersonas } from "../host/personas.js?v=0.19.0";
+import { getContext } from "../host/context.js?v=0.19.0";
+import { loadRawWorldBook, saveWorldBook, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.19.0";
+import { MARK, SECTION_FIELDS } from "./book.js?v=0.19.0";
+import { OLD_TRIGGERS, sectionKeys, sameKeys } from "./keys.js?v=0.19.0";
 const VERSION = 1;
 let running = null;
 const escapeRegex = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
