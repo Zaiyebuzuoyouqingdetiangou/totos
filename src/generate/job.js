@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.17.3";
-import { sendChat } from "../connection/send.js?v=0.17.3";
-import { errorText } from "../shared/text.js?v=0.17.3";
-import { saveInflight, clearInflight } from "./inflight.js?v=0.17.3";
-import { addHistory } from "../history/store.js?v=0.17.3";
+import { sxT } from "../textTable.js?v=0.18.0";
+import { sendChat } from "../connection/send.js?v=0.18.0";
+import { errorText } from "../shared/text.js?v=0.18.0";
+import { saveInflight, clearInflight } from "./inflight.js?v=0.18.0";
+import { addHistory } from "../history/store.js?v=0.18.0";
 const listeners = new Set();
 let controller = null;
 let lastSaved = 0;
@@ -30,10 +30,11 @@ function joinOutput(kind, base, text) {
         return text;
     return text.trim() ? `${String(base).trimEnd()}\n\n${text.trim()}` : String(base);
 }
-export function loadOutput(output, { status = 'done', symbol = '', revise = false, task = null } = {}) {
+export function loadOutput(output, { status = 'done', symbol = '', revise = false, task = null, edited = false } = {}) {
     if (state.status === 'running')
         return false;
-    Object.assign(state, { status, kind: '', text: '', output: String(output || ''), error: '', symbol, startedAt: 0, revising: !!revise, carry: null, task });
+    const same = edited ? { startedAt: state.startedAt, carry: state.carry, revising: state.revising } : { startedAt: 0, carry: null, revising: !!revise };
+    Object.assign(state, { status, kind: '', text: '', output: String(output || ''), error: '', symbol, task, ...same });
     emit();
     return true;
 }
@@ -49,7 +50,7 @@ export async function startJob(kind, input, { task } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("../prompt/request.js?v=0.17.3");
+        const { buildRequest } = await import("../prompt/request.js?v=0.18.0");
         request = buildRequest(kind, input);
     }
     finally {

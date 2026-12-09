@@ -1,8 +1,8 @@
-import { sxT } from "./src/textTable.js?v=0.17.3";
-import { mountEntry } from "./src/panel/entry.js?v=0.17.3";
-import { watchFirstMessage } from "./src/host/greetingKeep.js?v=0.17.3";
-import { scheduleNative } from "./src/personaLibrary/autostart.js?v=0.17.3";
-import { scheduleChatBall } from "./src/chatBall/start.js?v=0.17.3";
+import { sxT } from "./src/textTable.js?v=0.18.0";
+import { mountEntry } from "./src/panel/entry.js?v=0.18.0";
+import { watchFirstMessage } from "./src/host/greetingKeep.js?v=0.18.0";
+import { scheduleNative } from "./src/personaLibrary/autostart.js?v=0.18.0";
+import { scheduleChatBall } from "./src/chatBall/start.js?v=0.18.0";
 function start() {
     try {
         mountEntry();

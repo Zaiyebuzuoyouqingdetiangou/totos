@@ -60,6 +60,10 @@ export function replace(parent, ...children) {
     parent.replaceChildren();
     return appendAll(parent, children);
 }
+export function autoGrow(area) {
+    area.style.height = 'auto';
+    area.style.height = area.scrollHeight > area.clientHeight ? `${area.scrollHeight + 2}px` : '';
+}
 const ICONS = {
     close: 'M6 6l12 12M18 6L6 18',
     back: 'M15 6l-6 6 6 6',

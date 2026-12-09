@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.17.3";
-import { h } from "../shared/dom.js?v=0.17.3";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.17.3";
-import { rabbitPeek } from "./rabbit.js?v=0.17.3";
+import { sxT } from "../textTable.js?v=0.18.0";
+import { h } from "../shared/dom.js?v=0.18.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.18.0";
+import { rabbitPeek } from "./rabbit.js?v=0.18.0";
 const KEY = 'totos_fab_y_v1';
 const DRAG = 6;
 export function createFab({ host, onOpen }) {

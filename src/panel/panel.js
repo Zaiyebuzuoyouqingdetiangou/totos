@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.17.3";
-import { h } from "../shared/dom.js?v=0.17.3";
-import { flushSettings } from "../settings.js?v=0.17.3";
-import { renderMainPage } from "./mainPage.js?v=0.17.3";
-import { renderResultPage } from "../result/resultPage.js?v=0.17.3";
-import { createDock } from "../assistant/dock.js?v=0.17.3";
-import { checkRabbit } from "../chatBall/start.js?v=0.17.3";
+import { sxT } from "../textTable.js?v=0.18.0";
+import { h } from "../shared/dom.js?v=0.18.0";
+import { flushSettings } from "../settings.js?v=0.18.0";
+import { renderMainPage } from "./mainPage.js?v=0.18.0";
+import { renderResultPage } from "../result/resultPage.js?v=0.18.0";
+import { createDock } from "../assistant/dock.js?v=0.18.0";
+import { checkRabbit } from "../chatBall/start.js?v=0.18.0";
 const SIDE_PAGES = {
     main: async () => renderMainPage,
-    connection: async () => (await import("../connection/page.js?v=0.17.3")).renderConnectionPage,
-    history: async () => (await import("../history/page.js?v=0.17.3")).renderHistoryPage,
-    library: async () => (await import("../personaLibrary/page.js?v=0.17.3")).renderLibraryPage,
-    relationship: async () => (await import("../relationship/page.js?v=0.17.3")).renderRelationshipPage,
+    connection: async () => (await import("../connection/page.js?v=0.18.0")).renderConnectionPage,
+    history: async () => (await import("../history/page.js?v=0.18.0")).renderHistoryPage,
+    library: async () => (await import("../personaLibrary/page.js?v=0.18.0")).renderLibraryPage,
+    relationship: async () => (await import("../relationship/page.js?v=0.18.0")).renderRelationshipPage,
 };
 let open = null;
 const openListeners = new Set();
@@ -63,6 +63,7 @@ export async function openPanel(view = 'side', page = 'main') {
         showSide() { shell.dataset.view = 'side'; },
         close() { closePanel(); },
         openHelper: options => dock.open(options),
+        closeHelper: () => dock.close(),
         host: dialog,
     };
     const viewport = window.visualViewport;

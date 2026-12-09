@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.17.3";
-import { getContext, inGroupChat } from "./context.js?v=0.17.3";
-import { loadWorldInfoModule } from "./stModules.js?v=0.17.3";
+import { sxT } from "../textTable.js?v=0.18.0";
+import { getContext, inGroupChat } from "./context.js?v=0.18.0";
+import { loadWorldInfoModule } from "./stModules.js?v=0.18.0";
 const text = value => (typeof value === 'string' ? value : '');
 const list = value => (Array.isArray(value) ? value.filter(item => typeof item === 'string' && item.trim()) : []);
 export async function currentCharacter() {
@@ -76,4 +76,17 @@ export function currentCardAvatar() {
         return '';
     const id = ctx.characterId;
     return id === undefined || id === null || id === '' ? '' : text(ctx.characters?.[id]?.avatar);
+}
+export async function openCharacter(avatar) {
+    const ctx = getContext();
+    const index = Array.isArray(ctx?.characters) ? ctx.characters.findIndex(character => character?.avatar === avatar) : -1;
+    if (index < 0)
+        throw new Error(sxT("o0mYVU12w3u1XMNXMH3CUmMMYIyvKPARux96esCJqDVsJo_XvxAfUy"));
+    if (currentCardAvatar() === avatar)
+        return;
+    if (typeof ctx.selectCharacterById !== 'function')
+        throw new Error(sxT("aQYAUnqdl0uxHdlNfBnh4hQS-ebGtl643IsjmwTcjsItPYaXY7IG9jHB9oAQfTXCXUB507HUjbkKCI"));
+    await ctx.selectCharacterById(index);
+    if (currentCardAvatar() !== avatar)
+        throw new Error(sxT("Zs-9xCsoBVUsG_QxJBZT4-FNZUBxtAvOb-YYxhP97qwoDWrlmXzMNi06fp0zcoFoZyKaUpQBx2v0h_D94_SNXx-RZa-qDjPVRxIo4VcXvYdjqw"));
 }

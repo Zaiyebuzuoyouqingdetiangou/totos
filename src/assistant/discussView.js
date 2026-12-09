@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.17.3";
-import { h, icon, revealNewest } from "../shared/dom.js?v=0.17.3";
-import { tapTwice } from "../shared/tapTwice.js?v=0.17.3";
-import { formatCount, errorText } from "../shared/text.js?v=0.17.3";
-import { getJob, watchJob } from "../generate/job.js?v=0.17.3";
-import { rabbitRow } from "./messageViews.js?v=0.17.3";
-import { getDiscuss, watchDiscuss, askDiscuss, stopDiscuss, clearDiscuss, threadFor, cannotDiscuss, reviseWith } from "./discuss.js?v=0.17.3";
+import { sxT } from "../textTable.js?v=0.18.0";
+import { h, icon, revealNewest } from "../shared/dom.js?v=0.18.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.18.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.18.0";
+import { getJob, watchJob } from "../generate/job.js?v=0.18.0";
+import { rabbitRow } from "./messageViews.js?v=0.18.0";
+import { getDiscuss, watchDiscuss, askDiscuss, stopDiscuss, clearDiscuss, threadFor, cannotDiscuss, reviseWith } from "./discuss.js?v=0.18.0";
 const MAX_TEXT = 2000;
 const STARTERS = [sxT("7k5MDxn-kfpPXtpmbD3kXI"), sxT("jka_Nn2T8oKIjftOplJ4q4"), sxT("f8aIvMiA5cU4VtzyZVhdQ4")];
 export function renderDiscussRoom(api) {

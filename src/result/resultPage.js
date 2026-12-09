@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.17.3";
-import { h, iconButton } from "../shared/dom.js?v=0.17.3";
-import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.17.3";
-import { nextInput } from "../generate/collectInput.js?v=0.17.3";
-import { renderReading } from "./readingView.js?v=0.17.3";
-import { fieldValue } from "../prompt/sections.js?v=0.17.3";
-import { formatCount, errorText } from "../shared/text.js?v=0.17.3";
-import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.17.3";
+import { sxT } from "../textTable.js?v=0.18.0";
+import { h, iconButton } from "../shared/dom.js?v=0.18.0";
+import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.18.0";
+import { nextInput } from "../generate/collectInput.js?v=0.18.0";
+import { renderReading } from "./readingView.js?v=0.18.0";
+import { fieldValue } from "../prompt/sections.js?v=0.18.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.18.0";
+import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.18.0";
 const STATUS_TEXT = {
     stopped: sxT("Sv88hSiIc127TeNevdbQgngyTeRgcCOxftv"),
     interrupted: sxT("-7_cFxrAaZatO596b9MeACi8MpnPL_VCoCpKT89V0W8ctbej10tGVYaFUb2vWv4-GbsZQI28aDQ"),
@@ -41,7 +41,7 @@ export function renderResultPage(api) {
         footKey = key;
         if (editing) {
             const save = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("2ZHUfnqpLUa") });
-            save.addEventListener('click', () => { const text = editing.value; editing = null; shownOutput = null; loadOutput(text, { symbol: job.symbol, task: getJob().task }); });
+            save.addEventListener('click', () => { const text = editing.value; editing = null; shownOutput = null; loadOutput(text, { symbol: job.symbol, task: getJob().task, edited: true }); });
             const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy") });
             cancel.addEventListener('click', () => { editing = null; shownOutput = null; paint(getJob()); });
             foot.replaceChildren(h('div', { class: 'sx-row-btns' }, cancel, save));
@@ -63,7 +63,7 @@ export function renderResultPage(api) {
         rewrite.addEventListener('click', () => openRewriteSheet(instruction => run('rewrite', { rewriteInstruction: instruction })));
         const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("MSxqdvOkVTf"), disabled: !has });
         write.addEventListener('click', async () => {
-            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.17.3");
+            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.18.0");
             openWriteSheet(getJob().output, say, getJob().task);
         });
         foot.replaceChildren(h('div', { class: 'sx-row-btns' }, next, rewrite, write));
@@ -97,7 +97,7 @@ export function renderResultPage(api) {
             return;
         shownOutput = job.output;
         if (!job.output.trim()) {
-            body.replaceChildren(h('p', { class: 'sx-empty', text: sxT("ppHw0TdhQ3ixdP8L7P2CL2be4vtm2LOf-VlF7p_G3ruxkpZed8v") }));
+            body.replaceChildren(h('p', { class: 'sx-empty', text: sxT("2mpR2f5wUfPrV7kdOYGp9BdntmEWplLo") }));
             return;
         }
         body.replaceChildren(renderReading(job.output));
@@ -182,7 +182,7 @@ export function renderResultPage(api) {
         if (key !== 'behavior')
             return;
         if (!behavior) {
-            const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.17.3");
+            const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.18.0");
             if (behavior)
                 return;
             behavior = renderBehaviorTab({ getProfile: () => getJob().output });

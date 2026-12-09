@@ -1,0 +1,64 @@
+import { sxT } from "../textTable.js?v=0.18.0";
+import { h } from "../shared/dom.js?v=0.18.0";
+import { openSheet, radioGroup } from "../panel/sheet.js?v=0.18.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.18.0";
+import { listCharacters, currentCardAvatar, openCharacter } from "../host/characters.js?v=0.18.0";
+import { MODE_FIELDS } from "../panel/modeOptions.js?v=0.18.0";
+import { errorText } from "../shared/text.js?v=0.18.0";
+export function avatarOf(url, name, round = false) {
+    const letter = h('span', { class: `sx-gd-av${round ? ' sx-gd-av-round' : ''}`, attrs: { 'aria-hidden': 'true' }, text: (name || sxT("PF7")).trim().slice(0, 1) });
+    const image = h('img', { class: `sx-gd-av${round ? ' sx-gd-av-round' : ''}`, alt: '', loading: 'lazy', decoding: 'async', width: 40, height: 40 });
+    image.addEventListener('error', () => image.replaceWith(letter), { once: true });
+    image.src = url;
+    return image;
+}
+const cardAvatarUrl = avatar => `/thumbnail?type=avatar&file=${encodeURIComponent(avatar)}`;
+export function openCardPicker(onDone) {
+    openSheet(sxT("6ti9njpn45v"), close => {
+        const cards = listCharacters();
+        if (!cards.length)
+            return [h('p', { class: 'sx-note', text: sxT("91jiNof0lMjq7pcKLOxU37FZqVf") })];
+        const now = currentCardAvatar();
+        const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
+        const search = h('input', { type: 'search', class: 'sx-field', placeholder: sxT("-6gnS3W4"), attrs: { 'aria-label': sxT("-6gnS3W4") } });
+        const list = h('div', { class: 'sx-gd-list' });
+        const paint = () => {
+            const query = search.value.trim().toLowerCase();
+            const shown = cards.filter(card => !query || card.name.toLowerCase().includes(query));
+            list.replaceChildren(...shown.map(card => {
+                const row = h('button', { type: 'button', class: 'sx-gd-row', attrs: { 'aria-current': String(card.avatar === now) } }, avatarOf(cardAvatarUrl(card.avatar), card.name), h('span', { class: 'sx-gd-row-text' }, h('b', { text: card.name }), card.avatar === now ? h('small', { text: sxT("nGiv-eupw-U") }) : null));
+                row.addEventListener('click', async () => {
+                    note.textContent = '';
+                    row.disabled = true;
+                    try {
+                        await openCharacter(card.avatar);
+                        close();
+                        onDone?.();
+                    }
+                    catch (error) {
+                        note.textContent = errorText(error);
+                        row.disabled = false;
+                    }
+                });
+                return row;
+            }));
+            if (!shown.length)
+                list.append(h('p', { class: 'sx-note', text: sxT("8vXbjy19l1VNvJATVv8N87FZqVf") }));
+        };
+        search.addEventListener('input', paint);
+        paint();
+        return [cards.length > 8 ? search : null, note, list];
+    });
+}
+export function openGenderPicker(onDone) {
+    const settings = getSettings();
+    openSheet(sxT("zQub44"), close => {
+        const group = radioGroup(sxT("zQub44"), MODE_FIELDS.genderMode.options.map(([value, title]) => ({ value, title })), settings.modes.genderMode, value => {
+            settings.modes.genderMode = value;
+            saveSettings();
+            close();
+            onDone?.();
+        });
+        return [group.node];
+    });
+}

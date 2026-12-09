@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.17.3";
+import { sxT } from "../../../textTable.js?v=0.18.0";
 const VILLAINESS_MODE_PROFILES = Object.freeze({
     light: Object.freeze({
         label: sxT("isI8X4"),
