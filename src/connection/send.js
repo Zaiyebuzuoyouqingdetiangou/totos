@@ -1,10 +1,11 @@
-import { sxT } from "../textTable.js?v=0.18.1";
-import { getContext } from "../host/context.js?v=0.18.1";
-import { getSettings } from "../settings.js?v=0.18.1";
-import { errorText } from "../shared/text.js?v=0.18.1";
-import { backendPayload, listProfiles, currentConnectionInfo, cleanUrl } from "./payload.js?v=0.18.1";
-import { ROOM, outputRoom, outputLimitFromError, wantsMoreRoom, limitTrouble } from "./tokenLimit.js?v=0.18.1";
-import { readRaw, emptyError, explainError } from "./replyCheck.js?v=0.18.1";
+import { sxT } from "../textTable.js?v=0.19.0";
+import { getContext } from "../host/context.js?v=0.19.0";
+import { getSettings } from "../settings.js?v=0.19.0";
+import { errorText } from "../shared/text.js?v=0.19.0";
+import { backendPayload, listProfiles, currentConnectionInfo, cleanUrl } from "./payload.js?v=0.19.0";
+import { ROOM, outputRoom, outputLimitFromError, wantsMoreRoom, limitTrouble } from "./tokenLimit.js?v=0.19.0";
+import { readRaw, emptyError, explainError } from "./replyCheck.js?v=0.19.0";
+import { normalizeAntiAuditMode, isToolAntiAuditMode, applyToolWrapToRequest, isToolsUnsupportedError } from "./toolWrap.js?v=0.19.0";
 const learned = new Map();
 const SMALL = 6000;
 let plainNext = '';
@@ -34,10 +35,22 @@ export async function sendChat({ system, user, maxTokens, signal, onText, exact 
     const key = connectionKey(connection);
     let wrote = false;
     const seen = text => { wrote = true; onText?.(text); };
+    const antiAuditMode = normalizeAntiAuditMode(connection.antiAuditMode);
+    let useToolWrap = !exact && connection.source !== 'profile' && isToolAntiAuditMode(antiAuditMode);
     const once = async (limit) => {
-        const result = connection.source === 'profile'
-            ? await sendThroughProfile(ctx, connection, messages, limit, !plain, signal)
-            : await ctx.ChatCompletionService.processRequest({ ...backendPayload(), stream: !plain, messages, max_tokens: limit }, {}, !plain, signal || null);
+        if (connection.source === 'profile') {
+            const result = await sendThroughProfile(ctx, connection, messages, limit, !plain, signal);
+            if (!plain || typeof result === 'function')
+                return readStream(result, seen);
+            const raw = await readRaw(result, sourceOf(connection));
+            if (raw.text)
+                seen(raw.text);
+            return raw;
+        }
+        let reqPayload = { ...backendPayload(), stream: !plain, messages, max_tokens: limit };
+        if (useToolWrap)
+            reqPayload = applyToolWrapToRequest(reqPayload, antiAuditMode);
+        const result = await ctx.ChatCompletionService.processRequest(reqPayload, {}, !plain, signal || null);
         if (!plain || typeof result === 'function')
             return readStream(result, seen);
         const raw = await readRaw(result, sourceOf(connection));
@@ -59,7 +72,12 @@ export async function sendChat({ system, user, maxTokens, signal, onText, exact 
         catch (error) {
             if (wrote || signal?.aborted || exact)
                 throw explainError(error);
-            const next = nextLimit(errorText(error, ''), limit, maxTokens, key);
+            const errMsg = errorText(error, '');
+            if (useToolWrap && isToolsUnsupportedError(errMsg)) {
+                useToolWrap = false;
+                continue;
+            }
+            const next = nextLimit(errMsg, limit, maxTokens, key);
             if (!next || tried.has(next))
                 throw explainError(error);
             limit = next;

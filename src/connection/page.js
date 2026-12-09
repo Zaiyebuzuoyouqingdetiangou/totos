@@ -1,9 +1,16 @@
-import { sxT } from "../textTable.js?v=0.18.1";
-import { h, iconButton } from "../shared/dom.js?v=0.18.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.18.1";
-import { listProfiles, currentConnectionInfo, cleanUrl, cleanKey } from "./payload.js?v=0.18.1";
-import { fetchModels, testConnection } from "./models.js?v=0.18.1";
-import { errorText } from "../shared/text.js?v=0.18.1";
+import { sxT } from "../textTable.js?v=0.19.0";
+import { h, iconButton } from "../shared/dom.js?v=0.19.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.19.0";
+import { listProfiles, currentConnectionInfo, cleanUrl, cleanKey } from "./payload.js?v=0.19.0";
+import { fetchModels, testConnection } from "./models.js?v=0.19.0";
+import { errorText } from "../shared/text.js?v=0.19.0";
+import { normalizeAntiAuditMode } from "./toolWrap.js?v=0.19.0";
+const ANTI_AUDIT_NOTES = {
+    tool_a: sxT("LN7WrUvVG2pdFuHmmQ4cDlY1YyRqcpiooanrBwAmp4rnUdg33FsSUMRs0EGXaPq6wrCySo_NMpELDx55g-5-ucQSiVOheGBMjlfOyDcjyHBWSTb958lnQQ3D39RjM9z3QLagPigFSQa"),
+    tool_b: sxT("aUYVaz4-uYUqIYYovuPzts58y5DcMJzxZ_GPdkig-L8owOzAkeZAreZSe36ZGlk5fbstpWXPN_GjKObIFMrcUWEe93C2femSMjK3cwmGsn6a-BE-TL6hIZZb0mb-JM_UV3aQav_c"),
+    tool_c: sxT("yHoRKlASUIx76HEoRV0BTzUo50hmNoR_yvRZXPwzZ8ScHdPjCf97uZ_o1FX1x56lHLlefGdwa0DFvFNeDQ1EbtelIOTaFqXNB3O46embBvygjg8xBUO4sPo5wozJV9sW7-EPs4"),
+    off: sxT("rG7Qu8PSJigFUbys1eHGLJkOPFE4oh46sb9Am-E8I55r60gZct_cjSdcUJfzaKglM3xB4bKjT9fqUL-7"),
+};
 export function renderConnectionPage(api) {
     const { connection } = getSettings();
     const body = h('div', { class: 'sx-body' });
@@ -88,12 +95,24 @@ export function renderConnectionPage(api) {
         });
         const stream = h('input', { type: 'checkbox', checked: connection.stream !== false, attrs: { 'aria-label': sxT("bpWHFdDp0A7") } });
         stream.addEventListener('change', () => { connection.stream = stream.checked; saveSettings(); });
+        const mode = normalizeAntiAuditMode(connection.antiAuditMode);
+        const antiAuditNote = h('p', { class: 'sx-note', text: `${ANTI_AUDIT_NOTES[mode]}${connection.source === 'profile' ? sxT("6MoXWa2Pt5J7HW0V0Rn6GJqH2oLI_z88tjyiXrELDsf1ErqYf9y") : ''}` });
+        const antiAudit = h('select', { class: 'sx-field', attrs: { 'aria-label': sxT("c293FJZy8EyXiI") } }, h('option', { value: 'tool_a', text: sxT("ZPb5MsQvdvWmKZwFmdW7RsMAxEvp4WYnNzQl0yncl3ksnh2_wO-l_fdRLeBSDCH6MNvlgTGn") }), h('option', { value: 'tool_b', text: sxT("oo_oW5Jw3c8uFm5T94zxVTSnq_pkTO4MNvFKMSxS3dlL_LeRXOAI7si6") }), h('option', { value: 'tool_c', text: sxT("oT_oW5Jw3c8uFm5T94zxVTSnq_pkTO4MNvdd_qB4khZ7RBx_H2nXXNuK") }), h('option', { value: 'off', text: sxT("xG4cY912455BZEbUpNMyWy") }));
+        antiAudit.value = mode;
+        antiAudit.addEventListener('change', () => {
+            connection.antiAuditMode = normalizeAntiAuditMode(antiAudit.value);
+            antiAuditNote.textContent = `${ANTI_AUDIT_NOTES[connection.antiAuditMode]}${connection.source === 'profile' ? sxT("6MoXWa2Pt5J7HW0V0Rn6GJqH2oLI_z88tjyiXrELDsf1ErqYf9y") : ''}`;
+            saveSettings();
+        });
         return [
             h('span', { class: 'sx-label', text: sxT("vGmjqw") }),
             picker, input,
             h('div', { class: 'sx-row-btns' }, pull, test),
             status,
             h('div', { class: 'sx-card' }, h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("v-fMJ3kKbM3xi0dOjWsM6T3DVPS0zy") }), h('span', { class: 'sx-switch' }, stream, h('span')))),
+            h('span', { class: 'sx-label', text: sxT("pAwS8s13rwja2FHRVAE5efncw0L0zy") }),
+            antiAudit,
+            antiAuditNote,
         ];
     }
     function paint() {
