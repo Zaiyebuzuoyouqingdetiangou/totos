@@ -1,0 +1,133 @@
+import { sxT } from "../textTable.js?v=0.21.0";
+import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.21.0";
+import { MAX_ITEMS } from "./regex.js?v=0.21.0";
+const SLOT_GROUPS = Object.freeze({
+    [sxT("p8Nr44")]: 'when', [sxT("GpoLqw")]: 'now', [sxT("FJ99Tw")]: 'promise', [sxT("8e8")]: 'wear', [sxT("yMbwS9BP")]: 'wearx', [sxT("dsgFPw")]: 'body', [sxT("LQb2yy")]: 'hold',
+    [sxT("VH8")]: 'eat', [sxT("x07")]: 'stay', [sxT("xi8")]: 'go', [sxT("Zxbxz-BN")]: 'gox', [sxT("ig_AaI")]: 'u1', [sxT("hDDbS8eEhv8")]: 'u1x', [sxT("ig_vaI")]: 'u2', [sxT("hDDLS8eEhv8")]: 'u2x',
+});
+export const prefixOf = code => `sx${String(code).toLowerCase()}`;
+const WRAP_CSS = [
+    '.P-box{margin:.75em 0;max-width:100%;box-sizing:border-box}',
+    '.P-box *,.P-box *::before,.P-box *::after{box-sizing:border-box}',
+    '.P-box .P-sx{position:relative;display:block}',
+    '.P-box .P-sum{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:30px}',
+    '.P-box .P-sum::-webkit-details-marker{display:none}',
+    '.P-box .P-sum::marker{content:""}',
+    '.P-box .P-strip{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
+    '.P-box .P-arrow{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;opacity:.6}',
+    '.P-box .P-arrow::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}',
+    '.P-box .P-sx[open]>.P-sum{position:absolute;top:2px;right:2px;z-index:3;width:30px;min-height:30px;height:30px;padding:0;margin:0;justify-content:center;background:none;border:0}',
+    '.P-box .P-sx[open]>.P-sum .P-strip{display:none}',
+    '.P-box .P-sx[open] .P-arrow::before{transform:translateY(2px) rotate(-135deg)}',
+    '.P-box .P-dots{position:absolute;top:11px;right:38px;z-index:3;display:flex;gap:8px}',
+    '.P-box .P-dot{display:block;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3;cursor:pointer}',
+    '.P-box .P-dot.P-on{opacity:.85}',
+    '.P-box .P-sx [data-v=""]{display:none!important}',
+    '.P-box .P-it[data-e=""]{display:none!important}',
+].join('');
+function scopeSelector(selector, P) {
+    let out = '';
+    let quote = '';
+    let bracket = 0;
+    for (let i = 0; i < selector.length; i++) {
+        const c = selector[i];
+        if (quote) {
+            out += c;
+            if (c === quote)
+                quote = '';
+            continue;
+        }
+        if (c === '"' || c === "'") {
+            quote = c;
+            out += c;
+            continue;
+        }
+        if (c === '[')
+            bracket++;
+        else if (c === ']')
+            bracket = Math.max(0, bracket - 1);
+        if (c === '.' && !bracket) {
+            const name = selector.slice(i + 1).match(/^-?[_a-zA-Z -￿][\w -￿-]*/)?.[0];
+            if (name) {
+                out += `.${P}-${name}`;
+                i += name.length;
+                continue;
+            }
+        }
+        out += c;
+    }
+    out = out.replace(new RegExp(sxT("4BNsPChv2g9ieC0HXpM-ojE0iy9r1saDBi4CYuz1HkUQmZXIvRPiKthocc11vnSB0otDBO_ADjaaiULVOecOTAZb4KUBnsP-"), "g"), ':not([data-night=""])')
+        .replace(new RegExp(sxT("C0hvwrmC__Qno6rHODfGCVTDvvApuGRbiubuz1Y1Ex8XP_x98bnbmyRJCj-S6O0gjlWRUH9-ctE24_7XzMtSr2v3AkkLJnTwj_f"), "g"), '[data-night=""]')
+        .replace(/^\s*(?::root|html|body)\b\s*/i, '');
+    return out.startsWith(`.${P}-box`) ? out : `.${P}-box ${out}`.trim();
+}
+function splitSelectors(text) {
+    const parts = [];
+    let depth = 0;
+    let quote = '';
+    let from = 0;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quote) {
+            if (c === quote)
+                quote = '';
+            continue;
+        }
+        if (c === '"' || c === "'")
+            quote = c;
+        else if (c === '(' || c === '[')
+            depth++;
+        else if (c === ')' || c === ']')
+            depth = Math.max(0, depth - 1);
+        else if (c === ',' && !depth) {
+            parts.push(text.slice(from, i));
+            from = i + 1;
+        }
+    }
+    parts.push(text.slice(from));
+    return parts.map(part => part.trim()).filter(Boolean);
+}
+function scopeCss(css, P) {
+    const nodes = parseCss(css);
+    const frames = new Map();
+    const collect = list => list.forEach(node => {
+        if (node.at === 'keyframes')
+            frames.set(node.prelude, `${P}-${node.prelude}`);
+        else if (node.at)
+            collect(node.children);
+    });
+    collect(nodes);
+    const renameAnimation = value => value.replace(/[\w-]+/g, word => frames.get(word) || word);
+    const walk = list => list.map(node => {
+        if (node.at === 'keyframes')
+            return { ...node, prelude: frames.get(node.prelude) || node.prelude };
+        if (node.at)
+            return { ...node, children: walk(node.children) };
+        const selector = splitSelectors(node.selector).map(part => scopeSelector(part, P)).join(',');
+        const decls = node.decls.map(([prop, value]) => [prop, /^(?:-webkit-)?animation(?:-name)?$/.test(prop) ? renameAnimation(value) : value]);
+        return { selector, decls };
+    });
+    return stringifyCss(walk(nodes));
+}
+const scopeHtml = (html, P) => String(html || '')
+    .replace(/\$/g, '&#36;')
+    .replace(/\bclass="([^"]*)"/g, (_, names) => `class="${names.split(/\s+/).filter(Boolean).map(name => `${P}-${name}`).join(' ')}"`);
+const fillSlots = html => html.replace(/\[\[([^\]]{1,8})\]\]/g, (whole, slot) => (SLOT_GROUPS[slot] ? `$<${SLOT_GROUPS[slot]}>` : ''));
+const attr = text => String(text || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function scheduleItem(item, i) {
+    const marked = item.replace(/^<([a-zA-Z][\w:-]*)([^>]*?)(\/?)>/, (_, tag, attrs, self) => `<${tag}${attrs} data-now="$<m${i}>" data-done="$<b${i}>$<d${i}>" data-e="$<n${i}>"${self}>`);
+    return marked.replace(new RegExp(sxT("gi2PfYdVVhQLs0GXjpVxrg8GL7f"), "g"), `$<t${i}>`).replace(new RegExp(sxT("gi2PfYdVVhtHvuCBjpVxrg8GL7f"), "g"), `$<n${i}>`);
+}
+export function assembleLook(draw, { code, look = 0, open = true, tod = 'story', names = [] }) {
+    const P = prefixOf(code);
+    const css = WRAP_CSS.replace(/\.P-/g, `.${P}-`) + scopeCss(String(draw.css || '').replace(/\$/g, ''), P);
+    const item = scopeHtml(draw.item, P);
+    const items = Array.from({ length: MAX_ITEMS }, (_, i) => scheduleItem(item, i)).join('');
+    const full = fillSlots(scopeHtml(draw.full, P).replace(new RegExp(sxT("gi2PfYdVVhQrsnlfjpVxrg8GL7f"), "g"), () => items));
+    const strip = fillSlots(scopeHtml(draw.strip, P));
+    const night = tod === 'day' ? '' : tod === 'night' ? sxT("PlC") : '$<night>';
+    const dots = [0, 1, 2].map(k => `<i class="${P}-dot${k === look ? ` ${P}-on` : ''}" data-sxlook="${k}" title="${attr(names[k] ? (sxT("yES8Djg9") + String(names[k]) + sxT("Xqk")) : '')}"></i>`).join('');
+    return `\n\n<div class="${P}-box" data-sxcode="${attr(code)}"><style>${css}</style>`
+        + `<details class="${P}-sx" data-night="${night}"${open ? ' open' : ''}><summary class="${P}-sum"><span class="${P}-strip">${strip}</span><span class="${P}-arrow"></span></summary>`
+        + `<div class="${P}-sx-full">${full}<span class="${P}-dots">${dots}</span></div></details></div>\n\n`;
+}

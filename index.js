@@ -1,8 +1,9 @@
-import { sxT } from "./src/textTable.js?v=0.20.0";
-import { mountEntry } from "./src/panel/entry.js?v=0.20.0";
-import { watchFirstMessage } from "./src/host/greetingKeep.js?v=0.20.0";
-import { scheduleNative, watchPersonaLore } from "./src/personaLibrary/autostart.js?v=0.20.0";
-import { scheduleChatBall } from "./src/chatBall/start.js?v=0.20.0";
+import { sxT } from "./src/textTable.js?v=0.21.0";
+import { mountEntry } from "./src/panel/entry.js?v=0.21.0";
+import { watchFirstMessage } from "./src/host/greetingKeep.js?v=0.21.0";
+import { scheduleNative, watchPersonaLore } from "./src/personaLibrary/autostart.js?v=0.21.0";
+import { scheduleChatBall } from "./src/chatBall/start.js?v=0.21.0";
+import { startStatusBars } from "./src/statusBar/start.js?v=0.21.0";
 function start() {
     try {
         mountEntry();
@@ -33,6 +34,12 @@ function start() {
     }
     catch (error) {
         console.error(sxT("wJfbJ12EYfvELjW9Mvx6uq-aCZfhlMF8dBm"), error);
+    }
+    try {
+        startStatusBars();
+    }
+    catch (error) {
+        console.error(sxT("khlelIwxLfPHGvJ2fMnDNqolll0NYiU0kttEJg6h"), error);
     }
 }
 if (document.readyState === 'loading')

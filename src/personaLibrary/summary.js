@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.20.0";
-import { summaryLine } from "../prompt/sections.js?v=0.20.0";
+import { sxT } from "../textTable.js?v=0.21.0";
+import { summaryLine } from "../prompt/sections.js?v=0.21.0";
 const cache = new Map();
 const MAX_CACHE = 400;
 const PREVIEW = 80;
@@ -44,4 +44,8 @@ export function personaSummary(id, description) {
         cache.clear();
     cache.set(id, { text, line });
     return line;
+}
+export const LONG_PERSONA = 3000;
+export function isLongPersona(persona) {
+    return String(persona?.description || '').trim().length > LONG_PERSONA;
 }

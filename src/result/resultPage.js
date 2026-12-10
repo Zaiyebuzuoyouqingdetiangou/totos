@@ -1,11 +1,12 @@
-import { sxT } from "../textTable.js?v=0.20.0";
-import { h, iconButton } from "../shared/dom.js?v=0.20.0";
-import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.20.0";
-import { nextInput } from "../generate/collectInput.js?v=0.20.0";
-import { renderReading } from "./readingView.js?v=0.20.0";
-import { fieldValue } from "../prompt/sections.js?v=0.20.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.20.0";
-import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.20.0";
+import { sxT } from "../textTable.js?v=0.21.0";
+import { h, iconButton } from "../shared/dom.js?v=0.21.0";
+import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.21.0";
+import { nextInput } from "../generate/collectInput.js?v=0.21.0";
+import { renderReading } from "./readingView.js?v=0.21.0";
+import { fieldValue } from "../prompt/sections.js?v=0.21.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.21.0";
+import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.21.0";
+import { renderNav } from "../panel/nav.js?v=0.21.0";
 const STATUS_TEXT = {
     stopped: sxT("Sv88hSiIc127TeNevdbQgngyTeRgcCOxftv"),
     interrupted: sxT("-7_cFxrAaZatO596b9MeACi8MpnPL_VCoCpKT89V0W8ctbej10tGVYaFUb2vWv4-GbsZQI28aDQ"),
@@ -63,7 +64,7 @@ export function renderResultPage(api) {
         rewrite.addEventListener('click', () => openRewriteSheet(instruction => run('rewrite', { rewriteInstruction: instruction })));
         const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("MSxqdvOkVTf"), disabled: !has });
         write.addEventListener('click', async () => {
-            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.20.0");
+            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.21.0");
             openWriteSheet(getJob().output, say, getJob().task);
         });
         foot.replaceChildren(h('div', { class: 'sx-row-btns' }, next, rewrite, write));
@@ -134,6 +135,8 @@ export function renderResultPage(api) {
             paint(job);
             if (behavior && !behaviorPane.hidden)
                 behavior.repaint();
+            if (statusTab && !statusPane.hidden)
+                statusTab.repaint();
             return;
         }
         notice = { text: '', kind: '' };
@@ -168,8 +171,10 @@ export function renderResultPage(api) {
     });
     const personaPane = h('div', { style: { display: 'contents' } }, status, body, foot);
     const behaviorPane = h('div', { style: { display: 'contents' }, hidden: true });
+    const statusPane = h('div', { style: { display: 'contents' }, hidden: true });
     let behavior = null;
-    const tabs = [['persona', sxT("HYfi8Rj6pCa")], ['behavior', sxT("nvvtG-fWDxneuy")]].map(([key, label]) => {
+    let statusTab = null;
+    const tabs = [['persona', sxT("HYfi8Rj6pCa")], ['behavior', sxT("nvvtG-fWDxneuy")], ['status', sxT("rU_tDbeU")]].map(([key, label]) => {
         const button = h('button', { type: 'button', text: label, attrs: { role: 'tab', 'aria-selected': String(key === 'persona') } });
         button.addEventListener('click', () => showTab(key));
         return { key, button };
@@ -179,18 +184,31 @@ export function renderResultPage(api) {
             tab.button.setAttribute('aria-selected', String(tab.key === key));
         personaPane.hidden = key !== 'persona';
         behaviorPane.hidden = key !== 'behavior';
-        if (key !== 'behavior')
-            return;
-        if (!behavior) {
-            const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.20.0");
-            if (behavior)
-                return;
-            behavior = renderBehaviorTab({ getProfile: () => getJob().output });
-            behaviorPane.replaceChildren(behavior.status, behavior.body, behavior.foot);
+        statusPane.hidden = key !== 'status';
+        if (key === 'behavior') {
+            if (!behavior) {
+                const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.21.0");
+                if (behavior)
+                    return;
+                behavior = renderBehaviorTab({ getProfile: () => getJob().output });
+                behaviorPane.replaceChildren(behavior.status, behavior.body, behavior.foot);
+            }
+            behavior.repaint();
         }
-        behavior.repaint();
+        else if (key === 'status') {
+            if (!statusTab) {
+                const { renderStatusTab } = await import("../statusBar/view.js?v=0.21.0");
+                if (statusTab)
+                    return;
+                statusTab = renderStatusTab({ getProfile: () => getJob().output });
+                statusPane.replaceChildren(statusTab.status, statusTab.body, statusTab.foot);
+            }
+            statusTab.repaint();
+        }
     }
-    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, iconButton('back', sxT("ygnS-UTE_Af"), () => api.showSide(), 'sx-back sx-only-narrow'), title, iconButton('more', sxT("QrjHUbrJO6JzqbbOetw8hvYBLSAd4_Z1"), () => openMoreMenu({ getOutput: () => getJob().output, startEditing, say, continueWriting: () => run('continue') })), iconButton('close', sxT("8YJxKy"), () => api.close())), h('div', { class: 'sx-tabs', attrs: { role: 'tablist' } }, tabs.map(tab => tab.button)), personaPane, behaviorPane, askPick);
+    api.statusFor = async (persona) => { await showTab('status'); statusTab?.setPersona(persona); };
+    const openMore = () => openMoreMenu({ getOutput: () => getJob().output, startEditing, say, continueWriting: () => run('continue') });
+    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('div', { class: 'sx-contents sx-only-narrow' }, renderNav(api, 'stage').nodes), h('header', { class: 'sx-head sx-only-wide' }, title, iconButton('more', sxT("QrjHUbrJO6JzqbbOetw8hvYBLSAd4_Z1"), openMore), iconButton('close', sxT("8YJxKy"), () => api.close())), h('div', { class: 'sx-tabs', attrs: { role: 'tablist' } }, tabs.map(tab => tab.button), iconButton('more', sxT("QrjHUbrJO6JzqbbOetw8hvYBLSAd4_Z1"), openMore, 'sx-only-narrow sx-tabs-end')), personaPane, behaviorPane, statusPane, askPick);
     paint(getJob());
-    return { node, dispose() { unwatch(); behavior?.dispose(); clearTimeout(frame); document.removeEventListener('selectionchange', onSelection); } };
+    return { node, dispose() { unwatch(); behavior?.dispose(); statusTab?.dispose(); clearTimeout(frame); document.removeEventListener('selectionchange', onSelection); } };
 }

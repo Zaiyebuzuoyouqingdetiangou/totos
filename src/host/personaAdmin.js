@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.20.0";
-import { getContext, requestHeaders, saveHostSettingsNow } from "./context.js?v=0.20.0";
-import { loadPersonasModule } from "./stModules.js?v=0.20.0";
-import { currentPersonaId } from "./personas.js?v=0.20.0";
+import { sxT } from "../textTable.js?v=0.21.0";
+import { getContext, requestHeaders, saveHostSettingsNow } from "./context.js?v=0.21.0";
+import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.21.0";
+import { currentPersonaId } from "./personas.js?v=0.21.0";
 function powerUser() {
     const power = getContext()?.powerUserSettings;
     return power && typeof power === 'object' ? power : null;
@@ -46,6 +46,27 @@ export async function setPersonaTitle(id, title) {
         delete descriptor.title;
     await saveHostSettingsNow();
     await emit('PERSONA_UPDATED', id);
+}
+export async function renamePersona(id, name) {
+    const power = powerUser();
+    const clean = String(name || '').trim();
+    if (!power?.personas || !(id in power.personas))
+        throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
+    const oldName = String(power.personas[id] || '');
+    if (!clean || clean === oldName)
+        return false;
+    power.personas[id] = clean;
+    if (id === await currentPersonaId()) {
+        const script = await loadScriptModule();
+        try {
+            script?.setUserName?.(clean, { toastPersonaNameChange: false });
+        }
+        catch { }
+    }
+    await saveHostSettingsNow();
+    await emit('PERSONA_RENAMED', { avatarId: id, oldName, newName: clean });
+    await refreshPersonaList(id);
+    return true;
 }
 export async function deletePersona(id) {
     const power = powerUser();

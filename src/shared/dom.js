@@ -86,6 +86,11 @@ const ICONS = {
     expand: 'M14 4h6v6M10 20H4v-6M20 4l-6.500 6.500M4 20l6.500-6.500',
     shrink: 'M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6',
     dice: 'M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01M12 12h.01',
+    adjust: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+    slim: 'M5 7h14M5 12h10M5 17h6',
+    swap: 'M7 8h11l-3-3M17 16H6l3 3',
+    copy: 'M9 9h10v10H9zM5 15V5h10',
+    link: 'M10 14a4 4 0 005.660 0l3-3a4 4 0 00-5.660-5.660l-1 1M14 10a4 4 0 00-5.660 0l-3 3a4 4 0 005.660 5.660l1-1',
 };
 export function icon(name, size = 20) {
     const svg = document.createElementNS(SVG_NS, 'svg');

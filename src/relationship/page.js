@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.20.0";
-import { h, iconButton, replace } from "../shared/dom.js?v=0.20.0";
-import { getSettings, saveSettingsLater } from "../settings.js?v=0.20.0";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.20.0";
-import { openSheet } from "../panel/sheet.js?v=0.20.0";
-import { ensureCardRow, saveRelations, addTarget, removeTarget } from "./store.js?v=0.20.0";
-import { RELATIONS, MAX_TARGETS, UNSET } from "./options.js?v=0.20.0";
-import { listCandidates } from "./people.js?v=0.20.0";
-import { openPicker } from "./picker.js?v=0.20.0";
+import { sxT } from "../textTable.js?v=0.21.0";
+import { h, iconButton, replace } from "../shared/dom.js?v=0.21.0";
+import { getSettings, saveSettingsLater } from "../settings.js?v=0.21.0";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.21.0";
+import { openSheet } from "../panel/sheet.js?v=0.21.0";
+import { ensureCardRow, saveRelations, addTarget, removeTarget } from "./store.js?v=0.21.0";
+import { RELATIONS, MAX_TARGETS, UNSET } from "./options.js?v=0.21.0";
+import { listCandidates } from "./people.js?v=0.21.0";
+import { openPicker } from "./picker.js?v=0.21.0";
 function targetCard(row, cardKey, repaint) {
     const select = h('select', { attrs: { 'aria-label': (sxT("gZBuaI") + String(row.name) + sxT("z-aIgyjg06y")) } }, RELATIONS.map(([value, label]) => h('option', { value, text: label })));
     select.value = row.relation;
@@ -65,6 +65,6 @@ export function renderRelationshipPage(api) {
         paint();
         replace(body, list, note, h('div', { class: 'sx-row-btns' }, pick, manual), h('label', { class: 'sx-card sx-row' }, h('span', { class: 'sx-row-label', text: sxT("ygaEVoVGRqZ5QoQyiNa1HievG8pftVgf") }), h('span', { class: 'sx-switch' }, npcs, h('span'))));
     });
-    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, iconButton('back', sxT("KDRIq4"), () => api.go('main'), 'sx-back'), h('h2', { text: sxT("cQkLuQe-6neOKi0E") }), iconButton('close', sxT("8YJxKy"), () => api.close())), body);
+    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, iconButton('back', sxT("KDRIq4"), () => api.back(), 'sx-back'), h('h2', { text: sxT("cQkLuQe-6neOKi0E") }), iconButton('close', sxT("8YJxKy"), () => api.close())), body);
     return { node, dispose() { alive = false; } };
 }

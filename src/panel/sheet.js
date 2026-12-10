@@ -1,8 +1,10 @@
-import { sxT } from "../textTable.js?v=0.20.0";
-import { h, iconButton } from "../shared/dom.js?v=0.20.0";
+import { sxT } from "../textTable.js?v=0.21.0";
+import { h, iconButton } from "../shared/dom.js?v=0.21.0";
+import { applyTheme } from "../appearance/theme.js?v=0.21.0";
 export function openSheet(title, build, { onClose } = {}) {
     const inner = h('div', { class: 'sx-sheet-inner' });
     const dialog = h('dialog', { class: 'sx-root sx-sheet', attrs: { 'aria-label': title } }, inner);
+    applyTheme(dialog);
     const viewport = window.visualViewport;
     const fit = () => {
         if (!viewport || window.innerWidth >= 900) {

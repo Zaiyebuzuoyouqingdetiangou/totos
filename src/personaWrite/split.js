@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.20.0";
-import { splitSections, fieldValue } from "../prompt/sections.js?v=0.20.0";
-import { sectionKeys } from "./keys.js?v=0.20.0";
-import { VERSE_TITLE, cleanVerse, unfoldVerse } from "./verse.js?v=0.20.0";
+import { sxT } from "../textTable.js?v=0.21.0";
+import { splitSections, fieldValue } from "../prompt/sections.js?v=0.21.0";
+import { sectionKeys } from "./keys.js?v=0.21.0";
+import { VERSE_TITLE, cleanVerse, unfoldVerse } from "./verse.js?v=0.21.0";
 export const CORE_TITLES = Object.freeze([sxT("ZNY99OjuNfI"), sxT("4N2v-RKn42y"), sxT("zQuTBI")]);
 const SKIP_TITLES = Object.freeze([sxT("OSjCgpD5UfC"), VERSE_TITLE]);
 function joinSections(sections) {
     return sections.map(section => (sxT("zcLPSbkDCn4") + String(section.title) + sxT("4FumaI") + String(section.body))).join('\n\n').trim();
 }
-const personaName = text => fieldValue(text, sxT("yYS1qI")).split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim().slice(0, 40);
+export const personaName = text => fieldValue(text, sxT("yYS1qI")).split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim().slice(0, 40);
 export function planWrite(output, { skip = [] } = {}) {
     const name = personaName(output);
     const avoid = [...skip, name];

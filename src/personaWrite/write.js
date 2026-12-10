@@ -1,18 +1,19 @@
-import { sxT } from "../textTable.js?v=0.20.0";
-import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.20.0";
-import { chatKey } from "../host/greetings.js?v=0.20.0";
-import { refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.20.0";
-import { speakerNames } from "./speakers.js?v=0.20.0";
-import { linkCard } from "../host/personaLinks.js?v=0.20.0";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.20.0";
-import { planWrite } from "./split.js?v=0.20.0";
-import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.20.0";
-import { newBookName, rememberVerse } from "./verse.js?v=0.20.0";
-import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.20.0";
-import { currentCharacter } from "../host/characters.js?v=0.20.0";
-import { getSettings } from "../settings.js?v=0.20.0";
-import { assignGroup } from "../personaLibrary/groups.js?v=0.20.0";
-import { errorText } from "../shared/text.js?v=0.20.0";
+import { sxT } from "../textTable.js?v=0.21.0";
+import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.21.0";
+import { chatKey } from "../host/greetings.js?v=0.21.0";
+import { refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.21.0";
+import { speakerNames } from "./speakers.js?v=0.21.0";
+import { linkCard } from "../host/personaLinks.js?v=0.21.0";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.21.0";
+import { planWrite, personaName } from "./split.js?v=0.21.0";
+import { renamePersona } from "../host/personaAdmin.js?v=0.21.0";
+import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.21.0";
+import { newBookName, rememberVerse } from "./verse.js?v=0.21.0";
+import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.21.0";
+import { currentCharacter } from "../host/characters.js?v=0.21.0";
+import { getSettings } from "../settings.js?v=0.21.0";
+import { assignGroup } from "../personaLibrary/groups.js?v=0.21.0";
+import { errorText } from "../shared/text.js?v=0.21.0";
 let listTimer = 0;
 export function refreshWorldListLater(bookName) {
     const run = () => {
@@ -95,10 +96,26 @@ export async function writePersona({ output, target, mode, switchTo, card = fals
             retired = -1;
         }
     }
+    const renamedFrom = target === 'current' ? await followName(persona, plan.name) : '';
     const linked = await linkAfter(persona.id, linkTo);
     const where = persona.id === await currentPersonaId() ? sxT("OiHndUOkVTf") : sxT("ei94Dw");
     const old = retired > 0 ? (sxT("pYw3GgAu-AC4qw") + String(persona.lorebook) + sxT("zLA9pB7mrjmGTjSZxlG") + String(retired) + sxT("27dKhfVDRd99w4")) : retired < 0 ? (sxT("pYw3GgAu-AC4qw") + String(persona.lorebook) + sxT("_WCAWDFDn5m_DTs1sUT7QcsSDRKuHeGWcaxhmC_t1aJzp3-72mFsUumKPyf")) : '';
-    return (sxT("a_4OSXTr") + String(where) + sxT("XOk") + String(persona.name) + sxT("Xqk") + String(split ? (sxT("sIHodT6pwe4") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("Xqk")) : '') + String(old) + String(linked) + sxT("4Kk"));
+    const rename = renamedFrom ? (sxT("pYw_dsMyrAC4qw") + String(renamedFrom) + sxT("plfNWo5tlAC4qw") + String(plan.name) + sxT("Xqk")) : '';
+    return (sxT("a_4OSXTr") + String(where) + sxT("XOk") + String(renamedFrom ? plan.name : persona.name) + sxT("Xqk") + String(rename) + String(split ? (sxT("sIHodT6pwe4") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("Xqk")) : '') + String(old) + String(linked) + sxT("4Kk"));
+}
+async function followName(persona, name) {
+    const before = personaName(persona.description);
+    if (!name || !before || name === before || persona.name !== before)
+        return '';
+    try {
+        if (!await renamePersona(persona.id, name))
+            return '';
+    }
+    catch {
+        return '';
+    }
+    noteBackup(persona.id, { renamedFrom: before });
+    return before;
 }
 export async function undoInfo() {
     const persona = await currentPersona();
@@ -121,8 +138,14 @@ export async function undoWriteOf(personaId) {
             await removeSections(backup.added.book, backup.added.titles);
         }
         catch { }
+    let renamedBack = false;
+    if (backup.renamedFrom)
+        try {
+            renamedBack = await renamePersona(personaId, backup.renamedFrom);
+        }
+        catch { }
     dropBackup(personaId);
-    return (sxT("a_4TDjg9") + String(persona.name) + sxT("c5q7wN0T40B4Ek2l") + String(backup.added ? sxT("zJ7bV4") : sxT("WHhh4y")) + sxT("nO0V0IMXWdQBqw"));
+    return (sxT("a_4TDjg9") + String(renamedBack ? backup.renamedFrom : persona.name) + sxT("sUaIgZrb9WU") + String(renamedBack ? sxT("Yu0rZwNA") : '') + sxT("C8OIq4") + String(backup.added ? sxT("zJ7bV4") : sxT("WHhh4y")) + sxT("nO0V0IMXWdQBqw"));
 }
 export async function undoLastWrite() {
     const info = await undoInfo();

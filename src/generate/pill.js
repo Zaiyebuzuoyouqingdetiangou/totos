@@ -1,8 +1,9 @@
-import { sxT } from "../textTable.js?v=0.20.0";
-import { getJob, watchJob } from "./job.js?v=0.20.0";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.20.0";
-import { formatCount } from "../shared/text.js?v=0.20.0";
-import { toast } from "../host/context.js?v=0.20.0";
+import { sxT } from "../textTable.js?v=0.21.0";
+import { getJob, watchJob } from "./job.js?v=0.21.0";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.21.0";
+import { formatCount } from "../shared/text.js?v=0.21.0";
+import { toast } from "../host/context.js?v=0.21.0";
+import { applyTheme } from "../appearance/theme.js?v=0.21.0";
 let pill = null;
 let frame = 0;
 let pendingDone = false;
@@ -115,6 +116,7 @@ export function initPill(onOpen) {
     pill = document.createElement('button');
     pill.type = 'button';
     pill.className = 'sx-root sx-pill';
+    applyTheme(pill);
     pill.setAttribute('popover', 'manual');
     pill.dataset.open = 'false';
     pill.addEventListener('click', () => { pendingDone = false; helperPending = false; hide(); onOpen(target); });
