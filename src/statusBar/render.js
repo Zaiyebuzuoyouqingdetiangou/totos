@@ -1,4 +1,4 @@
-import { findSource } from "./regex.js?v=0.23.1";
+import { findSource } from "./regex.js?v=0.23.2";
 function fill(replaceString, args) {
     const groups = args[args.length - 1];
     return replaceString.replace(/{{match}}/gi, '$0').replace(/\$(\d+)|\$<([^>]+)>/g, (_, num, name) => {

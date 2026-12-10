@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.23.1";
+import { sxT } from "../../../textTable.js?v=0.23.2";
 export const STATUS_LIMITS = Object.freeze({ persona: 20000, name: 60, world: 4000, wish: 600 });
 export const STATUS_LINES = Object.freeze([
     { key: "when", label: sxT("p8Nr44"), also: [sxT("p8tNKy"), sxT("GpoLqw")] },
@@ -12,9 +12,18 @@ export const STATUS_LINES = Object.freeze([
     { key: "go", label: sxT("xi8"), also: [sxT("5semP4"), sxT("5sGqY4")] },
 ]);
 const TAKEN = new Set(STATUS_LINES.flatMap(line => [line.label, ...line.also]));
-export const STATUS_PLAN_RULES = (sxT("M-C_N9XZOf74n9a9m-Rd8FU1LQl-jT3-ZkkYfk7umy8odKmGLXzamNIczYNHI2S0R8dABhderQRjp5NfNCeVJD_YFPHqIHP3ZKt1JGlsJGUdKAoetNQ-PkmcfAkWP_KnszSJc3RpDpmTbhpskQHUz0CRfLQ19rfpoMW5GIbrjvi8vgEnRh3NtusrBiJ2bqZfO6UQNYyvdmFZsMkUhll4JNe21RGQiDSOdd9h_ozc813rsr4aKQncvQK9xvWTu9tEz4Nb_9MVHxlu8iZau_T4x-qJTlwIpUM8jQYLazpyCUMvguE8ohKWFzdfv0bl_7HxnBaLV3EBsI_59l6CKH4_foAw9twiXRvz_aDso6MLyShINhntCuGOGjcYvbSSupbb9_IEpIBMs8QAINXYgK6K-SL3yXdnTUwW0bw-v9GKod6TK8s0p7K_VsFqUFB8775R2soqmiy2KsKpgKn3lXcx-suI0k0Do3hbqZxqX4opr9QbFiY0-9v6_whb5Vb-U6GZh-IYzQ0cI6cZu3iZ0qQDtUOvvtlxFxEMtDHKLAY47DEfmEhnAqWtGPnJV7zXWhXLewO3iSl5SIqCWDhtYfGU2foqpZqcsrUQSQwYiwy76I1m4PkLc2n7vWf1cJMniVY_nJ2o-LMwkdmlPudG1VyupS8_pzWwth9mTPbcexajTFb29_RWbWBL8blVpESyF1RaKwgmjjuUnEsUmLXLK8kNtm6lflV_hoqow7MMUQS_dOFZ0uJPmb7HXcYjj-ZjJ5qms_PewASsQmJJdu1N31Wnfi2JeGuv7abpt1PDD-84qCfX-Sx6ZcYjsMvULaWu2faJw_VYRaaqdJwHL0CyYCF7uo7HOareJsZd1V3j1ydWCWrYZE8OClcYbPBAjTpUh_Iyb1sCMgUKIcOPR4j6I7wSRx2A0w9VjtgcyW-AMcU2h3yynYt9kBEv72S_5mMdpVFY-oNvJVY6BdF7eu4kpiDR2AsFoLZ9yXC3c29vYGX4wxesehhnAJi09NAH3G9n52gN1Z9b_w8JNzJcIizMFHo18QrjVtQ1aFsXzy_8RDocLXc8RsmrDDQUrOL0TEuCWe8AyD9v9DQD6lUYcHmeZjJrQZkVgw4tQp8i0batXV2ZH05-D3VaVnYA6URfWHiMHcPXdGX8zoUPSD9IQhSiwgNIAIJt9d6uZyboG9zRL4UXpeycIFEjclsOeRt9frjOnYNIV3vU6s21q43tAQr9J2VxbFTyAFxPFIPuhO0xHsLeM05NRZTcQLdApdTbOpA95qXW2tf59S5BzbpKA3_2xSJZ2fGKH6J6kA9iXMqtgsx0qGLFCfqtabdmRz7B2V-or9XHVye66yTZUQ-3NXJEyfVfc8j0fgd1Rb0vL4IsDQEHwq1zzcFYziQtPq1AasS4MsnkOO2E5dMrKkHFfz4Kj2lxr5KePZNung5qBqE_s0NHv-jwrCOgXI428FD7AXsbQM3HGLgvG7O2o-LZ06hWBXbWAiNUHJBabgrVw02Xv8ArKao25FBSFpI48wl1Z-pYgs5ZkzWx6FhR9vqwcEZ-XEUjoGRJvIEgcMBSi6W9z9wiUIWqTcgNVnBRKGcwewj-1VZYrStgz01EyPkXyjvK3aIwgHajB4qM1M9_08kgV-lDDJSMz5CMiIBg5Lh8_uGNTpnGczhQLfRnWi12YEgBKVAoRS__dHFsuVqvA89zAHYapJj3J_uOI4h1VRn5DpXKnVyurk6KwPkzPA7GukIFyZMCL57iSEvxeN7SPMKfJkDOl0eSgUeqLFSAfb_lym5dVXhL8-1uwIqruewWNkV-3XoHC5GHRzS90kSDvfycfeFH3mJ75LjoENf9GtaIERsgDDnDJf3_GFKjpgo_maruD2MpuHubBq8-nqZGDzra70Da1e8dxNbKIFuEMd7ysMz41KuhIpyPsqTxF02b0C7hHO4mQlmKJP_2VT04I_q0dv7e-HzdS-krXaW1vnjLP4DQVcnKhdoi2XmsZ7WpHmDV48cR0caFOSWK_zdd9zTdJ1WV0B9nECDj6KRg5uogmfAa5t3tf9NadUvy8PnGUZl1vLpJb5o-X4Yided53keoAyqsUa0h_Z0XfNWuJZ5Zac9fgATWKgG-HIbV3U4Q7pjyjUNipOmVmeZ_F8Uy4o19L6ZU375V0pZDLje4sm3uYgNurZVuDZ1au4Pi_BULp_lWYNjdg7CZtcgIZQkJtn9_PhRL2Ki9MC0Bd6H5Cg_uSZNP-X5FHDqr-N62JIG4aUFj3FPbw36AC97-rvACcRwXGX4QSkHV4SPBWwwH7-0YztsItV_zHM0Tnr5TxbzNaUiIzbe2b8IaQaJnXumUujaaiu7PjPxVagHPhwgJKORqQxlqMWoNVRkbeknelz5YwUCxC5OiwwQoIiTf48C1Mepzjg9BJwMce7xK-SxIhl_SQ8kNZRHZLBrYVfGDUCIohYQoRZVTYvuMHtI_XfOTFIoIoA3Tv4Z53bG1Ek9ljsKnTOageUPm6_rrSCKixRBTCkciyd5dq8ritnWWcFLjjmTZJ93BJOMnEswMjCT-kB1aSlwqhI8q-VuIahlR9LkY4wRYfrFmRhofq1aKCvvbN-z2Fodazf-7aUrZq0Gy7eVRlGvlGQubtPy00zAs-N3jw5jvPNNTMtP2rDR1sIA_hx6jiKHabZc-MVZA6BpMmnRzltVVhBwYpHLvfHpaHxUnecsadsXBwAnZCfB_va3189qGXltzdKgpJz6tn4crEOTZyoqO_FqEG6XXCjZke7MgQP3plU44YQADFdzkmDfhexMqYcWGi_BBtawgDxSlCVNLlrkEQabAOncqg_HlPkQgT4Sx2Jno6ZvjWf-UVgpQm8EXs6LLBJ_VaX8cnJLB995TRKDPptu488Nvk4m-9fiqPnjmxq8Rr5pehaC8GVRUkIS3N6SbHsZg9c2T5NGnJjyruEj7KMMfosY-VZIQAMBmyDI5RxYwGRvZ06JUni7I2Ju_q5F03YTcvAVBA4XdlssyCcvaNy0ww7iEV3uUGzDa_dIssDvMoRIlqN6Vu1GkHxv2NoxnFDYf6qix1E3Eps9AFXeBJ647LQm6D1PaJ4ICBLqmRbuKqT1mgs7RorDzoae9VG3_qFHkMeWxIFkR-vlkZv3DbxpQ-dRnXEP5K5WPqYtMQl0kqN3tY7UeAUYT6v_Sswm25adcxMWrwPHojCNTRMY0b_BpYS4g7vh0pN0RqQz8YLkiapbmb8t0o5hPOq0TZ7O0IOr2lI6FtqErNa3z-2-b3Hoee48z8M3MFUJaUtdylHSyMyT_EKuCMSzPxoD7YKfmfyTtRZs7P66Yq4TNZ8eUA6SO_KJFsM0i1Y-LaNLuHH-AjA7_8M3GcUdzsMLaJJGru3jssCmAC9bDbnZZlDzt4uS43Vj8g92yjzi8Aw4_op556pQRsWYmmYQHtFTYPPNbPVWguLCq6RQi5hS_AF8DPJ4RvpOGUGnODxdU7g3wz-1KvhIb9EUJTUQo8caHw-70Xtm4oeCFBVwnAogvTnoJQPU1FERW0mIoHrw6GTSH_W1G-s1PRfewbogQ8_Eta4S3Qhx3gLJa25eqnJJP-xDdspTr50Oz3VMvNJyKf_LB7H47I6fvDZHQlX268hWpDtA8Sl9GxUvtd3WHVQ-iGUIGs1lZiYK3K1yKyVgrzVHUdzpdKb-vsnWjzORxL9GlzjwGHWNQwqv_rHAOP1-9RYd3Cp5f9yjJS9OHCeZtgUUJsbidBMaxs0spfLmuC9tCEwXcvsnu4q-EFjuHiQL3VRY8hq1qtIS0PBX_5vMV39yi7eS_0NigkC2C9VK8SZnnJjBS7mSIepVJAxZYVDSlTwWUkpzmG6Z7kGdFGRMQGRbRPKKkD8LB_07KPMKwoG23tMqv052TXkf503GRKYYYeN-Cg0vOV62mIs_ARsr0ZCjWMvdKND9nGhAPsOI8mRkzcFvfWxeARTAZafzMGVXTXXZNqY1yhi_1s44fYdEX0mWccV0PBm4-Y6LI6EZEe26PqxELQkkxNpOZvyk_2ZOs-2G8RO_8e_PSFQ0FPBu4ny"));
+export const STATUS_PLAN_RULES = (sxT("EfxdK6qY86CduQHukaJOGwYG1ZtNt5jc7B0BD2IOwbwDQNFAk_rVRNy-bagy_mBc2WpzRjSbbc7pTRqVLlVZCfzsZ30S__UpGVTkG-HWnkyo_qtsDsRwGTo4UO-xCbmI8wsikP17agDYrDxyn4ehy1PaQ_knMvu3xnSmugiUIckwtDGUA0ziV84-IwrMlM_UfKoyzUsMJKQib2H8PGMoRmxiX0LTavqQxDOCLo7_GvvnLjKXy7sQAPs9AfxCKfrQQe2m6oHPvokaxacPDmqwwTxlRYVknsm7v1cvLrktJbkzmw4pIsApL08VL_MURL6b2FX5bmhpDxwLtyecrOghZ_u_wEhdw-Uv2ErmuWVj5nGSzP8ebwkybpiknz_abOcfYwceOpx-z5XWCAVv3gUy0JZ3G7jlA7MN8ElpyJ4X4hMzrPcYbsyCDO5pQccDy6SmgLB0-gNNCm8_LGJ07g-9GeYGYz5bXS9Tx0DABt7UZkKGrws32giz1Dsz-hOou0t65uKBsXVEwLDF6yKewFFkvshXBEZJvpYwdv9lmXB7g7Qg0slZA7FpHKJggdrrTQ0PZ8IpZHrOrzvWZhGQEbI5qiLf_WHElBVhKSToToASlu9AbRoDafR3aLwVSkLyTY_ejUcggSZgKFi-be01FQY_Fp_JOJSe1IjdOBa3LKFu_L2-eoEohBZeL0tmGDGOoJxo9TliL_fjp-K78e1Ol6sXNCTlnrWFDxUR1QTSvKACJlpqIoiwb6zcKPQYsrCM9Oxgjq7VPUgw8CuyuzVEOt74NmfXmTJiPDGd2EjhJ5zBucWhmh1m4gyrr38VBAt22VQj2f8HmCi2Eok4s_D_sC79uMDmEBLSNtf27LrNqjm5ZdO9Hb-sPKIxgSVWNK-W8Jo3kd6uuoJqVUEJt19KxWBkfuqpCDc9doEmDfafYeOT7ocS06-NWN1Y0TIwhV-RtK1LEW_5hNIe7I1DtCZAYjgPkboTsOvzzo__Adou7rQ9xc36-vByyyGXxf86jVXFmWKEpVY2wdDFwJB_r4hWO__AqkxTXABSrepASR3Ju8ECl-aSmFl38msmf6oakLOj403f1zu-dGhlgqLIcv0XRntRgA9RD8tP3A458XQcWRANdQldH7RFSI3hJV4giroLY6m4VAS45kQkEFyWsqQNiwfnshNKI5R8TrbHzBDSzg7uMGbEEfJRWb8lR2hJsJn_SfNGsMXyZ8VtptQwA4edExq5LL1kQZDKBlTDAFIbx3wEivqJIfMxKD2AqxZXJh9sb505dQ67kijXVqNoOVyfeUJ81MxNz3JF09Zm8yFuTh8hcXGXwkdAaJAMCo2WzkPbRHK864MUmV_b-mxPD8Zxafqoo16jlyNyi3yTqF29nVfF_LTi1Pu_1O78Jl184qk0XsqXFtr5XB_jDEx3FvhLBDvnUxt_a0CQ-temgwXunICXH_MpvlHfh4V8DZvZAn8ckkZS-jFeWvekPG5DDY-5i5e7Ob4kLC7asO8cCpuiMuSe9hcslLPVspOSHCoNqT5w1yTMSpTWb8ZqIPlC5FkwwHDkK96AFPfcDLMXxK-dDaxxEnNFhqM_z-jcP17wAXPP1UnXyqg-GerG-69SbHMR-7ilYSbPoh2McLWnpDdSddN9DoKZFZlng0eT_igiHW2F3tT9V8sWOmkMLpHMw7ZeuaBx-Mymw234mWXOdl0ecdW1LCIjENbeVwUnPnrU3QZ8JO-jCJnTl48TNNV1BCZxAMaK-AX2wQkaicDjcalXlhsIx726a55hBe5O_l9TKwVJUknKqQ-7hRFMQxpcYsI0uJ9o-UErwCE0CdHzMFDFDGCdIFGrerFl88qozegJGbt3Rg-IoGWN6wSlzZpU2bXpbqRhlEDwWjpfA123swzmhT6K2yhA82bduYxpFp2PTGNNn7cub6eNVeA36yNOMa-R0D_8L0I3fOMQxj0fcX5mPB4Q_5Ap64N--4Wlr_HMPvc5wWGbhVNMl53Ult6I04UyfMvZw9pCtNoQvv3CI6k59O1FPyDXM2n5RD5I-EjO0Mgrm8UIx3ldI9ThJylZOG3h9Z-gsT0sPFIRqOO7ZjI4QFxboViRV5La0fhO_VQq0YWcVvuZ_OLuXN52y1T_SZMD00sHphbvkvZUC8ydYSr-j7o0r00hgUMLYsTNAGXgWWBBCn7XpUtcI3GWl9rD77fjvW59psz3CrJB3pOjl3hFTwUPrxAGKu4JQnGu838koXjDF94lneT8Nzh36O522fDly-FoRU_y69rudPLkazkOYZNAhjT2j4FABJIO8KwP0pLb8m0Pc2yHtP_gcBm_Y2he7-Vixw3YTkYlJxv2OTHy3wM99JhFNO2KcKDVthZk1WOSvjX6eHwiIOz-5rk2HsqBR5ys6k93OXWjIak9SVt-XccNMU1lJp88phsrakst9lWYoagimzsR82pqUnvujCd1Mn8ckyXl9Zm2p6UuXTgZ19QCuCk0LeS7BCI_dEd1EdNF1NTjN0BdkEkDefKGtWxxzwO-eJXQuanJNbToly66rkjoCfjadjYgLgPEP6IyeTYn-TiKvpEy5fNnh55S73pkt0Na-w2ehp4iiwvGSSwHogIWbDesQZVY-6p3E1Jru3llFjGGyzp6w3HGs7mWQaPz_GDkMJ7Qd9GGB9wyZCeHmulPwRBWsFyLpRe_y56qp15ayOBDeR2j9HX7XcW7b26IW264xprlhzzv0Ijmpy0EpP_jqNeW9zz4bmBBi79aFNfna_E8QMRHrtELa64cL6-B9lnht6MElRmCvu47I9fd60YPs9xNkjFRh0vg8ACac5CnoH6fG4Dea5TDRc5vC3WbEJSAzvLsuMBSouMwj_yRR30mTfGxfTsnjbISDf6AtgF5dAGXykp9cDTmiQGiJtJhSmFO6h0q92VKf8qdiMVZXTbea1ND3pv_Hvvpb6zlfN2wHzQ8R0Ilg_a-OQq_PGxR8n4VzxZWha20FtbuVlbZWp2I2uZ7AfzBjSDZLGkFfZvDTtxa-hRKYcEAlaTPxj9xtkDcYLgSWhF4eLCmsd-DfO2fNQaxJsMhjlSR8JgvVRNu8vvxdyzhUWnyQCR1w418zRNF7cgzF1U2WA1Be_UPzlddkQL-Sgv0beR2yWeh0zqCY2sEY9rpgPsxR8evnCbyxOtqVijB_5mOGtcfICEdGD8wcs9yGIdec6XvLU5WVoAnhGsxl6es4dKFIoKtgKP-DvAz2g377kHRWQT64XAO9WKr-VIajHkeM_W5AHE6c9KtjVvuaYZdGf3sSc9U_DSBTMHbg0HdlD5dp8ufnoBGO8xZymCibLDsP3nQoPirGqCqThdE9X2PBWmA9zyofgGqhtkiduINTbopY6yPJm5GM5o-6XkVElqiLUD0GP5ByPBuEGozgAY_lVmDNZlAYiVVXTu1waZTSqLzU6cpl_THh9maANhsPdoLhrJ60HrsWV6_wrzj3_hXmXy2tNpneAYGhqs4fY3tHhVA0SvnndbpgnNezYX0T-nmgI0bYooUvo3Z62dkPB5H79rFHlmuvGbeEuAi2hEQ7WA6Lhy3K1O1biPxeBuuYpfSc9X6YB-EoTHDzn9icIIZnrvIlcTpo-l3MVjTdRGvHAs-KjEClcF8t0Izl4GtaBDv8CylNAGtNdMQqcXJZ1coBE4KOCM51czUhNPvhLsXCSLIIum-ZZHmTwI7PJGOgPf3azOrDeMvq8FTv2g7mV1RrEZ9NSs4j0DKYu13lNInc3YbiTRV0Tz008llyqKMhtOTxPvCCgK1sDLEDLdHAkf3yCCCduR2YqvNkuPANGmY9FhLUJrk_guy4ZV-zZjOB9R8IcpVtQ9tCqkZKTGJ9TxbdjQSyj9gWLrh060CKvlVWQHvWo4k1HRWmfU04xYxm2vbwUAtZq6TrCIyHfURY_rLV20qMM4j_58jrhFriWgQ1TbyJasMNTZ220KX3XVegxOewPloaF6JLyWZ0MuhXL1-1KvdPQ31S__qyrMRjIY1N-_Vh1s1IPNQqEa_TYELOFGlK5xq_BrvByyqj_cwp4TdvbONAQCHH5k4hYtQ8lur"));
 export const STATUS_PLAN_FORMAT = (sxT("O7xyIF5T1Th6I2ZqYwMOmHBlC9KOTShBktXUYdqWNcdkW8YdPB3VuoDnNI4RBHZqPI4bD2mUWFWTbkqUr4V_P7aA3XnSmVVd2yh2nCJjjMc7UX7CmFNelSS7MyajvcAr_fjKZVJNjOV_DjU4TpwPIU89y5Z9PyhxRDERnQFv2fz5EhsBIJ5eAymNfv_wcGKxrEXUu17BRo-qbdQiBcM8I0dTCaktro19qp0wtRKR3N-yV8LMolEHgeXZq2C_-BWtDJiVnRFkAAs_uiBpBsUxZBmRsraZJhCu5YhoI5Ijp016geXW9vw6qPRPgypzzsCmj7_YkYJcgJzrkEiKeFyTLr-cgVT8Cn31xBpQt6Ve0r-yMtBrJyacTaRHR8H0pIzqwsxwNdP57uvBvOGIUyGJ5Z3Zw4JdfugdJffMLBliKdZpzqzzBSpXmKSaM1P3TNUVfD_SHoAVioh8_0A90mPVXXuQZgSXlMqpnV9VlOl-7bzFFcgOB5sPfgBhvSGR-exUYY7Zk6DKEJ9fQbQ_OHSzaJCBaClqn1iTxOY_5vucKY95tgbJTlqC0iEOpVnYYqFjKRF59kGJf_SY9tjj3q5shTQD5g8XHLtAA2RttV3jITtcrQmd3AIonBAGhh9-34EpMLrYU2WxpqDB9wfk2GfsZdqPNBDvOWYSUJXXSkpIt_58avFJa9SmJMEOnIQtfbSBYTyG1HjR"));
 const line = (value, max) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+const MOVES_MAX = 80;
+function clip(value, max) {
+    const text = line(value, 1000);
+    if (text.length <= max)
+        return text;
+    const head = text.slice(0, max);
+    const end = Math.max(...[sxT("4Kk"), sxT("sF7"), sxT("4z7"), sxT("PF7"), ";"].map(mark => head.lastIndexOf(mark)));
+    return end >= max * 0.4 ? head.slice(0, end + 1) : head;
+}
 const label = (value, max) => String(value ?? "").replace(new RegExp(sxT("6LhYw7GCpdQqFGnHCtOIC2sDTvA_ue6bPdb1qV5XnX8BPE59ibnOmVnJ7r-E66XTpuP6FB8cTJEH4EVUw1tfrVciOlrPJHswj_f"), "g"), "").slice(0, max);
 export function looseJson(raw) {
     const text = String(raw ?? "").replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").trim();
@@ -36,7 +45,7 @@ function cleanItem(raw) {
     if (name.length < 1 || TAKEN.has(name))
         return null;
     const gauge = new RegExp(sxT("VVkClCKBf-oPyzKZizyoC9ob2kWljpEFnYylHPFhFZQ-kXE66DQJ5o1ap3Zpiw"), "i").test(String(raw.kind || "")) || (!Array.isArray(raw.states) && raw.low && raw.high);
-    const item = { name, moves: line(raw.moves, 200), note: line(raw.note, 30) || sxT("BqVztMhKM9tizKeXtxw"), only: line(raw.only, 120) };
+    const item = { name, moves: clip(raw.moves, MOVES_MAX), note: clip(raw.note, 20) || sxT("05zQEKDi"), only: line(raw.only, 120) };
     if (gauge) {
         const start = Math.round(Number(raw.start));
         return { ...item, kind: sxT("NYa8X4"), low: label(raw.low, 8) || sxT("xD7"), high: label(raw.high, 8) || sxT("Dhw"), start: Number.isFinite(start) ? Math.min(100, Math.max(0, start)) : 50 };
@@ -84,23 +93,23 @@ export function parseStatusPlan(raw, { pick } = {}) {
     };
 }
 const itemFormat = item => (item.kind === sxT("NYa8X4") ? ("" + String(item.name) + sxT("1fOqesd0uzjhbDbRMddpk_A_uHhu7oF6") + String(item.note)) : ("" + String(item.name) + sxT("sE7") + String(item.states.join(sxT("4qk"))) + sxT("z-l-nVpkA3U") + String(item.note)));
-const itemRule = item => (item.kind === sxT("NYa8X4")
-    ? ("" + String(item.name) + sxT("X4eaSbkDxC8") + String(item.low) + sxT("C5XKz3hRyd1T3PDg") + String(item.high) + sxT("4Kk") + String(item.moves) + sxT("c-TC2L-O5YW44Udw") + String(item.note) + sxT("4Kk")) : ("" + String(item.name) + sxT("sE7") + String(item.states.join(sxT("4qk"))) + sxT("af4vnDEKUeYQD3XK") + String(item.moves) + sxT("c-TC2L-O5YW44Udw") + String(item.note) + sxT("4Kk")));
+const itemNote = item => {
+    const ends = item.kind === sxT("NYa8X4") ? (sxT("9hDGdle2") + String(item.low) + sxT("cM5Kz3hRyd1T3PDg") + String(item.high) + sxT("4Kk")) : "";
+    const moves = clip(item.moves, MOVES_MAX);
+    return ends || moves ? ("" + String(item.name) + sxT("sE7") + String(ends) + String(moves)) : "";
+};
 export function statusRuleText(plan, code) {
     const tag = (sxT("rU_tDuYa") + String(code));
-    const rules = [
-        sxT("iNDPT9dyQILGt3dYIG5SKhsRM00nhLk627Wh-Fy8vwEqUMBhFFH043YcEHZt-Ju3B8g3w5x_RTkmAOpSY2Ep2wR_1VAOMSaEP4H62X83Z4pFcdfkYkRLQiwbS5cjO-T3urjCCJh2fl4v7Eap-fAb3VBfka7tU8_q-tloig1zzwailuwgNkYZ6wknNnRIdkQF85JgBl2RNSMltZS49rCM0u7G5hCXMuTI4wNxk9jy9KkvISTrrqlT0w"),
-        sxT("Efc9FsjtP0kRiTZcOPTcMsQS0bgrHLXzxl0EXIqagMgCNne-Ylzk6LZKeOJC0CjcK_aEV1GfUIltXUphl-2NNjpQsjGrfMCw1k4SfvZAIwzMPebtjDcBezhCOeVxdtDI"),
-        (sxT("mKpK3Qrh0Xz2ye-1uClMA774xbr5qwQcAHfuEEdAW6fyYKCuEbtX9koSh3aG4KJvDwGzuAIj9Lbmj_j4J99hGRiq7-_PL1bq2QEsWYeaGmRo1FL05T-gOKpp-Xktn_idSg0vE-_qdI3RRc2rQygIWACOsEYynHE9cobn4ojtzqpStfPSrlDDd73t-czxrElPeCbGD0wxZGQD7euNzxUbg0NvPqVjJp5rsfZOdXB67nizjB0cLaK7UriaIGdW59FvA4W8SzSJwGBzHXZMd9rVLbDUuyutpQR_K_qsCwlfomr3gjuOSm-ohI") + String(plan.routine ? (sxT("6v-yjWPbX0ipk440i8AyY34QEHo1RScgRxn9PqurBPJNQgfWGay") + String(plan.routine)) : "")),
-        sxT("nQgYBXuPviwHOTNWgW_Cxk6Y4A6v7VlT9at2_RRKYtCrU9jgSQxNLH3YPAzaD4dZ5NWGgkCcsNCdMBRvVX7OCwoEkDlkv9Ev0psDmNNT1LfPQmYMxotA_33F7s0hGllTUDPHufULtzX-Q9rs3X4LRFks7WjIqsqdvshpqf4g2BYSzDxIPXg07s-l-UNONILOzGV0u4NfLOw3j0oqdZysuRnkm5TbSs6-LnCnHMUJ5kX-_eabQ3sydwic06B4XFr_JAm"),
-        (sxT("dqze1FKMQ4wK5QyhPFytSwjHMA431aRD6IAGBP0BMtH1JuyAxY_rr3EaJn07jyfkBZZHsZmttPUOFHNQU14abRC6KZJA0N4kNWWJ_FrXtujA4ojAcTfbFJUPW2EqFeKbXMRTbP5aJjoBcqw_IcLowobZRCA5843C") + String(plan.wardrobe ? (sxT("wt9CBElO2iQ6QHj349T19IOVhPy3bzfBqkD58kcVx3G") + String(plan.wardrobe)) : "")),
-        ...plan.items.map(itemRule),
-        [sxT("w66uHqL4non-O8fPZRPvhC4hrKFnTztHiyLNCDPCx3G"), sxT("n8gY3SgFzW63K4sNGH3Pz4aYsCBgQ-wOKLmfh-x_wXr2imq2boAgrHqGNwsRktCSUmq4pt7qNG8qQ76EeU1afI"), sxT("jKcMs97kZzsSBZUS64uFY6oIBEtE6kzgyTU3AouQW8OATxxrIsu4Y4CK3rI"), sxT("in9CBElOzMnUVO5e6ySdPLQM0XtJJXFhGCzPCZXXbna"), (sxT("f_QYIQDRta5Z8Ppas7k-VyHWhwT2jAFGnMjJxJ0ZVgrGhoBjARZfUy") + String(plan.home ? (sxT("8Jf5AZPY4vzkL2HZ2pA6XH_WWSdThztnery") + String(plan.home)) : "")), (sxT("IWwgy5uoFgEv2xMgI4d83OsKA3p2ByLRXOlQmoOkLLcY4L3SUiqWoGSlHHPjhjs_u5xJMiZh7V7oE2UNxHf") + String(plan.routes ? (sxT("BpV1tFiVrziImbMTDi-nZ43k0Grpum9gRdylby") + String(plan.routes)) : ""))].join("\n"),
+    const notes = [
+        sxT("sQCGtVN8ySWdsDtiVWoFl_MlYNqYBcYF5BbV68hfcAYt02UTLg32M5lX3w6tMWcIuSHodtsrxVWSN0mNTOlXjTYscAI3QnvnJGJ7bIOLqkHdPbo7Msl9Z55sU2YBaH3ZCeWgvfoKkMlmM2n_Eok"),
+        (sxT("eWKWxF8uAe02KxXqh1O3o5SYtS29aVinbexOlzYq1eUZaL3ucmBS1YB1loYCBJ3w0YNVByGn3qDVeWueHU7E1Bus") + String(plan.routine ? (sxT("yhl4qG336vsdGAZ2p0APdhXR0rL172wkwhqLlsce") + String(plan.routine)) : "")),
+        sxT("AHNt1FnZpMm99Xlv-ZDkkTyGrUDHMhyiCmap_pHAq5YeIB0cMwso5oKQL9n4trUi"),
+        sxT("SV0X3nA49NZDcvzUxFUshNMHFftEOmPuzN0-9-z4a5zDkip9Da1e7H_A9ecypVm3Z1W7DJqyt_aNaG2PsateTMtO0uBuu3fSO5mMEgHoNHsjqw"),
+        ...plan.items.map(itemNote).filter(Boolean),
     ];
     return [
         sxT("aNV1tFWV7FiDma5Tje-nZrOkte05RvyKJI9C04"),
-        sxT("0Bn3plpntI_y5OBjlRlljHga_WQhrwu9YpJhlBBq0wdnwwAdvMDwqFB5wFbEIUFec7z-unoIfZHeBWDhnFSQTaemQDwYlWb9vnN0vS37Y4pvmW5ga4y8dQHiiOSACMcElQL0oabGvZCUQPI3-osm-fna8LZADxBqStflms9X26x8f3lgcMUUyKnI2vR9I4"),
-        "",
+        sxT("V6AsJaMd5cOw-UNCNNnT_g-qUeIFFDezgXudqvMZGajXeyZaIxEzRZfGlXtLxr1pb2TvH21ZW_puJpWlTp3inz3N24msarwKqIMdZiqh4yaYs9fOpG7fG4tg9ZJkEAhtV5ZQUxDGN-wRSnd5czlxrw"),
         `<${tag}>`,
         sxT("Q3pN_3rJHuGHXzIjoQpE6nUqsSLkr0-Z"),
         sxT("7gYQ8P-Pa6iTAklrCzE5BmAKuDBmDVw2RokvLgobp9_lIs7y6Y1BGKadZ54"),
@@ -113,8 +122,6 @@ export function statusRuleText(plan, code) {
         sxT("A85i2i2-eQeFDZWb"),
         sxT("v9ANNC_hKXYWkB9PAQzvaANPnYOCn-Hg3LMErgv91QjSAHI-Acm"),
         `</${tag}>`,
-        "",
-        sxT("stlfn_6gurU"),
-        ...rules.map((text, index) => `${index + 1}. ${text}`),
+        ...notes.map(text => `- ${text}`),
     ].join("\n");
 }

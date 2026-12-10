@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.23.1";
-import { rabbitPeek } from "../assistant/rabbit.js?v=0.23.1";
-import { buildBallButton } from "./ballButton.js?v=0.23.1";
-import { VERSION } from "../version.js?v=0.23.1";
-import { ensureStyle, styleVersion } from "../shared/styleCheck.js?v=0.23.1";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.23.1";
+import { sxT } from "../textTable.js?v=0.23.2";
+import { rabbitPeek } from "../assistant/rabbit.js?v=0.23.2";
+import { buildBallButton } from "./ballButton.js?v=0.23.2";
+import { VERSION } from "../version.js?v=0.23.2";
+import { ensureStyle, styleVersion } from "../shared/styleCheck.js?v=0.23.2";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.23.2";
 const KEY = 'totos';
 const POS_KEY = 'totos_ball_v2';
 const SIZE = 38;
@@ -100,7 +100,7 @@ function drop(event, start) {
     schedule();
 }
 async function openWindow() {
-    opening ??= import("./window.js?v=0.23.1");
+    opening ??= import("./window.js?v=0.23.2");
     try {
         const { toggleSupplement } = await opening;
         toggleSupplement(ball);

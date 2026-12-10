@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.23.1";
-import { STATUS_LINES } from "../prompt/core/lib/statusBar.js?v=0.23.1";
+import { sxT } from "../textTable.js?v=0.23.2";
+import { STATUS_LINES } from "../prompt/core/lib/statusBar.js?v=0.23.2";
 const OPEN = new RegExp(sxT("EnOQCPu6sMeXnv7gcdT4jiI0c6yL33CCeBhj4YMfQPxLTugoNe01h2tu22iGh4eWrzVkk4BpquUAZVlRXj7iESf65GyaGbJOXMsYevDTs4t3stU9oQIhiI"), "i");
 const CLOSE = new RegExp(sxT("Cw6r1hVyJ2XLv_RvfU5YgcYhzjnT6jNOLp0_snN5inwlIyajkhvDcGMGW5dZIIdF-gJ-WNj4ssVrA0-abqsUhDtRfO1Bo-jdNi9R8OuC0dTQzw"), "i");
 const clean = value => String(value || '').replace(/["<>]/g, '').replace(new RegExp(sxT("gi2-fvDVVhNCcUtnjnVor39GYmf"), "g"), sxT("l67")).trim();

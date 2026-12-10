@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.23.1";
-import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.23.1";
-import { loadRegexModule } from "../host/stModules.js?v=0.23.1";
-import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription } from "../host/personas.js?v=0.23.1";
-import { writeMarkedEntries } from "../personaWrite/book.js?v=0.23.1";
-import { writeIntoBook } from "../personaWrite/write.js?v=0.23.1";
-import { newBookName } from "../personaWrite/verse.js?v=0.23.1";
-import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.23.1";
-import { findRegexString } from "./regex.js?v=0.23.1";
-import { assembleLook } from "./template.js?v=0.23.1";
-import { MARK, RULE_TITLE, LOOKS_TITLE, SCRIPT_COUNT, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.23.1";
-import { startStatusBars, foldOlder } from "./start.js?v=0.23.1";
+import { sxT } from "../textTable.js?v=0.23.2";
+import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.23.2";
+import { loadRegexModule } from "../host/stModules.js?v=0.23.2";
+import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription } from "../host/personas.js?v=0.23.2";
+import { writeMarkedEntries } from "../personaWrite/book.js?v=0.23.2";
+import { writeIntoBook } from "../personaWrite/write.js?v=0.23.2";
+import { newBookName } from "../personaWrite/verse.js?v=0.23.2";
+import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.23.2";
+import { findRegexString } from "./regex.js?v=0.23.2";
+import { assembleLook } from "./template.js?v=0.23.2";
+import { MARK, RULE_TITLE, LOOKS_TITLE, SCRIPT_COUNT, RULE_VERSION, isOldInstall, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.23.2";
+import { startStatusBars, foldOlder } from "./start.js?v=0.23.2";
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-sx`);
 export const STYLED_DEPTH = 5;
 async function readScripts() {
@@ -80,7 +80,7 @@ export async function installStatus({ personaId, plan, looks, look = 0 }) {
         throw new Error(sxT("HBKpM5yH2HIDvTDuGqhPktyuGjnsVtfZ1N_SMlU3"));
     const had = recordOf(personaId);
     const book = persona.lorebook || had?.book || newBookName(persona);
-    const record = { code: codeFor(personaId), name: persona.name || '', book, look: looks[look] ? look : looks.findIndex(Boolean), tod: had?.tod || 'story', on: true, scripts: had?.scripts || [] };
+    const record = { code: codeFor(personaId), name: persona.name || '', book, look: looks[look] ? look : looks.findIndex(Boolean), tod: had?.tod || 'story', on: true, scripts: had?.scripts || [], rule: RULE_VERSION };
     const saved = { plan, looks };
     await putEntries(book, record, saved);
     if (!persona.lorebook) {
@@ -105,7 +105,7 @@ async function update(personaId, change) {
     const next = { ...record, ...change };
     if ('look' in change && !saved.looks[next.look])
         throw new Error(sxT("prZ2E83mOTz8S1Ei0sPZO4"));
-    if ('on' in change)
+    if ('on' in change || 'rule' in change)
         await putEntries(record.book, next, saved);
     next.scripts = await putScripts(next, saved);
     await saveRecord(personaId, next);
@@ -126,10 +126,19 @@ export async function removeStatus(personaId) {
 }
 export async function upgradeOldInstalls() {
     for (const [personaId, record] of Object.entries(statusRecords())) {
-        if (!record?.code || record.scripts?.length === SCRIPT_COUNT)
+        if (!isOldInstall(record))
             continue;
         try {
-            await update(personaId, {});
+            if (record.scripts?.length !== SCRIPT_COUNT) {
+                await update(personaId, { rule: RULE_VERSION });
+                continue;
+            }
+            const saved = await readLooks(record.book);
+            if (!saved)
+                continue;
+            const next = { ...record, rule: RULE_VERSION };
+            await putEntries(record.book, next, saved);
+            await saveRecord(personaId, next);
         }
         catch (error) {
             console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error);

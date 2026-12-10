@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.23.1";
-import { h, icon, replace } from "../shared/dom.js?v=0.23.1";
-import { openSheet } from "../panel/sheet.js?v=0.23.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.23.1";
-import { skippedEntriesOf } from "./currentCard.js?v=0.23.1";
+import { sxT } from "../textTable.js?v=0.23.2";
+import { h, icon, replace } from "../shared/dom.js?v=0.23.2";
+import { openSheet } from "../panel/sheet.js?v=0.23.2";
+import { getSettings, saveSettings } from "../settings.js?v=0.23.2";
+import { skippedEntriesOf } from "./currentCard.js?v=0.23.2";
 const MAX_SHOWN = 240;
 export function openEntryPicker(book, onDone) {
     openSheet(book.name, close => {

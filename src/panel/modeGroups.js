@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.23.1";
-import { h, icon } from "../shared/dom.js?v=0.23.1";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.23.1";
-import { MODE_FIELDS, fieldLabel, optionText, worldModeFor } from "./modeOptions.js?v=0.23.1";
-import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.23.1";
-import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.23.1";
+import { sxT } from "../textTable.js?v=0.23.2";
+import { h, icon } from "../shared/dom.js?v=0.23.2";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.23.2";
+import { MODE_FIELDS, fieldLabel, optionText, worldModeFor } from "./modeOptions.js?v=0.23.2";
+import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.23.2";
+import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.23.2";
 function selectRow(field, modes, onChange, { disabledValues = [], shown = modes[field] } = {}) {
     const spec = MODE_FIELDS[field];
     const label = fieldLabel(field, modes);

@@ -1,7 +1,7 @@
-import { sxT } from "../../../textTable.js?v=0.23.1";
-import { cleanModeChanges } from "./assistantGuide.js?v=0.23.1";
-import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "./worldview.js?v=0.23.1";
-import "../public/relationship-context.js?v=0.23.1";
+import { sxT } from "../../../textTable.js?v=0.23.2";
+import { cleanModeChanges } from "./assistantGuide.js?v=0.23.2";
+import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "./worldview.js?v=0.23.2";
+import "../public/relationship-context.js?v=0.23.2";
 const { relationLabels } = globalThis.SuxiangRelationships;
 const MAX_RAW_CHARS = 80000;
 export const MAX_ACTIONS = 10;

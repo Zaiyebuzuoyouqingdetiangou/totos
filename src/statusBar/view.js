@@ -1,18 +1,18 @@
-import { sxT } from "../textTable.js?v=0.23.1";
-import { h, replace } from "../shared/dom.js?v=0.23.1";
-import { errorText } from "../shared/text.js?v=0.23.1";
-import { fieldValue } from "../prompt/sections.js?v=0.23.1";
-import { currentPersona, readPersona } from "../host/personas.js?v=0.23.1";
-import { currentCharacter } from "../host/characters.js?v=0.23.1";
-import { getStatus, watchStatus, startStatus, redrawLook, stopStatus } from "./job.js?v=0.23.1";
-import { renderPreview } from "./preview.js?v=0.23.1";
-import { renderManage } from "./manage.js?v=0.23.1";
-import { hasOldInstalls } from "./store.js?v=0.23.1";
+import { sxT } from "../textTable.js?v=0.23.2";
+import { h, replace } from "../shared/dom.js?v=0.23.2";
+import { errorText } from "../shared/text.js?v=0.23.2";
+import { fieldValue } from "../prompt/sections.js?v=0.23.2";
+import { currentPersona, readPersona } from "../host/personas.js?v=0.23.2";
+import { currentCharacter } from "../host/characters.js?v=0.23.2";
+import { getStatus, watchStatus, startStatus, redrawLook, stopStatus } from "./job.js?v=0.23.2";
+import { renderPreview } from "./preview.js?v=0.23.2";
+import { renderManage } from "./manage.js?v=0.23.2";
+import { hasOldInstalls } from "./store.js?v=0.23.2";
 let upgraded = false;
 export function renderStatusTab({ getProfile }) {
     if (!upgraded && hasOldInstalls()) {
         upgraded = true;
-        import("./install.js?v=0.23.1").then(install => install.upgradeOldInstalls()).catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
+        import("./install.js?v=0.23.2").then(install => install.upgradeOldInstalls()).catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
     }
     const status = h('p', { class: 'sx-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     const body = h('div', { class: 'sx-body sx-st-body' });
@@ -46,7 +46,7 @@ export function renderStatusTab({ getProfile }) {
                 const persona = chosen ? await readPersona(chosen.id) : await currentPersona();
                 if (!persona)
                     throw new Error(chosen ? sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv") : sxT("zmrM6buafsIL1h4Ufs-sIJ-M79QuJp92O1czKdtYndtv3a4fxms50cxOM0O_vLplpIbJsozVDjhEYD-7"));
-                const { readWholePersona } = await import("../personaTools/whole.js?v=0.23.1");
+                const { readWholePersona } = await import("../personaTools/whole.js?v=0.23.2");
                 source = { kind: 'persona', id: persona.id, name: persona.name || '', text: (await readWholePersona(persona)).text };
             }
             else {
@@ -68,7 +68,7 @@ export function renderStatusTab({ getProfile }) {
             return;
         }
         try {
-            const { installStatus } = await import("./install.js?v=0.23.1");
+            const { installStatus } = await import("./install.js?v=0.23.2");
             say(await installStatus({ personaId: target.id, plan: job.plan, looks: job.looks, look: picked }), 'ok');
         }
         catch (error) {
