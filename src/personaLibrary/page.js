@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.24.0";
-import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.24.0";
-import { listPersonas, currentPersonaId, switchPersona } from "../host/personas.js?v=0.24.0";
-import { personaAvatarUrl, refreshPersonaList } from "../host/personaAdmin.js?v=0.24.0";
-import { currentCharacter } from "../host/characters.js?v=0.24.0";
-import { buildGroups, buildTagGroups, readFacts, resolveGroup, tagsOf, viewBy, setViewBy, isCollapsed, toggleCollapsed, nativeEnabled, setNativeEnabled, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.24.0";
-import { personaSummary, isLongPersona } from "./summary.js?v=0.24.0";
-import { openRowMenu } from "./rowMenu.js?v=0.24.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.24.0";
-import { renderNav } from "../panel/nav.js?v=0.24.0";
+import { sxT } from "../textTable.js?v=0.24.1";
+import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.24.1";
+import { listPersonas, currentPersonaId, switchPersona } from "../host/personas.js?v=0.24.1";
+import { personaAvatarUrl, refreshPersonaList } from "../host/personaAdmin.js?v=0.24.1";
+import { currentCharacter } from "../host/characters.js?v=0.24.1";
+import { buildGroups, buildTagGroups, readFacts, resolveGroup, tagsOf, viewBy, setViewBy, isCollapsed, toggleCollapsed, nativeEnabled, setNativeEnabled, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.24.1";
+import { personaSummary, isLongPersona } from "./summary.js?v=0.24.1";
+import { openRowMenu } from "./rowMenu.js?v=0.24.1";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.24.1";
+import { renderNav } from "../panel/nav.js?v=0.24.1";
 const MODES = [['card', sxT("sGxc4w")], ['tag', sxT("ezSAmod-")]];
 const FILTERS = {
     card: [['all', sxT("uZJLyI")], ['card', sxT("dKO_-dmWeXFFJI")], ['none', UNGROUPED_LABEL], ['blank', sxT("iJVXt4")]],
@@ -77,7 +77,7 @@ export function renderLibraryPage(api) {
         const more = iconButton('more', ("" + String(persona.name || sxT("WEHjZbW4")) + sxT("Mllh_-aTInPBGURWYaHNfAf4Pv8y1wNDc84l2sE-z6zG1i1rvTdTezfVbD2ZvJaTJ0u6ocet")), () => openRowMenu(persona, { inUse, api, onDone }));
         const long = isLongPersona(persona) ? h('button', {
             type: 'button', class: 'sx-lib-long', text: sxT("lYcqKy"), attrs: { 'aria-label': ("" + String(persona.name || sxT("WEHjZbW4")) + sxT("P6sES1d89rz4EyOyympo_I")) },
-            on: { click: async () => { const { openSlimSheet } = await import("../personaTools/slimSheet.js?v=0.24.0"); if (state.alive)
+            on: { click: async () => { const { openSlimSheet } = await import("../personaTools/slimSheet.js?v=0.24.1"); if (state.alive)
                     openSlimSheet(persona, { api, onDone }); } },
         }) : null;
         return h('div', { class: 'sx-lib-row' }, open, long, more);
@@ -139,7 +139,7 @@ export function renderLibraryPage(api) {
     const native = h('input', { type: 'checkbox', checked: nativeEnabled(), attrs: { 'aria-label': sxT("91jiNLAqAAKuEBfBjzzl0Oj44K9") } });
     native.addEventListener('change', async () => {
         setNativeEnabled(native.checked);
-        const { startNative, stopNative } = await import("./native.js?v=0.24.0");
+        const { startNative, stopNative } = await import("./native.js?v=0.24.1");
         await (native.checked ? startNative() : stopNative());
         if (state.alive)
             say(native.checked ? sxT("ReHVvC5wUfPrVTPpkibwhAoL_tQGBgLo") : sxT("ReHVvC5wUfPrVTPpxYhHIUSg8JBJPPLo"));
@@ -156,7 +156,7 @@ export function renderLibraryPage(api) {
     const tidy = h('button', { type: 'button', class: 'sx-ai-btn' }, rabbitFace(22), sxT("si0LfynxJzw"));
     async function openTidy() {
         await ready.catch(() => { });
-        const { openTidySheet } = await import("./tidySheet.js?v=0.24.0");
+        const { openTidySheet } = await import("./tidySheet.js?v=0.24.1");
         if (!state.alive)
             return;
         openTidySheet({ currentId: state.currentId, onDone(message, undo) { if (state.alive) {

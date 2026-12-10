@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.24.0";
-import { splitSections, fieldValue } from "../prompt/sections.js?v=0.24.0";
-import { sectionKeys } from "./keys.js?v=0.24.0";
-import { VERSE_TITLE, cleanVerse, unfoldVerse } from "./verse.js?v=0.24.0";
+import { sxT } from "../textTable.js?v=0.24.1";
+import { splitSections, fieldValue } from "../prompt/sections.js?v=0.24.1";
+import { sectionKeys } from "./keys.js?v=0.24.1";
+import { VERSE_TITLE, cleanVerse, unfoldVerse } from "./verse.js?v=0.24.1";
 export const CORE_TITLES = Object.freeze([sxT("ZNY99OjuNfI"), sxT("4N2v-RKn42y"), sxT("zQuTBI")]);
 const SKIP_TITLES = Object.freeze([sxT("OSjCgpD5UfC"), VERSE_TITLE]);
 function joinSections(sections) {

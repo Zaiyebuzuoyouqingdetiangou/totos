@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.24.0";
-import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.24.0";
-import { MAX_ITEMS } from "./regex.js?v=0.24.0";
+import { sxT } from "../textTable.js?v=0.24.1";
+import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.24.1";
+import { MAX_ITEMS } from "./regex.js?v=0.24.1";
 const SLOT_GROUPS = Object.freeze({
     [sxT("p8Nr44")]: 'when', [sxT("GpoLqw")]: 'now', [sxT("FJ99Tw")]: 'promise', [sxT("8e8")]: 'wear', [sxT("yMbwS9BP")]: 'wearx', [sxT("dsgFPw")]: 'body', [sxT("LQb2yy")]: 'hold',
     [sxT("VH8")]: 'eat', [sxT("x07")]: 'stay', [sxT("xi8")]: 'go', [sxT("Zxbxz-BN")]: 'gox', [sxT("ig_AaI")]: 'u1', [sxT("hDDbS8eEhv8")]: 'u1x', [sxT("ig_vaI")]: 'u2', [sxT("hDDLS8eEhv8")]: 'u2x',
@@ -22,7 +22,7 @@ const WRAP_CSS = [
     '.P-box .P-dots{position:absolute;top:11px;right:38px;z-index:3;display:flex;gap:8px}',
     '.P-box .P-dot{display:block;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3;cursor:pointer}',
     '.P-box .P-dot.P-on{opacity:.85}',
-    '.P-box .P-ava{display:block;width:100%;height:100%;max-height:240px;object-fit:cover;border-radius:inherit}',
+    '.P-box .P-ava{display:block;width:100%;height:100%;max-width:96px;max-height:128px;object-fit:cover;border-radius:inherit}',
     '.P-box .P-ava-none{min-height:24px;background:currentColor;opacity:.15}',
     '.P-box .P-sx-ava{width:44px;height:44px;border-radius:50%;overflow:hidden;margin:0 0 8px}',
     '.P-box .P-sx [data-v=""]{display:none!important}',

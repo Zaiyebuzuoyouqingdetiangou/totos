@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.24.0";
-import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.24.0";
-import { loadRegexModule } from "../host/stModules.js?v=0.24.0";
-import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription, personaAvatarUrl } from "../host/personas.js?v=0.24.0";
-import { writeMarkedEntries } from "../personaWrite/book.js?v=0.24.0";
-import { writeIntoBook } from "../personaWrite/write.js?v=0.24.0";
-import { newBookName } from "../personaWrite/verse.js?v=0.24.0";
-import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.24.0";
-import { findRegexString } from "./regex.js?v=0.24.0";
-import { assembleLook } from "./template.js?v=0.24.0";
-import { MARK, RULE_TITLE, LOOKS_TITLE, SCRIPT_COUNT, RULE_VERSION, isOldInstall, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.24.0";
-import { startStatusBars, foldOlder } from "./start.js?v=0.24.0";
+import { sxT } from "../textTable.js?v=0.24.1";
+import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.24.1";
+import { loadRegexModule } from "../host/stModules.js?v=0.24.1";
+import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription, personaAvatarUrl } from "../host/personas.js?v=0.24.1";
+import { writeMarkedEntries } from "../personaWrite/book.js?v=0.24.1";
+import { writeIntoBook } from "../personaWrite/write.js?v=0.24.1";
+import { newBookName } from "../personaWrite/verse.js?v=0.24.1";
+import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.24.1";
+import { findRegexString } from "./regex.js?v=0.24.1";
+import { assembleLook } from "./template.js?v=0.24.1";
+import { MARK, RULE_TITLE, LOOKS_TITLE, SCRIPT_COUNT, RULE_VERSION, isOldInstall, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.24.1";
+import { startStatusBars, foldOlder } from "./start.js?v=0.24.1";
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-sx`);
 export const STYLED_DEPTH = 5;
 async function readScripts() {

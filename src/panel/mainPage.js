@@ -1,19 +1,19 @@
-import { sxT } from "../textTable.js?v=0.24.0";
-import { h, icon, iconButton, appendAll, autoGrow } from "../shared/dom.js?v=0.24.0";
-import { countActive } from "../relationship/store.js?v=0.24.0";
-import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.24.0";
-import { versionState } from "../update/state.js?v=0.24.0";
-import { renderReferenceCard } from "../reference/card.js?v=0.24.0";
-import { renderModeGroups } from "./modeGroups.js?v=0.24.0";
-import { collectInput } from "../generate/collectInput.js?v=0.24.0";
-import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.24.0";
-import { connectionSummary } from "../connection/payload.js?v=0.24.0";
-import { currentPersona } from "../host/personas.js?v=0.24.0";
-import { errorText } from "../shared/text.js?v=0.24.0";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.24.0";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.24.0";
-import { homeMode, modeSwitch } from "../guided/home.js?v=0.24.0";
-import { renderNav } from "./nav.js?v=0.24.0";
+import { sxT } from "../textTable.js?v=0.24.1";
+import { h, icon, iconButton, appendAll, autoGrow } from "../shared/dom.js?v=0.24.1";
+import { countActive } from "../relationship/store.js?v=0.24.1";
+import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.24.1";
+import { versionState } from "../update/state.js?v=0.24.1";
+import { renderReferenceCard } from "../reference/card.js?v=0.24.1";
+import { renderModeGroups } from "./modeGroups.js?v=0.24.1";
+import { collectInput } from "../generate/collectInput.js?v=0.24.1";
+import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.24.1";
+import { connectionSummary } from "../connection/payload.js?v=0.24.1";
+import { currentPersona } from "../host/personas.js?v=0.24.1";
+import { errorText } from "../shared/text.js?v=0.24.1";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.24.1";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.24.1";
+import { homeMode, modeSwitch } from "../guided/home.js?v=0.24.1";
+import { renderNav } from "./nav.js?v=0.24.1";
 const BANNER_KEY = 'totos_update_banner_v1';
 export function renderMainPage(api) {
     const settings = getSettings();
@@ -46,7 +46,7 @@ export function renderMainPage(api) {
             note.textContent = sxT("LPX5DoEDTVjKBvSdcXgHZ9eyfsWVLFpF5YV0ZqDH18SgVvgBnyVVQsY5");
             return;
         }
-        const { readWholePersona } = await import("../personaTools/whole.js?v=0.24.0");
+        const { readWholePersona } = await import("../personaTools/whole.js?v=0.24.1");
         const whole = await readWholePersona(persona);
         if (!loadOutput(whole.text, { revise: true })) {
             note.textContent = sxT("D6SxauvwrSA0ZG4zmRIpkI0yJjT6Y_IcPik6hgU3");
@@ -64,7 +64,7 @@ export function renderMainPage(api) {
     }
     const nav = renderNav(api, 'main', { onVersion: paintVersion });
     const openUpdates = async () => {
-        const { openUpdateSheet } = await import("../update/sheet.js?v=0.24.0");
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.24.1");
         openUpdateSheet(paintVersion);
     };
     const go = h('button', { type: 'button', class: 'sx-as-link', text: sxT("sdpUV_LK") });
@@ -73,7 +73,7 @@ export function renderMainPage(api) {
     paintVersion();
     const checkTimer = setTimeout(async () => {
         try {
-            const { checkUpdate } = await import("../update/check.js?v=0.24.0");
+            const { checkUpdate } = await import("../update/check.js?v=0.24.1");
             await checkUpdate();
             paintVersion();
         }
@@ -176,7 +176,7 @@ export function renderMainPage(api) {
         if (!step || guided)
             return;
         const mine = ++loading;
-        const { renderGuided } = await import("../guided/view.js?v=0.24.0");
+        const { renderGuided } = await import("../guided/view.js?v=0.24.1");
         if (mine !== loading || !alive)
             return;
         guided = renderGuided(api, { body: stepBody, foot: stepFoot, onFoot: used => { stepFootUsed = used; paintFooter(); } });
