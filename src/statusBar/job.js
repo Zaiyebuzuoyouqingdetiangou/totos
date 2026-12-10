@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.22.0";
-import { sendChat } from "../connection/send.js?v=0.22.0";
-import { errorText } from "../shared/text.js?v=0.22.0";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.0";
-import { trackTask } from "../generate/pill.js?v=0.22.0";
+import { sxT } from "../textTable.js?v=0.22.1";
+import { sendChat } from "../connection/send.js?v=0.22.1";
+import { errorText } from "../shared/text.js?v=0.22.1";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.1";
+import { trackTask } from "../generate/pill.js?v=0.22.1";
 const KEY = 'totos_status_v1';
 const listeners = new Set();
 const controllers = new Set();
@@ -50,27 +50,18 @@ async function ask(request, onText) {
     }
 }
 async function draw(i) {
-    const core = await import("../prompt/core/lib/statusBarDraw.js?v=0.22.0");
+    const core = await import("../prompt/core/lib/statusBarDraw.js?v=0.22.1");
     state.drawing[i] = true;
     state.failed[i] = '';
     emit();
     try {
-        for (let tries = 1;; tries++) {
-            const request = core.buildStatusDrawRequest({ plan: state.plan, look: i, persona: state.source, wish: state.wish, last: state.last[i] });
-            try {
-                state.looks[i] = core.parseStatusDraw(await ask(request), state.plan);
-                state.last[i] = '';
-                break;
-            }
-            catch (error) {
-                if (error?.last)
-                    state.last[i] = error.last;
-                if (tries >= 2 || error?.name === 'AbortError')
-                    throw error;
-            }
-        }
+        const request = core.buildStatusDrawRequest({ plan: state.plan, look: i, persona: state.source, wish: state.wish, last: state.last[i] });
+        state.looks[i] = core.parseStatusDraw(await ask(request), state.plan);
+        state.last[i] = '';
     }
     catch (error) {
+        if (error?.last)
+            state.last[i] = error.last;
         state.failed[i] = error?.name === 'AbortError' ? sxT("gcKi5dFQl1VIvbA-N-sj8SJ1qVf") : errorText(error, sxT("XhOKpGhcSuz4Q9wXfRO0fTiyvjsb4lLo"));
     }
     finally {
@@ -79,28 +70,51 @@ async function draw(i) {
         emit();
     }
 }
+const planPart = text => text.match(/<plan>([\s\S]*?)<\/plan>/i)?.[1];
 export async function startStatus({ source, world = '', wish = '' }) {
     if (state.status === 'running')
         throw new Error(sxT("NcQahN_qlEqgwf9zuZ_tSuQfOT1aXZqfhE1hhJH0bna"));
-    const core = await import("../prompt/core/lib/statusBar.js?v=0.22.0");
-    const request = core.buildStatusPlanRequest({ persona: source, world, wish });
+    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarOnce.js?v=0.22.1"), import("../prompt/core/lib/statusBar.js?v=0.22.1")]);
+    const pick = 1 + Math.floor(Math.random() * 3);
+    const request = core.buildStatusRequest({ persona: source, world, wish, pick });
     Object.assign(state, { status: 'running', step: 'plan', error: '', source, wish: String(wish || '').trim(), plan: null, looks: [], drawing: [], failed: [], last: [] });
     emit();
+    const onText = text => {
+        if (state.step !== 'plan')
+            return;
+        const part = planPart(text);
+        if (!part)
+            return;
+        try {
+            state.plan = planCore.parseStatusPlan(part, { pick });
+            Object.assign(state, { step: 'draw', looks: [null], drawing: [true], failed: [''], last: [''] });
+            emit();
+        }
+        catch { }
+    };
+    let raw = '';
     try {
-        state.plan = core.parseStatusPlan(await ask(request));
+        raw = await ask(request, onText);
     }
     catch (error) {
         const stopped = error?.name === 'AbortError' || state.status !== 'running';
-        Object.assign(state, { status: stopped ? 'idle' : 'error', step: '', error: stopped ? '' : errorText(error, sxT("zdq7CisImeEPTmWJd0KlROY1YlSScYKzftv")) });
+        if (state.plan) {
+            Object.assign(state, { status: 'done', step: '', drawing: [false], failed: [stopped ? sxT("gcKi5dFQl1VIvbA-N-sj8SJ1qVf") : errorText(error, sxT("XhOKpGhcSuz4Q9wXfRO0fTiyvjsb4lLo"))] });
+        }
+        else {
+            Object.assign(state, { status: stopped ? 'idle' : 'error', step: '', error: stopped ? '' : errorText(error, sxT("8vTskAcbW9mlEqAPlRiBL4FXqVf")) });
+        }
+        persist();
         emit();
         return;
     }
-    const n = state.plan.looks.length;
-    Object.assign(state, { step: 'draw', looks: slots(n, null, null), drawing: slots(n, null, false), failed: slots(n, null, ''), last: slots(n, null, '') });
-    persist();
-    emit();
-    await Promise.all(state.plan.looks.map((_, i) => draw(i)));
-    Object.assign(state, { status: 'done', step: '' });
+    try {
+        const reply = core.parseStatusReply(raw, { pick });
+        Object.assign(state, { status: 'done', step: '', plan: reply.plan, looks: [reply.draw], drawing: [false], failed: [reply.error], last: [reply.last] });
+    }
+    catch (error) {
+        Object.assign(state, { status: 'error', step: '', plan: null, looks: [], drawing: [], failed: [], last: [], error: errorText(error, sxT("8vTskAcbW9mlEqAPlRiBL4FXqVf")) });
+    }
     persist();
     emit();
 }

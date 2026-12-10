@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.22.0";
-import { h, replace } from "../shared/dom.js?v=0.22.0";
-import { errorText } from "../shared/text.js?v=0.22.0";
-import { fieldValue } from "../prompt/sections.js?v=0.22.0";
-import { currentPersona, readPersona } from "../host/personas.js?v=0.22.0";
-import { currentCharacter } from "../host/characters.js?v=0.22.0";
-import { getStatus, watchStatus, startStatus, redrawLook, stopStatus } from "./job.js?v=0.22.0";
-import { renderPreview } from "./preview.js?v=0.22.0";
-import { renderManage } from "./manage.js?v=0.22.0";
+import { sxT } from "../textTable.js?v=0.22.1";
+import { h, replace } from "../shared/dom.js?v=0.22.1";
+import { errorText } from "../shared/text.js?v=0.22.1";
+import { fieldValue } from "../prompt/sections.js?v=0.22.1";
+import { currentPersona, readPersona } from "../host/personas.js?v=0.22.1";
+import { currentCharacter } from "../host/characters.js?v=0.22.1";
+import { getStatus, watchStatus, startStatus, redrawLook, stopStatus } from "./job.js?v=0.22.1";
+import { renderPreview } from "./preview.js?v=0.22.1";
+import { renderManage } from "./manage.js?v=0.22.1";
 export function renderStatusTab({ getProfile }) {
     const status = h('p', { class: 'sx-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     const body = h('div', { class: 'sx-body sx-st-body' });
@@ -40,7 +40,7 @@ export function renderStatusTab({ getProfile }) {
                 const persona = chosen ? await readPersona(chosen.id) : await currentPersona();
                 if (!persona)
                     throw new Error(chosen ? sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv") : sxT("zmrM6buafsIL1h4Ufs-sIJ-M79QuJp92O1czKdtYndtv3a4fxms50cxOM0O_vLplpIbJsozVDjhEYD-7"));
-                const { readWholePersona } = await import("../personaTools/whole.js?v=0.22.0");
+                const { readWholePersona } = await import("../personaTools/whole.js?v=0.22.1");
                 source = { kind: 'persona', id: persona.id, name: persona.name || '', text: (await readWholePersona(persona)).text };
             }
             else {
@@ -62,7 +62,7 @@ export function renderStatusTab({ getProfile }) {
             return;
         }
         try {
-            const { installStatus } = await import("./install.js?v=0.22.0");
+            const { installStatus } = await import("./install.js?v=0.22.1");
             say(await installStatus({ personaId: target.id, plan: job.plan, looks: job.looks, look: picked }), 'ok');
         }
         catch (error) {
@@ -73,7 +73,7 @@ export function renderStatusTab({ getProfile }) {
         const done = job.looks.filter(Boolean).length;
         if (job.status === 'running') {
             const one = job.looks.length === 1 ? job.plan?.looks[0]?.name : '';
-            status.textContent = job.step === 'plan' ? sxT("DD1Xb4Ox-aKpEnucmUiC_Bq6pEtNfQSGIFf3rXNWW8ktEnJ39aHdZbvJf7I") : one ? (sxT("lHFvu4BNSqBrpbZK") + String(one) + sxT("HQD11PAm")) : (sxT("KXT5G3H4y78Vw4") + String(count(job.looks.length)) + sxT("XnQ1Skd774H3EcYJxyvdBv_g") + String(done) + " / " + String(job.looks.length));
+            status.textContent = job.step === 'plan' ? sxT("xUsScQ-I58jjLdevZBLbVzG8epP7MEfQe_IHW4") : one ? (sxT("Wue11rg9") + String(one) + sxT("PFu8CI")) : (sxT("BZTrty") + String(count(job.looks.length)) + sxT("XnQ1Skd774H3EcYJxyvdBv_g") + String(done) + " / " + String(job.looks.length));
             status.dataset.kind = '';
         }
         else if (notice.text) {

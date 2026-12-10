@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.22.0";
-import { currentPersona, bindCurrentLorebook } from "../host/personas.js?v=0.22.0";
-import { writeMarkedEntries } from "../personaWrite/book.js?v=0.22.0";
-import { newBookName } from "../personaWrite/verse.js?v=0.22.0";
-import { writeIntoBook } from "../personaWrite/write.js?v=0.22.0";
+import { sxT } from "../textTable.js?v=0.22.1";
+import { currentPersona, bindCurrentLorebook } from "../host/personas.js?v=0.22.1";
+import { writeMarkedEntries } from "../personaWrite/book.js?v=0.22.1";
+import { newBookName } from "../personaWrite/verse.js?v=0.22.1";
+import { writeIntoBook } from "../personaWrite/write.js?v=0.22.1";
 const MARK = sxT("NszpYOvvGqvfUuTXc7G");
 export async function writeBehaviorBook(entries) {
     const list = Object.values(entries || {});

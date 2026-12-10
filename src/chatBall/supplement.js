@@ -1,18 +1,18 @@
-import { sxT } from "../textTable.js?v=0.22.0";
-import { errorText } from "../shared/text.js?v=0.22.0";
-import { sendChat } from "../connection/send.js?v=0.22.0";
-import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.22.0";
-import { readWorldBook, loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.22.0";
-import { freshKeys } from "../personaWrite/entryKeys.js?v=0.22.0";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.22.0";
-import { storyRange, markStory } from "./story.js?v=0.22.0";
-import { splitChange } from "./changeView.js?v=0.22.0";
+import { sxT } from "../textTable.js?v=0.22.1";
+import { errorText } from "../shared/text.js?v=0.22.1";
+import { sendChat } from "../connection/send.js?v=0.22.1";
+import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.22.1";
+import { readWorldBook, loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.22.1";
+import { freshKeys } from "../personaWrite/entryKeys.js?v=0.22.1";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.22.1";
+import { storyRange, markStory } from "./story.js?v=0.22.1";
+import { splitChange } from "./changeView.js?v=0.22.1";
 const listeners = new Set();
 const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.22.0"));
+const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.22.1"));
 export function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }

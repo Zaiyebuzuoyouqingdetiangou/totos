@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.22.0";
-import { errorText } from "../shared/text.js?v=0.22.0";
-import { loadScriptModule, loadReasoningModule } from "../host/stModules.js?v=0.22.0";
+import { sxT } from "../textTable.js?v=0.22.1";
+import { errorText } from "../shared/text.js?v=0.22.1";
+import { loadScriptModule, loadReasoningModule } from "../host/stModules.js?v=0.22.1";
 const BLOCK = /content_filter|safety|prohibited|blocklist|spii|recitation|refusal|blocked|moderation|flagged/i;
 const LENGTH = /^(?:length|max_tokens|max_output_tokens)$/i;
 const THOUGHT = /^(?:reasoning|reasoning_text|analysis|thinking|thought|redacted_thinking)$/i;
@@ -96,7 +96,7 @@ const KNOWN = [
     [new RegExp(sxT("5HlA_2S0VTZfHcg-yRFf6QdbEE3li43s3RDNuxYEEvJEXRWS9nBCYSPOeH33171mDpdMjG3USLAgHv-lGWrGhW6M8W6xdFFt16KznERASJRrlNlgf7vMjvTj-AOic-wkYBOC5zdYb2WFOdC4E6sSzL7S5PpGBFLuqJyC8Jx0_-NuE69yIvh5-gphougCsjmLd0RIR6hE8aAdY3f-ztCkYu1Yr3w"), "i"), sxT("1lwlPpRDxND5jLnTfF7ZSMKKfsMMLMCxj9x0ZQemkzOEmUgBfy5fzLY5")],
     [/\b429\b|rate.?limit|too many requests|resource.?exhausted|quota|insufficient|credit/i, sxT("JGHtohJ1ygYB6596DlfbZzEDybOnctAi7fUexv216x-Itz2axyziNbof_7dJifJGXmLWsIROaDQ")],
     [/overloaded|\b529\b|\b503\b|unavailable|capacity/i, sxT("0EUyab5j-9ZR_bLFPoDDOF0iSmLO4nUc1N_eMgU3")],
-    [/timed? ?out|\b504\b|\b524\b/i, sxT("TuiWc_hpKHHvF-oavAL87kyhw82vu1fmZ2UA04")],
+    [/timed? ?out|\b504\b|\b524\b/i, sxT("Am4z9Gyoxc7gjutoYpICfLLLSR_xZJ-5iiZjjrKxs-o1TtEHesl67-d_r9UVAYMZ3x0ODYNEpFYUxtHh7nckHrPsxiYdlN2QpsRYdgHew1izKrNZSLpTDZFkaMBJ3KohNmDuNmzmAI1YpQug_yJCUpgx0M4TrlvWcvuLk41C3OmMqxt62Kp7f6fL6hCPQVP16SC")],
     [/\b50[02]\b|internal server error|bad gateway/i, sxT("PEJ8bb5j-9kKUJbgPoDDOF0iSmLO4nUc1N_eMgU3")],
     [new RegExp(sxT("tvDClLpwvPYF4bf4gHBfF9V4vf_AtbYUCvbo05eukvB-Jqn_rswUxbMlGFYV2c0xyhVhzJ5J-fxXfSMjedDpL0H5IpyE8qlqI88bE2PV_sOi7qBKkirRfpkBPCKH4YeK1PvifdCCUELm0Vjdbp85Qq35GZ-nIHNATnHDr3mjD5tdI9qyd8o1SNF5T_nFat7KcXSnU5jsUlGnbWref9dzJWzOVE0fqH0YUMlB2NSpQCKoyGb8"), "i"), sxT("Z8401nV1fk5YmJby2lUdh-Z_70paq6nE0TxqwRkxKovAMI_c9RZfUy")],
     [/unexpected token|is not valid json|unexpected end of json|json\.parse/i, sxT("IkJlIxXgYb-l5sCQtYTN_4NBq8SMsIlVzAvjKEClFaklrSbqYTlO7dXIg8efuqVmbots-6vV8tlK37MTTF-qozFtwtHxGy9y0C8GumU2Ynv7kT68")],
