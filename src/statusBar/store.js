@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.25.1";
-import { getSettings, saveSettingsNow } from "../settings.js?v=0.25.1";
-import { loadRawWorldBook } from "../host/worldInfo.js?v=0.25.1";
+import { sxT } from "../textTable.js?v=0.26.0";
+import { getSettings, saveSettingsNow } from "../settings.js?v=0.26.0";
+import { loadRawWorldBook } from "../host/worldInfo.js?v=0.26.0";
 export const MARK = sxT("YusMkZKZNSKAEwbAS3XGO4");
 export const RULE_TITLE = sxT("jDSg44");
 export const LOOKS_TITLE = sxT("qhpUDy");

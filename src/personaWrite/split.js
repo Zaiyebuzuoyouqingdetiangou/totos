@@ -1,9 +1,10 @@
-import { sxT } from "../textTable.js?v=0.25.1";
-import { splitSections, fieldValue } from "../prompt/sections.js?v=0.25.1";
-import { sectionKeys } from "./keys.js?v=0.25.1";
-import { VERSE_TITLE, cleanVerse, unfoldVerse } from "./verse.js?v=0.25.1";
+import { sxT } from "../textTable.js?v=0.26.0";
+import { splitSections, fieldValue } from "../prompt/sections.js?v=0.26.0";
+import { sectionKeys } from "./keys.js?v=0.26.0";
+import { VERSE_TITLE, cleanVerse, unfoldVerse } from "./verse.js?v=0.26.0";
+import { AVATAR_TITLE } from "../prompt/core/lib/avatarPrompt.js?v=0.26.0";
 export const CORE_TITLES = Object.freeze([sxT("ZNY99OjuNfI"), sxT("4N2v-RKn42y"), sxT("zQuTBI")]);
-const SKIP_TITLES = Object.freeze([sxT("OSjCgpD5UfC"), VERSE_TITLE]);
+const SKIP_TITLES = Object.freeze([sxT("OSjCgpD5UfC"), VERSE_TITLE, AVATAR_TITLE]);
 function joinSections(sections) {
     return sections.map(section => (sxT("zcLPSbkDCn4") + String(section.title) + sxT("4FumaI") + String(section.body))).join('\n\n').trim();
 }

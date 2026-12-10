@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.25.1";
-import { h } from "../shared/dom.js?v=0.25.1";
-import { splitSections } from "../prompt/sections.js?v=0.25.1";
+import { sxT } from "../textTable.js?v=0.26.0";
+import { h } from "../shared/dom.js?v=0.26.0";
+import { splitSections } from "../prompt/sections.js?v=0.26.0";
 function inline(text) {
     const parts = [];
     const pattern = /\*\*([^*\n]+?)\*\*/g;
@@ -72,6 +72,8 @@ function renderBody(body) {
 export function renderReading(text) {
     const root = h('div', { class: 'sx-read' });
     for (const section of splitSections(text)) {
+        if (section.title === sxT("VqYU-B5QkvXq-I"))
+            continue;
         root.append(h('section', null, section.title ? h('h3', { text: (sxT("7Ok") + String(section.title) + sxT("7qk")) }) : null, renderBody(section.body)));
     }
     return root;

@@ -1,19 +1,19 @@
-import { sxT } from "../textTable.js?v=0.25.1";
-import { h, icon } from "../shared/dom.js?v=0.25.1";
-import { formatCount } from "../shared/text.js?v=0.25.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.25.1";
-import { stopJob } from "../generate/job.js?v=0.25.1";
-import { splitSections, fieldValue, summaryLine } from "../prompt/sections.js?v=0.25.1";
-import { personaById } from "../host/personas.js?v=0.25.1";
-import { personaSummary } from "../personaLibrary/summary.js?v=0.25.1";
-import { openSheet } from "../panel/sheet.js?v=0.25.1";
-import { getGuided, setGuided, resetGuided } from "./state.js?v=0.25.1";
-import { useGuided, rewriteGuided, continueGuided } from "./run.js?v=0.25.1";
-import { button, link, pair, switchRow } from "./parts.js?v=0.25.1";
+import { sxT } from "../textTable.js?v=0.26.0";
+import { h, icon } from "../shared/dom.js?v=0.26.0";
+import { formatCount } from "../shared/text.js?v=0.26.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.26.0";
+import { stopJob } from "../generate/job.js?v=0.26.0";
+import { splitSections, fieldValue, summaryLine } from "../prompt/sections.js?v=0.26.0";
+import { personaById } from "../host/personas.js?v=0.26.0";
+import { personaSummary } from "../personaLibrary/summary.js?v=0.26.0";
+import { openSheet } from "../panel/sheet.js?v=0.26.0";
+import { getGuided, setGuided, resetGuided } from "./state.js?v=0.26.0";
+import { useGuided, rewriteGuided, continueGuided } from "./run.js?v=0.26.0";
+import { button, link, pair, switchRow } from "./parts.js?v=0.26.0";
 const EXCERPT = 72;
 export const writtenText = job => (sxT("a_4OSPla") + String(formatCount(String(job.text || '').length)) + sxT("v_cnTw"));
 function excerptOf(text, name, cardName) {
-    const sections = splitSections(text).filter(section => section.body && ![sxT("ZNY99OjuNfI"), sxT("OSjCgpD5UfC"), sxT("zZb1Dw")].includes(section.title));
+    const sections = splitSections(text).filter(section => section.body && ![sxT("ZNY99OjuNfI"), sxT("OSjCgpD5UfC"), sxT("zZb1Dw"), sxT("VqYU-B5QkvXq-I")].includes(section.title));
     const pick = sections.find(section => section.title.includes(sxT("zQuTBI"))) || sections[0];
     const plain = String(pick?.body || '').replace(new RegExp(sxT("AZUdSf57Qvjb3nXdA0w--MAaSdBgj_gm-4C3wpYk0ShQmBcGhEEa5rjC9ng7AbZzWk62lyC90vIexC8cWZraVNGnGMp97blFcST7odLk"), "gm"), '').replace(/\*\*|__|`/g, '')
         .replace(/\{\{user\}\}/gi, name || sxT("uPC")).replace(/\{\{char\}\}/gi, cardName || sxT("jD4")).replace(/\s+/g, ' ').trim();

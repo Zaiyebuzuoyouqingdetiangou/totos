@@ -800,4 +800,26 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-st-manage .sx-switch-row { min-height: 44px; padding: 0; border: 0; background: transparent; }
 .sx-st-row { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
 .sx-st-manage .sx-lib-del { align-self: flex-start; padding: 0; }
-:root { --sx-style-version: "0.25.1"; }
+.sx-stage .sx-av-body { padding: 12px; gap: 12px; }
+.sx-av-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sx-av-head b { font-family: var(--sx-serif); font-size: 16px; font-weight: 600; color: var(--sx-text); }
+.sx-av-chip { flex: none; padding: 2px 10px; border-radius: 999px; background: var(--sx-primary-dim); color: var(--sx-accent); font-size: 12px; }
+.sx-av-fields { display: flex; flex-direction: column; gap: 8px; }
+.sx-av-label { display: flex; flex-direction: column; gap: 4px; }
+.sx-av-label > span { color: var(--sx-text-3); font-size: 12px; }
+.sx-av-tags { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+.sx-av-none { margin: 0; padding: 16px; border-radius: var(--sx-radius); background: var(--sx-card); }
+.sx-av-row { display: flex; align-items: flex-start; gap: 12px; }
+.sx-av-pic { flex: none; width: 112px; aspect-ratio: 2 / 3; height: auto; border-radius: 10px; object-fit: cover; background: var(--sx-card); }
+.sx-av-blank { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--sx-border); color: var(--sx-text-3); font-size: 13px; }
+.sx-av-side { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.sx-av-note { color: var(--sx-text-3); font-size: 12px; line-height: 1.5; }
+.sx-av-note[data-kind="error"] { color: var(--sx-error); }
+.sx-av-chat { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--sx-card); }
+.sx-av-dot { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: center; background: var(--sx-raised); }
+.sx-av-say { min-width: 0; display: flex; flex-direction: column; }
+.sx-av-say b { font-size: 13px; font-weight: 600; color: var(--sx-text); }
+.sx-av-say span { color: var(--sx-text-2); font-size: 13px; }
+.sx-av-undo { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--sx-accent); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.sx-set-sub { margin: 4px 0 0; color: var(--sx-text-3); font-size: 12px; }
+:root { --sx-style-version: "0.26.0"; }

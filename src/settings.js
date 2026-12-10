@@ -1,6 +1,6 @@
-import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.25.1";
+import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.26.0";
 export const SETTINGS_KEY = 'totos';
-export { VERSION } from "./version.js?v=0.25.1";
+export { VERSION } from "./version.js?v=0.26.0";
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     healthMode: 'healthy',
@@ -33,6 +33,7 @@ const DEFAULTS = Object.freeze({
     guided: { mode: '', link: true, newChat: true },
     opening: { on: false, index: null, char: '', chatAt: null, saved: null },
     theme: 'host',
+    image: { backend: 'baibai', format: 'nai5-natural' },
     statusBars: {},
     ui: {},
 });

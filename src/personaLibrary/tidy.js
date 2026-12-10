@@ -1,9 +1,9 @@
-import { sendChat } from "../connection/send.js?v=0.25.1";
-import { listPersonas } from "../host/personas.js?v=0.25.1";
-import { listCharacters } from "../host/characters.js?v=0.25.1";
-import { readFacts, resolveGroup, tagsOf, tagSizes } from "./groups.js?v=0.25.1";
-import { personaSummary } from "./summary.js?v=0.25.1";
-import { findTwins } from "./twins.js?v=0.25.1";
+import { sendChat } from "../connection/send.js?v=0.26.0";
+import { listPersonas } from "../host/personas.js?v=0.26.0";
+import { listCharacters } from "../host/characters.js?v=0.26.0";
+import { readFacts, resolveGroup, tagsOf, tagSizes } from "./groups.js?v=0.26.0";
+import { personaSummary } from "./summary.js?v=0.26.0";
+import { findTwins } from "./twins.js?v=0.26.0";
 export function tidySnapshot() {
     const facts = readFacts();
     const personas = listPersonas().map(persona => ({
@@ -21,7 +21,7 @@ export function tidySnapshot() {
     };
 }
 export async function askTidy(snapshot, { signal, onText } = {}) {
-    const { buildTidyRequest, parseTidyReply, TIDY_LIMITS } = await import("../prompt/core/lib/assistantTidy.js?v=0.25.1");
+    const { buildTidyRequest, parseTidyReply, TIDY_LIMITS } = await import("../prompt/core/lib/assistantTidy.js?v=0.26.0");
     const request = buildTidyRequest({
         personas: snapshot.personas.map(({ id, name, title, card, tags, links, summary }) => ({ id, name, title, card, tags, links, summary })),
         cards: snapshot.cards, tags: snapshot.tags,

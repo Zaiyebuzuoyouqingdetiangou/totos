@@ -1,5 +1,5 @@
-import { readJson, writeJson, removeJson, report } from "../storage/files.js?v=0.25.1";
-import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.25.1";
+import { readJson, writeJson, removeJson, report } from "../storage/files.js?v=0.26.0";
+import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.26.0";
 export const INFLIGHT_FILE = 'inflight';
 const OLD_KEY = 'totos_inflight_v1';
 const usable = record => !!record && typeof record.output === 'string' && !!record.output.trim();
