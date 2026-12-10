@@ -800,4 +800,4 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-st-manage .sx-switch-row { min-height: 44px; padding: 0; border: 0; background: transparent; }
 .sx-st-row { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
 .sx-st-manage .sx-lib-del { align-self: flex-start; padding: 0; }
-:root { --sx-style-version: "0.25.0"; }
+:root { --sx-style-version: "0.25.1"; }

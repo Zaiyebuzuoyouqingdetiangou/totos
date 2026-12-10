@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.25.0";
-import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.25.0";
-import { loadWorldInfoModule } from "../host/stModules.js?v=0.25.0";
+import { sxT } from "../textTable.js?v=0.25.1";
+import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.25.1";
+import { loadWorldInfoModule } from "../host/stModules.js?v=0.25.1";
 export const MARK = sxT("qfljf8J4Cp4");
 const FALLBACK_ENTRY = Object.freeze({
     key: [], keysecondary: [], comment: '', content: '', constant: false, vectorized: false, selective: true, selectiveLogic: 0,

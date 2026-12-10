@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.25.0";
+import { sxT } from "../textTable.js?v=0.25.1";
 const pieces = text => String(text || '').split(new RegExp(sxT("NtJyKHs_Fp6I36ZR8V4h2mfwW4c224"), "")).map(part => part.replace(new RegExp(sxT("YJJVBJB_Fn6R38UuJlqq_yV-V4c224"), ""), '').trim()).filter(Boolean);
 function schedule(plan, night) {
     const first = String(plan.routine || '').split(new RegExp(sxT("NCXh2bVRHd2v345q"), ""))[0] || '';
@@ -10,15 +10,12 @@ function schedule(plan, night) {
 }
 export function sampleBlock(plan, code, { night = false } = {}) {
     const wear = pieces(plan.wardrobe)[0] || sxT("onS5xBNlal1WD-3A");
-    const route = String(plan.routes || '').split(new RegExp(sxT("NCXh2bVRHd2v345q"), ""))[0].replace(new RegExp(sxT("8jvIWfzSoRzBucXzolG"), ""), '').trim();
     const lines = [
         (sxT("RNlZJPyu0HIpygYq") + String(night ? sxT("T3vJ66rSQKzwu882Cov") : sxT("TbvC66rStKzbu882WqU"))),
         (sxT("OzWXymUH") + String(schedule(plan, night))),
-        sxT("pdvoch3QXkNGI4HT3idFZqzk9FUpEdjOPu2HjI"),
-        (sxT("Cs_9Hw") + String(wear) + sxT("l67") + String(night ? sxT("7NzsuzTSAgD6ZFiV") : sxT("jht2SVWvF9O59ceBCO_ckuln"))),
+        (sxT("Cs_9Hw") + String(wear) + String(night ? sxT("JNKNr0mmGaWfSNLVSwy") : '')),
         ...plan.items.slice(0, 2).map(item => ("" + String(item.name) + sxT("sE7") + String(item.start) + sxT("l67") + String(item.kind === sxT("NYa8X4") ? sxT("UR3_MnyZD-CPuy") : sxT("rHdMdK3PRCa")))),
-        (sxT("1P_9Hw") + String(night ? sxT("S4L93zYh-FbdGI") : sxT("gaVNuqi-6nnhptsu"))),
-        ...(route ? [(sxT("lD_9Hw") + String(route) + sxT("FYOX8w5pD-6sJI"))] : []),
+        ...(night ? [sxT("pUf2WdfmIsdzThSRX_m")] : []),
     ];
     return (sxT("N-ao0VELji4") + String(code) + ">\n" + String(lines.join('\n')) + sxT("uvXUz9gROtZMEBlq") + String(code) + ">");
 }

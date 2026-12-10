@@ -132,18 +132,36 @@ export function stringifyCss(nodes) {
     }).join("");
 }
 const BAD_VALUE = /url\s*\(|image-set\s*\(|expression\s*\(|javascript:|@import|<\/|\d(?:\.\d+)?(?:d|s|l)?vh\b/i;
-function keepDecl([prop, value]) {
-    if (!/^-?-?[a-zA-Z][\w-]*$/.test(prop) || !value)
-        return false;
-    if (BAD_VALUE.test(value) || ["behavior", "-moz-binding", "backdrop-filter", "-webkit-backdrop-filter"].includes(prop))
-        return false;
-    if (/\\/.test(value.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""')))
-        return false;
+const DATA_IMAGE = /^data:image\/(?:svg\+xml|png|jpe?g|gif|webp)[;,]/i;
+const DATA_MAX = 3000;
+function keepImages(value) {
+    let bad = false;
+    const out = value.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"']*))\s*\)/gi, (whole, a, b, c) => {
+        const inner = String(a ?? b ?? c ?? "").trim();
+        if (!DATA_IMAGE.test(inner) || inner.length > DATA_MAX) {
+            bad = true;
+            return whole;
+        }
+        return `url("${inner.replace(/[<>#"]/g, (ch) => ({ "<": "%3C", ">": "%3E", "#": "%23", '"': "%22" })[ch])}")`;
+    });
+    return bad ? null : out;
+}
+function cleanDecl([prop, raw]) {
+    if (!/^-?-?[a-zA-Z][\w-]*$/.test(prop) || !raw)
+        return null;
+    const value = /url\s*\(/i.test(raw) ? keepImages(raw) : raw;
+    if (value === null)
+        return null;
+    const rest = value.replace(/url\("[^"]*"\)/g, "");
+    if (BAD_VALUE.test(rest) || ["behavior", "-moz-binding", "backdrop-filter", "-webkit-backdrop-filter"].includes(prop))
+        return null;
+    if (/\\/.test(rest.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""')))
+        return null;
     if (prop === "position" && /fixed/i.test(value))
-        return false;
+        return null;
     if (prop === "filter" && /blur\s*\(/i.test(value))
-        return false;
-    return true;
+        return null;
+    return [prop, value];
 }
 function cleanNodes(nodes) {
     const out = [];
@@ -155,7 +173,7 @@ function cleanNodes(nodes) {
             continue;
         }
         const selector = splitTop(node.selector).filter(part => !/:has\(|[<{}]/.test(part)).join(",");
-        const decls = node.decls.filter(keepDecl);
+        const decls = node.decls.map(cleanDecl).filter(Boolean);
         if (selector && decls.length)
             out.push({ selector, decls });
     }
@@ -169,6 +187,15 @@ const DROP_WITH_TEXT = /<(script|style|iframe|object|embed|noscript|template|tex
 const DROP_TAG = /^(?:script|style|iframe|object|embed|noscript|template|textarea|select|form|foreignobject|title|input|img|image|link|meta|base|audio|video|source|track|canvas|button|use|a|html|head|body|frame|frameset|portal|animate|set|animatemotion|animatetransform|discard)$/i;
 const DROP_ATTR = /^(?:on|src|srcset|href|xlink:href|action|formaction|background|poster|ping|download|target)|^(?:id|name|for|form)$/i;
 const ATTR = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+function splitDecls(text) {
+    const parts = [];
+    for (let from = 0; from < text.length;) {
+        const end = scan(text, from, ";");
+        parts.push(text.slice(from, end).trim());
+        from = end + 1;
+    }
+    return parts.filter(Boolean);
+}
 function cleanAttrs(text) {
     const kept = [];
     for (const [, rawName, a, b, c] of text.matchAll(ATTR)) {
@@ -177,7 +204,7 @@ function cleanAttrs(text) {
             continue;
         let value = a ?? b ?? c;
         if (name === "style" && value !== undefined) {
-            value = value.split(";").filter(part => { const colon = part.indexOf(":"); return colon > 0 && keepDecl([part.slice(0, colon).trim().toLowerCase(), part.slice(colon + 1).trim()]); }).join(";");
+            value = splitDecls(value).map(part => { const colon = part.indexOf(":"); return colon > 0 ? cleanDecl([part.slice(0, colon).trim().toLowerCase(), part.slice(colon + 1).trim()]) : null; }).filter(Boolean).map(([prop, val]) => `${prop}:${val}`).join(";");
             if (!value)
                 continue;
         }

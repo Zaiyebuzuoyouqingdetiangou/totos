@@ -1,13 +1,14 @@
-import { sxT } from "../../../textTable.js?v=0.25.0";
-import { buildSystemPrompt } from "../prompt.js?v=0.25.0";
-import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.25.0";
-import { settleSelfName } from "./selfName.js?v=0.25.0";
-import { normalizeGenderMode, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.25.0";
-import { normalizeSpecialWorld, buildSpecialWorldPrompt, specialWorldUserLine } from "./worldview.js?v=0.25.0";
-import { normalizeOpening, withoutGreetings, resolveSceneModes, buildOpeningPrompts, OPENING_SYMBOL } from "./opening.js?v=0.25.0";
-import { normalizeVerse, buildVersePrompt, verseUserLine } from "./verse.js?v=0.25.0";
-import "../public/char-reference.js?v=0.25.0";
-import "../public/relationship-context.js?v=0.25.0";
+import { sxT } from "../../../textTable.js?v=0.25.1";
+import { buildSystemPrompt } from "../prompt.js?v=0.25.1";
+import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.25.1";
+import { settleSelfName } from "./selfName.js?v=0.25.1";
+import { normalizeGenderMode, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.25.1";
+import { normalizeSpecialWorld, buildSpecialWorldPrompt, specialWorldUserLine } from "./worldview.js?v=0.25.1";
+import { normalizeOpening, withoutGreetings, resolveSceneModes, buildOpeningPrompts, OPENING_SYMBOL } from "./opening.js?v=0.25.1";
+import { normalizeVerse, buildVersePrompt, verseUserLine } from "./verse.js?v=0.25.1";
+import { normalizeAvatarFormat, buildAvatarPromptSection, avatarUserLine } from "./avatarPrompt.js?v=0.25.1";
+import "../public/char-reference.js?v=0.25.1";
+import "../public/relationship-context.js?v=0.25.1";
 const { normalizeRelationshipContext, buildRelationshipPrompts } = globalThis.SuxiangRelationships;
 const { normalizeReferences, buildReferencePrompts } = globalThis.SuxiangReferences;
 export const MAX_INPUT_CHARS = 12000;
@@ -280,13 +281,15 @@ export function buildPersonaRequest(kind, input = {}) {
     const openingPrompts = buildOpeningPrompts(opening, { kind, noSymbol });
     modes.opening = !!opening;
     const verse = normalizeVerse(input.verse);
+    const avatar = normalizeAvatarFormat(input.avatar);
     const systemPrompt = applyGender(buildSystemPrompt({ ...modes, operationMode }) + referencePrompts.system + relationshipPrompts.system + openingPrompts.system, genderMode)
         + buildGenderPrompt(genderMode)
         + buildSpecialWorldPrompt(specialWorld)
-        + buildVersePrompt(verse, modes.analysisMode);
+        + buildVersePrompt(verse, modes.analysisMode)
+        + buildAvatarPromptSection(avatar, modes.analysisMode);
     return {
         systemPrompt,
-        userPrompt: genderUserLine(genderMode) + specialWorldUserLine(specialWorld) + verseUserLine(verse, kind, modes.analysisMode) + applyGender(taskPrompt, genderMode) + referencePrompts.user + relationshipPrompts.user + openingPrompts.user,
+        userPrompt: genderUserLine(genderMode) + specialWorldUserLine(specialWorld) + verseUserLine(verse, kind, modes.analysisMode) + avatarUserLine(avatar, kind, modes.analysisMode) + applyGender(taskPrompt, genderMode) + referencePrompts.user + relationshipPrompts.user + openingPrompts.user,
         maxOutputTokens: getMaxOutputTokens(modes.outputLengthMode),
         symbol,
         modes,

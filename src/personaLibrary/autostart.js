@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.25.0";
+import { sxT } from "../textTable.js?v=0.25.1";
 const KEY = 'totos';
 const LORE_BUTTON = '#persona_lore_button';
 export function watchPersonaLore() {
     let lore = null;
-    const load = () => (lore ||= import("./nativeLore.js?v=0.25.0"));
+    const load = () => (lore ||= import("./nativeLore.js?v=0.25.1"));
     document.addEventListener('pointerdown', event => {
         if (!event.target?.closest?.(LORE_BUTTON))
             return;
@@ -29,7 +29,7 @@ export function scheduleNative() {
                     return;
                 if (!document.getElementById('user_avatar_block'))
                     return;
-                const { startNative } = await import("./native.js?v=0.25.0");
+                const { startNative } = await import("./native.js?v=0.25.1");
                 await startNative();
             }
             catch (error) {

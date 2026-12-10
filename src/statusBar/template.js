@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.25.0";
-import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.25.0";
-import { MAX_ITEMS } from "./regex.js?v=0.25.0";
+import { sxT } from "../textTable.js?v=0.25.1";
+import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.25.1";
+import { MAX_ITEMS } from "./regex.js?v=0.25.1";
 const SLOT_GROUPS = Object.freeze({
     [sxT("p8Nr44")]: 'when', [sxT("GpoLqw")]: 'now', [sxT("FJ99Tw")]: 'promise', [sxT("8e8")]: 'wear', [sxT("yMbwS9BP")]: 'wearx', [sxT("dsgFPw")]: 'body', [sxT("LQb2yy")]: 'hold',
     [sxT("VH8")]: 'eat', [sxT("x07")]: 'stay', [sxT("xi8")]: 'go', [sxT("Zxbxz-BN")]: 'gox', [sxT("ig_AaI")]: 'u1', [sxT("hDDbS8eEhv8")]: 'u1x', [sxT("ig_vaI")]: 'u2', [sxT("hDDLS8eEhv8")]: 'u2x',
