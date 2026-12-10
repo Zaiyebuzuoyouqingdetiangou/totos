@@ -1,16 +1,17 @@
-import { sxT } from "../textTable.js?v=0.19.0";
-import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.19.0";
-import { chatKey } from "../host/greetings.js?v=0.19.0";
-import { refreshWorldList } from "../host/worldInfo.js?v=0.19.0";
-import { linkCard } from "../host/personaLinks.js?v=0.19.0";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.19.0";
-import { planWrite } from "./split.js?v=0.19.0";
-import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.19.0";
-import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.19.0";
-import { currentCharacter } from "../host/characters.js?v=0.19.0";
-import { getSettings } from "../settings.js?v=0.19.0";
-import { assignGroup } from "../personaLibrary/groups.js?v=0.19.0";
-import { errorText } from "../shared/text.js?v=0.19.0";
+import { sxT } from "../textTable.js?v=0.19.1";
+import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.19.1";
+import { chatKey } from "../host/greetings.js?v=0.19.1";
+import { refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.19.1";
+import { speakerNames } from "./speakers.js?v=0.19.1";
+import { linkCard } from "../host/personaLinks.js?v=0.19.1";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.19.1";
+import { planWrite } from "./split.js?v=0.19.1";
+import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.19.1";
+import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.19.1";
+import { currentCharacter } from "../host/characters.js?v=0.19.1";
+import { getSettings } from "../settings.js?v=0.19.1";
+import { assignGroup } from "../personaLibrary/groups.js?v=0.19.1";
+import { errorText } from "../shared/text.js?v=0.19.1";
 let listTimer = 0;
 export function refreshWorldListLater(bookName) {
     const run = () => {
@@ -26,6 +27,13 @@ export function refreshWorldListLater(bookName) {
         run();
     } });
 }
+export async function writeIntoBook(bookName, write) {
+    const listed = worldBookNames().includes(bookName);
+    const result = await write();
+    if (!listed)
+        refreshWorldListLater(bookName);
+    return result;
+}
 async function linkAfter(personaId, linkTo) {
     if (!linkTo?.avatar)
         return '';
@@ -39,8 +47,9 @@ async function linkAfter(personaId, linkTo) {
     }
 }
 export async function writePersona({ output, target, mode, switchTo, card = false, lockChat = '', personaId = '', group = '', linkTo = null, keepBook = false, made = null }) {
-    const plan = planWrite(output);
-    const split = mode === 'split' && plan.core.length > 0 && plan.rest.length > 0;
+    const wantsSplit = mode === 'split';
+    const plan = planWrite(output, wantsSplit ? { skip: speakerNames() } : {});
+    const split = wantsSplit && plan.core.length > 0 && plan.rest.length > 0;
     const description = split ? plan.coreText : plan.fullText;
     if (!description.trim())
         throw new Error(sxT("8vXbjyM985KpY--PX_fYOpz1qVf"));
@@ -49,8 +58,7 @@ export async function writePersona({ output, target, mode, switchTo, card = fals
         let book = '';
         if (split) {
             book = freeBookName(name);
-            await writeSectionsToBook(book, plan.rest);
-            refreshWorldListLater(book);
+            await writeIntoBook(book, () => writeSectionsToBook(book, plan.rest));
         }
         const groupName = group || (card || getSettings().reference.enabled ? String((await currentCharacter())?.name || '').trim() : '');
         const id = await createPersona({ name, description, lorebook: book, onReady: newId => { if (groupName)
@@ -68,9 +76,7 @@ export async function writePersona({ output, target, mode, switchTo, card = fals
     let book = '';
     if (split) {
         book = persona.lorebook || freeBookName(persona.name || plan.name);
-        await writeSectionsToBook(book, plan.rest);
-        if (!persona.lorebook)
-            refreshWorldListLater(book);
+        await writeIntoBook(book, () => writeSectionsToBook(book, plan.rest));
     }
     addBackup(persona);
     await writePersonaDescription(persona.id, description, { lorebook: book });

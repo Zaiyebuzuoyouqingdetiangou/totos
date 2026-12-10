@@ -1,5 +1,20 @@
-import { sxT } from "../textTable.js?v=0.19.0";
+import { sxT } from "../textTable.js?v=0.19.1";
 const KEY = 'totos';
+const LORE_AREAS = '#persona_lore_button, #persona-management-dropdown, #persona-management-button > .drawer-toggle';
+export function watchPersonaLore() {
+    let lore = null;
+    const load = () => (lore ||= import("./nativeLore.js?v=0.19.1"));
+    document.addEventListener('pointerdown', event => {
+        if (!event.target?.closest?.(LORE_AREAS))
+            return;
+        load().then(module => module.ensureListed()).catch(() => { });
+    }, true);
+    document.addEventListener('click', event => {
+        if (event.shiftKey || event.altKey || !event.target?.closest?.('#persona_lore_button'))
+            return;
+        load().then(module => module.checkLoreOpened()).catch(() => { });
+    }, true);
+}
 export function scheduleNative() {
     let done = false;
     const run = () => {
@@ -14,7 +29,7 @@ export function scheduleNative() {
                     return;
                 if (!document.getElementById('user_avatar_block'))
                     return;
-                const { startNative } = await import("./native.js?v=0.19.0");
+                const { startNative } = await import("./native.js?v=0.19.1");
                 await startNative();
             }
             catch (error) {

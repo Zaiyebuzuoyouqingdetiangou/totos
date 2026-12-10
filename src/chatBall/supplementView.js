@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.19.0";
-import { h, icon, revealNewest } from "../shared/dom.js?v=0.19.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.19.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.19.0";
-import { changeView } from "./changeView.js?v=0.19.0";
-import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal, proposalDraft, editedChange, editProposal } from "./supplement.js?v=0.19.0";
-import { storyRange } from "./story.js?v=0.19.0";
-import { getContext } from "../host/context.js?v=0.19.0";
+import { sxT } from "../textTable.js?v=0.19.1";
+import { h, icon, revealNewest } from "../shared/dom.js?v=0.19.1";
+import { formatCount, errorText } from "../shared/text.js?v=0.19.1";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.19.1";
+import { changeView } from "./changeView.js?v=0.19.1";
+import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal, proposalDraft, editedChange, editProposal, editWritten } from "./supplement.js?v=0.19.1";
+import { storyRange } from "./story.js?v=0.19.1";
+import { getContext } from "../host/context.js?v=0.19.1";
 const MAX_TEXT = 1000;
 const row = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const CHAT_EVENTS = ['CHAT_CHANGED', 'MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_DELETED'];
@@ -58,24 +58,31 @@ export function supplementRoom(body, foot) {
     }
     send.addEventListener('click', () => (getSupplement().status === 'thinking' ? stopSupplement() : submit()));
     function editor(item) {
+        const written = item.status === 'written';
         const area = h('textarea', { class: 'sx-field sx-as-edit', value: editing.text, rows: 3, placeholder: sxT("F3RR2G-G4vr1eTkh5n2k-_28VnQgrVp6"), attrs: { 'aria-label': sxT("077Kij_7NDAWD3i8") } });
-        const save = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("0zMjkzBi") });
-        const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy") });
+        const save = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: item.busy ? sxT("WuHwkgAm") : sxT("0zMjkzBi") });
+        const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy"), disabled: !!item.busy });
         const fitArea = () => { area.style.height = 'auto'; area.style.height = `${Math.min(220, area.scrollHeight + 2)}px`; };
-        const check = () => { save.disabled = !editedChange(item.edit, area.value); };
+        const check = () => { save.disabled = !!item.busy || (written ? area.value === proposalDraft(item) : !editedChange(item.edit, area.value)); };
+        const close = () => { editing = null; shown = ''; paint(); };
         area.addEventListener('input', () => { editing.text = area.value; fitArea(); check(); });
-        save.addEventListener('click', () => { if (editProposal(item.id, area.value)) {
-            editing = null;
-            shown = '';
-            paint();
-        } });
-        cancel.addEventListener('click', () => { editing = null; shown = ''; paint(); });
+        save.addEventListener('click', async () => {
+            if (!written) {
+                if (editProposal(item.id, area.value))
+                    close();
+                return;
+            }
+            if (await editWritten(item.id, area.value))
+                close();
+        });
+        cancel.addEventListener('click', close);
         check();
         requestAnimationFrame(() => { fitArea(); area.focus(); });
-        return h('div', { class: 'sx-as-card' }, changeView(item.edit, item.where || sxT("ei94Dw"))[0], area, h('div', { class: 'sx-btn-row' }, cancel, save));
+        return h('div', { class: 'sx-as-card' }, changeView(item.edit, item.where || sxT("ei94Dw"))[0], area, item.error ? h('p', { class: 'sx-as-say sx-as-note', text: item.error }) : null, h('div', { class: 'sx-btn-row' }, cancel, save));
     }
+    const editable = item => item.status === 'proposed' || item.status === 'written';
     function proposal(item) {
-        if (editing?.id === item.id && item.status === 'proposed')
+        if (editing?.id === item.id && editable(item))
             return editor(item);
         const card = h('div', { class: 'sx-as-card' }, changeView(item.edit, item.where || sxT("ei94Dw")));
         if (item.status === 'proposed') {
@@ -88,9 +95,11 @@ export function supplementRoom(body, foot) {
             card.append(h('div', { class: 'sx-btn-row' }, again, own, write));
         }
         else if (item.status === 'written') {
+            const own = h('button', { type: 'button', class: 'sx-as-link', text: sxT("o1Kpps2K"), disabled: !!item.busy });
+            own.addEventListener('click', () => { item.error = ''; editing = { id: item.id, text: proposalDraft(item) }; shown = ''; paint(); });
             const undo = h('button', { type: 'button', class: 'sx-as-link', text: sxT("FkzIq4"), disabled: !!item.busy });
             undo.addEventListener('click', () => undoSupplement(item.id));
-            card.append(h('p', { class: 'sx-as-done' }, icon('check', 14), sxT("COHG8kxklACfzw"), undo));
+            card.append(h('p', { class: 'sx-as-done' }, icon('check', 14), h('span', { text: sxT("MSO5Jfb3pBk") }), own, undo));
         }
         else
             card.append(h('p', { class: 'sx-as-meta', text: item.status === 'undone' ? sxT("a_4fV8dT") : sxT("ooCh0u89D-6FaI") }));
@@ -119,7 +128,7 @@ export function supplementRoom(body, foot) {
         frame = 0;
         const snap = getSupplement();
         const busy = snap.status === 'thinking';
-        if (editing && !snap.log.some(item => item.id === editing.id && item.status === 'proposed'))
+        if (editing && !snap.log.some(item => item.id === editing.id && editable(item)))
             editing = null;
         const key = [snap.personaId, busy, snap.log.length, editing?.id || '', snap.log.map(item => `${item.status || ''}${item.busy ? '*' : ''}${item.error || ''}`).join(',')].join('|');
         if (key === shown) {

@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.19.0";
-import { h, icon } from "../shared/dom.js?v=0.19.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.19.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.19.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.19.0";
-import { getContext } from "../host/context.js?v=0.19.0";
-import { cleanGreeting } from "../host/greetings.js?v=0.19.0";
-import { getGreeting, watchGreeting, markGreetingSeen, greetingSetup, writeGreeting, anotherGreeting, reviseGreeting, retryGreeting, stopGreeting, resetGreeting, dismissGreetingError, saveGreeting, undoSaveGreeting, useMode, useGreeting, usedHere, MAX_SAMPLES } from "./flow.js?v=0.19.0";
+import { sxT } from "../textTable.js?v=0.19.1";
+import { h, icon } from "../shared/dom.js?v=0.19.1";
+import { formatCount, errorText } from "../shared/text.js?v=0.19.1";
+import { tapTwice } from "../shared/tapTwice.js?v=0.19.1";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.19.1";
+import { getContext } from "../host/context.js?v=0.19.1";
+import { cleanGreeting } from "../host/greetings.js?v=0.19.1";
+import { getGreeting, watchGreeting, markGreetingSeen, greetingSetup, writeGreeting, anotherGreeting, reviseGreeting, editGreeting, retryGreeting, stopGreeting, resetGreeting, dismissGreetingError, saveGreeting, undoSaveGreeting, useMode, useGreeting, usedHere, MAX_SAMPLES } from "./flow.js?v=0.19.1";
 const MAX_TEXT = 1000;
 const CHAT_EVENTS = ['CHAT_CHANGED', 'MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_DELETED'];
 const say = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
@@ -26,6 +26,7 @@ export function greetingRoom(body, foot) {
     let shown = '';
     let live = null;
     let alive = true;
+    let editing = null;
     async function act(name, run) {
         if (busy)
             return;
@@ -99,7 +100,13 @@ export function greetingRoom(body, foot) {
         const used = usedHere();
         if (used)
             done.push(h('p', { class: 'sx-as-done' }, icon('check', 14), h('span', { text: sxT("1kyEKLKkFAd1q2jDNi35BI") })));
-        body.replaceChildren(say(line(state.revised ? sxT("YpXJfARk8t4") : sxT("MSxJfARk8t4")), h('p', { class: 'sx-op-text sx-gr-text', text }), ...done, note ? line(note, 'sx-as-note') : ''));
+        let own = null;
+        if (!state.saved && !state.used && !busy) {
+            const link = h('button', { type: 'button', class: 'sx-as-link', text: sxT("o1Kpps2K") });
+            link.addEventListener('click', () => { editing = state.text; note = ''; paint(true); });
+            own = h('div', { class: 'sx-gr-own' }, link);
+        }
+        body.replaceChildren(say(line(state.revised ? sxT("YpXJfARk8t4") : sxT("MSxJfARk8t4")), h('p', { class: 'sx-op-text sx-gr-text', text }), own, ...done, note ? line(note, 'sx-as-note') : ''));
         body.scrollTop = 0;
         const mode = useMode();
         const save = button(busy === 'save' ? sxT("WuHwkgAm") : state.saved ? sxT("sRJHF_w9d_H4n4") : sxT("xep5JRE3HM7"), () => act('save', thenLoad(saveGreeting)));
@@ -128,12 +135,27 @@ export function greetingRoom(body, foot) {
         send.addEventListener('click', submit);
         foot.replaceChildren(h('div', { class: 'sx-btn-row' }, other(sxT("yESWEUNU"), () => resetGreeting()), other(sxT("yESQE1o1"), () => start(anotherGreeting)), save), use, h('div', { class: 'sx-as-compose' }, input, send));
     }
+    function editView(state) {
+        const area = h('textarea', { class: 'sx-field sx-as-edit sx-gr-edit', value: editing, rows: 8, attrs: { 'aria-label': sxT("jj4XpgjGOoB8k4OyVD_74I") } });
+        const close = () => { editing = null; paint(true); };
+        const save = button(sxT("0zMjkzBi"), () => { if (editGreeting(area.value))
+            close(); }, true);
+        const check = () => { save.disabled = !area.value.trim() || area.value.trim() === state.text; };
+        area.addEventListener('input', () => { editing = area.value; check(); });
+        check();
+        body.replaceChildren(say(line(sxT("ykRtW5YBHmyZSAJyfpMUEdUZske0xrXpX643T0BUh8Vp-mDEgV7NBVTxQUGFqPzqR7xchPyDxS6LJPEaQ7asWpOlyycpqDa-j220KRQyEa9")), area));
+        foot.replaceChildren(h('div', { class: 'sx-btn-row' }, button(sxT("KhwDAy"), close), save));
+        requestAnimationFrame(() => { if (area.isConnected)
+            area.focus(); });
+    }
     function paint(force = false) {
         if (!alive)
             return;
         const state = getGreeting();
+        if (editing !== null && (state.status !== 'done' || state.saved || state.used))
+            editing = null;
         const view = setup === undefined ? 'loading' : state.status === 'writing' ? 'writing' : state.status === 'failed' ? 'failed'
-            : state.status === 'done' ? 'done' : setup ? 'compose' : 'none';
+            : state.status === 'done' ? (editing !== null ? 'edit' : 'done') : setup ? 'compose' : 'none';
         const key = [view, state.text.length, !!state.saved, usedHere(), note, busy, view === 'done' ? useMode() : ''].join('|');
         if (!force && key === shown) {
             if (live)
@@ -160,6 +182,8 @@ export function greetingRoom(body, foot) {
             body.replaceChildren(say(line(sxT("Fp9Edspa8t4")), line(state.error, 'sx-as-note')));
             foot.replaceChildren(h('div', { class: 'sx-btn-row' }, button(sxT("1h7r4w"), () => dismissGreetingError()), button(sxT("0SOK8gpkwUf"), () => start(async () => retryGreeting()), true)));
         }
+        else if (view === 'edit')
+            editView(state);
         else if (view === 'done')
             resultView(state);
         else

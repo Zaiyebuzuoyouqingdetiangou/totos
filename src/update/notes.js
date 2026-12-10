@@ -1,5 +1,13 @@
-import { sxT } from "../textTable.js?v=0.19.0";
+import { sxT } from "../textTable.js?v=0.19.1";
 export const NOTES = Object.freeze([
+    { version: '0.19.1', date: '2026-12-10', items: [
+            sxT("WMZ0Xe77X5c5icUVvrISPVQCVUi4zWJOWjopdjxeF9FOCi_dXd-8FmdGQTQMEzrdwzvRwK8kyITFpaRE3XeN93Pg3-8EKrgJ17X092UyP87iwA17ml6yRmeFcFzl54_IOJF3OH7WSB1lBPY-JF6kHa7Rm-Y7lZeXziSAIOkmgq1i1IoYAmgfsQMHFtglHqrC0V2ld4U3-0YAyyqqOYtdeME_F9rSf6zXceL8Kb5ZhZXlRkJZAW9-soSvTch7IJb5DSrD7CPGQ7s3EEhvgpTigxz9FU3lHYrTcvPz0w0Q6mKDsDiYUm-gdvVD-Ic3jlIGedEa2AQiXwzQTAbPlZZODHaMFSAPdXRxeg2Mj0s4tdUjNeB7oLGgcCl22HFnTDiGJIf"),
+            sxT("dfWUGPleN8h4W-tAYQ6SDCG3xV--x438DWNireeMMoFruMZJY9Xzrz_zP-Pzd8sOXTBfepG7fQjPM4nIuKvbd6kpclN9LkSJLEZHAyVk5CqzBo7HY2E0tX7U48furddyq1WJM7tV28Gl8pevZrJwsfuI6IujG43C"),
+            sxT("EaV_Qnh25H9jFz8hCB8bKfcN-Xjg7Os4gt4jb2SylMLygsAs7A0WUwyd4Wv33xaH2K_jG_MkB27xB9ECsI8qA9aBzprgGRulpYHKwn0n3k9gtP1RsO3m9xM9GSEPcKHDxgv"),
+            sxT("s4VqBHjLt8aLbTKX_wjXNkh3_TKJuZB-13L_D1OV0vvs34EhhAdvl00niJFU7yFo8iKoy2IEkvtL6VKAFUclRfPFLIoUBl4IhWyg3CkciC3XAxtB7NzxDnR3WyP8ybrug9aInu9esZR08ri_3E3dzWP_aOHcaaspTxu1_UUhLVKcokb5HFHe6dOocimgZIHdqrkcoLpzvYL4ckyUsRe8iV4E6x309bQiiw1l4f52bOGGy1FRVTThS517WuXEoswQuW4nFXy9d1SRYxr6kJLTcBaBw4k"),
+            sxT("NFaFI_ZdC0fd5PJDwChGQgNJwp9Q6w1umuQxKE9A60jZTHv_RU9-74cx0aLWFmgm-rKfOzvVbZSPnCEeWHHNCwTJYc3ulK4zQM1ScwWTWnf6_W68"),
+            sxT("e_gbu8N8wr7jAKrTK1BBGp0Bdeo-eYHyyD3Qo0-VcQWNOl--HdApt1SKZPuq3OXTdzqajGArnUpzdiVJOas92UUru4MBs7UxFV1w9WXBi2yjcZHsJ6Zjf8Xc2cmcF3MozbmbvAPkQMfEKcGvx6Ss-7aP-IMDK2BmyD0E2DHqLBx1yjSqTtKz8LD7AcrdOF8uF-SzcS54Q9l2F4"),
+        ] },
     { version: '0.19.0', date: '2026-12-09', items: [
             sxT("UOtV__IvUJqaNX4qZAd2WQKv-iSKfLbL92QoAmHW4oJF2Wb2yyrCtI78wTht0XlBDwA0jUkBqoQF_wd3S09oTSvkTqNn0v6LG15EiGp3Ds3ndKo-haE2sUwyOeWcKdboEwTZGKPNSjOyuYd5xWZNWYLfgXx13OgYVdDhTsGYRTas4xMjyjt2leOUgGSnHy5sFoemmMZ0YTgfYH-roSgBqz2q4244du3v4rAA0xrE80DY6Q5JIM-v2a_ip5A6Rr2wQpwYLND5ppz-S8dD0-AE-z0CvtDB5qtW3af4SdMT3ikyPp4BuRRUIN83IqUScQjRLhOBSs3VyxqWT1bCBSXhpvcHrOykxaXCXmNlz3K6hFUdjhZkXA1JzUmM-r0SnwIURFfWu5QqTi7rogczE5m"),
             sxT("oUUNhi9p50R4nmGCqkpybBvcRhoBTiftWmp7joABOFaxBcdyGjasCNYtBcAphv_-_98nUrGjojxZAUCTn_9csDS75rQnWzsRIHCV7qK0KM2G7A3Wj02ii4d5LHH5kpDI"),
