@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.23.2";
+import { sxT } from "../../../textTable.js?v=0.24.0";
 export const OPENING_LIMIT = 30000;
 export const SCENE = "scene";
 export const OPENING_SYMBOL = sxT("tn9DYXqZwpyv7ieaguToAO801nIRXAfNuhQuwh6URgRUwlzjxSbQgopJzj-a685TMqSdRt9-LnEq8vJzwlKrC7dGOzek7tVQIKw");

@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.23.2";
+import { sxT } from "../textTable.js?v=0.24.0";
 const NOT_PERSON = new RegExp(sxT("V-PUhaF1zOh9mO6fwnSnLkoaGeA6_wUEVCVD5sSAofHmuYSHXbe1ThJHND2SX9w9Pp03WuZQmPB4Hpysr-fblfxM4FtIRF4Xcov0pF_ku5PUoVAzbVsl4kerued9mQlRHPLPiL0l2RIaWeyk88XwhNHawy0zNFQnpavm5X8oau6_80YYCOP5GjIfx4R3xt0yq6MlBsMTS7f2vUS_EChthc1JwdmQUAaD0a3wE63FNQOQ7SrZ8U50YJ-I-gUHJAHNUJmc5_PsvIkY1j22Ojy27lrm1jN5eyE1Kr4KjMnERtyDxm6-6SEzAg2VTjp09hW4ND3pmZ5g"), "");
 const MARKERS = [new RegExp(sxT("zQub44"), ""), new RegExp(sxT("Fct8YpdVDHN7cZLLjpVErI4GRqC"), ""), new RegExp(sxT("ds3024"), ""), new RegExp(sxT("NkR_z1Izk19qUlI-lszj_4"), ""), new RegExp(sxT("zQuTBI"), ""), new RegExp(sxT("wUlBG9BH3M9Luy"), ""), new RegExp(sxT("G8xwmXIzzT6jjPI-j7e7Yw"), ""), new RegExp(sxT("9JAmh_B8MdyqKyoV"), ""), new RegExp(sxT("n6IXlZs_jxrmUSku0xSuMLfwgjkH-I"), ""), new RegExp(sxT("kpZTqI"), "")];
 export function cleanName(title) {

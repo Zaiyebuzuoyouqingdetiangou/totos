@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.23.2";
-import { getContext } from "../host/context.js?v=0.23.2";
-import { currentPersonaId } from "../host/personas.js?v=0.23.2";
-import { statusRecords, recordOf, readLooks } from "./store.js?v=0.23.2";
-import { normalizeStatus } from "./normalize.js?v=0.23.2";
-import { findStatus } from "./regex.js?v=0.23.2";
+import { sxT } from "../textTable.js?v=0.24.0";
+import { getContext } from "../host/context.js?v=0.24.0";
+import { currentPersonaId } from "../host/personas.js?v=0.24.0";
+import { statusRecords, recordOf, readLooks } from "./store.js?v=0.24.0";
+import { normalizeStatus } from "./normalize.js?v=0.24.0";
+import { findStatus } from "./regex.js?v=0.24.0";
 let busy = false;
 export async function pickLook(code, look) {
     if (busy)
@@ -13,7 +13,7 @@ export async function pickLook(code, look) {
         return;
     busy = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.23.2");
+        const { switchLook } = await import("./install.js?v=0.24.0");
         await switchLook(owner, look);
     }
     catch (error) {

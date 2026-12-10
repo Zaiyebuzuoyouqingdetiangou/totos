@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.23.2";
-import { getSettings, saveSettingsLater } from "../settings.js?v=0.23.2";
+import { sxT } from "../textTable.js?v=0.24.0";
+import { getSettings, saveSettingsLater } from "../settings.js?v=0.24.0";
 export const THEME_CHOICES = Object.freeze([['host', sxT("2lM9gW2gpX9")], ['light', sxT("rHFwg1Fh7TQ")], ['dark', sxT("rHFwgkEh7TQ")]]);
 export function themeChoice() {
     const value = getSettings().theme;

@@ -1,4 +1,4 @@
-import { VERSION } from "../version.js?v=0.23.2";
+import { VERSION } from "../version.js?v=0.24.0";
 const WAIT_MS = 4000;
 let pending = null;
 export function styleVersion() {

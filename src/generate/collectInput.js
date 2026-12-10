@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.23.2";
-import { getSettings } from "../settings.js?v=0.23.2";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.23.2";
-import { toContext } from "../relationship/store.js?v=0.23.2";
-import { specialPayload } from "../panel/specialWorld.js?v=0.23.2";
-import { worldModeFor } from "../panel/modeOptions.js?v=0.23.2";
-import { panelOpening } from "../opening/panelRow.js?v=0.23.2";
+import { sxT } from "../textTable.js?v=0.24.0";
+import { getSettings } from "../settings.js?v=0.24.0";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.24.0";
+import { toContext } from "../relationship/store.js?v=0.24.0";
+import { specialPayload } from "../panel/specialWorld.js?v=0.24.0";
+import { worldModeFor } from "../panel/modeOptions.js?v=0.24.0";
+import { panelOpening } from "../opening/panelRow.js?v=0.24.0";
 export async function collectInput({ forceReference = false } = {}) {
     const settings = getSettings();
     let sources = [];
@@ -21,7 +21,7 @@ export async function collectInput({ forceReference = false } = {}) {
 export async function nextInput(kind, job) {
     const filler = kind === 'continue' ? sxT("zYtT27jescj4VNrvnaEItw") : '';
     if (job.task) {
-        const { taskInput } = await import("../personaTools/taskInput.js?v=0.23.2");
+        const { taskInput } = await import("../personaTools/taskInput.js?v=0.24.0");
         const { input } = await taskInput(job.task, job.output);
         return { ...input, symbol: filler, previousOutput: job.output };
     }

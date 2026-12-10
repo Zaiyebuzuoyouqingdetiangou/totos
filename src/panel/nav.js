@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.23.2";
-import { h, iconButton } from "../shared/dom.js?v=0.23.2";
-import { VERSION } from "../version.js?v=0.23.2";
-import { versionState } from "../update/state.js?v=0.23.2";
+import { sxT } from "../textTable.js?v=0.24.0";
+import { h, iconButton } from "../shared/dom.js?v=0.24.0";
+import { VERSION } from "../version.js?v=0.24.0";
+import { versionState } from "../update/state.js?v=0.24.0";
 const TABS = [['main', sxT("XtNdv4")], ['stage', sxT("yt9Wzw")], ['library', sxT("OswWCvOkVTf")], ['history', sxT("T8TmWUSEz5U")]];
 const painters = new WeakMap();
 export function renderNav(api, current, { onVersion } = {}) {
@@ -14,7 +14,7 @@ export function renderNav(api, current, { onVersion } = {}) {
         version.title = state.available ? sxT("2G2bjyr5PsjuT0dn6T0gqj5T") : (sxT("SC_9Vgla") + String(VERSION));
     }
     version.addEventListener('click', async () => {
-        const { openUpdateSheet } = await import("../update/sheet.js?v=0.23.2");
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.24.0");
         openUpdateSheet(() => {
             for (const tag of document.querySelectorAll('.sx-ver-tag'))
                 painters.get(tag)?.();

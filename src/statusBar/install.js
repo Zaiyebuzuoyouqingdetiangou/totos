@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.23.2";
-import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.23.2";
-import { loadRegexModule } from "../host/stModules.js?v=0.23.2";
-import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription } from "../host/personas.js?v=0.23.2";
-import { writeMarkedEntries } from "../personaWrite/book.js?v=0.23.2";
-import { writeIntoBook } from "../personaWrite/write.js?v=0.23.2";
-import { newBookName } from "../personaWrite/verse.js?v=0.23.2";
-import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.23.2";
-import { findRegexString } from "./regex.js?v=0.23.2";
-import { assembleLook } from "./template.js?v=0.23.2";
-import { MARK, RULE_TITLE, LOOKS_TITLE, SCRIPT_COUNT, RULE_VERSION, isOldInstall, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.23.2";
-import { startStatusBars, foldOlder } from "./start.js?v=0.23.2";
+import { sxT } from "../textTable.js?v=0.24.0";
+import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.24.0";
+import { loadRegexModule } from "../host/stModules.js?v=0.24.0";
+import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription, personaAvatarUrl } from "../host/personas.js?v=0.24.0";
+import { writeMarkedEntries } from "../personaWrite/book.js?v=0.24.0";
+import { writeIntoBook } from "../personaWrite/write.js?v=0.24.0";
+import { newBookName } from "../personaWrite/verse.js?v=0.24.0";
+import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.24.0";
+import { findRegexString } from "./regex.js?v=0.24.0";
+import { assembleLook } from "./template.js?v=0.24.0";
+import { MARK, RULE_TITLE, LOOKS_TITLE, SCRIPT_COUNT, RULE_VERSION, isOldInstall, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.24.0";
+import { startStatusBars, foldOlder } from "./start.js?v=0.24.0";
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-sx`);
 export const STYLED_DEPTH = 5;
 async function readScripts() {
@@ -28,7 +28,7 @@ async function writeScripts(list) {
     if (!await saveHostSettingsNow())
         throw new Error(sxT("eDywyYq5TkwT_1lfka9zfwU9AxaUOWCs61SRP6jOOQpCDoTLZgUT7xpUgeQE6V0YmKw"));
 }
-function buildScripts(record, saved) {
+function buildScripts(record, saved, avatar) {
     const { code, name, tod, on } = record;
     const lookIndex = saved.looks[record.look] ? record.look : saved.looks.findIndex(Boolean);
     const draw = saved.looks[lookIndex];
@@ -37,7 +37,7 @@ function buildScripts(record, saved) {
     const base = { trimStrings: [], placement: [2], disabled: false, runOnEdit: false, substituteRegex: 0 };
     const ids = record.scripts?.length === SCRIPT_COUNT ? record.scripts : Array.from({ length: SCRIPT_COUNT }, uuid);
     const title = (sxT("YusMkZKZMJKAEwbAS3qB64") + String(name || code));
-    const look = (open, style = true) => assembleLook(draw, { code, look: lookIndex, open, tod, names, style });
+    const look = (open, style = true) => assembleLook(draw, { code, look: lookIndex, open, tod, names, style, avatar });
     return [
         { ...base, id: ids[0], scriptName: ("" + String(title) + sxT("lmf1Wk5BD-6yl4")), findRegex, replaceString: look(true), markdownOnly: true, promptOnly: false, minDepth: null, maxDepth: 0 },
         { ...base, id: ids[1], scriptName: ("" + String(title) + sxT("lmd1f1l3BdRyl4")), findRegex, replaceString: look(false), markdownOnly: true, promptOnly: false, minDepth: 1, maxDepth: STYLED_DEPTH },
@@ -45,12 +45,12 @@ function buildScripts(record, saved) {
         { ...base, id: ids[3], scriptName: ("" + String(title) + sxT("KthEiRx4ZLIo3xRzrIaigvicy99iGy")), findRegex, replaceString: '', markdownOnly: false, promptOnly: true, minDepth: on ? 4 : null, maxDepth: null },
     ];
 }
-async function putScripts(record, saved) {
+async function putScripts(record, saved, avatar = '') {
     const list = await readScripts();
     const mine = new Set(record.scripts || []);
     const marker = (sxT("RHaz6AmrlvrUGPcTFLB4d8GuFy-kxcEBhAkWqbCb") + String(record.code));
     const others = list.filter(script => !mine.has(script?.id) && !String(script?.findRegex || '').includes(marker));
-    const fresh = saved ? buildScripts(record, saved) : [];
+    const fresh = saved ? buildScripts(record, saved, avatar) : [];
     await writeScripts([...fresh, ...others]);
     return fresh.map(script => script.id);
 }
@@ -89,7 +89,7 @@ export async function installStatus({ personaId, plan, looks, look = 0 }) {
         else
             await writePersonaDescription(persona.id, persona.description || '', { lorebook: book });
     }
-    record.scripts = await putScripts(record, saved);
+    record.scripts = await putScripts(record, saved, personaAvatarUrl(persona.id));
     await saveRecord(personaId, record);
     startStatusBars();
     rerenderChat(record.code);
@@ -107,7 +107,7 @@ async function update(personaId, change) {
         throw new Error(sxT("prZ2E83mOTz8S1Ei0sPZO4"));
     if ('on' in change || 'rule' in change)
         await putEntries(record.book, next, saved);
-    next.scripts = await putScripts(next, saved);
+    next.scripts = await putScripts(next, saved, personaAvatarUrl(personaId));
     await saveRecord(personaId, next);
     rerenderChat(next.code);
     return next;

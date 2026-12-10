@@ -1,12 +1,12 @@
-import { h } from "../shared/dom.js?v=0.23.2";
-import { assembleLook } from "./template.js?v=0.23.2";
-import { applyStatus } from "./render.js?v=0.23.2";
-import { sampleBlock } from "./sample.js?v=0.23.2";
+import { h } from "../shared/dom.js?v=0.24.0";
+import { assembleLook } from "./template.js?v=0.24.0";
+import { applyStatus } from "./render.js?v=0.24.0";
+import { sampleBlock } from "./sample.js?v=0.24.0";
 const CODE = 'look';
-export function renderPreview({ plan, draw, look, night, onPick }) {
+export function renderPreview({ plan, draw, look, night, avatar = '', onPick }) {
     const host = h('div', { class: 'sx-st-preview' });
     const names = plan.looks.map(item => item.name);
-    const replace = assembleLook(draw, { code: CODE, look, open: true, tod: night ? 'night' : 'day', names });
+    const replace = assembleLook(draw, { code: CODE, look, open: true, tod: night ? 'night' : 'day', names, avatar });
     const html = applyStatus(sampleBlock(plan, CODE, { night }), { code: CODE, plan, replace }).trim();
     const root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     root.innerHTML = `<style>:host{display:block}.msg{font:14px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:2px 0}</style><div class="msg">${html}</div>`;

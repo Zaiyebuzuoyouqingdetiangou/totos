@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.23.2";
-import { MARK } from "./book.js?v=0.23.2";
-import { sectionKeys, sameKeys } from "./keys.js?v=0.23.2";
-import { OLD_TRIGGERS, keysOf0181 } from "./oldKeys.js?v=0.23.2";
+import { sxT } from "../textTable.js?v=0.24.0";
+import { MARK } from "./book.js?v=0.24.0";
+import { sectionKeys, sameKeys } from "./keys.js?v=0.24.0";
+import { OLD_TRIGGERS, keysOf0181 } from "./oldKeys.js?v=0.24.0";
 const escapeRegex = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function sectionOf(entry) {
     const comment = typeof entry?.comment === 'string' ? entry.comment : '';

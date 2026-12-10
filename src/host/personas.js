@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.23.2";
-import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.23.2";
-import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.23.2";
-import { rememberGreeting } from "./greetingSwipes.js?v=0.23.2";
+import { sxT } from "../textTable.js?v=0.24.0";
+import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.24.0";
+import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.24.0";
+import { rememberGreeting } from "./greetingSwipes.js?v=0.24.0";
 function powerUser() {
     const power = getContext()?.powerUserSettings;
     return power && typeof power === 'object' ? power : null;
@@ -49,6 +49,7 @@ export async function currentPersona() {
         persona.name = String(getContext()?.name1 || '');
     return persona;
 }
+export const personaAvatarUrl = id => (id ? `User Avatars/${encodeURIComponent(id)}` : '');
 export function listPersonas() {
     const power = powerUser();
     if (!power)

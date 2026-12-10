@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.23.2";
-import { getSettings, saveSettings } from "../settings.js?v=0.23.2";
-import { getContext } from "../host/context.js?v=0.23.2";
+import { sxT } from "../textTable.js?v=0.24.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.24.0";
+import { getContext } from "../host/context.js?v=0.24.0";
 export const UNGROUPED = '';
 export const UNGROUPED_LABEL = sxT("FpgDF9p945v");
 export const UNTAGGED_LABEL = sxT("Fp0FMg3uPzf");
