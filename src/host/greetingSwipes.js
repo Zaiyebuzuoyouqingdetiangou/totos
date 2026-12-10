@@ -1,5 +1,5 @@
-import { getContext, inGroupChat } from "./context.js?v=0.22.1";
-import { KEEP_KEY } from "./greetingKeep.js?v=0.22.1";
+import { getContext, inGroupChat } from "./context.js?v=0.22.2";
+import { KEEP_KEY } from "./greetingKeep.js?v=0.22.2";
 const str = value => (typeof value === 'string' ? value : '');
 export const plainText = value => str(value).replace(/\r\n?/g, '\n').trim();
 const MACRO = /\{\{[^{}]*\}\}|<(?:USER|BOT|CHAR)>/gi;

@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.22.1";
-import { checkRabbit } from "../chatBall/start.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
+import { checkRabbit } from "../chatBall/start.js?v=0.22.2";
 const ENTRY_ID = 'totos_wand_entry';
 const INFLIGHT_KEY = 'totos_inflight_v1';
 let loading = null;
@@ -8,7 +8,7 @@ async function open(view) {
         checkRabbit();
     }
     catch { }
-    loading ??= import("./boot.js?v=0.22.1");
+    loading ??= import("./boot.js?v=0.22.2");
     try {
         const { openFromEntry } = await loading;
         await openFromEntry(view);

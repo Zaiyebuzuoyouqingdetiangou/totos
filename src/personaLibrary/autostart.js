@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
 const KEY = 'totos';
-const LORE_AREAS = '#persona_lore_button, #persona-management-dropdown, #persona-management-button > .drawer-toggle';
+const LORE_BUTTON = '#persona_lore_button';
 export function watchPersonaLore() {
     let lore = null;
-    const load = () => (lore ||= import("./nativeLore.js?v=0.22.1"));
+    const load = () => (lore ||= import("./nativeLore.js?v=0.22.2"));
     document.addEventListener('pointerdown', event => {
-        if (!event.target?.closest?.(LORE_AREAS))
+        if (!event.target?.closest?.(LORE_BUTTON))
             return;
         load().then(module => module.ensureListed()).catch(() => { });
     }, true);
     document.addEventListener('click', event => {
-        if (event.shiftKey || event.altKey || !event.target?.closest?.('#persona_lore_button'))
+        if (event.shiftKey || event.altKey || !event.target?.closest?.(LORE_BUTTON))
             return;
         load().then(module => module.checkLoreOpened()).catch(() => { });
     }, true);
@@ -29,7 +29,7 @@ export function scheduleNative() {
                     return;
                 if (!document.getElementById('user_avatar_block'))
                     return;
-                const { startNative } = await import("./native.js?v=0.22.1");
+                const { startNative } = await import("./native.js?v=0.22.2");
                 await startNative();
             }
             catch (error) {

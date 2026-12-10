@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.22.1";
-import { sendChat } from "../connection/send.js?v=0.22.1";
-import { errorText } from "../shared/text.js?v=0.22.1";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.1";
-import { trackTask } from "../generate/pill.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
+import { sendChat } from "../connection/send.js?v=0.22.2";
+import { errorText } from "../shared/text.js?v=0.22.2";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.2";
+import { trackTask } from "../generate/pill.js?v=0.22.2";
 const KEY = 'totos_status_v1';
 const listeners = new Set();
 const controllers = new Set();
@@ -50,7 +50,7 @@ async function ask(request, onText) {
     }
 }
 async function draw(i) {
-    const core = await import("../prompt/core/lib/statusBarDraw.js?v=0.22.1");
+    const core = await import("../prompt/core/lib/statusBarDraw.js?v=0.22.2");
     state.drawing[i] = true;
     state.failed[i] = '';
     emit();
@@ -74,7 +74,7 @@ const planPart = text => text.match(/<plan>([\s\S]*?)<\/plan>/i)?.[1];
 export async function startStatus({ source, world = '', wish = '' }) {
     if (state.status === 'running')
         throw new Error(sxT("NcQahN_qlEqgwf9zuZ_tSuQfOT1aXZqfhE1hhJH0bna"));
-    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarOnce.js?v=0.22.1"), import("../prompt/core/lib/statusBar.js?v=0.22.1")]);
+    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarOnce.js?v=0.22.2"), import("../prompt/core/lib/statusBar.js?v=0.22.2")]);
     const pick = 1 + Math.floor(Math.random() * 3);
     const request = core.buildStatusRequest({ persona: source, world, wish, pick });
     Object.assign(state, { status: 'running', step: 'plan', error: '', source, wish: String(wish || '').trim(), plan: null, looks: [], drawing: [], failed: [], last: [] });

@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.22.1";
-import { sendChat } from "../connection/send.js?v=0.22.1";
-import { errorText } from "../shared/text.js?v=0.22.1";
-import { getContext } from "../host/context.js?v=0.22.1";
-import { currentPersona } from "../host/personas.js?v=0.22.1";
-import { currentCardAvatar } from "../host/characters.js?v=0.22.1";
-import { readGreetings, chatKey } from "../host/greetings.js?v=0.22.1";
-import { addCardGreeting, removeCardGreeting } from "../host/cardGreetings.js?v=0.22.1";
-import { greetingSlot, putGreetingInChat, countSavedGreeting, startNewChat } from "../host/chatGreeting.js?v=0.22.1";
-import { readCardReferences } from "../reference/otherCard.js?v=0.22.1";
-import { readWholePersona } from "../personaTools/whole.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
+import { sendChat } from "../connection/send.js?v=0.22.2";
+import { errorText } from "../shared/text.js?v=0.22.2";
+import { getContext } from "../host/context.js?v=0.22.2";
+import { currentPersona } from "../host/personas.js?v=0.22.2";
+import { currentCardAvatar } from "../host/characters.js?v=0.22.2";
+import { readGreetings, chatKey } from "../host/greetings.js?v=0.22.2";
+import { addCardGreeting, removeCardGreeting } from "../host/cardGreetings.js?v=0.22.2";
+import { greetingSlot, putGreetingInChat, countSavedGreeting, startNewChat } from "../host/chatGreeting.js?v=0.22.2";
+import { readCardReferences } from "../reference/otherCard.js?v=0.22.2";
+import { readWholePersona } from "../personaTools/whole.js?v=0.22.2";
 const CARD_BUDGET = 40000;
 export const MAX_SAMPLES = 3;
 const listeners = new Set();
@@ -70,7 +70,7 @@ async function run(extra, { revised = false } = {}) {
             throw new Error(sxT("e9zt4Nbepeg9pudmnE6LXEFffsIwLsRqTtOXyiSm71u7q9TQU-MBsDY5"));
         const persona = await currentPersona();
         const whole = persona ? await readWholePersona(persona) : { text: '' };
-        const core = await import("../prompt/core/lib/assistantGreeting.js?v=0.22.1");
+        const core = await import("../prompt/core/lib/assistantGreeting.js?v=0.22.2");
         const request = core.buildGreetingRequest({
             references: reference.sources,
             persona: { name: persona?.name || '', text: whole.text },

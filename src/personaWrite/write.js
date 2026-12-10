@@ -1,19 +1,19 @@
-import { sxT } from "../textTable.js?v=0.22.1";
-import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.22.1";
-import { chatKey } from "../host/greetings.js?v=0.22.1";
-import { refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.22.1";
-import { speakerNames } from "./speakers.js?v=0.22.1";
-import { linkCard } from "../host/personaLinks.js?v=0.22.1";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.22.1";
-import { planWrite, personaName } from "./split.js?v=0.22.1";
-import { renamePersona } from "../host/personaAdmin.js?v=0.22.1";
-import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.22.1";
-import { newBookName, rememberVerse } from "./verse.js?v=0.22.1";
-import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.22.1";
-import { currentCharacter } from "../host/characters.js?v=0.22.1";
-import { getSettings } from "../settings.js?v=0.22.1";
-import { assignGroup } from "../personaLibrary/groups.js?v=0.22.1";
-import { errorText } from "../shared/text.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
+import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.22.2";
+import { chatKey } from "../host/greetings.js?v=0.22.2";
+import { refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.22.2";
+import { speakerNames } from "./speakers.js?v=0.22.2";
+import { linkCard } from "../host/personaLinks.js?v=0.22.2";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.22.2";
+import { planWrite, personaName } from "./split.js?v=0.22.2";
+import { renamePersona } from "../host/personaAdmin.js?v=0.22.2";
+import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.22.2";
+import { newBookName, rememberVerse } from "./verse.js?v=0.22.2";
+import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.22.2";
+import { currentCharacter } from "../host/characters.js?v=0.22.2";
+import { getSettings } from "../settings.js?v=0.22.2";
+import { assignGroup } from "../personaLibrary/groups.js?v=0.22.2";
+import { errorText } from "../shared/text.js?v=0.22.2";
 let listTimer = 0;
 export function refreshWorldListLater(bookName) {
     const run = () => {

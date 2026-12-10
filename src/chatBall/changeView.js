@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.22.1";
-import { h } from "../shared/dom.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
+import { h } from "../shared/dom.js?v=0.22.2";
 const CONTEXT = 16;
 const high = code => code >= 0xd800 && code <= 0xdbff;
 const low = code => code >= 0xdc00 && code <= 0xdfff;

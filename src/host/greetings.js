@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.22.1";
-import { getContext, inGroupChat } from "./context.js?v=0.22.1";
-import { currentCharacter } from "./characters.js?v=0.22.1";
-import { loadRegexModule, loadScriptModule } from "./stModules.js?v=0.22.1";
-import { plainText, samePlain, hasSwipes, swipeNow, swipeTexts, addSwipe, showSwipe, extraGreetings, keepGreeting } from "./greetingSwipes.js?v=0.22.1";
-import "../prompt/core/public/char-reference.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
+import { getContext, inGroupChat } from "./context.js?v=0.22.2";
+import { currentCharacter } from "./characters.js?v=0.22.2";
+import { loadRegexModule, loadScriptModule } from "./stModules.js?v=0.22.2";
+import { plainText, samePlain, hasSwipes, swipeNow, swipeTexts, addSwipe, showSwipe, extraGreetings, keepGreeting } from "./greetingSwipes.js?v=0.22.2";
+import "../prompt/core/public/char-reference.js?v=0.22.2";
 const str = value => (typeof value === 'string' ? value : '');
 export function rawGreetings(character) {
     const data = character?.data && typeof character.data === 'object' ? character.data : {};

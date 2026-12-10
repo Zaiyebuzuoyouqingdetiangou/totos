@@ -1,5 +1,5 @@
-import { getContext } from "./context.js?v=0.22.1";
-import { cleanGreeting } from "./greetings.js?v=0.22.1";
+import { getContext } from "./context.js?v=0.22.2";
+import { cleanGreeting } from "./greetings.js?v=0.22.2";
 export function chatLength() {
     const chat = getContext()?.chat;
     return Array.isArray(chat) ? chat.length : 0;

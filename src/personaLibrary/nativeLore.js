@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.22.1";
-import { getContext, toast } from "../host/context.js?v=0.22.1";
-import { worldBookNames, refreshWorldList } from "../host/worldInfo.js?v=0.22.1";
-import { loadWorldInfoModule } from "../host/stModules.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
+import { getContext, toast } from "../host/context.js?v=0.22.2";
+import { worldBookNames, refreshWorldList } from "../host/worldInfo.js?v=0.22.2";
+import { loadWorldInfoModule } from "../host/stModules.js?v=0.22.2";
 const WAITS = [300, 600, 1200];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 function loreName() {
@@ -9,11 +9,15 @@ function loreName() {
     return typeof power?.persona_description_lorebook === 'string' ? power.persona_description_lorebook : '';
 }
 let refreshing = null;
+const tried = new Set();
 export async function ensureListed(name = loreName()) {
     if (!name)
         return false;
     if (worldBookNames().includes(name))
         return true;
+    if (tried.has(name) && !refreshing)
+        return false;
+    tried.add(name);
     refreshing ||= refreshWorldList(name).finally(() => { refreshing = null; });
     await refreshing;
     return worldBookNames().includes(name);
@@ -49,6 +53,7 @@ export async function checkLoreOpened() {
         toast('warning', (sxT("sTAD53VpBX9K4OHIg6AT8mK0Tlf") + String(name) + sxT("T4lZJytryrx-eBDWJVXyosQG8aWHoOJ2or5gFK2kZd6dI6hQVfSA4mmwB4rlyxi1D1DiJLRf18bkC2FoZ9jv43kvKN9")));
         return;
     }
+    let relisted = false;
     for (const wait of WAITS) {
         await sleep(wait);
         if (selectedName() === name)
@@ -56,8 +61,10 @@ export async function checkLoreOpened() {
         const select = document.getElementById('world_editor_select');
         if (!shown(document.getElementById('WorldInfo')) || !select?.isConnected)
             continue;
-        if (![...select.options].some(option => option.textContent.trim() === name))
+        if (!relisted && ![...select.options].some(option => option.textContent.trim() === name)) {
+            relisted = true;
             await refreshWorldList(name);
+        }
         await openBook(name);
     }
 }

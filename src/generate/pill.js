@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.22.1";
-import { getJob, watchJob } from "./job.js?v=0.22.1";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.22.1";
-import { formatCount } from "../shared/text.js?v=0.22.1";
-import { toast } from "../host/context.js?v=0.22.1";
-import { applyTheme } from "../appearance/theme.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
+import { getJob, watchJob } from "./job.js?v=0.22.2";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.22.2";
+import { formatCount } from "../shared/text.js?v=0.22.2";
+import { toast } from "../host/context.js?v=0.22.2";
+import { applyTheme } from "../appearance/theme.js?v=0.22.2";
 let pill = null;
 let frame = 0;
 let pendingDone = false;

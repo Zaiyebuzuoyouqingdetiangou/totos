@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.22.1";
-import { errorText } from "../shared/text.js?v=0.22.1";
-import { loadScriptModule, loadReasoningModule } from "../host/stModules.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
+import { errorText } from "../shared/text.js?v=0.22.2";
+import { loadScriptModule, loadReasoningModule } from "../host/stModules.js?v=0.22.2";
 const BLOCK = /content_filter|safety|prohibited|blocklist|spii|recitation|refusal|blocked|moderation|flagged/i;
 const LENGTH = /^(?:length|max_tokens|max_output_tokens)$/i;
 const THOUGHT = /^(?:reasoning|reasoning_text|analysis|thinking|thought|redacted_thinking)$/i;

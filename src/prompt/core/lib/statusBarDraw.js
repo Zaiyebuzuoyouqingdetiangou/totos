@@ -1,7 +1,7 @@
-import { sxT } from "../../../textTable.js?v=0.22.1";
-import { isPromptExtractionAttempt } from "./sanitize.js?v=0.22.1";
-import { cleanStatusCss, cleanStatusHtml } from "./statusBarClean.js?v=0.22.1";
-import { STATUS_LIMITS } from "./statusBar.js?v=0.22.1";
+import { sxT } from "../../../textTable.js?v=0.22.2";
+import { isPromptExtractionAttempt } from "./sanitize.js?v=0.22.2";
+import { cleanStatusCss, cleanStatusHtml } from "./statusBarClean.js?v=0.22.2";
+import { STATUS_LIMITS } from "./statusBar.js?v=0.22.2";
 export const STATUS_DRAW_MAX_TOKENS = 16000;
 export const STATUS_SIZES = Object.freeze({ css: 3500, full: 4500, strip: 600, item: 400 });
 const SLACK = { css: 1.6, full: 1.6, strip: 2, item: 2 };

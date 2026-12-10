@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
 const GRAM = 4;
 const KEEP = 160;
 const ALIKE = 0.8;

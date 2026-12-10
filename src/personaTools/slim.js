@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.22.1";
-import { getJob, startJob } from "../generate/job.js?v=0.22.1";
-import { buildSlimInstruction, slimTarget, TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.22.1";
-import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.22.1";
-import { planSlim } from "../personaWrite/split.js?v=0.22.1";
-import { addSectionsToBook } from "../personaWrite/book.js?v=0.22.1";
-import { newBookName } from "../personaWrite/verse.js?v=0.22.1";
-import { addBackup, backupFor } from "../personaWrite/backup.js?v=0.22.1";
-import { writeIntoBook, undoWriteOf } from "../personaWrite/write.js?v=0.22.1";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.22.1";
-import { formatCount } from "../shared/text.js?v=0.22.1";
-import { taskInput } from "./taskInput.js?v=0.22.1";
+import { sxT } from "../textTable.js?v=0.22.2";
+import { getJob, startJob } from "../generate/job.js?v=0.22.2";
+import { buildSlimInstruction, slimTarget, TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.22.2";
+import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.22.2";
+import { planSlim } from "../personaWrite/split.js?v=0.22.2";
+import { addSectionsToBook } from "../personaWrite/book.js?v=0.22.2";
+import { newBookName } from "../personaWrite/verse.js?v=0.22.2";
+import { addBackup, backupFor } from "../personaWrite/backup.js?v=0.22.2";
+import { writeIntoBook, undoWriteOf } from "../personaWrite/write.js?v=0.22.2";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.22.2";
+import { formatCount } from "../shared/text.js?v=0.22.2";
+import { taskInput } from "./taskInput.js?v=0.22.2";
 export const SLIM_LIMITS = TASK_LIMITS;
 export { slimTarget };
 export async function slimPlan(personaId) {
