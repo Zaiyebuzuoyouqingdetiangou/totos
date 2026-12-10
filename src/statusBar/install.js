@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.21.0";
-import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.21.0";
-import { loadRegexModule } from "../host/stModules.js?v=0.21.0";
-import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription } from "../host/personas.js?v=0.21.0";
-import { writeMarkedEntries } from "../personaWrite/book.js?v=0.21.0";
-import { writeIntoBook } from "../personaWrite/write.js?v=0.21.0";
-import { newBookName } from "../personaWrite/verse.js?v=0.21.0";
-import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.21.0";
-import { findRegexString } from "./regex.js?v=0.21.0";
-import { assembleLook } from "./template.js?v=0.21.0";
-import { MARK, RULE_TITLE, LOOKS_TITLE, recordOf, saveRecord, dropRecord, codeFor, readLooks } from "./store.js?v=0.21.0";
-import { startStatusBars, foldOlder } from "./start.js?v=0.21.0";
+import { sxT } from "../textTable.js?v=0.22.0";
+import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.22.0";
+import { loadRegexModule } from "../host/stModules.js?v=0.22.0";
+import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription } from "../host/personas.js?v=0.22.0";
+import { writeMarkedEntries } from "../personaWrite/book.js?v=0.22.0";
+import { writeIntoBook } from "../personaWrite/write.js?v=0.22.0";
+import { newBookName } from "../personaWrite/verse.js?v=0.22.0";
+import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.22.0";
+import { findRegexString } from "./regex.js?v=0.22.0";
+import { assembleLook } from "./template.js?v=0.22.0";
+import { MARK, RULE_TITLE, LOOKS_TITLE, recordOf, saveRecord, dropRecord, codeFor, readLooks } from "./store.js?v=0.22.0";
+import { startStatusBars, foldOlder } from "./start.js?v=0.22.0";
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-sx`);
 async function readScripts() {
     const engine = await loadRegexModule();
@@ -74,7 +74,7 @@ export async function installStatus({ personaId, plan, looks, look = 0 }) {
     if (!persona)
         throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
     if (!looks.some(Boolean))
-        throw new Error(sxT("4k3F7OEakU51zZLhPzfaOzrE-sryzw5OOi6Ql1ilsS9Tm4"));
+        throw new Error(sxT("HBKpM5yH2HIDvTDuGqhPktyuGjnsVtfZ1N_SMlU3"));
     const had = recordOf(personaId);
     const book = persona.lorebook || had?.book || newBookName(persona);
     const record = { code: codeFor(personaId), name: persona.name || '', book, look: looks[look] ? look : looks.findIndex(Boolean), tod: had?.tod || 'story', on: true, scripts: had?.scripts || [] };

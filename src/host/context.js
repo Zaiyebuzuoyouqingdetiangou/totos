@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.21.0";
-import { loadScriptModule } from "./stModules.js?v=0.21.0";
+import { sxT } from "../textTable.js?v=0.22.0";
+import { loadScriptModule } from "./stModules.js?v=0.22.0";
 export function getContext() {
     try {
         return globalThis.SillyTavern?.getContext?.() || null;
@@ -28,9 +28,9 @@ export function requestHeaders() {
     const headers = getContext()?.getRequestHeaders?.();
     return headers && typeof headers === 'object' ? headers : { 'Content-Type': 'application/json' };
 }
-export function toast(kind, message) {
+export function toast(kind, message, onClick) {
     try {
-        globalThis.toastr?.[kind]?.(String(message), sxT("wHEst4"));
+        globalThis.toastr?.[kind]?.(String(message), sxT("wHEst4"), onClick ? { onclick: onClick, timeOut: 8000 } : undefined);
     }
     catch { }
 }

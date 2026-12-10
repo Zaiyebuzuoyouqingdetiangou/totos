@@ -1,16 +1,17 @@
-import { sxT } from "../textTable.js?v=0.21.0";
-import { h } from "../shared/dom.js?v=0.21.0";
-import { openSheet } from "../panel/sheet.js?v=0.21.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.21.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.21.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.21.0";
-import { deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.21.0";
-import { applyMany, forgetPersona, cleanTag, TAG_MAX } from "./groups.js?v=0.21.0";
-import { tidySnapshot, askTidy } from "./tidy.js?v=0.21.0";
+import { sxT } from "../textTable.js?v=0.22.0";
+import { h } from "../shared/dom.js?v=0.22.0";
+import { openSheet } from "../panel/sheet.js?v=0.22.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.22.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.22.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.22.0";
+import { deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.22.0";
+import { applyMany, forgetPersona, cleanTag, TAG_MAX } from "./groups.js?v=0.22.0";
+import { tidySnapshot } from "./tidy.js?v=0.22.0";
+import { getTidy, watchTidy, startTidy, takeTidy } from "./tidyJob.js?v=0.22.0";
 const label = persona => `${persona.name || sxT("WEHjZbW4")}${persona.title ? ` · ${persona.title}` : ''}`;
 export function openTidySheet({ currentId, onDone }) {
-    const controller = new AbortController();
     let alive = true;
+    let unwatch = () => { };
     openSheet(sxT("zyUiYDUv8VJ0XoTxy57"), close => {
         const snapshot = tidySnapshot();
         const byId = new Map(snapshot.personas.map(persona => [persona.id, persona]));
@@ -18,7 +19,7 @@ export function openTidySheet({ currentId, onDone }) {
         let advice = null;
         let said = '';
         const lead = h('p', { class: 'sx-note' });
-        const adviceHost = h('div', { class: 'sx-tool-stack' });
+        const adviceHost = h('div', { class: 'sx-tool-stack sx-tidy-advice' });
         const twinsHost = h('div', { class: 'sx-tool-stack' });
         const apply = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("koMe8Kl3HFyNww"), disabled: true });
         const live = member => member.on && byId.has(member.id) && !gone.has(member.id);
@@ -77,26 +78,35 @@ export function openTidySheet({ currentId, onDone }) {
             adviceHost.replaceChildren(...column(sxT("U_NkS1oP"), advice.cards, 'card'), ...column(sxT("3xTAmod-"), advice.tags, 'tag'));
             paintLead();
         }
-        async function think() {
-            const status = h('span', { text: (sxT("yqyk0j59lfUfzw") + String(snapshot.personas.length) + sxT("27fJGGl3JXQerw")) });
-            adviceHost.replaceChildren(h('div', { class: 'sx-tidy-wait', attrs: { role: 'status' } }, rabbitFace(), status));
-            try {
-                const reply = await askTidy(snapshot, { signal: controller.signal, onText: text => { status.textContent = (sxT("r88qDDwzNS1JR5J2csgJ64") + String(formatCount(text.length)) + sxT("v_cnTw")); } });
-                if (!alive)
+        let waitText = null;
+        function follow(job) {
+            if (!alive)
+                return;
+            if (job.status === 'running') {
+                const text = job.chars ? (sxT("r88qDDwzNS1JR5J2csgJ64") + String(formatCount(job.chars)) + sxT("v_cnTw")) : (sxT("yqyk0j59lfUfzw") + String(snapshot.personas.length) + sxT("27fJGGl3JXQerw"));
+                if (waitText?.isConnected) {
+                    waitText.textContent = text;
                     return;
+                }
+                waitText = h('span', { text });
+                adviceHost.replaceChildren(h('div', { class: 'sx-tidy-wait', attrs: { role: 'status' } }, rabbitFace(), waitText));
+                return;
+            }
+            if (job.status !== 'done' && job.status !== 'error')
+                return;
+            const { reply, error } = takeTidy();
+            if (reply) {
                 const members = group => ({ ...group, members: group.members.map(id => ({ id, on: true })) });
                 advice = { cards: reply.cards.map(members), tags: reply.tags.map(members) };
                 said = reply.say;
                 paintAdvice();
+                return;
             }
-            catch (error) {
-                if (!alive)
-                    return;
-                const again = h('button', { type: 'button', class: 'sx-btn', text: sxT("0SOK8gpkwUf") });
-                again.addEventListener('click', think);
-                adviceHost.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl")) }), again);
-            }
+            const again = h('button', { type: 'button', class: 'sx-btn', text: sxT("0SOK8gpkwUf") });
+            again.addEventListener('click', think);
+            adviceHost.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: error || sxT("8GCjm7l2KkPcn46o6XR2TdDl") }), again);
         }
+        function think() { startTidy(snapshot); }
         function twinCard(pair) {
             const victim = pair.b.id === currentId ? pair.a : pair.b;
             const card = h('div', { class: 'sx-tidy-pair' }, h('b', { text: `${label(pair.a)}  ⟷  ${label(pair.b)}` }), h('p', { text: pair.diff.summary }));
@@ -146,12 +156,18 @@ export function openTidySheet({ currentId, onDone }) {
         const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("HABI1zBi") });
         cancel.addEventListener('click', close);
         paintTwins();
-        if (snapshot.personas.length < 2)
+        const now = getTidy();
+        if (snapshot.personas.length < 2 && now.status === 'idle')
             adviceHost.replaceChildren(h('p', { class: 'sx-note', text: sxT("hglAQjHSKfrcslk-fRo7HudYWeLG4PLo") }));
-        else
-            think();
+        else {
+            unwatch = watchTidy(follow);
+            if (now.status === 'idle')
+                think();
+            else
+                follow(now);
+        }
         return [lead, adviceHost, twinsHost, h('div', { class: 'sx-row-btns' }, cancel, apply)];
-    }, { onClose() { alive = false; controller.abort(); } });
+    }, { onClose() { alive = false; unwatch(); } });
 }
 function openCompare(pair) {
     const side = (persona, lines) => h('div', { class: 'sx-tidy-side' }, h('span', { class: 'sx-label', text: (sxT("o_SIZ3g9") + String(label(persona)) + sxT("PF62yy")) }), lines.length ? [lines.slice(0, 20).map(line => h('p', { text: line })), lines.length > 20 ? h('p', { class: 'sx-note', text: (sxT("vzbUJg6Owe4") + String(lines.length - 20) + sxT("v_c2DI")) }) : null] : h('p', { class: 'sx-note', text: sxT("gYVZVNR53CFEU8r_lsAZO4") }));

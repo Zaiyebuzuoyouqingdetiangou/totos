@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.21.0";
+import { sxT } from "../textTable.js?v=0.22.0";
 export const OLD_TRIGGERS = Object.freeze({
     [sxT("E2DdtdamvPzC7hWocOI")]: [sxT("Hdr_V727"), sxT("jsIr4w"), sxT("Eeg144"), sxT("EnVNX4"), sxT("Vt9k4w"), sxT("nhK2yy"), sxT("hPNJTy")],
     [sxT("xp4LihrQpAv")]: [sxT("6h2cBI"), sxT("sig8Tw"), sxT("Ss18P4"), sxT("zYZ8Tw"), sxT("70uDX4"), sxT("PZA8Tw"), sxT("KG29P4"), sxT("4kblY4"), sxT("sZ3LKy"), sxT("6h17m4")],

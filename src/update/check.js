@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.21.0";
-import { requestHeaders } from "../host/context.js?v=0.21.0";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.21.0";
-import { VERSION } from "../settings.js?v=0.21.0";
+import { sxT } from "../textTable.js?v=0.22.0";
+import { requestHeaders } from "../host/context.js?v=0.22.0";
+import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.0";
+import { VERSION } from "../settings.js?v=0.22.0";
 const CACHE_KEY = 'totos_update_v1';
 const SEEN_KEY = 'totos_seen_version_v1';
 const REUSE_MS = 6 * 60 * 60 * 1000;
@@ -40,21 +40,26 @@ async function installed() {
         throw new Error(sxT("bR1uGfTGrXSUn6yXyr8gKGg-QWPk0fRxmJ2-IdZUJqyFykMnS50Bg0ujLYGiO55dEJC-p4"));
     return { extensionName: folder, global: entry.type === 'global' };
 }
+const whereFrom = info => ({
+    branch: String(info?.currentBranchName || info?.current_branch_name || '').trim().slice(0, 120),
+    remote: String(info?.remoteUrl || info?.remote_url || '').trim().slice(0, 300),
+});
+const fromSaved = saved => ({ available: !!saved.available, checkedAt: Number(saved.at || 0), branch: String(saved.branch || ''), remote: String(saved.remote || '') });
 export async function checkUpdate({ force = false } = {}) {
     const saved = readLocal(CACHE_KEY);
     if (!force && saved?.version === VERSION && Date.now() - Number(saved.at || 0) < REUSE_MS)
-        return { available: !!saved.available, checkedAt: saved.at };
+        return fromSaved(saved);
     const response = await ask('/api/extensions/version', await installed(), 30000, sxT("jnjqMGnwmfa"));
     if (!response.ok)
         throw new Error(response.status === 403 || response.status === 401 ? sxT("DpKMtC_KClaTa_AM023Om08G0N4dXRVCYW1-xAp1OgsuqhcfWhfdH6f89UMd0KghJ3-sH2xAdC8KCI") : sxT("0niATkRT9Zn_prKme50yCVwEf1UcolQxnwJy8Z07CuyXZp6tHD9vTS3W6PWyiQjHmKw"));
     const info = await response.json();
-    const result = { available: info?.isUpToDate === false, checkedAt: Date.now() };
-    writeLocal(CACHE_KEY, { at: result.checkedAt, version: VERSION, available: result.available });
+    const result = { available: info?.isUpToDate === false, checkedAt: Date.now(), ...whereFrom(info) };
+    writeLocal(CACHE_KEY, { at: result.checkedAt, version: VERSION, available: result.available, branch: result.branch, remote: result.remote });
     return result;
 }
 export function lastCheck() {
     const saved = readLocal(CACHE_KEY);
-    return saved?.version === VERSION ? { available: !!saved.available, checkedAt: Number(saved.at || 0) } : null;
+    return saved?.version === VERSION ? fromSaved(saved) : null;
 }
 export async function runUpdate() {
     const response = await ask('/api/extensions/update', await installed(), 180000, sxT("pk7Bzy"));
@@ -70,7 +75,8 @@ export async function runUpdate() {
     }
     const result = await response.json();
     const updated = result?.isUpToDate === false;
-    writeLocal(CACHE_KEY, { at: Date.now(), version: VERSION, available: false });
+    const saved = readLocal(CACHE_KEY);
+    writeLocal(CACHE_KEY, { at: Date.now(), version: VERSION, available: false, branch: saved?.branch || '', remote: saved?.remote || '' });
     return updated;
 }
 export function updatedFrom() {
@@ -84,13 +90,4 @@ export function updatedFrom() {
 export function markSeen() {
     writeLocal(SEEN_KEY, VERSION);
 }
-export function compareVersions(a, b) {
-    const parse = value => String(value || '').split('.').map(part => parseInt(part, 10) || 0);
-    const [left, right] = [parse(a), parse(b)];
-    for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
-        const delta = (left[index] || 0) - (right[index] || 0);
-        if (delta)
-            return delta;
-    }
-    return 0;
-}
+export { compareVersions } from "./versionCompare.js?v=0.22.0";

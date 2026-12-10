@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.21.0";
-import { getJob, watchJob } from "./job.js?v=0.21.0";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.21.0";
-import { formatCount } from "../shared/text.js?v=0.21.0";
-import { toast } from "../host/context.js?v=0.21.0";
-import { applyTheme } from "../appearance/theme.js?v=0.21.0";
+import { sxT } from "../textTable.js?v=0.22.0";
+import { getJob, watchJob } from "./job.js?v=0.22.0";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.22.0";
+import { formatCount } from "../shared/text.js?v=0.22.0";
+import { toast } from "../host/context.js?v=0.22.0";
+import { applyTheme } from "../appearance/theme.js?v=0.22.0";
 let pill = null;
 let frame = 0;
 let pendingDone = false;
@@ -12,6 +12,8 @@ let helper = null;
 let helperPending = false;
 let helperTold = false;
 let target = 'stage';
+const tasks = [];
+let opener = null;
 function show(text, state, where) {
     target = where;
     pill.textContent = text;
@@ -61,6 +63,8 @@ function paint() {
     if (isPanelOpen()) {
         pendingDone = false;
         helperPending = false;
+        for (const task of tasks)
+            task.news = '';
         hide();
         return;
     }
@@ -104,6 +108,17 @@ function paint() {
         showHelperNews(snap);
         return;
     }
+    const busy = tasks.find(task => task.busy);
+    if (busy) {
+        const count = busy.state().count;
+        show((sxT("dOAY0R_Hhh9fzw") + String(busy.texts.busy) + String(count ? (sxT("afqVz9hR4YrZKlYq") + String(formatCount(count)) + sxT("v_cnTw")) : '…')), 'running', busy.key);
+        return;
+    }
+    const news = tasks.find(task => task.news);
+    if (news) {
+        show((sxT("dOAY0R_Hhh9fzw") + String(news.news === 'ok' ? news.texts.ok : news.texts.bad) + sxT("pYoNgB89rWIPwI")), news.news === 'ok' ? 'done' : 'error', news.key);
+        return;
+    }
     hide();
 }
 function schedule(busy) {
@@ -113,13 +128,16 @@ function schedule(busy) {
 export function initPill(onOpen) {
     if (pill)
         return;
+    opener = onOpen;
     pill = document.createElement('button');
     pill.type = 'button';
     pill.className = 'sx-root sx-pill';
     applyTheme(pill);
     pill.setAttribute('popover', 'manual');
     pill.dataset.open = 'false';
-    pill.addEventListener('click', () => { pendingDone = false; helperPending = false; hide(); onOpen(target); });
+    pill.addEventListener('click', () => { pendingDone = false; helperPending = false; for (const task of tasks)
+        if (task.key === target)
+            task.news = ''; hide(); onOpen(target); });
     document.body.append(pill);
     watchJob(job => schedule(job.status === 'running'));
     watchPanel(() => paint());
@@ -138,5 +156,21 @@ export function trackHelper(get, watch) {
             helperPending = true;
         }
         schedule(snap.status === 'thinking');
+    });
+}
+export function trackTask(task) {
+    if (tasks.some(item => item.key === task.key))
+        return;
+    const entry = { ...task, busy: !!task.state().busy, news: '' };
+    tasks.push(entry);
+    task.watch(() => {
+        const now = task.state();
+        const finished = entry.busy && !now.busy;
+        entry.busy = !!now.busy;
+        if (finished && typeof now.ok === 'boolean' && !task.showing()) {
+            entry.news = now.ok ? 'ok' : 'bad';
+            toast(now.ok ? 'success' : 'warning', ("" + String(now.ok ? task.texts.ok : task.texts.bad) + sxT("cMEpOHEdAgVnkjXK")), () => { entry.news = ''; hide(); opener?.(entry.key); });
+        }
+        schedule(entry.busy);
     });
 }

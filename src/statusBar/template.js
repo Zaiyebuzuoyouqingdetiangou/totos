@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.21.0";
-import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.21.0";
-import { MAX_ITEMS } from "./regex.js?v=0.21.0";
+import { sxT } from "../textTable.js?v=0.22.0";
+import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.22.0";
+import { MAX_ITEMS } from "./regex.js?v=0.22.0";
 const SLOT_GROUPS = Object.freeze({
     [sxT("p8Nr44")]: 'when', [sxT("GpoLqw")]: 'now', [sxT("FJ99Tw")]: 'promise', [sxT("8e8")]: 'wear', [sxT("yMbwS9BP")]: 'wearx', [sxT("dsgFPw")]: 'body', [sxT("LQb2yy")]: 'hold',
     [sxT("VH8")]: 'eat', [sxT("x07")]: 'stay', [sxT("xi8")]: 'go', [sxT("Zxbxz-BN")]: 'gox', [sxT("ig_AaI")]: 'u1', [sxT("hDDbS8eEhv8")]: 'u1x', [sxT("ig_vaI")]: 'u2', [sxT("hDDLS8eEhv8")]: 'u2x',
@@ -126,7 +126,7 @@ export function assembleLook(draw, { code, look = 0, open = true, tod = 'story',
     const full = fillSlots(scopeHtml(draw.full, P).replace(new RegExp(sxT("gi2PfYdVVhQrsnlfjpVxrg8GL7f"), "g"), () => items));
     const strip = fillSlots(scopeHtml(draw.strip, P));
     const night = tod === 'day' ? '' : tod === 'night' ? sxT("PlC") : '$<night>';
-    const dots = [0, 1, 2].map(k => `<i class="${P}-dot${k === look ? ` ${P}-on` : ''}" data-sxlook="${k}" title="${attr(names[k] ? (sxT("yES8Djg9") + String(names[k]) + sxT("Xqk")) : '')}"></i>`).join('');
+    const dots = names.length < 2 ? '' : names.map((_, k) => `<i class="${P}-dot${k === look ? ` ${P}-on` : ''}" data-sxlook="${k}" title="${attr(names[k] ? (sxT("yES8Djg9") + String(names[k]) + sxT("Xqk")) : '')}"></i>`).join('');
     return `\n\n<div class="${P}-box" data-sxcode="${attr(code)}"><style>${css}</style>`
         + `<details class="${P}-sx" data-night="${night}"${open ? ' open' : ''}><summary class="${P}-sum"><span class="${P}-strip">${strip}</span><span class="${P}-arrow"></span></summary>`
         + `<div class="${P}-sx-full">${full}<span class="${P}-dots">${dots}</span></div></details></div>\n\n`;

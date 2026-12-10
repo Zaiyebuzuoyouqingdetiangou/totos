@@ -221,6 +221,8 @@ textarea.sx-field { resize: none; line-height: 1.6; }
 .sx-ver-line { display: flex; align-items: baseline; gap: 10px; color: var(--sx-text-2); }
 .sx-ver-line b { font-family: var(--sx-serif); font-size: 18px; font-weight: 600; color: var(--sx-text); }
 .sx-note-list { margin: 0; padding: 10px 14px 12px 30px; color: var(--sx-text-2); display: flex; flex-direction: column; gap: 6px; }
+.sx-ver-list > .sx-card { background: var(--sx-raised); }
+.sx-ver-side { font-size: 11px; color: var(--sx-text-3); }
 .sx-special-body { display: flex; flex-direction: column; gap: 8px; padding: 4px 14px 14px; border-bottom: 1px solid var(--sx-line); }
 .sx-special-label { margin-top: 6px; color: var(--sx-text-3); font-size: 12px; }
 .sx-opt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -772,6 +774,7 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-st-bar { display: flex; align-items: center; gap: 8px; }
 .sx-st-looks { flex: 1 1 auto; min-width: 0; }
 .sx-st-looks button { min-width: 0; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.sx-st-name { flex: 1 1 auto; min-width: 0; font-family: var(--sx-serif); font-size: 16px; font-weight: 600; color: var(--sx-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sx-st-tod { flex: none; }
 .sx-st-tod button { min-width: 48px; padding: 0 8px; }
 .sx-st-wait::before { content: "…"; font-style: normal; color: var(--sx-text-3); }
@@ -797,4 +800,4 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-st-manage .sx-switch-row { min-height: 44px; padding: 0; border: 0; background: transparent; }
 .sx-st-row { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
 .sx-st-manage .sx-lib-del { align-self: flex-start; padding: 0; }
-:root { --sx-style-version: "0.21.0"; }
+:root { --sx-style-version: "0.22.0"; }

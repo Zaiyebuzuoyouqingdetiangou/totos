@@ -1,18 +1,18 @@
-import { sxT } from "../textTable.js?v=0.21.0";
-import { h } from "../shared/dom.js?v=0.21.0";
-import { flushSettings } from "../settings.js?v=0.21.0";
-import { renderMainPage } from "./mainPage.js?v=0.21.0";
-import { renderResultPage } from "../result/resultPage.js?v=0.21.0";
-import { createDock } from "../assistant/dock.js?v=0.21.0";
-import { checkRabbit } from "../chatBall/start.js?v=0.21.0";
-import { applyTheme } from "../appearance/theme.js?v=0.21.0";
+import { sxT } from "../textTable.js?v=0.22.0";
+import { h } from "../shared/dom.js?v=0.22.0";
+import { flushSettings } from "../settings.js?v=0.22.0";
+import { renderMainPage } from "./mainPage.js?v=0.22.0";
+import { renderResultPage } from "../result/resultPage.js?v=0.22.0";
+import { createDock } from "../assistant/dock.js?v=0.22.0";
+import { checkRabbit } from "../chatBall/start.js?v=0.22.0";
+import { applyTheme } from "../appearance/theme.js?v=0.22.0";
 const SIDE_PAGES = {
     main: async () => renderMainPage,
-    connection: async () => (await import("../connection/page.js?v=0.21.0")).renderConnectionPage,
-    history: async () => (await import("../history/page.js?v=0.21.0")).renderHistoryPage,
-    library: async () => (await import("../personaLibrary/page.js?v=0.21.0")).renderLibraryPage,
-    relationship: async () => (await import("../relationship/page.js?v=0.21.0")).renderRelationshipPage,
-    settings: async () => (await import("./settingsPage.js?v=0.21.0")).renderSettingsPage,
+    connection: async () => (await import("../connection/page.js?v=0.22.0")).renderConnectionPage,
+    history: async () => (await import("../history/page.js?v=0.22.0")).renderHistoryPage,
+    library: async () => (await import("../personaLibrary/page.js?v=0.22.0")).renderLibraryPage,
+    relationship: async () => (await import("../relationship/page.js?v=0.22.0")).renderRelationshipPage,
+    settings: async () => (await import("./settingsPage.js?v=0.22.0")).renderSettingsPage,
 };
 const TAB_PAGES = new Set(['main', 'library', 'history']);
 let open = null;
@@ -32,12 +32,13 @@ function announce() {
         catch { }
     }
 }
-export async function openPanel(view = 'side', page = 'main') {
+export async function openPanel(view = 'side', page = 'main', focus = '') {
     if (open) {
         if (page !== 'main')
             await open.go(page);
         else
             open.setView(view);
+        await open.focus(focus);
         return;
     }
     const side = h('section', { class: 'sx-pane sx-side', attrs: { 'aria-label': sxT("HLy9Tw") } });
@@ -106,6 +107,14 @@ export async function openPanel(view = 'side', page = 'main') {
     open = {
         setView(next) { shell.dataset.view = next; },
         go: name => api.go(name),
+        async focus(key) {
+            if (key === 'status' || key === 'behavior') {
+                api.showStage();
+                await api.showResultTab?.(key);
+            }
+            else if (key === 'tidy')
+                await api.openTidy?.();
+        },
         destroy() {
             viewport?.removeEventListener('resize', fit);
             viewport?.removeEventListener('scroll', fit);
@@ -133,8 +142,10 @@ export async function openPanel(view = 'side', page = 'main') {
         shell.dataset.view = view;
     if (open && page === 'assistant')
         await dock.open();
+    if (open && focus)
+        await open.focus(focus);
     announce();
-    import("../personaWrite/upgrade.js?v=0.21.0").then(module => module.upgradeBooksOnce()).catch(() => { });
+    import("../personaWrite/upgrade.js?v=0.22.0").then(module => module.upgradeBooksOnce()).catch(() => { });
 }
 export function closePanel() {
     if (!open)

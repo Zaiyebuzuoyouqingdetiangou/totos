@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.21.0";
-import { h, replace } from "../shared/dom.js?v=0.21.0";
-import { errorText } from "../shared/text.js?v=0.21.0";
-import { fieldValue } from "../prompt/sections.js?v=0.21.0";
-import { currentPersona, readPersona } from "../host/personas.js?v=0.21.0";
-import { currentCharacter } from "../host/characters.js?v=0.21.0";
-import { getStatus, watchStatus, startStatus, redrawLook, stopStatus } from "./job.js?v=0.21.0";
-import { renderPreview } from "./preview.js?v=0.21.0";
-import { renderManage } from "./manage.js?v=0.21.0";
+import { sxT } from "../textTable.js?v=0.22.0";
+import { h, replace } from "../shared/dom.js?v=0.22.0";
+import { errorText } from "../shared/text.js?v=0.22.0";
+import { fieldValue } from "../prompt/sections.js?v=0.22.0";
+import { currentPersona, readPersona } from "../host/personas.js?v=0.22.0";
+import { currentCharacter } from "../host/characters.js?v=0.22.0";
+import { getStatus, watchStatus, startStatus, redrawLook, stopStatus } from "./job.js?v=0.22.0";
+import { renderPreview } from "./preview.js?v=0.22.0";
+import { renderManage } from "./manage.js?v=0.22.0";
 export function renderStatusTab({ getProfile }) {
     const status = h('p', { class: 'sx-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     const body = h('div', { class: 'sx-body sx-st-body' });
@@ -19,6 +19,7 @@ export function renderStatusTab({ getProfile }) {
     let target = null;
     let alive = true;
     const say = (text, kind = '') => { notice = { text, kind }; paint(getStatus()); };
+    const count = n => ['', sxT("4L4"), sxT("tL4"), sxT("Ts4"), sxT("DgI")][n] || String(n);
     async function findTarget(job) {
         const source = chosen || (job.source?.kind === 'persona' && !stale(job) ? job.source : null);
         const persona = source ? await readPersona(source.id) : await currentPersona();
@@ -34,15 +35,15 @@ export function renderStatusTab({ getProfile }) {
         notice = { text: '', kind: '' };
         try {
             let source;
-            if (chosen) {
-                const persona = await readPersona(chosen.id);
+            const text = getProfile();
+            if (chosen || !text.trim()) {
+                const persona = chosen ? await readPersona(chosen.id) : await currentPersona();
                 if (!persona)
-                    throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-                const { readWholePersona } = await import("../personaTools/whole.js?v=0.21.0");
+                    throw new Error(chosen ? sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv") : sxT("zmrM6buafsIL1h4Ufs-sIJ-M79QuJp92O1czKdtYndtv3a4fxms50cxOM0O_vLplpIbJsozVDjhEYD-7"));
+                const { readWholePersona } = await import("../personaTools/whole.js?v=0.22.0");
                 source = { kind: 'persona', id: persona.id, name: persona.name || '', text: (await readWholePersona(persona)).text };
             }
             else {
-                const text = getProfile();
                 source = { kind: 'result', name: fieldValue(text, sxT("yYS1qI")), text };
             }
             const card = await currentCharacter();
@@ -61,7 +62,7 @@ export function renderStatusTab({ getProfile }) {
             return;
         }
         try {
-            const { installStatus } = await import("./install.js?v=0.21.0");
+            const { installStatus } = await import("./install.js?v=0.22.0");
             say(await installStatus({ personaId: target.id, plan: job.plan, looks: job.looks, look: picked }), 'ok');
         }
         catch (error) {
@@ -71,7 +72,8 @@ export function renderStatusTab({ getProfile }) {
     function paintStatus(job) {
         const done = job.looks.filter(Boolean).length;
         if (job.status === 'running') {
-            status.textContent = job.step === 'plan' ? sxT("DD1Xb4Ox-aKpEnucmUiC_Bq6pEtNfQzguAlRQ_0TlbZAN_M4wsu0Zi9Qf7I") : (sxT("3fkVot9BPxZyj8LUbRefkrtG2yfUx8qBuGfTlrmb") + String(done) + " / 3");
+            const one = job.looks.length === 1 ? job.plan?.looks[0]?.name : '';
+            status.textContent = job.step === 'plan' ? sxT("DD1Xb4Ox-aKpEnucmUiC_Bq6pEtNfQSGIFf3rXNWW8ktEnJ39aHdZbvJf7I") : one ? (sxT("lHFvu4BNSqBrpbZK") + String(one) + sxT("HQD11PAm")) : (sxT("KXT5G3H4y78Vw4") + String(count(job.looks.length)) + sxT("XnQ1Skd774H3EcYJxyvdBv_g") + String(done) + " / " + String(job.looks.length));
             status.dataset.kind = '';
         }
         else if (notice.text) {
@@ -84,12 +86,14 @@ export function renderStatusTab({ getProfile }) {
         }
         else {
             const failed = job.failed.map((text, i) => (text ? (sxT("XOk") + String(job.plan?.looks[i]?.name) + sxT("sUarRabXCfQ")) : '')).filter(Boolean);
-            status.textContent = job.plan && !stale(job) ? (failed.length ? ("" + String(failed.join(sxT("X67"))) + sxT("cMU-J8B-AVVJkbXK")) : sxT("4k3F7OEakUUBSaBlgqQ1JfGQ6MRC2-ZyRLQ9C603g38Y3y")) : '';
+            status.textContent = job.plan && !stale(job) ? (failed.length ? ("" + String(failed.join(sxT("X67"))) + sxT("cMU-J8B-AVVJkbXK")) : job.looks.length === 1 ? (sxT("XOk") + String(job.plan.looks[0].name) + sxT("sULcg4z-pBk")) : ("" + String(count(job.looks.length)) + sxT("R_4e8M68rXt6bZfUUwZI9FJVAg1RtNFiCzh3lHMSlEQ"))) : '';
             status.dataset.kind = '';
         }
     }
     function lookTabs(job) {
-        return h('div', { class: 'sx-seg sx-st-looks', attrs: { role: 'group', 'aria-label': sxT("PZFn9sR-GT9") } }, job.plan.looks.map((look, i) => h('button', {
+        if (job.plan.looks.length === 1)
+            return h('b', { class: 'sx-st-name', text: job.plan.looks[0].name });
+        return h('div', { class: 'sx-seg sx-st-looks', attrs: { role: 'group', 'aria-label': sxT("qhpUDy") } }, job.plan.looks.map((look, i) => h('button', {
             type: 'button', attrs: { 'aria-pressed': String(i === picked) },
             on: { click: () => { picked = i; paint(getStatus()); } },
         }, look.name, job.drawing[i] ? h('i', { class: 'sx-st-wait', attrs: { 'aria-label': sxT("yFiIZ0SR") } }) : job.failed[i] ? h('i', { class: 'sx-st-bad', attrs: { 'aria-label': sxT("4zs117LD") } }) : null)));
@@ -127,7 +131,7 @@ export function renderStatusTab({ getProfile }) {
             const dayNight = h('div', { class: 'sx-seg sx-st-tod', attrs: { role: 'group', 'aria-label': sxT("UpXf0Dt-NFQ") } }, [[sxT("EGYDQ4"), false], [sxT("XZZDQ4"), true]].map(([label, value]) => h('button', {
                 type: 'button', text: label, attrs: { 'aria-pressed': String(night === value) }, on: { click: () => { night = value; paint(getStatus()); } },
             })));
-            const redraw = h('button', { type: 'button', class: 'sx-btn', text: sxT("t6GQ0u89D-cqx4"), disabled: job.drawing[picked] || job.status === 'running' && job.step === 'plan' });
+            const redraw = h('button', { type: 'button', class: 'sx-btn', text: job.plan.looks.length === 1 ? sxT("Vgirty") : sxT("t6GQ0u89D-cqx4"), disabled: job.drawing[picked] || job.status === 'running' && job.step === 'plan' });
             redraw.addEventListener('click', () => { notice = { text: '', kind: '' }; redrawLook(picked, wish.value); });
             replace(body, [
                 h('div', { class: 'sx-st-bar' }, lookTabs(job), dayNight),
@@ -151,7 +155,7 @@ export function renderStatusTab({ getProfile }) {
             replace(foot, h('div', { class: 'sx-row-btns' }, again, put));
         }
         else {
-            const start = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("xNao0VELhCI"), disabled: !chosen && !getProfile().trim() });
+            const start = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("xNao0VELhCI"), disabled: !chosen && !getProfile().trim() && !target });
             start.addEventListener('click', begin);
             replace(foot, h('div', { class: 'sx-row-btns' }, start));
         }
