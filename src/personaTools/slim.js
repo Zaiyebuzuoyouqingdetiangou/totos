@@ -1,14 +1,15 @@
-import { sxT } from "../textTable.js?v=0.19.1";
-import { getJob, startJob } from "../generate/job.js?v=0.19.1";
-import { buildSlimInstruction, slimTarget, TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.19.1";
-import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.19.1";
-import { planSlim } from "../personaWrite/split.js?v=0.19.1";
-import { addSectionsToBook, freeBookName } from "../personaWrite/book.js?v=0.19.1";
-import { addBackup, backupFor } from "../personaWrite/backup.js?v=0.19.1";
-import { writeIntoBook, undoWriteOf } from "../personaWrite/write.js?v=0.19.1";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.19.1";
-import { formatCount } from "../shared/text.js?v=0.19.1";
-import { taskInput } from "./taskInput.js?v=0.19.1";
+import { sxT } from "../textTable.js?v=0.20.0";
+import { getJob, startJob } from "../generate/job.js?v=0.20.0";
+import { buildSlimInstruction, slimTarget, TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.20.0";
+import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.20.0";
+import { planSlim } from "../personaWrite/split.js?v=0.20.0";
+import { addSectionsToBook } from "../personaWrite/book.js?v=0.20.0";
+import { newBookName } from "../personaWrite/verse.js?v=0.20.0";
+import { addBackup, backupFor } from "../personaWrite/backup.js?v=0.20.0";
+import { writeIntoBook, undoWriteOf } from "../personaWrite/write.js?v=0.20.0";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.20.0";
+import { formatCount } from "../shared/text.js?v=0.20.0";
+import { taskInput } from "./taskInput.js?v=0.20.0";
 export const SLIM_LIMITS = TASK_LIMITS;
 export { slimTarget };
 export async function slimPlan(personaId) {
@@ -22,7 +23,7 @@ export async function slimPlan(personaId) {
         id: persona.id, name: persona.name, now: description.length, canSplit: plan.canSplit,
         keep: plan.canSplit ? plan.keepText.length : description.length, rest: plan.canSplit ? plan.rest : [],
         core: [...plan.keepText.matchAll(new RegExp(sxT("pYL8qFE3tUPh9Nx2ysA9d8POFy-3xcjBi-pLqLy3"), "gm"))].map(match => match[1]),
-        book: persona.lorebook || freeBookName(persona.name), undo: backup ? (backup.added ? 'slim' : 'write') : '',
+        book: persona.lorebook || newBookName(persona), undo: backup ? (backup.added ? 'slim' : 'write') : '',
     };
 }
 export async function slimBySplit(personaId) {
@@ -32,7 +33,7 @@ export async function slimBySplit(personaId) {
     const plan = planSlim(String(persona.description || '').trim(), { skip: speakerNames() });
     if (!plan.canSplit)
         throw new Error(sxT("0ONWiqgpDbj9-oB3LoFoMFvns82zIvQzS_vA04"));
-    const book = persona.lorebook || freeBookName(persona.name);
+    const book = persona.lorebook || newBookName(persona);
     const titles = await writeIntoBook(book, () => addSectionsToBook(book, plan.rest));
     addBackup(persona, { added: { book, titles } });
     await writePersonaDescription(persona.id, plan.keepText, { lorebook: book });

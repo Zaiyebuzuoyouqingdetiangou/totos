@@ -1,17 +1,18 @@
-import { sxT } from "../textTable.js?v=0.19.1";
-import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.19.1";
-import { chatKey } from "../host/greetings.js?v=0.19.1";
-import { refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.19.1";
-import { speakerNames } from "./speakers.js?v=0.19.1";
-import { linkCard } from "../host/personaLinks.js?v=0.19.1";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.19.1";
-import { planWrite } from "./split.js?v=0.19.1";
-import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.19.1";
-import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.19.1";
-import { currentCharacter } from "../host/characters.js?v=0.19.1";
-import { getSettings } from "../settings.js?v=0.19.1";
-import { assignGroup } from "../personaLibrary/groups.js?v=0.19.1";
-import { errorText } from "../shared/text.js?v=0.19.1";
+import { sxT } from "../textTable.js?v=0.20.0";
+import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.20.0";
+import { chatKey } from "../host/greetings.js?v=0.20.0";
+import { refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.20.0";
+import { speakerNames } from "./speakers.js?v=0.20.0";
+import { linkCard } from "../host/personaLinks.js?v=0.20.0";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.20.0";
+import { planWrite } from "./split.js?v=0.20.0";
+import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.20.0";
+import { newBookName, rememberVerse } from "./verse.js?v=0.20.0";
+import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.20.0";
+import { currentCharacter } from "../host/characters.js?v=0.20.0";
+import { getSettings } from "../settings.js?v=0.20.0";
+import { assignGroup } from "../personaLibrary/groups.js?v=0.20.0";
+import { errorText } from "../shared/text.js?v=0.20.0";
 let listTimer = 0;
 export function refreshWorldListLater(bookName) {
     const run = () => {
@@ -57,12 +58,13 @@ export async function writePersona({ output, target, mode, switchTo, card = fals
         const name = plan.name || sxT("76I2E_Fc");
         let book = '';
         if (split) {
-            book = freeBookName(name);
+            book = freeBookName(name, plan.verse);
             await writeIntoBook(book, () => writeSectionsToBook(book, plan.rest));
         }
         const groupName = group || (card || getSettings().reference.enabled ? String((await currentCharacter())?.name || '').trim() : '');
         const id = await createPersona({ name, description, lorebook: book, onReady: newId => { if (groupName)
                 assignGroup(newId, groupName); } });
+        rememberVerse(id, plan.verse);
         if (made)
             Object.assign(made, { id, name });
         const switched = switchTo ? await switchPersona(id) : false;
@@ -75,11 +77,12 @@ export async function writePersona({ output, target, mode, switchTo, card = fals
         throw new Error(target === 'persona' ? sxT("meT8KoEDTVDqkXjxUUcGPvO6f63GLZjFqXofVP3Sv_vp_0ED0TndQLY5") : sxT("nuPUfYSAYIB9e_v9YNM7vCYl6Ij2RWu4tObaE370cq318eUYicF6fGKWQqYcOI-shZy-p4"));
     let book = '';
     if (split) {
-        book = persona.lorebook || freeBookName(persona.name || plan.name);
+        book = persona.lorebook || newBookName({ ...persona, name: persona.name || plan.name }, plan.verse);
         await writeIntoBook(book, () => writeSectionsToBook(book, plan.rest));
     }
     addBackup(persona);
     await writePersonaDescription(persona.id, description, { lorebook: book });
+    rememberVerse(persona.id, plan.verse);
     let retired = 0;
     if (!split && !keepBook && persona.lorebook) {
         try {

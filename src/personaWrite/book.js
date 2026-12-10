@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.19.1";
-import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.19.1";
-import { loadWorldInfoModule } from "../host/stModules.js?v=0.19.1";
+import { sxT } from "../textTable.js?v=0.20.0";
+import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.20.0";
+import { loadWorldInfoModule } from "../host/stModules.js?v=0.20.0";
 export const MARK = sxT("qfljf8J4Cp4");
 const FALLBACK_ENTRY = Object.freeze({
     key: [], keysecondary: [], comment: '', content: '', constant: false, vectorized: false, selective: true, selectiveLogic: 0,
@@ -13,8 +13,8 @@ async function entryTemplate() {
     return JSON.parse(JSON.stringify(template && typeof template === 'object' ? template : FALLBACK_ENTRY));
 }
 const createdHere = new Set();
-export function freeBookName(personaName) {
-    const base = (sxT("UBby1_Ya") + String(personaName || sxT("ei94Dw"))).replace(/[\\/:*?"<>|]/g, '');
+export function freeBookName(personaName, verse = '') {
+    const base = (verse ? `${MARK}${verse}` : (sxT("UBby1_Ya") + String(personaName || sxT("ei94Dw")))).replace(/[\\/:*?"<>|]/g, '');
     const taken = new Set([...worldBookNames(), ...createdHere]);
     if (!taken.has(base))
         return base;
