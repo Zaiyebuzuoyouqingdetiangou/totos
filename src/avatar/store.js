@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.26.0";
-import { makeShelf } from "../storage/shelf.js?v=0.26.0";
-import { fieldValue } from "../prompt/sections.js?v=0.26.0";
-import { verseOf } from "../personaWrite/verse.js?v=0.26.0";
-import { getSettings } from "../settings.js?v=0.26.0";
+import { sxT } from "../textTable.js?v=0.27.0";
+import { makeShelf } from "../storage/shelf.js?v=0.27.0";
+import { fieldValue } from "../prompt/sections.js?v=0.27.0";
+import { verseOf } from "../personaWrite/verse.js?v=0.27.0";
+import { getSettings } from "../settings.js?v=0.27.0";
 const records = makeShelf('avatar', 24);
 const olds = makeShelf('avatarold', 40);
 function hash(text) {
@@ -26,7 +26,21 @@ export async function readRecord(key) {
         return blankRecord();
     }
 }
-export const saveRecord = (key, record) => records.save(key, record, { name: record.name || '' });
+export const saveRecord = (key, record) => records.save(key, record, { name: record.name || '', personaId: record.personaId || '' });
+export async function keyForPersona(personaId, resultOutput = '') {
+    try {
+        const found = (await records.list()).find(item => item.personaId === personaId);
+        if (found)
+            return found.key;
+    }
+    catch { }
+    if (String(resultOutput || '').trim()) {
+        const key = keyOf(resultOutput);
+        if ((await readRecord(key)).personaId === personaId)
+            return key;
+    }
+    return `p${hash(personaId)}`;
+}
 export function writtenTo(record, output, personaExists) {
     if (record.personaId && personaExists(record.personaId))
         return record.personaId;

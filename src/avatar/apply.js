@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.26.0";
-import { personaById } from "../host/personas.js?v=0.26.0";
-import { errorText } from "../shared/text.js?v=0.26.0";
-import { readRecord, saveRecord, keyOf, writtenTo } from "./store.js?v=0.26.0";
-import { setPersonaAvatar } from "./persona.js?v=0.26.0";
+import { sxT } from "../textTable.js?v=0.27.0";
+import { personaById } from "../host/personas.js?v=0.27.0";
+import { errorText } from "../shared/text.js?v=0.27.0";
+import { readRecord, saveRecord, keyOf, writtenTo } from "./store.js?v=0.27.0";
+import { setPersonaAvatar } from "./persona.js?v=0.27.0";
 const exists = id => !!personaById(id);
 const imageOf = record => record.image?.path || record.image?.dataUrl || '';
 export async function targetOf(output) {
@@ -19,6 +19,14 @@ export async function useAvatar(output) {
         await saveRecord(key, { ...record, chosen: true });
         return sxT("bNuKxx841yf5xjwjFJYt_iP78yu0OgMmAF3_a1vTrdtiHWlw6yrfgk6hdIsYA4");
     }
+    return useAvatarOn(key, personaId);
+}
+export async function useAvatarOn(key, personaId) {
+    const record = await readRecord(key);
+    if (!imageOf(record))
+        throw new Error(sxT("sDo7V9qeTVU-Hri-wT_CvuDl"));
+    if (!exists(personaId))
+        throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
     await setPersonaAvatar(personaId, imageOf(record));
     await saveRecord(key, { ...record, chosen: false, personaId });
     return (sxT("XOk") + String(personaById(personaId)?.name || sxT("1VeBnUOkVTf")) + sxT("1tK8KFAdouNTPQZmaRNdoiK0qVf"));

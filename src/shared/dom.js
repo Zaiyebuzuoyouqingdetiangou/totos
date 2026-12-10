@@ -91,6 +91,7 @@ const ICONS = {
     swap: 'M7 8h11l-3-3M17 16H6l3 3',
     copy: 'M9 9h10v10H9zM5 15V5h10',
     link: 'M10 14a4 4 0 005.660 0l3-3a4 4 0 00-5.660-5.660l-1 1M14 10a4 4 0 00-5.660 0l-3 3a4 4 0 005.660 5.660l1-1',
+    portrait: 'M5 3.5h14v17H5zM12 7.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM8 17.5c.6-2.2 2-3.3 4-3.3s3.4 1.1 4 3.3',
 };
 export function icon(name, size = 20) {
     const svg = document.createElementNS(SVG_NS, 'svg');

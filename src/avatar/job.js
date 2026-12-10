@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.26.0";
-import { sendChat } from "../connection/send.js?v=0.26.0";
-import { errorText } from "../shared/text.js?v=0.26.0";
-import { trackTask } from "../generate/pill.js?v=0.26.0";
-import { getSettings } from "../settings.js?v=0.26.0";
-import { buildAvatarPromptRequest, parseAvatarPromptReply } from "../prompt/core/lib/avatarPrompt.js?v=0.26.0";
-import { drawAvatar } from "./backends.js?v=0.26.0";
-import { readRecord, saveRecord } from "./store.js?v=0.26.0";
+import { sxT } from "../textTable.js?v=0.27.0";
+import { sendChat } from "../connection/send.js?v=0.27.0";
+import { errorText } from "../shared/text.js?v=0.27.0";
+import { trackTask } from "../generate/pill.js?v=0.27.0";
+import { getSettings } from "../settings.js?v=0.27.0";
+import { buildAvatarPromptRequest, parseAvatarPromptReply } from "../prompt/core/lib/avatarPrompt.js?v=0.27.0";
+import { drawAvatar } from "./backends.js?v=0.27.0";
+import { readRecord, saveRecord } from "./store.js?v=0.27.0";
 const state = { status: 'idle', key: '', result: '', error: '' };
 const listeners = new Set();
 let controller = null;
@@ -46,23 +46,23 @@ async function run(key, status, task) {
 export function stopAvatar() {
     controller?.abort();
 }
-export function writeAvatarPrompt({ key, output, name }) {
+export function writeAvatarPrompt({ key, output, name, personaId = '' }) {
     const format = getSettings().image.format;
     return run(key, 'writing', async (signal) => {
         const request = buildAvatarPromptRequest({ persona: { name, text: output }, format });
         const raw = await sendChat({ system: request.systemPrompt, user: request.userPrompt, maxTokens: request.maxOutputTokens, signal });
         const prompt = parseAvatarPromptReply(raw, format);
         const record = await readRecord(key);
-        await saveRecord(key, { ...record, name: name || record.name, prompt });
+        await saveRecord(key, { ...record, name: name || record.name, prompt, ...(personaId ? { personaId } : {}) });
     });
 }
-export function drawAvatarFor({ key, name, prompt }) {
+export function drawAvatarFor({ key, name, prompt, personaId = '' }) {
     const { backend, format } = getSettings().image;
     return run(key, 'drawing', async (signal) => {
         const url = await drawAvatar({ backend, prompt, format, signal });
         const record = await readRecord(key);
         const image = /^data:/i.test(url) ? { path: '', dataUrl: url } : { path: url, dataUrl: '' };
-        await saveRecord(key, { ...record, name: name || record.name, image, chosen: false });
+        await saveRecord(key, { ...record, name: name || record.name, image, chosen: false, ...(personaId ? { personaId } : {}) });
     });
 }
 trackTask({
