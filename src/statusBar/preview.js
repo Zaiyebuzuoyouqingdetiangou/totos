@@ -1,7 +1,7 @@
-import { h } from "../shared/dom.js?v=0.23.0";
-import { assembleLook } from "./template.js?v=0.23.0";
-import { applyStatus } from "./render.js?v=0.23.0";
-import { sampleBlock } from "./sample.js?v=0.23.0";
+import { h } from "../shared/dom.js?v=0.23.1";
+import { assembleLook } from "./template.js?v=0.23.1";
+import { applyStatus } from "./render.js?v=0.23.1";
+import { sampleBlock } from "./sample.js?v=0.23.1";
 const CODE = 'look';
 export function renderPreview({ plan, draw, look, night, onPick }) {
     const host = h('div', { class: 'sx-st-preview' });

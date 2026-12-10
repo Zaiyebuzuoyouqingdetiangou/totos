@@ -1,10 +1,12 @@
-import { sxT } from "../textTable.js?v=0.23.0";
-import { getSettings, saveSettingsNow } from "../settings.js?v=0.23.0";
-import { loadRawWorldBook } from "../host/worldInfo.js?v=0.23.0";
+import { sxT } from "../textTable.js?v=0.23.1";
+import { getSettings, saveSettingsNow } from "../settings.js?v=0.23.1";
+import { loadRawWorldBook } from "../host/worldInfo.js?v=0.23.1";
 export const MARK = sxT("YusMkZKZNSKAEwbAS3XGO4");
 export const RULE_TITLE = sxT("jDSg44");
 export const LOOKS_TITLE = sxT("qhpUDy");
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
+export const SCRIPT_COUNT = 4;
+export const hasOldInstalls = () => Object.values(statusRecords()).some(record => record?.code && record.scripts?.length !== SCRIPT_COUNT);
 export function statusRecords() {
     return getSettings().statusBars;
 }

@@ -1,7 +1,7 @@
-import { getSettings, saveSettings } from "../settings.js?v=0.23.0";
-import { makeShelf } from "../storage/shelf.js?v=0.23.0";
-import { report } from "../storage/files.js?v=0.23.0";
-import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.23.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.23.1";
+import { makeShelf } from "../storage/shelf.js?v=0.23.1";
+import { report } from "../storage/files.js?v=0.23.1";
+import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.23.1";
 const OLD_KEY = 'totos_assistant_v1';
 const MAX_CARDS = 6;
 const MAX_LOG = 60;

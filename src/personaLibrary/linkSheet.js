@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.23.0";
-import { h } from "../shared/dom.js?v=0.23.0";
-import { openSheet } from "../panel/sheet.js?v=0.23.0";
-import { errorText } from "../shared/text.js?v=0.23.0";
-import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.23.0";
-import { linkedCards, setLinkedCards } from "../host/personaLinks.js?v=0.23.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.23.0";
-import { cardPicker } from "./cardPicker.js?v=0.23.0";
+import { sxT } from "../textTable.js?v=0.23.1";
+import { h } from "../shared/dom.js?v=0.23.1";
+import { openSheet } from "../panel/sheet.js?v=0.23.1";
+import { errorText } from "../shared/text.js?v=0.23.1";
+import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.23.1";
+import { linkedCards, setLinkedCards } from "../host/personaLinks.js?v=0.23.1";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.23.1";
+import { cardPicker } from "./cardPicker.js?v=0.23.1";
 export function linkMessage(name, cards, { added, removed, taken }) {
     const label = avatar => (sxT("XOk") + String(cards.find(card => card.avatar === avatar)?.name || avatar) + sxT("Xqk"));
     const parts = [];

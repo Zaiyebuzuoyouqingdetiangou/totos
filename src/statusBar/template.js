@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.23.0";
-import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.23.0";
-import { MAX_ITEMS } from "./regex.js?v=0.23.0";
+import { sxT } from "../textTable.js?v=0.23.1";
+import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.23.1";
+import { MAX_ITEMS } from "./regex.js?v=0.23.1";
 const SLOT_GROUPS = Object.freeze({
     [sxT("p8Nr44")]: 'when', [sxT("GpoLqw")]: 'now', [sxT("FJ99Tw")]: 'promise', [sxT("8e8")]: 'wear', [sxT("yMbwS9BP")]: 'wearx', [sxT("dsgFPw")]: 'body', [sxT("LQb2yy")]: 'hold',
     [sxT("VH8")]: 'eat', [sxT("x07")]: 'stay', [sxT("xi8")]: 'go', [sxT("Zxbxz-BN")]: 'gox', [sxT("ig_AaI")]: 'u1', [sxT("hDDbS8eEhv8")]: 'u1x', [sxT("ig_vaI")]: 'u2', [sxT("hDDLS8eEhv8")]: 'u2x',
@@ -118,7 +118,7 @@ function scheduleItem(item, i) {
     const marked = item.replace(/^<([a-zA-Z][\w:-]*)([^>]*?)(\/?)>/, (_, tag, attrs, self) => `<${tag}${attrs} data-now="$<m${i}>" data-done="$<b${i}>$<d${i}>" data-e="$<n${i}>"${self}>`);
     return marked.replace(new RegExp(sxT("gi2PfYdVVhQLs0GXjpVxrg8GL7f"), "g"), `$<t${i}>`).replace(new RegExp(sxT("gi2PfYdVVhtHvuCBjpVxrg8GL7f"), "g"), `$<n${i}>`);
 }
-export function assembleLook(draw, { code, look = 0, open = true, tod = 'story', names = [] }) {
+export function assembleLook(draw, { code, look = 0, open = true, tod = 'story', names = [], style = true }) {
     const P = prefixOf(code);
     const css = WRAP_CSS.replace(/\.P-/g, `.${P}-`) + scopeCss(String(draw.css || '').replace(/\$/g, ''), P);
     const item = scopeHtml(draw.item, P);
@@ -127,7 +127,7 @@ export function assembleLook(draw, { code, look = 0, open = true, tod = 'story',
     const strip = fillSlots(scopeHtml(draw.strip, P));
     const night = tod === 'day' ? '' : tod === 'night' ? sxT("PlC") : '$<night>';
     const dots = names.length < 2 ? '' : names.map((_, k) => `<i class="${P}-dot${k === look ? ` ${P}-on` : ''}" data-sxlook="${k}" title="${attr(names[k] ? (sxT("yES8Djg9") + String(names[k]) + sxT("Xqk")) : '')}"></i>`).join('');
-    return `\n\n<div class="${P}-box" data-sxcode="${attr(code)}"><style>${css}</style>`
+    return `\n\n<div class="${P}-box" data-sxcode="${attr(code)}">${style ? `<style>${css}</style>` : ''}`
         + `<details class="${P}-sx" data-night="${night}"${open ? ' open' : ''}><summary class="${P}-sum"><span class="${P}-strip">${strip}</span><span class="${P}-arrow"></span></summary>`
         + `<div class="${P}-sx-full">${full}<span class="${P}-dots">${dots}</span></div></details></div>\n\n`;
 }

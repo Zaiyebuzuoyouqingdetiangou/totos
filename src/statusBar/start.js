@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.23.0";
+import { sxT } from "../textTable.js?v=0.23.1";
 let started = false;
 const ctx = () => globalThis.SillyTavern?.getContext?.() || null;
 const records = () => ctx()?.extensionSettings?.totos?.statusBars || {};
@@ -16,7 +16,7 @@ function onClick(event) {
     event.stopPropagation();
     const code = box.getAttribute('data-sxcode');
     const look = Number(dot.getAttribute('data-sxlook'));
-    import("./live.js?v=0.23.0").then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
+    import("./live.js?v=0.23.1").then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
 }
 function onRendered(messageId) {
     foldOlder();
@@ -28,7 +28,7 @@ function onRendered(messageId) {
     const block = document.querySelector(`#chat .mes[mesid="${id}"] .mes_text`);
     if (!block || block.querySelector('[data-sxcode]'))
         return;
-    import("./live.js?v=0.23.0").then(module => module.rescue(id)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
+    import("./live.js?v=0.23.1").then(module => module.rescue(id)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
 }
 export function startStatusBars() {
     if (started || !Object.keys(records()).length)
