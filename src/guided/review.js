@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.24.1";
-import { h, icon } from "../shared/dom.js?v=0.24.1";
-import { formatCount } from "../shared/text.js?v=0.24.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.24.1";
-import { stopJob } from "../generate/job.js?v=0.24.1";
-import { splitSections, fieldValue, summaryLine } from "../prompt/sections.js?v=0.24.1";
-import { personaById } from "../host/personas.js?v=0.24.1";
-import { personaSummary } from "../personaLibrary/summary.js?v=0.24.1";
-import { openSheet } from "../panel/sheet.js?v=0.24.1";
-import { getGuided, setGuided, resetGuided } from "./state.js?v=0.24.1";
-import { useGuided, rewriteGuided, continueGuided } from "./run.js?v=0.24.1";
-import { button, link, pair, switchRow } from "./parts.js?v=0.24.1";
+import { sxT } from "../textTable.js?v=0.25.0";
+import { h, icon } from "../shared/dom.js?v=0.25.0";
+import { formatCount } from "../shared/text.js?v=0.25.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.25.0";
+import { stopJob } from "../generate/job.js?v=0.25.0";
+import { splitSections, fieldValue, summaryLine } from "../prompt/sections.js?v=0.25.0";
+import { personaById } from "../host/personas.js?v=0.25.0";
+import { personaSummary } from "../personaLibrary/summary.js?v=0.25.0";
+import { openSheet } from "../panel/sheet.js?v=0.25.0";
+import { getGuided, setGuided, resetGuided } from "./state.js?v=0.25.0";
+import { useGuided, rewriteGuided, continueGuided } from "./run.js?v=0.25.0";
+import { button, link, pair, switchRow } from "./parts.js?v=0.25.0";
 const EXCERPT = 72;
 export const writtenText = job => (sxT("a_4OSPla") + String(formatCount(String(job.text || '').length)) + sxT("v_cnTw"));
 function excerptOf(text, name, cardName) {

@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.24.1";
+import { sxT } from "../textTable.js?v=0.25.0";
 export const ANTI_AUDIT_MODES = Object.freeze(['tool_a', 'tool_b', 'tool_c', 'off']);
 export const DEFAULT_ANTI_AUDIT_MODE = 'tool_a';
 export const READ_INPUT_TOOL_NAME = 'read_input';

@@ -1,9 +1,9 @@
-import { h } from "../shared/dom.js?v=0.24.1";
-import { assembleLook } from "./template.js?v=0.24.1";
-import { applyStatus } from "./render.js?v=0.24.1";
-import { sampleBlock } from "./sample.js?v=0.24.1";
+import { h } from "../shared/dom.js?v=0.25.0";
+import { assembleLook } from "./template.js?v=0.25.0";
+import { applyStatus } from "./render.js?v=0.25.0";
+import { sampleBlock } from "./sample.js?v=0.25.0";
 const CODE = 'look';
-export function renderPreview({ plan, draw, look, night, avatar = '', onPick }) {
+export function renderPreview({ plan, draw, look, night, avatar = '', onPick, onTod }) {
     const host = h('div', { class: 'sx-st-preview' });
     const names = plan.looks.map(item => item.name);
     const replace = assembleLook(draw, { code: CODE, look, open: true, tod: night ? 'night' : 'day', names, avatar });
@@ -11,7 +11,13 @@ export function renderPreview({ plan, draw, look, night, avatar = '', onPick }) 
     const root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     root.innerHTML = `<style>:host{display:block}.msg{font:14px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:2px 0}</style><div class="msg">${html}</div>`;
     root.addEventListener('click', event => {
-        const dot = event.target instanceof Element ? event.target.closest('[data-sxlook]') : null;
+        const target = event.target instanceof Element ? event.target : null;
+        if (target?.closest('[data-sxtod]')) {
+            event.preventDefault();
+            onTod?.();
+            return;
+        }
+        const dot = target?.closest('[data-sxlook]');
         if (!dot)
             return;
         event.preventDefault();

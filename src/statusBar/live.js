@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.24.1";
-import { getContext } from "../host/context.js?v=0.24.1";
-import { currentPersonaId } from "../host/personas.js?v=0.24.1";
-import { statusRecords, recordOf, readLooks } from "./store.js?v=0.24.1";
-import { normalizeStatus } from "./normalize.js?v=0.24.1";
-import { findStatus } from "./regex.js?v=0.24.1";
+import { sxT } from "../textTable.js?v=0.25.0";
+import { getContext } from "../host/context.js?v=0.25.0";
+import { currentPersonaId } from "../host/personas.js?v=0.25.0";
+import { statusRecords, recordOf, readLooks } from "./store.js?v=0.25.0";
+import { normalizeStatus } from "./normalize.js?v=0.25.0";
+import { findStatus } from "./regex.js?v=0.25.0";
 let busy = false;
 export async function pickLook(code, look) {
     if (busy)
@@ -13,7 +13,7 @@ export async function pickLook(code, look) {
         return;
     busy = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.24.1");
+        const { switchLook } = await import("./install.js?v=0.25.0");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -21,6 +21,31 @@ export async function pickLook(code, look) {
     }
     finally {
         busy = false;
+    }
+}
+let todWant = null;
+let todBusy = false;
+export async function pickTod(code, tod) {
+    todWant = { code, tod };
+    if (todBusy)
+        return;
+    todBusy = true;
+    try {
+        while (todWant) {
+            const want = todWant;
+            todWant = null;
+            const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
+            if (!owner || recordOf(owner).tod === want.tod)
+                continue;
+            const { setTod } = await import("./install.js?v=0.25.0");
+            await setTod(owner, want.tod, { quiet: true });
+        }
+    }
+    catch (error) {
+        globalThis.toastr?.warning?.(String(error?.message || error), sxT("wHEst4"));
+    }
+    finally {
+        todBusy = false;
     }
 }
 export async function rescue(messageId) {

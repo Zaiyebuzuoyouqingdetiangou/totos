@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.24.1";
-import { sendChat } from "../connection/send.js?v=0.24.1";
-import { trackTask } from "../generate/pill.js?v=0.24.1";
-import { errorText } from "../shared/text.js?v=0.24.1";
-import { readJson, writeJson, removeJson, report } from "../storage/files.js?v=0.24.1";
-import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.24.1";
+import { sxT } from "../textTable.js?v=0.25.0";
+import { sendChat } from "../connection/send.js?v=0.25.0";
+import { trackTask } from "../generate/pill.js?v=0.25.0";
+import { errorText } from "../shared/text.js?v=0.25.0";
+import { readJson, writeJson, removeJson, report } from "../storage/files.js?v=0.25.0";
+import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.25.0";
 const FILE = 'behavior';
 const OLD_KEY = 'totos_behavior_v1';
 const listeners = new Set();
@@ -55,7 +55,7 @@ export function isStale(profile) {
 export async function startBehavior(profile) {
     if (state.status === 'running')
         throw new Error(sxT("j8uScjC4F9GCq87aunO69GBA3enwmHHxkT6VDQ-PPAmjiWkG"));
-    const { buildBehavior } = await import("../prompt/behaviorRequest.js?v=0.24.1");
+    const { buildBehavior } = await import("../prompt/behaviorRequest.js?v=0.25.0");
     const request = buildBehavior(String(profile || ''));
     const own = controller = new AbortController();
     const previous = state.status === 'done' ? { rules: state.rules, entries: state.entries, profile: state.profile } : null;

@@ -1,13 +1,15 @@
-import { sxT } from "../textTable.js?v=0.24.1";
-import { getSettings, saveSettingsNow } from "../settings.js?v=0.24.1";
-import { loadRawWorldBook } from "../host/worldInfo.js?v=0.24.1";
+import { sxT } from "../textTable.js?v=0.25.0";
+import { getSettings, saveSettingsNow } from "../settings.js?v=0.25.0";
+import { loadRawWorldBook } from "../host/worldInfo.js?v=0.25.0";
 export const MARK = sxT("YusMkZKZNSKAEwbAS3XGO4");
 export const RULE_TITLE = sxT("jDSg44");
 export const LOOKS_TITLE = sxT("qhpUDy");
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
-export const SCRIPT_COUNT = 4;
+export const SCRIPT_COUNT = 3;
+export const LAYOUT = 3;
 export const RULE_VERSION = 2;
-export const isOldInstall = record => !!record?.code && (record.scripts?.length !== SCRIPT_COUNT || record.rule !== RULE_VERSION);
+export const styleFile = code => `sxcss-${code}`;
+export const isOldInstall = record => !!record?.code && (record.layout !== LAYOUT || record.scripts?.length !== SCRIPT_COUNT || record.rule !== RULE_VERSION);
 export const hasOldInstalls = () => Object.values(statusRecords()).some(isOldInstall);
 export function statusRecords() {
     return getSettings().statusBars;

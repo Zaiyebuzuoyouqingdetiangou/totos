@@ -1,32 +1,35 @@
-import { sxT } from "../textTable.js?v=0.24.1";
-import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.24.1";
-import { MAX_ITEMS } from "./regex.js?v=0.24.1";
+import { sxT } from "../textTable.js?v=0.25.0";
+import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.25.0";
+import { MAX_ITEMS } from "./regex.js?v=0.25.0";
 const SLOT_GROUPS = Object.freeze({
     [sxT("p8Nr44")]: 'when', [sxT("GpoLqw")]: 'now', [sxT("FJ99Tw")]: 'promise', [sxT("8e8")]: 'wear', [sxT("yMbwS9BP")]: 'wearx', [sxT("dsgFPw")]: 'body', [sxT("LQb2yy")]: 'hold',
     [sxT("VH8")]: 'eat', [sxT("x07")]: 'stay', [sxT("xi8")]: 'go', [sxT("Zxbxz-BN")]: 'gox', [sxT("ig_AaI")]: 'u1', [sxT("hDDbS8eEhv8")]: 'u1x', [sxT("ig_vaI")]: 'u2', [sxT("hDDLS8eEhv8")]: 'u2x',
 });
 export const prefixOf = code => `sx${String(code).toLowerCase()}`;
 const WRAP_CSS = [
-    '.P-box{margin:.75em 0;max-width:100%;box-sizing:border-box}',
-    '.P-box *,.P-box *::before,.P-box *::after{box-sizing:border-box}',
-    '.P-box .P-sx{position:relative;display:block}',
-    '.P-box .P-sum{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:30px}',
-    '.P-box .P-sum::-webkit-details-marker{display:none}',
-    '.P-box .P-sum::marker{content:""}',
-    '.P-box .P-strip{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
-    '.P-box .P-arrow{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;opacity:.6}',
-    '.P-box .P-arrow::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}',
-    '.P-box .P-sx[open]>.P-sum{position:absolute;top:2px;right:2px;z-index:3;width:30px;min-height:30px;height:30px;padding:0;margin:0;justify-content:center;background:none;border:0}',
-    '.P-box .P-sx[open]>.P-sum .P-strip{display:none}',
-    '.P-box .P-sx[open] .P-arrow::before{transform:translateY(2px) rotate(-135deg)}',
-    '.P-box .P-dots{position:absolute;top:11px;right:38px;z-index:3;display:flex;gap:8px}',
-    '.P-box .P-dot{display:block;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3;cursor:pointer}',
-    '.P-box .P-dot.P-on{opacity:.85}',
-    '.P-box .P-ava{display:block;width:100%;height:100%;max-width:96px;max-height:128px;object-fit:cover;border-radius:inherit}',
-    '.P-box .P-ava-none{min-height:24px;background:currentColor;opacity:.15}',
-    '.P-box .P-sx-ava{width:44px;height:44px;border-radius:50%;overflow:hidden;margin:0 0 8px}',
-    '.P-box .P-sx [data-v=""]{display:none!important}',
-    '.P-box .P-it[data-e=""]{display:none!important}',
+    '.P-sxbox{margin:.75em 0;max-width:100%;box-sizing:border-box}',
+    '.P-sxbox *,.P-sxbox *::before,.P-sxbox *::after{box-sizing:border-box}',
+    '.P-sxbox .P-sx{position:relative;display:block}',
+    '.P-sxbox .P-sum{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:30px}',
+    '.P-sxbox .P-sum::-webkit-details-marker{display:none}',
+    '.P-sxbox .P-sum::marker{content:""}',
+    '.P-sxbox .P-strip{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
+    '.P-sxbox .P-arrow{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;opacity:.6}',
+    '.P-sxbox .P-arrow::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}',
+    '.P-sxbox .P-sx[open]>.P-sum{position:absolute;top:2px;right:2px;z-index:3;width:30px;min-height:30px;height:30px;padding:0;margin:0;justify-content:center;background:none;border:0}',
+    '.P-sxbox .P-sx[open]>.P-sum .P-strip{display:none}',
+    '.P-sxbox .P-sx[open] .P-arrow::before{transform:translateY(2px) rotate(-135deg)}',
+    '.P-sxbox .P-tod{position:absolute;top:3px;right:34px;z-index:3;width:28px;height:28px;border-radius:50%;border:1px solid currentColor;opacity:.55;cursor:pointer;display:flex;align-items:center;justify-content:center}',
+    '.P-sxbox .P-tod::before{content:"";display:block;width:12px;height:12px;border-radius:50%;box-shadow:inset -4px -2px 0 0 currentColor}',
+    '.P-sxbox .P-sx:not([data-night=""]) .P-tod::before{width:6px;height:6px;background:currentColor;box-shadow:0 -6px 0 -2px currentColor,0 6px 0 -2px currentColor,6px 0 0 -2px currentColor,-6px 0 0 -2px currentColor,4px 4px 0 -2px currentColor,-4px -4px 0 -2px currentColor,4px -4px 0 -2px currentColor,-4px 4px 0 -2px currentColor}',
+    '.P-sxbox .P-dots{position:absolute;top:13px;right:70px;z-index:3;display:flex;gap:8px}',
+    '.P-sxbox .P-dot{display:block;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3;cursor:pointer}',
+    '.P-sxbox .P-dot.P-on{opacity:.85}',
+    '.P-sxbox .P-ava{display:block;width:100%;height:100%;max-width:96px;max-height:128px;object-fit:cover;border-radius:inherit}',
+    '.P-sxbox .P-ava-none{min-height:24px;background:currentColor;opacity:.15}',
+    '.P-sxbox .P-sx-ava{width:44px;height:44px;border-radius:50%;overflow:hidden;margin:0 0 8px}',
+    '.P-sxbox .P-sx [data-v=""]{display:none!important}',
+    '.P-sxbox .P-it[data-e=""]{display:none!important}',
 ].join('');
 function scopeSelector(selector, P) {
     let out = '';
@@ -59,10 +62,11 @@ function scopeSelector(selector, P) {
         }
         out += c;
     }
-    out = out.replace(new RegExp(sxT("4BNsPChv2g9ieC0HXpM-ojE0iy9r1saDBi4CYuz1HkUQmZXIvRPiKthocc11vnSB0otDBO_ADjaaiULVOecOTAZb4KUBnsP-"), "g"), ':not([data-night=""])')
-        .replace(new RegExp(sxT("C0hvwrmC__Qno6rHODfGCVTDvvApuGRbiubuz1Y1Ex8XP_x98bnbmyRJCj-S6O0gjlWRUH9-ctE24_7XzMtSr2v3AkkLJnTwj_f"), "g"), '[data-night=""]')
-        .replace(/^\s*(?::root|html|body)\b\s*/i, '');
-    return out.startsWith(`.${P}-box`) ? out : `.${P}-box ${out}`.trim();
+    out = out.replace(/^\s*(?::root|html|body)\b\s*/i, '')
+        .replace(/(^|[\s>+~])(?=\[data-tod\s*=)/g, `$1.${P}-sx`)
+        .replace(new RegExp(sxT("4BNsPChv2g9ieC0HXpM-ojE0iy9r1saDBi4CYuz1HkUQmZXIvRPiKthocc11vnSB0otDBO_ADjaaiULVOecOTAZb4KUBnsP-"), "g"), ':not([data-night=""])')
+        .replace(new RegExp(sxT("C0hvwrmC__Qno6rHODfGCVTDvvApuGRbiubuz1Y1Ex8XP_x98bnbmyRJCj-S6O0gjlWRUH9-ctE24_7XzMtSr2v3AkkLJnTwj_f"), "g"), '[data-night=""]');
+    return out.startsWith(`.${P}-sxbox`) ? out : `.${P}-sxbox ${out}`.trim();
 }
 function splitSelectors(text) {
     const parts = [];
@@ -123,7 +127,7 @@ function scheduleItem(item, i) {
 }
 export function assembleLook(draw, { code, look = 0, open = true, tod = 'story', names = [], style = true, avatar = '' }) {
     const P = prefixOf(code);
-    const css = WRAP_CSS.replace(/\.P-/g, `.${P}-`) + scopeCss(String(draw.css || '').replace(/\$/g, ''), P);
+    const css = lookCss(draw, P);
     const item = scopeHtml(draw.item, P);
     const items = Array.from({ length: MAX_ITEMS }, (_, i) => scheduleItem(item, i)).join('');
     const face = avatar ? `<img class="${P}-ava" src="${attr(String(avatar).replace(/\$/g, '%24'))}" alt="">` : `<i class="${P}-ava ${P}-ava-none"></i>`;
@@ -131,7 +135,20 @@ export function assembleLook(draw, { code, look = 0, open = true, tod = 'story',
     const strip = fillSlots(scopeHtml(draw.strip, P));
     const night = tod === 'day' ? '' : tod === 'night' ? sxT("PlC") : '$<night>';
     const dots = names.length < 2 ? '' : names.map((_, k) => `<i class="${P}-dot${k === look ? ` ${P}-on` : ''}" data-sxlook="${k}" title="${attr(names[k] ? (sxT("yES8Djg9") + String(names[k]) + sxT("Xqk")) : '')}"></i>`).join('');
-    return `\n\n<div class="${P}-box" data-sxcode="${attr(code)}">${style ? `<style>${css}</style>` : ''}`
+    return `\n\n<div class="${P}-sxbox" data-sxcode="${attr(code)}">${style ? `<style>${css}</style>` : ''}`
         + `<details class="${P}-sx" data-night="${night}"${open ? ' open' : ''}><summary class="${P}-sum"><span class="${P}-strip">${strip}</span><span class="${P}-arrow"></span></summary>`
-        + `<div class="${P}-sx-full">${full}<span class="${P}-dots">${dots}</span></div></details></div>\n\n`;
+        + ("<div class=\"" + String(P) + "-sx-full\">" + String(full) + "<span class=\"" + String(P) + "-dots\">" + String(dots) + "</span><i class=\"" + String(P) + sxT("LlNW2HKdoODHw2H6DCJDhoU8ZbbxQW6ae3q6uiZJjRlqht3su74Xned0mLQNyI0nK3BetxU9nMwas2fndO8YF-9QZI1VqooMqJ71haPtA6Xq_sMqOqOprKHV7UmQ9i3TFmiI9q49K5guzMOuoVkf3SeyggoUxr2omfV9E4"));
+}
+const lookCss = (draw, P) => WRAP_CSS.replace(/\.P-/g, `.${P}-`) + scopeCss(String(draw.css || '').replace(/\$/g, ''), P);
+export function pageCss(draw, code) {
+    const P = prefixOf(code);
+    const walk = list => list.map(node => {
+        if (node.at === 'keyframes')
+            return node;
+        if (node.at)
+            return { ...node, children: walk(node.children) };
+        const selector = splitSelectors(node.selector).map(part => `.mes_text ${part.split(`.${P}-`).join(`.custom-${P}-`)}`).join(',');
+        return { ...node, selector };
+    });
+    return stringifyCss(walk(parseCss(lookCss(draw, P))));
 }
