@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.19.1";
-import { h } from "../shared/dom.js?v=0.19.1";
-import { flushSettings } from "../settings.js?v=0.19.1";
-import { renderMainPage } from "./mainPage.js?v=0.19.1";
-import { renderResultPage } from "../result/resultPage.js?v=0.19.1";
-import { createDock } from "../assistant/dock.js?v=0.19.1";
-import { checkRabbit } from "../chatBall/start.js?v=0.19.1";
+import { sxT } from "../textTable.js?v=0.20.0";
+import { h } from "../shared/dom.js?v=0.20.0";
+import { flushSettings } from "../settings.js?v=0.20.0";
+import { renderMainPage } from "./mainPage.js?v=0.20.0";
+import { renderResultPage } from "../result/resultPage.js?v=0.20.0";
+import { createDock } from "../assistant/dock.js?v=0.20.0";
+import { checkRabbit } from "../chatBall/start.js?v=0.20.0";
 const SIDE_PAGES = {
     main: async () => renderMainPage,
-    connection: async () => (await import("../connection/page.js?v=0.19.1")).renderConnectionPage,
-    history: async () => (await import("../history/page.js?v=0.19.1")).renderHistoryPage,
-    library: async () => (await import("../personaLibrary/page.js?v=0.19.1")).renderLibraryPage,
-    relationship: async () => (await import("../relationship/page.js?v=0.19.1")).renderRelationshipPage,
+    connection: async () => (await import("../connection/page.js?v=0.20.0")).renderConnectionPage,
+    history: async () => (await import("../history/page.js?v=0.20.0")).renderHistoryPage,
+    library: async () => (await import("../personaLibrary/page.js?v=0.20.0")).renderLibraryPage,
+    relationship: async () => (await import("../relationship/page.js?v=0.20.0")).renderRelationshipPage,
 };
 let open = null;
 const openListeners = new Set();
@@ -118,7 +118,7 @@ export async function openPanel(view = 'side', page = 'main') {
     if (open && page === 'assistant')
         await dock.open();
     announce();
-    import("../personaWrite/upgrade.js?v=0.19.1").then(module => module.upgradeBooksOnce()).catch(() => { });
+    import("../personaWrite/upgrade.js?v=0.20.0").then(module => module.upgradeBooksOnce()).catch(() => { });
 }
 export function closePanel() {
     if (!open)

@@ -1,8 +1,9 @@
-import { sxT } from "../textTable.js?v=0.19.1";
-import { splitSections, fieldValue } from "../prompt/sections.js?v=0.19.1";
-import { sectionKeys } from "./keys.js?v=0.19.1";
+import { sxT } from "../textTable.js?v=0.20.0";
+import { splitSections, fieldValue } from "../prompt/sections.js?v=0.20.0";
+import { sectionKeys } from "./keys.js?v=0.20.0";
+import { VERSE_TITLE, cleanVerse, unfoldVerse } from "./verse.js?v=0.20.0";
 export const CORE_TITLES = Object.freeze([sxT("ZNY99OjuNfI"), sxT("4N2v-RKn42y"), sxT("zQuTBI")]);
-const SKIP_TITLES = Object.freeze([sxT("OSjCgpD5UfC")]);
+const SKIP_TITLES = Object.freeze([sxT("OSjCgpD5UfC"), VERSE_TITLE]);
 function joinSections(sections) {
     return sections.map(section => (sxT("zcLPSbkDCn4") + String(section.title) + sxT("4FumaI") + String(section.body))).join('\n\n').trim();
 }
@@ -10,12 +11,15 @@ const personaName = text => fieldValue(text, sxT("yYS1qI")).split(new RegExp(sxT
 export function planWrite(output, { skip = [] } = {}) {
     const name = personaName(output);
     const avoid = [...skip, name];
-    const sections = splitSections(output).filter(section => section.title && section.body && !SKIP_TITLES.includes(section.title));
+    const all = splitSections(unfoldVerse(output));
+    const verse = cleanVerse(all.find(section => section.title === VERSE_TITLE && section.body)?.body);
+    const sections = all.filter(section => section.title && section.body && !SKIP_TITLES.includes(section.title));
     const core = sections.filter(section => CORE_TITLES.includes(section.title));
     const rest = sections.filter(section => !CORE_TITLES.includes(section.title))
         .map(section => ({ ...section, keys: sectionKeys(section.title, section.body, { skip: avoid }) }));
     return {
         name,
+        verse,
         core,
         rest,
         fullText: joinSections(sections) || String(output || '').trim(),

@@ -1,5 +1,5 @@
-import { sxT } from "../../../textTable.js?v=0.19.1";
-import { GENDER_MODES } from "./gender.js?v=0.19.1";
+import { sxT } from "../../../textTable.js?v=0.20.0";
+import { GENDER_MODES } from "./gender.js?v=0.20.0";
 export const TASK_LIMITS = Object.freeze({ cardName: 60, extra: 600, slimMin: 300, slimMax: 8000, slimCompact: 3000 });
 export const KEEP_WORLD = sxT("YQkXElwd3mphmweOVlfHEfPhTqXs5ZDl0nlFJfUavjmkGMim74YfUy");
 const clip = (value, max) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);

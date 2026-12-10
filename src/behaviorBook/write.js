@@ -1,7 +1,8 @@
-import { sxT } from "../textTable.js?v=0.19.1";
-import { currentPersona, bindCurrentLorebook } from "../host/personas.js?v=0.19.1";
-import { writeMarkedEntries, freeBookName } from "../personaWrite/book.js?v=0.19.1";
-import { writeIntoBook } from "../personaWrite/write.js?v=0.19.1";
+import { sxT } from "../textTable.js?v=0.20.0";
+import { currentPersona, bindCurrentLorebook } from "../host/personas.js?v=0.20.0";
+import { writeMarkedEntries } from "../personaWrite/book.js?v=0.20.0";
+import { newBookName } from "../personaWrite/verse.js?v=0.20.0";
+import { writeIntoBook } from "../personaWrite/write.js?v=0.20.0";
 const MARK = sxT("NszpYOvvGqvfUuTXc7G");
 export async function writeBehaviorBook(entries) {
     const list = Object.values(entries || {});
@@ -10,7 +11,7 @@ export async function writeBehaviorBook(entries) {
     const persona = await currentPersona();
     if (!persona)
         throw new Error(sxT("nuPUfYSAYIB9e_v9YNM7vCYl6Ij2RWu4tObaE370cq318eUYicF6fGKWQqYcOI-shZy-p4"));
-    const book = persona.lorebook || freeBookName(persona.name);
+    const book = persona.lorebook || newBookName(persona);
     await writeIntoBook(book, () => writeMarkedEntries(book, MARK, list.map((entry, index) => ({
         title: entry.comment,
         content: entry.content,
