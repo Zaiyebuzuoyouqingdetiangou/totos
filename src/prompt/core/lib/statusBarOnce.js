@@ -1,10 +1,17 @@
-import { sxT } from "../../../textTable.js?v=0.27.0";
-import { isPromptExtractionAttempt } from "./sanitize.js?v=0.27.0";
-import { STATUS_LIMITS, STATUS_PLAN_RULES, STATUS_PLAN_FORMAT, parseStatusPlan } from "./statusBar.js?v=0.27.0";
-import { STATUS_DRAW_RULES, STATUS_DRAW_MAX_TOKENS, parseStatusDraw } from "./statusBarDraw.js?v=0.27.0";
+import { sxT } from "../../../textTable.js?v=0.28.0";
+import { isPromptExtractionAttempt } from "./sanitize.js?v=0.28.0";
+import { STATUS_LIMITS, STATUS_PLAN_RULES, STATUS_PLAN_FORMAT, parseStatusPlan } from "./statusBar.js?v=0.28.0";
+import { STATUS_DRAW_RULES, STATUS_DRAW_MAX_TOKENS, parseStatusDraw } from "./statusBarDraw.js?v=0.28.0";
 export const STATUS_ONCE_MAX_TOKENS = STATUS_DRAW_MAX_TOKENS + 4000;
-const SYSTEM = (sxT("goub_HQJMKRneuQ-g2PpRUc8GJW0pnS_1m3edyk8Xut0cNmEMnChL0pdEh3jFIZNsDm1IX7mVdL8ir9riROZVA4AxNQWLS-NntfAzD04KTeDs0jfvF7r87WjaIwtC8sYksuehuqLpNgEBitpmu6SG41oLEz_d1B65RPEM99dcw64B_2C9-YnOYTPp9doZKaFgOmsV5165HBZTGDjVWx_5Cc5ZiHiU58qTibyxO_sDm43rrSDnRK0yEkXB2Ir73F0Bfti4YMpLsCbWp2945aGkG67ttWm901yFUgn-Q0jq1t8LwqQA6vqj2PckZ3_3sDDHcwvRQSAyjWOqtNz3qf2nwQJ3gGU8w-TD3Ys31KqlhaFWxeK44J1S6MW9Iyi042VCLbmhGHBNiZf9l7G8EtduzLsyIIUICCvl73Ftx5GbOcy0MM8yjLx-ZCbZnIKgn2OQGvExfgoBAqh9p10NLifi1S2glppepSL7sp40Odogf0_RQWbXzivcfsmf1T1CVump37WE0QWQofhAgNeol93HVzbDCLj4cohQK3dQaafl1Na2zNksymdFYoeXHAlyJQPSQoQR9r7fCU86BPDeCaBl5llqXi9hvZO-AR-KSp-j2Bpi4t1xGscCTNZWg7zFMxnN0XmqeXxQU-Sw3Ve9gbDFSL1Gi_k4FmiXAUzfHuV3bEDqu9AnR5raLvuTJFzKus4c6Uy-FhMdQNKSY4t_1Go1iTuHd_SzhsBOSIRwV4S1Bd9Mul4ddYQi02iv8tuaEnLk5xEbbquuedgD7BxYX2hGqWAJsjUP1yprzhe9_HUO9TPgK7cfE_rohQF_jiTyWw-00m8xSUZZmSfPk27X0YjO_thYLgk0DsomIgnzcUqT1_mwWBSv3twHuLfi8esMez1VVOI6Cg_WvDa9vHYjK5MmaJeeuQx46bvrXEuVr2Tb14UENHHYvtIwvT-WMl6aFJghF76jenWj68-rhRyGKn4c6sQzfmbk_lG1IGvUODb4Um6f_k-_vOjq5_AZ2qUyoc-61B69ZE8CZr9PN4YSQD1jcZOrifDykqPCIjxZj4gffgso8DA9R8dvO11yNIw_IEfUgmJ6iPy0KamPqsQbmtOtkToCaZbnt8FbE2iOI1orTF-bzu0I3Wr0vB_sJnsbW476PQGl2R_YCklemtoksJWVtQxCIE-R8-_5GRpkg7Pz7ubOjzEfIPJ7HOEFpq5EDf4-JM9AVqYWrXTMKLngDqMU7xIgWFq6y65NkOoTA3iL0UOnlRzxqZwHX_aYSksOmdfKCaZAvFJMVbQ39hpYQo1zdBhQaF2oodkcYvmW-XK5jZQrxLGo1vP75iLpbUPSN9gV8HS6PUgS2xCDfVWpxKxV_K3z2emrUbcAR0QbZnbonu23CMdel4H5F1PTwtliZfeP93OOiW4CZ8") + String(STATUS_PLAN_RULES) + sxT("5Octs3mkjZviefxr3J7kGVXLSyDsWNtlBZF5LHXhm6cHc_M4LihJ2kocgsI") + String(STATUS_PLAN_FORMAT) + sxT("0AaYQ3HCeZPXWByBCUVnn537CtA7Pw5msXzAphAygRkNKTwdMY0dFyWSZjgRv3CezJPF3OtmIJM0hI51BO2sdkUYdxjZRy6sj4SRb3yX8lGcaBYyUBOl2_EDg2PA41Z3mBOTkGEZrs9QFRFd1aDV09AQ") + String(STATUS_DRAW_RULES) + sxT("s6NhiIdZtOmXCR2nI7-YIF8XSLZboeKnhRHrcgDnDicCKTvLw1rJCbvuZIlChtY4DOUSsndPgTVxdr1f2I_k0jHNlzSKnH7wngZr4Up2e65CgIn4DhmO7dmca_PSWXQA3TGk6BWfahXYj_fptPU8_g2dwi694wlHQMtKq-5LQumh-BcImbzAm9Nc4z0-0UQDsTXSMZZsJ6UWInl09fC52TKCI9wSEnn7T_NjvddU3gt9ez0NAY8TthunmJcJ_yPCWa2m-O7SVza"));
+const SYSTEM = (sxT("VRL0c9i3c7v7tUXuqaJEjq8PnHeGDAb_DJXSeO7ETyW2PdqCv8YwR9zywHcY7IZ8vThO7gq5weKIQvPQLG0-GJwA6ZkiIhx1kpstKLmzkxXaQgl2UeOz8SR7a7gVlk2qa6xm-9IYFXZ1IlHabawLQl5hRWqgENfTYIpWPBB5evsZ4Twe46BjG3vNj21dt2X2nrx4aFf1S8Jp9U2VtXt23klwWiEFH3tJ2hBmdYhL9m7QkQqWqJWX1QVbFMzXXUWMcWAy6st9skFbipbh2Qub2Qc68GKGvuj2EWl2-Ur8g3-Tv7Aym7Fgd0Uzi2xkxgo4L_Fn0sJWOVJcKZNH-0ZgPRw83uuq_7pNanlNdIUAlHru9mUdte6jD3eU6tZxwGOrWstN4-PxgiNGukHAlkgiwy-Sve2WFmu38VjTEgGig7B-7Wzox__z30D-pxw1XaMAmtBiUpqQSOSIVy0IPmEgTz5MlFaq9kcK51pIx49k6wBnMf-sK7tqmhfaXlvueaMsMvyW_f4u_85RSyjhXdWCLKhMti5OR2fazkEm9vbuutVzfb2i_XBt0lFRlkZFNRH200VwyZ4Z-Y6HXVVyQbxo1zf5d9KVeQcDtPBIbH634lYzbPhZr_GwcPparOzc35Z7IxnPSy9SCfRpN66P9Ym3V_M-pfLZefjpG1u06xWNan9dh38Ezfe5nikHasC9-rnx5sOGFPAcMZf-uyzYNQ8Aq324zeX2VwgmNqUCbSa8cpc78pVVdF6TpvudJM2LS4NNaO_KSk-T_3jrcmR-KWPl34GdE1DpL-VP_hhi5rOQfaDCI5cl6DNK1LNpctiTyYWHpkZ8dS-KbrcMIpfpW7op6JzCYd3DFrgmXItyodUGZZk0aLirnJiJcqQPirnUbuR9bzK9qkOCGv6AJ9q5C312ekkldAFyXMuTuaOWyCipgXF2y4yepvs_MLhpMKRUNt4SDxbRQpUJ3l_Mc3ay8gu3dPvwtzgTCWo5Qf_2F3HD-eQcmX4QsDFZnaGVqG3wtDDL7kXlhqc4RoiahbeHQSfkQH797FMeLtGbcAy6DUJy-JNkagrog7TMzh2Wi0QID7onyNrlVdRIcs3b9rGI3NCZY2lxYtIH3zXfy2QJZKAOGHnmpiC_M204xAyV-V_PBRhJG8cTyP2O-Ouu3LA3jWVT6QTGHD_MRf-c6H9Qez_5dtpn5oB75TD-bahcoF_NabJiI876RKC-npg0hUm_f8tg9AeMyKHg07RHphb0lBUe0SuI5OxbPWDYtd5ZPXJ6Apkgmi_WEojydGzNQzy-IwGRB8VAY6azSHVn-r_IKh6C3jF8KX_A7D3OuoEFgkjPhkrB7LoK7N9R_SmqFMNdQnFyS3zwbtHpJmLHIbTil_Lt6mRPJIzu2izSbC_BNQsLM2qZP1Ryno3OozferPXRNShjBAxuj_gI0kpXnD4HtcebJPRzz6SBuZFi5X02SFp5rsxIVjCoKRk77mgoEE9EEi-3pDGAlbGqvu8W1YKZ21gSmE3oXJg7XUSGdLe0rnMooyeBqHMp0Yn82pf60vszRoWNmjmfeOJAuf8IAv6782tpzgkcOpCW5vy1q26phdXCTz8XLeUnCSvJLhAyurEPnJtbiDlrdOpc3eKHudkbFnvz8LoBle3EGmNu9WzVtgzYs1PxAZVrsl9_bDeXz-aHB4-T032EW0FyXdr1") + String(STATUS_PLAN_RULES) + sxT("5Octs3mkjZviefxr3J7kGVXLSyDsWNtlBZF5LHXhm6cHc_M4LihJ2kocgsI") + String(STATUS_PLAN_FORMAT) + sxT("0AaYQ3HCeZPXWByBCUVnn537CtA7Pw5msXzAphAygRkNKTwdMY0dFyWSZjgRv3CezJPF3OtmIJM0hI51BO2sdkUYdxjZRy6sj4SRb3yX8lGcaBYyUBOl2_EDg2PA41Z3mBOTkGEZrs9QFRFd1aDV09AQ") + String(STATUS_DRAW_RULES) + sxT("s6NhiIdZtOmXCR2nI7-YIF8XSLZboeKnhRHrcgDnDicCKTvLw1rJCbvuZIlChtY4DOUSsndPgTVxdr1f2I_k0jHNlzSKnH7wngZr4Up2e65CgIn4DhmO7dmca_PSWXQA3TGk6BWfahXYj_fptPU8_g2dwi694wlHQMtKq-5LQumh-BcImbzAm9Nc4z0-0UQDsTXSMZZsJ6UWInl09fC52TKCI9wSEnn7T_NjvddU3gt9ez0NAY8TthunmJcJ_yPCWa2m-O7SVza"));
 const clip = (value, max) => String(value ?? "").trim().slice(0, max);
+export function statusShape(shape) {
+    const name = clip(shape?.name, STATUS_LIMITS.shapeName);
+    const how = clip(shape?.how, STATUS_LIMITS.shapeHow);
+    if (!name && !how)
+        return null;
+    return { ...(name ? { name } : {}), ...(how ? { how } : {}) };
+}
 export function buildStatusRequest({ persona = {}, world = "", wish = "", pick = 1 } = {}) {
     const text = clip(persona?.text, STATUS_LIMITS.persona);
     if (!text)
@@ -14,6 +21,9 @@ export function buildStatusRequest({ persona = {}, world = "", wish = "", pick =
         throw new Error(sxT("3Hu9mRoKEpn3tGLOZ45lZOBmTdbJixOYd7TXyC2myQSt7woyUXhwN0Y5"));
     const n = Math.round(Number(pick));
     const data = { persona: { name: clip(persona?.name, STATUS_LIMITS.name), text }, pick: n >= 1 && n <= 3 ? n : 1 };
+    const shape = statusShape(persona?.shape);
+    if (shape)
+        data.persona.shape = shape;
     const place = clip(world, STATUS_LIMITS.world);
     if (place)
         data.world = place;

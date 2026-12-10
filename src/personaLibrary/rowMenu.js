@@ -1,22 +1,22 @@
-import { sxT } from "../textTable.js?v=0.27.0";
-import { h, icon } from "../shared/dom.js?v=0.27.0";
-import { openSheet } from "../panel/sheet.js?v=0.27.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.27.0";
-import { errorText, formatCount } from "../shared/text.js?v=0.27.0";
-import { isLongPersona } from "./summary.js?v=0.27.0";
-import { listPersonas } from "../host/personas.js?v=0.27.0";
-import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.27.0";
-import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.27.0";
-import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.27.0";
-import { cardPicker } from "./cardPicker.js?v=0.27.0";
+import { sxT } from "../textTable.js?v=0.28.0";
+import { h, icon } from "../shared/dom.js?v=0.28.0";
+import { openSheet } from "../panel/sheet.js?v=0.28.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.28.0";
+import { errorText, formatCount } from "../shared/text.js?v=0.28.0";
+import { isLongPersona } from "./summary.js?v=0.28.0";
+import { listPersonas } from "../host/personas.js?v=0.28.0";
+import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.28.0";
+import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.28.0";
+import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.28.0";
+import { cardPicker } from "./cardPicker.js?v=0.28.0";
 const NO_CARD = sxT("sZ-DF9p945v");
 const HELPERS = [
-    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("../guided/home.js?v=0.27.0")).openGuidedFor },
-    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("../statusBar/sheet.js?v=0.27.0")).openStatusSheet },
-    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("../avatar/sheet.js?v=0.27.0")).openAvatarSheet },
-    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("../personaTools/moveSheet.js?v=0.27.0")).openMoveSheet },
-    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.27.0")).openLinkSheet },
-    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("../personaTools/slimSheet.js?v=0.27.0")).openSlimSheet },
+    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("../guided/home.js?v=0.28.0")).openGuidedFor },
+    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("../statusBar/sheet.js?v=0.28.0")).openStatusSheet },
+    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("../avatar/sheet.js?v=0.28.0")).openAvatarSheet },
+    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("../personaTools/moveSheet.js?v=0.28.0")).openMoveSheet },
+    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.28.0")).openLinkSheet },
+    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("../personaTools/slimSheet.js?v=0.28.0")).openSlimSheet },
 ];
 export function openRowMenu(persona, { inUse, onDone, api }) {
     const name = persona.name || sxT("WEHjZbW4");

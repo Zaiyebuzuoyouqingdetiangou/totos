@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.27.0";
-import { h, icon } from "../shared/dom.js?v=0.27.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.27.0";
-import { compareGroups, viewBy, setViewBy, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.27.0";
-import { activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.27.0";
+import { sxT } from "../textTable.js?v=0.28.0";
+import { h, icon } from "../shared/dom.js?v=0.28.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.28.0";
+import { compareGroups, viewBy, setViewBy, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.28.0";
+import { activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.28.0";
 const WORDS = { card: sxT("sGxc4w"), tag: sxT("ezSAmod-") };
 export function createGroupPicker() {
     const button = h('button', { type: 'button', class: 'sx-native sx-native-groups', attrs: { 'aria-expanded': 'false', 'aria-haspopup': 'listbox' } });

@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.27.0";
-import { loadScriptModule } from "./stModules.js?v=0.27.0";
+import { sxT } from "../textTable.js?v=0.28.0";
+import { loadScriptModule } from "./stModules.js?v=0.28.0";
 export function getContext() {
     try {
         return globalThis.SillyTavern?.getContext?.() || null;

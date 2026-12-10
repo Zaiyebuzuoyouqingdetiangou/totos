@@ -1,0 +1,38 @@
+import { sxT } from "../textTable.js?v=0.28.0";
+import { h } from "../shared/dom.js?v=0.28.0";
+import { openSheet, radioGroup } from "../panel/sheet.js?v=0.28.0";
+const WAYS = Object.freeze([
+    { value: 'revise', title: sxT("yq1e8VcJmACja4"), sub: sxT("UBSIClGkYSoCnsejerO_-K46ynXEca9gLxim1w"), label: sxT("pJL6MtOWHM7"), placeholder: sxT("uOZ6jOdhqrqKOO3UGzA10manZjla0rdxZ9NL23QVtI6-SD-BNdwG0s5sbRtHQ-IEOr_8OiuI"), button: sxT("C8OEJ3OkLUa") },
+    { value: 'redraw', title: sxT("6tiBnmbXFUy"), sub: sxT("Uq8vaY5psr5Qg5NOeroTFu-KhmSp9589ioUFEy"), label: sxT("WDD2fA_5Qvy"), placeholder: sxT("LhEVJfvc8pv9upPD_mkRQ5fbMtp7Z2AvjwKFOw1snUM28pO0"), button: sxT("hTykVsSR") },
+    { value: 'restart', title: sxT("tIaPFcQSiFKLJw"), sub: sxT("CoCC5e5pRkYDt3yc6IjXRpnzEWf"), label: sxT("WDD2fA_5Qvy"), placeholder: sxT("nCHJ6cWcCAz97RQBEOgihJQlqTlGVyBiAFS-i-lXcAQ"), button: sxT("hTykV4_7") },
+]);
+export function openRedoSheet({ wish = '', canRevise = true, onPick }) {
+    openSheet(sxT("hTykV4_7"), close => {
+        const ways = canRevise ? WAYS : WAYS.slice(1);
+        let way = ways[0];
+        const label = h('label', { class: 'sx-label', htmlFor: 'sx-st-redo-text' });
+        const text = h('textarea', { class: 'sx-field', id: 'sx-st-redo-text', rows: 3, maxLength: 600, value: way.value === 'revise' ? '' : wish });
+        const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
+        const go = h('button', { type: 'button', class: 'sx-btn sx-btn-primary' });
+        const paint = () => { label.textContent = way.label; text.placeholder = way.placeholder; go.textContent = way.button; note.textContent = ''; };
+        const group = radioGroup(sxT("pWFZG-QSiFKLJw"), ways.map(({ value, title, sub }) => ({ value, title, sub })), way.value, value => {
+            way = ways.find(item => item.value === value);
+            if (way.value !== 'revise' && !text.value.trim())
+                text.value = wish;
+            paint();
+        });
+        text.addEventListener('input', () => { note.textContent = ''; });
+        go.addEventListener('click', () => {
+            const value = text.value.trim();
+            if (way.value === 'revise' && !value) {
+                note.textContent = sxT("C4NKtqIiYgiNYOJChmG");
+                text.focus();
+                return;
+            }
+            close();
+            onPick(way.value, value);
+        });
+        paint();
+        return [group.node, label, text, note, go];
+    });
+}

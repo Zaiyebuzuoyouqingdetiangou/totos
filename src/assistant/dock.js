@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.27.0";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.27.0";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.27.0";
-import { createFab } from "./fab.js?v=0.27.0";
-import { getSettings, saveSettingsNow } from "../settings.js?v=0.27.0";
-import { setChatBall } from "../chatBall/start.js?v=0.27.0";
-import { rabbitProblem } from "../chatBall/status.js?v=0.27.0";
+import { sxT } from "../textTable.js?v=0.28.0";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.28.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.28.0";
+import { createFab } from "./fab.js?v=0.28.0";
+import { getSettings, saveSettingsNow } from "../settings.js?v=0.28.0";
+import { setChatBall } from "../chatBall/start.js?v=0.28.0";
+import { rabbitProblem } from "../chatBall/status.js?v=0.28.0";
 const KEY = 'totos_dock_v1';
 const MODES = [['float', sxT("X6V0jvNd")], ['split', sxT("rhlKXI")], ['full', sxT("JkYY2I")]];
 const ROOMS = [['chat', sxT("L_21Ejej")], ['discuss', sxT("D9FS-hEdXSt8DdKN")]];
@@ -61,8 +61,8 @@ export function createDock({ dialog, shell, panelApi }) {
         paintTabs();
         if (!rooms[key]) {
             rooms[key] = key === 'chat'
-                ? (await import("./page.js?v=0.27.0")).renderAssistantPage(roomApi, { docked: true })
-                : (await import("./discussView.js?v=0.27.0")).renderDiscussRoom(roomApi);
+                ? (await import("./page.js?v=0.28.0")).renderAssistantPage(roomApi, { docked: true })
+                : (await import("./discussView.js?v=0.28.0")).renderDiscussRoom(roomApi);
             if (current !== key || dialog.dataset.dock === 'closed')
                 return;
         }
@@ -147,7 +147,7 @@ export function createDock({ dialog, shell, panelApi }) {
         fab.show(false);
         dialog.dataset.dock = prefs.mode;
         if (!modules) {
-            const [session, discuss] = await Promise.all([import("./session.js?v=0.27.0"), import("./discuss.js?v=0.27.0")]);
+            const [session, discuss] = await Promise.all([import("./session.js?v=0.28.0"), import("./discuss.js?v=0.28.0")]);
             modules = { session, discuss };
         }
         const viewingResult = window.innerWidth < 900 && shell.dataset.view === 'stage' && !modules.discuss.cannotDiscuss();

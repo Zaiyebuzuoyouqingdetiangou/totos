@@ -1,10 +1,15 @@
-import { sxT } from "../textTable.js?v=0.27.0";
+import { sxT } from "../textTable.js?v=0.28.0";
 export const NOTES = Object.freeze([
+    { version: '0.28.0', date: '2026-12-10', items: [
+            sxT("KIQr76VHtjjObVnN0td0V3JfOGa7ahZcIYCdhcP_Cv6U9LvCDiv1Hj9sNI5zrdKpOZ8orjZES0itIuD936dIezpkBvJnCciFkVlNe3C7Va9aPSybIVkwRLR_h0nuZ8MX4_JiWNRtq0RPCRiD5Kzn3JOcWJzDwKNPruzW6oFlwaNAATuvDGQQ9ZMQXgKsj-xiw0ZAxTamkWYU_9YFa73t77JKp7WUmU5JM0PxbWoJPrhqdO5fKuoDMVw8mUbwHnSNc2drdWvGJrNqFd-Gm5s2o_UH"),
+            sxT("xdgJEkO-X1Gt4VkecC9NayRA66EC6xNoOrYxk9ffke4ceAZeaOStonVYbV2vxU2yDOqfw5VXlUgAFlr2dwpmpoSzDTowCktZD67Z1Kl8fZI6cQ-fFSILRxpDgxMorhZIsXwUhB0ygbyKIKn6ueUwElR7YbAzQZp_susXvIimDChv1SWhihC"),
+            sxT("wTfJ0IvzrDO72qTottCJT2tqUUXncakzlTUGoa_009QLBPclOhUimVPVy4Lln4XyGoxzrcqpomnGYKkTQx0xn_rKP8csoKPfRRXUvNLiPWENe_oAs9zYtKNdUpjRGwXxuMhq1VaagSqWJFGExwcBPvB4PcaZ7CY4mGAfK4"),
+        ] },
     { version: '0.27.0', date: '2026-12-10', items: [
             sxT("hKFeTMPjQRjaa03nvjJkga6346kS6vzNWmJNCJ8ItNwboHa3r3vprIsA1fV3O4BjzxTxXv8eDMvoj2Upg9nSkHckmYeFhtna3u5a0VkjlxleSYPtDvnXm6GkOzEzyZpCvThCh_ZzKZbBow9aKQBUbDaW4QCmUI"),
             sxT("Dowg8GvVLVBO2RLJrjLI5ZVh639rPbvcYmjFzmwT9cJSJOXF9didP2NRKk9R3ue9MidANC4uyuzqkes8WDEEQYaFkS1F1YKpO5kp31Jd9iRyXAe_sRz4pBdr8JISsipRIYxMgpA2SNzvvQM5NrebixtISy58F65wjzYPSgoVRH2XVGeeAUb0e8FJB60sVWfeTt2duJS9URBqPnFJGcOHxHer60w"),
             sxT("PGMxbjgG5JDRaodbaJg31fcQuHQRYkiwWoDmFlsI69_2C20eBorDIumnUs8RctuCsbbZDaxYMZTKqB3GQzuUOaquI_mFB6wGM2H8F6JZZS38vI4MBRmh35stc31fzpYLXdcQUuu1HCSIsLFK36Axrw"),
-            sxT("nzKyUtbFRTx_PEHkEVI_OAFV6NsGcl0mjQ7GgXiWp2GbRwPGBIIgCHlNA0ju9BTa-OxBlSj1ofKUfdiXvDIU75d3oC0DJ423YUsRp8PvvDxKO9bzYQorI6EgNk0X1iMBGzMgmEs7G53Hi4z8WgyH4uRhkswODtqGVCh7XfiChOxrSvNDihC"),
+            sxT("Pfymm8nVT_735Ljk2DZ8JZlb0VLcfOOGQDxeQ23FLoZV5oURHmJa0N3hkAzfF89ePYysZpID2e7flhC_dKccw1gu3-Lf1KMeT_9v2kBS3uonfVl4Pf7zDd2QmSUWCaTvKOmkf910BiH8Iq3kd_QHcAaORgYZli7TrxudmOxmyF7yGJ3K"),
         ] },
     { version: '0.26.0', date: '2026-12-10', items: [
             sxT("1SXqOWOS-HWR7DSUAPLoxa9-bNwmaGO8BglsVPNxLQgoGgyeXd8gBNB2bOTlfUpIbB_F92wQNj5yl1Qne9m8XnOqvL-G8f-aUG0rPIOvXUYELoVwB_RXhkUsHVC6PTJImSdKOpAJiyZDAzUw3FBlMyy_-mQfq_MaihHe9xh7IRKf2-ly67_TNm54sAAxkv3I7FqL9J7tZ9JSlkdAvj9SjSQOu5Np6r2Y9qtTaw"),

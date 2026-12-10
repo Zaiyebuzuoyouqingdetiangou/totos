@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.27.0";
-import { getSettings, saveSettings } from "../settings.js?v=0.27.0";
-import { MAX_TARGETS, UNSET, RELATIONS } from "./options.js?v=0.27.0";
+import { sxT } from "../textTable.js?v=0.28.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.28.0";
+import { MAX_TARGETS, UNSET, RELATIONS } from "./options.js?v=0.28.0";
 const RELATION_KEYS = new Set(RELATIONS.map(([key]) => key));
 export function getRelations(cardKey) {
     const settings = getSettings();
