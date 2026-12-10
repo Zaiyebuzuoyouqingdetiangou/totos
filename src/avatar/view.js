@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.28.0";
-import { h, autoGrow, icon, replace } from "../shared/dom.js?v=0.28.0";
-import { errorText } from "../shared/text.js?v=0.28.0";
-import { fieldValue } from "../prompt/sections.js?v=0.28.0";
-import { getSettings } from "../settings.js?v=0.28.0";
-import { personaById, readPersona, personaAvatarUrl } from "../host/personas.js?v=0.28.0";
-import { promptOf } from "./section.js?v=0.28.0";
-import { keyOf, keyForPersona, readRecord, saveRecord, writtenTo } from "./store.js?v=0.28.0";
-import { backendStatus, backendName } from "./backends.js?v=0.28.0";
-import { watchAvatar, avatarState, writeAvatarPrompt, drawAvatarFor, stopAvatar } from "./job.js?v=0.28.0";
-import { useAvatar, useAvatarOn } from "./apply.js?v=0.28.0";
-import { hasOldAvatar, restorePersonaAvatar } from "./persona.js?v=0.28.0";
+import { sxT } from "../textTable.js?v=0.29.0";
+import { h, autoGrow, icon, replace } from "../shared/dom.js?v=0.29.0";
+import { errorText } from "../shared/text.js?v=0.29.0";
+import { fieldValue, splitSections } from "../prompt/sections.js?v=0.29.0";
+import { getSettings } from "../settings.js?v=0.29.0";
+import { personaById, readPersona, personaAvatarUrl } from "../host/personas.js?v=0.29.0";
+import { promptOf } from "./section.js?v=0.29.0";
+import { keyOf, keyForPersona, readRecord, saveRecord, writtenTo } from "./store.js?v=0.29.0";
+import { backendStatus, backendName } from "./backends.js?v=0.29.0";
+import { watchAvatar, avatarState, writeAvatarPrompt, drawAvatarFor, stopAvatar } from "./job.js?v=0.29.0";
+import { useAvatar, useAvatarOn } from "./apply.js?v=0.29.0";
+import { hasOldAvatar, restorePersonaAvatar } from "./persona.js?v=0.29.0";
 const FORMAT_NAMES = Object.freeze({ 'nai5-natural': sxT("mFQuq4hKrp3HRFD37y7"), 'nai45-tags': sxT("rQ54Nw") });
 const exists = id => !!personaById(id);
 function pic(src, alt, blank) {
@@ -112,14 +112,16 @@ export function renderAvatarTab({ getProfile }) {
         const persona = await readPersona(chosen.id);
         if (!persona)
             throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-        const { readWholePersona } = await import("../personaTools/whole.js?v=0.28.0");
+        const { readWholePersona } = await import("../personaTools/whole.js?v=0.29.0");
         const { text } = await readWholePersona(persona);
         if (!text.trim())
             throw new Error(sxT("nmxS0Ydh9BmihEnNruOvxCLPW7FljFunQVwMs_TYhszyrJ5yd8v"));
         return text;
     }
     const personaId = () => chosen?.id || '';
-    const write = () => act(async () => writeAvatarPrompt({ key, output: chosen ? await personaText() : output, name: nameOf(), personaId: personaId() }), sxT("8vqrkccbW9mlEqAPlRiBL4FXqVf"));
+    const withoutOld = text => splitSections(text).filter(item => item.title !== sxT("VqYU-B5QkvXq-I"))
+        .map(item => (item.title ? (sxT("zcLPSbkDCn4") + String(item.title) + sxT("4FumaI") + String(item.body)) : item.body)).join('\n\n');
+    const write = () => act(async () => writeAvatarPrompt({ key, output: chosen ? await personaText() : withoutOld(output), name: nameOf(), personaId: personaId() }), sxT("8vqrkccbW9mlEqAPlRiBL4FXqVf"));
     const draw = () => act(() => drawAvatarFor({ key, name: nameOf(), prompt: { nl: nl.value.trim(), tags: tags.value.trim() }, personaId: personaId() }), sxT("8vXgKccbW9mlEqAPlRiBL4FXqVf"));
     const use = () => act(async () => { const text = chosen ? await useAvatarOn(key, chosen.id) : await useAvatar(output); stamp = Date.now(); return text; }, sxT("8vT_m_VpW9mlEqAPlRiBL4FXqVf"));
     const restore = () => act(async () => { await restorePersonaAvatar(target); stamp = Date.now(); return sxT("G8MZpzJubLVLI_i4d2hbY_Dl"); }, sxT("m-nBLRAGr1FliWLbyWPACq6uKD2F_4"));
@@ -163,7 +165,7 @@ export function renderAvatarTab({ getProfile }) {
                 autoGrow(tags);
             }
         });
-        return h('div', { class: 'sx-av-box' }, head, h('div', { class: 'sx-av-fields', hidden: !open }, format === 'nai45-tags' ? null : h('label', { class: 'sx-av-label' }, h('span', { text: sxT("NtYCKw") }), nl), h('label', { class: 'sx-av-label' }, h('span', { text: sxT("rQ54Nw") }), tags)));
+        return h('div', { class: 'sx-av-box' }, head, h('div', { class: 'sx-av-fields', hidden: !open }, format === 'nai45-tags' ? null : h('label', { class: 'sx-av-label' }, h('span', { text: sxT("NtYCKw") }), nl), h('label', { class: 'sx-av-label' }, h('span', { text: sxT("rQ54Nw") }), tags), busyHere() ? null : h('div', { class: 'sx-av-redo' }, h('button', { type: 'button', class: 'sx-av-link', text: sxT("wC4Uf4VKr2WbJ4"), on: { click: write } }))));
     }
     function paintBody() {
         if (!key) {

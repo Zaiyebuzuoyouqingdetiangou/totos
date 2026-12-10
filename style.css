@@ -822,7 +822,7 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-av-say { min-width: 0; display: flex; flex-direction: column; }
 .sx-av-say b { font-size: 13px; font-weight: 600; color: var(--sx-text); }
 .sx-av-say span { color: var(--sx-text-2); font-size: 13px; }
-.sx-av-undo, .sx-av-link { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--sx-accent); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.sx-av-undo, .sx-av-link { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sx-accent); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .sx-av-who { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--sx-accent); font-size: 13px; }
 .sx-av-who > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sx-av-who > .sx-av-link { flex: none; align-self: center; }
@@ -838,5 +838,6 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-av-fold[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .sx-av-box > .sx-av-fields { padding: 0 12px 12px; }
 .sx-av-none { margin: 0; padding: 0 14px 14px; color: var(--sx-text-2); font-size: 13px; }
+.sx-av-redo { display: flex; justify-content: flex-end; }
 .sx-set-sub { margin: 4px 0 0; color: var(--sx-text-3); font-size: 12px; }
-:root { --sx-style-version: "0.28.0"; }
+:root { --sx-style-version: "0.29.0"; }

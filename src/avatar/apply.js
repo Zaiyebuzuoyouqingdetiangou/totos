@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.28.0";
-import { personaById } from "../host/personas.js?v=0.28.0";
-import { errorText } from "../shared/text.js?v=0.28.0";
-import { readRecord, saveRecord, keyOf, writtenTo } from "./store.js?v=0.28.0";
-import { setPersonaAvatar } from "./persona.js?v=0.28.0";
+import { sxT } from "../textTable.js?v=0.29.0";
+import { personaById } from "../host/personas.js?v=0.29.0";
+import { errorText } from "../shared/text.js?v=0.29.0";
+import { readRecord, saveRecord, keyOf, writtenTo } from "./store.js?v=0.29.0";
+import { setPersonaAvatar } from "./persona.js?v=0.29.0";
 const exists = id => !!personaById(id);
 const imageOf = record => record.image?.path || record.image?.dataUrl || '';
 export async function targetOf(output) {
