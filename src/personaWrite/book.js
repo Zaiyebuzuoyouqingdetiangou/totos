@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.19.0";
-import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.19.0";
-import { loadWorldInfoModule } from "../host/stModules.js?v=0.19.0";
+import { sxT } from "../textTable.js?v=0.19.1";
+import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.19.1";
+import { loadWorldInfoModule } from "../host/stModules.js?v=0.19.1";
 export const MARK = sxT("qfljf8J4Cp4");
 const FALLBACK_ENTRY = Object.freeze({
     key: [], keysecondary: [], comment: '', content: '', constant: false, vectorized: false, selective: true, selectiveLogic: 0,
@@ -49,7 +49,7 @@ async function writeNow(bookName, mark, items, keepOthers) {
             comment: `${mark}${item.title}`,
             content: item.content,
             constant: false,
-            selective: false,
+            selective: true,
             order,
             displayIndex: uid,
             ...(item.fields || {}),
@@ -60,7 +60,7 @@ async function writeNow(bookName, mark, items, keepOthers) {
     createdHere.add(bookName);
     return items.length;
 }
-export const SECTION_FIELDS = Object.freeze({ excludeRecursion: true, preventRecursion: true });
+export const SECTION_FIELDS = Object.freeze({ excludeRecursion: true, preventRecursion: true, selective: true });
 const toItem = section => ({ title: section.title, keys: section.keys, content: (sxT("0hL8qFK3r5syGAc2Z0AtdclR0w-Dx6jB8cZQqbmb") + String(section.title) + sxT("4FumaI") + String(section.body)), fields: { ...SECTION_FIELDS } });
 export function writeSectionsToBook(bookName, sections) {
     return writeMarkedEntries(bookName, MARK, sections.map(toItem));

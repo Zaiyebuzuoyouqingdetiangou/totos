@@ -1,13 +1,14 @@
-import { sxT } from "../textTable.js?v=0.19.0";
-import { getJob, startJob } from "../generate/job.js?v=0.19.0";
-import { buildSlimInstruction, slimTarget, TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.19.0";
-import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.19.0";
-import { planSlim } from "../personaWrite/split.js?v=0.19.0";
-import { addSectionsToBook, freeBookName } from "../personaWrite/book.js?v=0.19.0";
-import { addBackup, backupFor } from "../personaWrite/backup.js?v=0.19.0";
-import { refreshWorldListLater, undoWriteOf } from "../personaWrite/write.js?v=0.19.0";
-import { formatCount } from "../shared/text.js?v=0.19.0";
-import { taskInput } from "./taskInput.js?v=0.19.0";
+import { sxT } from "../textTable.js?v=0.19.1";
+import { getJob, startJob } from "../generate/job.js?v=0.19.1";
+import { buildSlimInstruction, slimTarget, TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.19.1";
+import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.19.1";
+import { planSlim } from "../personaWrite/split.js?v=0.19.1";
+import { addSectionsToBook, freeBookName } from "../personaWrite/book.js?v=0.19.1";
+import { addBackup, backupFor } from "../personaWrite/backup.js?v=0.19.1";
+import { writeIntoBook, undoWriteOf } from "../personaWrite/write.js?v=0.19.1";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.19.1";
+import { formatCount } from "../shared/text.js?v=0.19.1";
+import { taskInput } from "./taskInput.js?v=0.19.1";
 export const SLIM_LIMITS = TASK_LIMITS;
 export { slimTarget };
 export async function slimPlan(personaId) {
@@ -28,13 +29,11 @@ export async function slimBySplit(personaId) {
     const persona = await readPersona(personaId);
     if (!persona)
         throw new Error(sxT("meT8KoEDTVDqkXjxUUcGPvO6f63GLZjFqXofVP3Sv_vp_0ED0TndQLY5"));
-    const plan = planSlim(String(persona.description || '').trim());
+    const plan = planSlim(String(persona.description || '').trim(), { skip: speakerNames() });
     if (!plan.canSplit)
         throw new Error(sxT("0ONWiqgpDbj9-oB3LoFoMFvns82zIvQzS_vA04"));
     const book = persona.lorebook || freeBookName(persona.name);
-    const titles = await addSectionsToBook(book, plan.rest);
-    if (!persona.lorebook)
-        refreshWorldListLater(book);
+    const titles = await writeIntoBook(book, () => addSectionsToBook(book, plan.rest));
     addBackup(persona, { added: { book, titles } });
     await writePersonaDescription(persona.id, plan.keepText, { lorebook: book });
     return (sxT("XOk") + String(persona.name) + sxT("vBPa1x3asdYMuXKKgeYJ64") + String(formatCount(plan.keepText.length)) + sxT("afTlhLGuRYDZDVYq") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("PFuU8I"));
