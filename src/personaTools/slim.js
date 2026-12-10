@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { getJob, startJob } from "../generate/job.js?v=0.22.2";
-import { buildSlimInstruction, slimTarget, TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.22.2";
-import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.22.2";
-import { planSlim } from "../personaWrite/split.js?v=0.22.2";
-import { addSectionsToBook } from "../personaWrite/book.js?v=0.22.2";
-import { newBookName } from "../personaWrite/verse.js?v=0.22.2";
-import { addBackup, backupFor } from "../personaWrite/backup.js?v=0.22.2";
-import { writeIntoBook, undoWriteOf } from "../personaWrite/write.js?v=0.22.2";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.22.2";
-import { formatCount } from "../shared/text.js?v=0.22.2";
-import { taskInput } from "./taskInput.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { getJob, startJob } from "../generate/job.js?v=0.23.0";
+import { buildSlimInstruction, slimTarget, TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.23.0";
+import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.23.0";
+import { planSlim } from "../personaWrite/split.js?v=0.23.0";
+import { addSectionsToBook } from "../personaWrite/book.js?v=0.23.0";
+import { newBookName } from "../personaWrite/verse.js?v=0.23.0";
+import { addBackup, backupFor } from "../personaWrite/backup.js?v=0.23.0";
+import { writeIntoBook, undoWriteOf } from "../personaWrite/write.js?v=0.23.0";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.23.0";
+import { formatCount } from "../shared/text.js?v=0.23.0";
+import { taskInput } from "./taskInput.js?v=0.23.0";
 export const SLIM_LIMITS = TASK_LIMITS;
 export { slimTarget };
 export async function slimPlan(personaId) {
@@ -18,7 +18,7 @@ export async function slimPlan(personaId) {
         return null;
     const description = String(persona.description || '').trim();
     const plan = planSlim(description);
-    const backup = backupFor(persona.id);
+    const backup = await backupFor(persona.id);
     return {
         id: persona.id, name: persona.name, now: description.length, canSplit: plan.canSplit,
         keep: plan.canSplit ? plan.keepText.length : description.length, rest: plan.canSplit ? plan.rest : [],
@@ -35,7 +35,7 @@ export async function slimBySplit(personaId) {
         throw new Error(sxT("0ONWiqgpDbj9-oB3LoFoMFvns82zIvQzS_vA04"));
     const book = persona.lorebook || newBookName(persona);
     const titles = await writeIntoBook(book, () => addSectionsToBook(book, plan.rest));
-    addBackup(persona, { added: { book, titles } });
+    await addBackup(persona, { added: { book, titles } });
     await writePersonaDescription(persona.id, plan.keepText, { lorebook: book });
     return (sxT("XOk") + String(persona.name) + sxT("vBPa1x3asdYMuXKKgeYJ64") + String(formatCount(plan.keepText.length)) + sxT("afTlhLGuRYDZDVYq") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("PFuU8I"));
 }

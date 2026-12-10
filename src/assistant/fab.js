@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { h } from "../shared/dom.js?v=0.22.2";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.2";
-import { rabbitPeek } from "./rabbit.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { h } from "../shared/dom.js?v=0.23.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.23.0";
+import { rabbitPeek } from "./rabbit.js?v=0.23.0";
 const KEY = 'totos_fab_y_v1';
 const DRAG = 6;
 export function createFab({ host, onOpen }) {
     const node = h('button', { type: 'button', class: 'sx-fab', attrs: { 'aria-label': sxT("PYdvT4"), title: sxT("PYdvT4") } }, rabbitPeek({ side: 'right', size: 34 }));
-    let y = Number(readLocal(KEY));
+    let y = Number(readUi('fabY', KEY));
     if (!(y > 0 && y < 1))
         y = 0.62;
     const place = () => { node.style.top = `${(y * 100).toFixed(2)}%`; };
@@ -34,7 +34,7 @@ export function createFab({ host, onOpen }) {
     });
     const end = () => {
         if (start && dragged)
-            writeLocal(KEY, Number(y.toFixed(4)));
+            writeUi('fabY', Number(y.toFixed(4)));
         start = null;
     };
     node.addEventListener('pointerup', end);

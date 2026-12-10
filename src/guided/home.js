@@ -1,16 +1,17 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { h } from "../shared/dom.js?v=0.22.2";
-import { getSettings, saveSettings } from "../settings.js?v=0.22.2";
-import { listHistory } from "../history/store.js?v=0.22.2";
-import { resetGuided } from "./state.js?v=0.22.2";
-import { currentCardAvatar } from "../host/characters.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { h } from "../shared/dom.js?v=0.23.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.23.0";
+import { knownHistoryCount, hasOldHistory } from "../history/store.js?v=0.23.0";
+import { resetGuided } from "./state.js?v=0.23.0";
+import { currentCardAvatar } from "../host/characters.js?v=0.23.0";
 const MODES = [['step', sxT("rH-qIRF6qUC")], ['full', sxT("o1KpprJ8")]];
 export function homeMode() {
     const settings = getSettings();
     const mode = settings.guided.mode;
     if (mode === 'step' || mode === 'full')
         return mode;
-    const used = listHistory().length > 0 || !!String(settings.symbol || '').trim() || (settings.backups || []).length > 0
+    const used = (knownHistoryCount() || 0) > 0 || hasOldHistory() || !!String(settings.symbol || '').trim()
+        || (Array.isArray(settings.backups) && settings.backups.length > 0) || Object.keys(settings.verses || {}).length > 0
         || Object.keys(settings.library?.groups || {}).length > 0;
     settings.guided.mode = used ? 'full' : 'step';
     saveSettings();

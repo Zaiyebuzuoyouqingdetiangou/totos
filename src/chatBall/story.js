@@ -1,28 +1,52 @@
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.2";
-import { chatKey } from "../host/greetings.js?v=0.22.2";
-import { chatLength, readChatFrom } from "../host/chatLog.js?v=0.22.2";
-const KEY = 'totos_story_marks_v1';
+import { readJsonOr, updateJson, report } from "../storage/files.js?v=0.23.0";
+import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.23.0";
+import { chatKey } from "../host/greetings.js?v=0.23.0";
+import { chatLength, readChatFrom } from "../host/chatLog.js?v=0.23.0";
+const FILE = 'story';
+const OLD_KEY = 'totos_story_marks_v1';
 const FIRST = 40;
 const MAX_CHATS = 120;
-function marks() {
-    const value = readLocal(KEY, {});
-    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+const asMarks = value => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+const merge = (...lists) => {
+    const all = {};
+    for (const list of lists)
+        for (const [chat, mark] of Object.entries(asMarks(list)))
+            if ((mark?.t || 0) >= (all[chat]?.t || 0))
+                all[chat] = mark;
+    return Object.fromEntries(Object.entries(all).sort((a, b) => (b[1]?.t || 0) - (a[1]?.t || 0)).slice(0, MAX_CHATS));
+};
+async function marks() {
+    const old = oldLocal(OLD_KEY);
+    if (!old)
+        return asMarks(await readJsonOr(FILE, {}));
+    try {
+        const all = await updateJson(FILE, current => merge(old, current));
+        dropOldLocal(OLD_KEY);
+        return asMarks(all);
+    }
+    catch (error) {
+        report(error);
+        return asMarks(old);
+    }
 }
-export function markStory(chat, upTo) {
+export async function markStory(chat, upTo) {
     if (!chat)
         return;
-    const all = marks();
-    all[chat] = { at: Math.max(0, Math.floor(upTo) || 0), t: Date.now() };
-    const kept = Object.entries(all).sort((a, b) => (b[1]?.t || 0) - (a[1]?.t || 0)).slice(0, MAX_CHATS);
-    writeLocal(KEY, Object.fromEntries(kept));
+    await marks();
+    try {
+        await updateJson(FILE, current => merge(current, { [chat]: { at: Math.max(0, Math.floor(upTo) || 0), t: Date.now() } }));
+    }
+    catch (error) {
+        report(error);
+    }
 }
 export async function storyRange() {
     const chat = chatKey();
     const total = chatLength();
-    const mark = Number(marks()[chat]?.at);
+    const mark = Number((await marks())[chat]?.at);
     const start = Number.isInteger(mark) && mark <= total ? mark : Math.max(0, total - FIRST);
     const all = readChatFrom(start);
-    const { storyWindow } = await import("../prompt/core/lib/assistantSupplement.js?v=0.22.2");
+    const { storyWindow } = await import("../prompt/core/lib/assistantSupplement.js?v=0.23.0");
     const messages = storyWindow({ messages: all });
     const first = all[all.length - messages.length];
     return { chat, total, messages, from: first ? first.at + 1 : total, count: messages.length };

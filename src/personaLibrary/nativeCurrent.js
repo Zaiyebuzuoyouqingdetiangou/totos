@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { h } from "../shared/dom.js?v=0.22.2";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.2";
-import { currentPersona } from "../host/personas.js?v=0.22.2";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.22.2";
-import { personaSummary } from "./summary.js?v=0.22.2";
-import { cardMap } from "./nativeFilter.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { h } from "../shared/dom.js?v=0.23.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.23.0";
+import { currentPersona } from "../host/personas.js?v=0.23.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.23.0";
+import { personaSummary } from "./summary.js?v=0.23.0";
+import { cardMap } from "./nativeFilter.js?v=0.23.0";
 const OPEN_KEY = 'totos_native_current_open_v1';
 let host = null;
 let card = null;
@@ -12,7 +12,7 @@ let parts = null;
 let list = null;
 let ticket = 0;
 function setEditing(open) {
-    writeLocal(OPEN_KEY, open);
+    writeUi('currentOpen', open);
     host.classList.toggle('sx-native-editing', open);
     parts.edit.setAttribute('aria-expanded', String(open));
     parts.edit.textContent = open ? sxT("QtXxJsRtU2U") : sxT("qJI-Vw");
@@ -45,13 +45,13 @@ async function readAll() {
     const persona = await currentPersona().catch(() => null);
     if (!persona)
         return;
-    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.22.2"), import("../result/readingView.js?v=0.22.2")]);
+    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.23.0"), import("../result/readingView.js?v=0.23.0")]);
     const text = String(persona.description || '').trim();
     openSheet(persona.name || sxT("ei94Dw"), () => [text ? renderReading(text) : h('p', { class: 'sx-note', text: sxT("sTAD53VpBX9kUX5S7fKq66egqVf") })]);
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("../chatBall/window.js?v=0.22.2");
+        const { showChatWindow } = await import("../chatBall/window.js?v=0.23.0");
         await showChatWindow('supplement');
     }
     catch (error) {
@@ -99,7 +99,7 @@ export function startCurrentTop() {
     card = h('section', { class: 'sx-native sx-native-card', attrs: { 'aria-label': sxT("7i-G8aSa6nn8DdKN") } }, parts.face, h('div', { class: 'sx-native-card-main' }, h('div', { class: 'sx-native-card-name' }, parts.name, h('span', { class: 'sx-native-tag', text: sxT("yFiIZgDR") })), h('div', { class: 'sx-native-card-line' }, parts.sum, parts.group)), h('div', { class: 'sx-native-card-actions' }, parts.edit, read, helper));
     host.prepend(card);
     host.classList.add('sx-native-top');
-    setEditing(readLocal(OPEN_KEY) === true);
+    setEditing(readUi('currentOpen', OPEN_KEY) === true);
     list = document.getElementById('user_avatar_block');
     list?.addEventListener('click', onPick);
     paintCurrent();

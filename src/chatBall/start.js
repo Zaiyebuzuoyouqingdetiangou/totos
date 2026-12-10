@@ -1,8 +1,9 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { rabbitPeek } from "../assistant/rabbit.js?v=0.22.2";
-import { buildBallButton } from "./ballButton.js?v=0.22.2";
-import { VERSION } from "../version.js?v=0.22.2";
-import { ensureStyle, styleVersion } from "../shared/styleCheck.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { rabbitPeek } from "../assistant/rabbit.js?v=0.23.0";
+import { buildBallButton } from "./ballButton.js?v=0.23.0";
+import { VERSION } from "../version.js?v=0.23.0";
+import { ensureStyle, styleVersion } from "../shared/styleCheck.js?v=0.23.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.23.0";
 const KEY = 'totos';
 const POS_KEY = 'totos_ball_v2';
 const SIZE = 38;
@@ -37,12 +38,9 @@ export function lift(node) {
         node.removeAttribute('popover');
 }
 function loadPos() {
-    try {
-        const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
-        if (saved && ['bottom', 'left', 'right'].includes(saved.side))
-            return { side: saved.side, x: num(saved.x, 0.82), y: num(saved.y, 0.42) };
-    }
-    catch { }
+    const saved = readUi('ball', POS_KEY);
+    if (saved && ['bottom', 'left', 'right'].includes(saved.side))
+        return { side: saved.side, x: num(saved.x, 0.82), y: num(saved.y, 0.42) };
     return { side: 'bottom', x: 0.82, y: 0.42 };
 }
 const num = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
@@ -89,10 +87,7 @@ function place() {
 const schedule = () => { if (!frame)
     frame = requestAnimationFrame(place); };
 function save() {
-    try {
-        localStorage.setItem(POS_KEY, JSON.stringify({ side: pos.side, x: Number(pos.x.toFixed(4)), y: Number(pos.y.toFixed(4)) }));
-    }
-    catch { }
+    writeUi('ball', { side: pos.side, x: Number(pos.x.toFixed(4)), y: Number(pos.y.toFixed(4)) });
 }
 function drop(event, start) {
     const box = bar();
@@ -105,7 +100,7 @@ function drop(event, start) {
     schedule();
 }
 async function openWindow() {
-    opening ??= import("./window.js?v=0.22.2");
+    opening ??= import("./window.js?v=0.23.0");
     try {
         const { toggleSupplement } = await opening;
         toggleSupplement(ball);

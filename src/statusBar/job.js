@@ -1,9 +1,11 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { sendChat } from "../connection/send.js?v=0.22.2";
-import { errorText } from "../shared/text.js?v=0.22.2";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.2";
-import { trackTask } from "../generate/pill.js?v=0.22.2";
-const KEY = 'totos_status_v1';
+import { sxT } from "../textTable.js?v=0.23.0";
+import { sendChat } from "../connection/send.js?v=0.23.0";
+import { errorText } from "../shared/text.js?v=0.23.0";
+import { readJson, writeJson, report } from "../storage/files.js?v=0.23.0";
+import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.23.0";
+import { trackTask } from "../generate/pill.js?v=0.23.0";
+const FILE = 'status';
+const OLD_KEY = 'totos_status_v1';
 const listeners = new Set();
 const controllers = new Set();
 let restored = false;
@@ -22,16 +24,32 @@ function persist() {
     if (!state.plan)
         return;
     const { kind, id, name } = state.source || {};
-    writeLocal(KEY, { source: { kind, id, name }, wish: state.wish, plan: state.plan, looks: state.looks, failed: state.failed, last: state.last });
+    writeJson(FILE, { source: { kind, id, name }, wish: state.wish, plan: state.plan, looks: state.looks, failed: state.failed, last: state.last });
+}
+async function restore() {
+    const old = oldLocal(OLD_KEY);
+    let saved = null;
+    let readable = true;
+    try {
+        saved = await readJson(FILE);
+    }
+    catch (error) {
+        report(error);
+        readable = false;
+    }
+    if (old && readable && (saved || await writeJson(FILE, old)))
+        dropOldLocal(OLD_KEY);
+    saved ??= old;
+    if (state.status === 'idle' && Array.isArray(saved?.plan?.looks) && Array.isArray(saved.looks)) {
+        const n = saved.plan.looks.length;
+        Object.assign(state, { status: 'done', source: saved.source || null, wish: String(saved.wish || ''), plan: saved.plan, looks: slots(n, saved.looks, null), drawing: slots(n, null, false), failed: slots(n, saved.failed, '').map(String), last: slots(n, saved.last, '').map(String) });
+        emit();
+    }
 }
 export function getStatus() {
     if (!restored) {
         restored = true;
-        const saved = readLocal(KEY);
-        if (state.status === 'idle' && Array.isArray(saved?.plan?.looks) && Array.isArray(saved.looks)) {
-            const n = saved.plan.looks.length;
-            Object.assign(state, { status: 'done', source: saved.source || null, wish: String(saved.wish || ''), plan: saved.plan, looks: slots(n, saved.looks, null), drawing: slots(n, null, false), failed: slots(n, saved.failed, '').map(String), last: slots(n, saved.last, '').map(String) });
-        }
+        restore();
     }
     return { ...state, looks: [...state.looks], drawing: [...state.drawing], failed: [...state.failed] };
 }
@@ -50,7 +68,7 @@ async function ask(request, onText) {
     }
 }
 async function draw(i) {
-    const core = await import("../prompt/core/lib/statusBarDraw.js?v=0.22.2");
+    const core = await import("../prompt/core/lib/statusBarDraw.js?v=0.23.0");
     state.drawing[i] = true;
     state.failed[i] = '';
     emit();
@@ -74,7 +92,7 @@ const planPart = text => text.match(/<plan>([\s\S]*?)<\/plan>/i)?.[1];
 export async function startStatus({ source, world = '', wish = '' }) {
     if (state.status === 'running')
         throw new Error(sxT("NcQahN_qlEqgwf9zuZ_tSuQfOT1aXZqfhE1hhJH0bna"));
-    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarOnce.js?v=0.22.2"), import("../prompt/core/lib/statusBar.js?v=0.22.2")]);
+    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarOnce.js?v=0.23.0"), import("../prompt/core/lib/statusBar.js?v=0.23.0")]);
     const pick = 1 + Math.floor(Math.random() * 3);
     const request = core.buildStatusRequest({ persona: source, world, wish, pick });
     Object.assign(state, { status: 'running', step: 'plan', error: '', source, wish: String(wish || '').trim(), plan: null, looks: [], drawing: [], failed: [], last: [] });

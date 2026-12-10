@@ -1,6 +1,6 @@
-import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.22.2";
+import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.23.0";
 export const SETTINGS_KEY = 'totos';
-export { VERSION } from "./version.js?v=0.22.2";
+export { VERSION } from "./version.js?v=0.23.0";
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     healthMode: 'healthy',
@@ -26,7 +26,6 @@ const DEFAULTS = Object.freeze({
     reference: { enabled: true, skippedBooks: [], skippedEntries: {} },
     relationships: {},
     write: { target: 'current', mode: 'split', switchTo: true },
-    backups: [],
     bookUpgrade: 0,
     verses: {},
     library: { native: true, groups: {}, tags: {}, by: 'card', collapsed: [], collapsedTags: [] },
@@ -35,6 +34,7 @@ const DEFAULTS = Object.freeze({
     opening: { on: false, index: null, char: '', chatAt: null, saved: null },
     theme: 'host',
     statusBars: {},
+    ui: {},
 });
 function clone(value) {
     return JSON.parse(JSON.stringify(value));

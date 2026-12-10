@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { STATUS_LINES } from "../prompt/core/lib/statusBar.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { STATUS_LINES } from "../prompt/core/lib/statusBar.js?v=0.23.0";
 export const MAX_ITEMS = 8;
 const BAR = sxT("xclkrIQDAS4");
 const ITEM_BAR = sxT("8jzmWn6SXBKhu6a2vPG");

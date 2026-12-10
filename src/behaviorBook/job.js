@@ -1,9 +1,11 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { sendChat } from "../connection/send.js?v=0.22.2";
-import { trackTask } from "../generate/pill.js?v=0.22.2";
-import { errorText } from "../shared/text.js?v=0.22.2";
-import { readLocal, writeLocal, removeLocal } from "../shared/localStore.js?v=0.22.2";
-const KEY = 'totos_behavior_v1';
+import { sxT } from "../textTable.js?v=0.23.0";
+import { sendChat } from "../connection/send.js?v=0.23.0";
+import { trackTask } from "../generate/pill.js?v=0.23.0";
+import { errorText } from "../shared/text.js?v=0.23.0";
+import { readJson, writeJson, removeJson, report } from "../storage/files.js?v=0.23.0";
+import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.23.0";
+const FILE = 'behavior';
+const OLD_KEY = 'totos_behavior_v1';
 const listeners = new Set();
 let controller = null;
 let restored = false;
@@ -17,13 +19,29 @@ function emit() {
         catch { }
     }
 }
+async function restore() {
+    const old = oldLocal(OLD_KEY);
+    let saved = null;
+    let readable = true;
+    try {
+        saved = await readJson(FILE);
+    }
+    catch (error) {
+        report(error);
+        readable = false;
+    }
+    if (old && readable && (saved || await writeJson(FILE, old)))
+        dropOldLocal(OLD_KEY);
+    saved ??= old;
+    if (state.status === 'idle' && Array.isArray(saved?.rules) && saved.rules.length && saved.entries) {
+        Object.assign(state, { status: 'done', rules: saved.rules, entries: saved.entries, profile: String(saved.profile || '') });
+        emit();
+    }
+}
 export function getBehavior() {
     if (!restored) {
         restored = true;
-        const saved = readLocal(KEY);
-        if (state.status === 'idle' && Array.isArray(saved?.rules) && saved.rules.length && saved.entries) {
-            Object.assign(state, { status: 'done', rules: saved.rules, entries: saved.entries, profile: String(saved.profile || '') });
-        }
+        restore();
     }
     return { ...state };
 }
@@ -37,7 +55,7 @@ export function isStale(profile) {
 export async function startBehavior(profile) {
     if (state.status === 'running')
         throw new Error(sxT("j8uScjC4F9GCq87aunO69GBA3enwmHHxkT6VDQ-PPAmjiWkG"));
-    const { buildBehavior } = await import("../prompt/behaviorRequest.js?v=0.22.2");
+    const { buildBehavior } = await import("../prompt/behaviorRequest.js?v=0.23.0");
     const request = buildBehavior(String(profile || ''));
     const own = controller = new AbortController();
     const previous = state.status === 'done' ? { rules: state.rules, entries: state.entries, profile: state.profile } : null;
@@ -50,7 +68,7 @@ export async function startBehavior(profile) {
     try {
         const book = request.parse(await send(request.maxTokens));
         Object.assign(state, { status: 'done', rules: book.rules, entries: book.entries });
-        writeLocal(KEY, { rules: state.rules, entries: state.entries, profile: state.profile });
+        writeJson(FILE, { rules: state.rules, entries: state.entries, profile: state.profile });
     }
     catch (error) {
         const message = own.signal.aborted ? '' : errorText(error, sxT("8vqrkccbW9mlEqAPlRiBL4FXqVf"));
@@ -58,7 +76,7 @@ export async function startBehavior(profile) {
             Object.assign(state, { status: 'done', ...previous, error: message });
         else {
             Object.assign(state, { status: message ? 'error' : 'idle', error: message });
-            removeLocal(KEY);
+            removeJson(FILE);
         }
     }
     finally {

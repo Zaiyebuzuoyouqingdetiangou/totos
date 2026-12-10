@@ -1,19 +1,19 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.22.2";
-import { chatKey } from "../host/greetings.js?v=0.22.2";
-import { refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.22.2";
-import { speakerNames } from "./speakers.js?v=0.22.2";
-import { linkCard } from "../host/personaLinks.js?v=0.22.2";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.22.2";
-import { planWrite, personaName } from "./split.js?v=0.22.2";
-import { renamePersona } from "../host/personaAdmin.js?v=0.22.2";
-import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.22.2";
-import { newBookName, rememberVerse } from "./verse.js?v=0.22.2";
-import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.22.2";
-import { currentCharacter } from "../host/characters.js?v=0.22.2";
-import { getSettings } from "../settings.js?v=0.22.2";
-import { assignGroup } from "../personaLibrary/groups.js?v=0.22.2";
-import { errorText } from "../shared/text.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.23.0";
+import { chatKey } from "../host/greetings.js?v=0.23.0";
+import { refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.23.0";
+import { speakerNames } from "./speakers.js?v=0.23.0";
+import { linkCard } from "../host/personaLinks.js?v=0.23.0";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.23.0";
+import { planWrite, personaName } from "./split.js?v=0.23.0";
+import { renamePersona } from "../host/personaAdmin.js?v=0.23.0";
+import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.23.0";
+import { newBookName, rememberVerse } from "./verse.js?v=0.23.0";
+import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.23.0";
+import { currentCharacter } from "../host/characters.js?v=0.23.0";
+import { getSettings } from "../settings.js?v=0.23.0";
+import { assignGroup } from "../personaLibrary/groups.js?v=0.23.0";
+import { errorText } from "../shared/text.js?v=0.23.0";
 let listTimer = 0;
 export function refreshWorldListLater(bookName) {
     const run = () => {
@@ -81,7 +81,7 @@ export async function writePersona({ output, target, mode, switchTo, card = fals
         book = persona.lorebook || newBookName({ ...persona, name: persona.name || plan.name }, plan.verse);
         await writeIntoBook(book, () => writeSectionsToBook(book, plan.rest));
     }
-    addBackup(persona);
+    await addBackup(persona);
     await writePersonaDescription(persona.id, description, { lorebook: book });
     rememberVerse(persona.id, plan.verse);
     let retired = 0;
@@ -90,7 +90,7 @@ export async function writePersona({ output, target, mode, switchTo, card = fals
             const uids = await setSectionsEnabled(persona.lorebook, false);
             retired = uids.length;
             if (retired)
-                noteBackup(persona.id, { retired: { book: persona.lorebook, uids } });
+                await noteBackup(persona.id, { retired: { book: persona.lorebook, uids } });
         }
         catch {
             retired = -1;
@@ -114,16 +114,16 @@ async function followName(persona, name) {
     catch {
         return '';
     }
-    noteBackup(persona.id, { renamedFrom: before });
+    await noteBackup(persona.id, { renamedFrom: before });
     return before;
 }
 export async function undoInfo() {
     const persona = await currentPersona();
-    const backup = persona ? backupFor(persona.id) : null;
+    const backup = persona ? await backupFor(persona.id) : null;
     return backup ? { persona, backup } : null;
 }
 export async function undoWriteOf(personaId) {
-    const backup = backupFor(personaId);
+    const backup = await backupFor(personaId);
     const persona = personaById(personaId);
     if (!backup || !persona)
         throw new Error(sxT("8vXbjyM985K7smX4X_dtxE60qVf"));
@@ -144,7 +144,7 @@ export async function undoWriteOf(personaId) {
             renamedBack = await renamePersona(personaId, backup.renamedFrom);
         }
         catch { }
-    dropBackup(personaId);
+    await dropBackup(personaId);
     return (sxT("a_4TDjg9") + String(renamedBack ? backup.renamedFrom : persona.name) + sxT("sUaIgZrb9WU") + String(renamedBack ? sxT("Yu0rZwNA") : '') + sxT("C8OIq4") + String(backup.added ? sxT("zJ7bV4") : sxT("WHhh4y")) + sxT("nO0V0IMXWdQBqw"));
 }
 export async function undoLastWrite() {

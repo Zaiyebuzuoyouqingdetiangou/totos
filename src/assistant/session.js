@@ -1,17 +1,18 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { sendChat } from "../connection/send.js?v=0.22.2";
-import { errorText } from "../shared/text.js?v=0.22.2";
-import { getSettings } from "../settings.js?v=0.22.2";
-import { quizRequest, swapRequest, chatRequest, formatQuizAnswers } from "../prompt/assistantRequest.js?v=0.22.2";
-import { readCard, settingsForModel, relationsForModel, resultForModel, knownPeople } from "./context.js?v=0.22.2";
-import { loadCard, saveCard, clearCard, newId, handsOff, setHandsOff } from "./store.js?v=0.22.2";
-import { createRunner } from "./runner.js?v=0.22.2";
-import { trackHelper } from "../generate/pill.js?v=0.22.2";
-import { prepareQuiz, chosenLevel, dropSkipped, pinLevel } from "./quizRules.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { sendChat } from "../connection/send.js?v=0.23.0";
+import { errorText } from "../shared/text.js?v=0.23.0";
+import { getSettings } from "../settings.js?v=0.23.0";
+import { quizRequest, swapRequest, chatRequest, formatQuizAnswers } from "../prompt/assistantRequest.js?v=0.23.0";
+import { readCard, settingsForModel, relationsForModel, resultForModel, knownPeople } from "./context.js?v=0.23.0";
+import { loadCard, saveCard, clearCard, blankCard, newId, handsOff, setHandsOff } from "./store.js?v=0.23.0";
+import { createRunner } from "./runner.js?v=0.23.0";
+import { trackHelper } from "../generate/pill.js?v=0.23.0";
+import { prepareQuiz, chosenLevel, dropSkipped, pinLevel } from "./quizRules.js?v=0.23.0";
 const NO_CARD = '_none';
 const listeners = new Set();
 let controller = null;
-const state = { card: { available: false, reason: '', cardKey: '', charName: '', sources: [], bookCount: 0, mark: '' }, record: loadCard(NO_CARD), key: NO_CARD, status: 'idle', kind: '', chars: 0 };
+const state = { card: { available: false, reason: '', cardKey: '', charName: '', sources: [], bookCount: 0, mark: '' }, record: blankCard(), key: NO_CARD, status: 'idle', kind: '', chars: 0 };
+let loadedKey = '';
 export function getAssistant() {
     return { card: state.card, record: state.record, status: state.status, kind: state.kind, chars: state.chars, handsOff: handsOff() };
 }
@@ -42,9 +43,13 @@ const runner = createRunner({ card: () => state.card, push, changed, spent: () =
 export async function openAssistant() {
     const card = await readCard();
     const key = card.cardKey || NO_CARD;
-    if (key !== state.key && state.status !== 'thinking') {
-        state.key = key;
-        state.record = loadCard(key);
+    if (key !== loadedKey && state.status !== 'thinking') {
+        const record = await loadCard(key);
+        if (state.status !== 'thinking') {
+            state.key = key;
+            state.record = record;
+            loadedKey = key;
+        }
     }
     state.card = card;
     emit();

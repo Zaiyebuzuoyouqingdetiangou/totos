@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { getSettings, saveSettings } from "../settings.js?v=0.22.2";
-import { splitSections } from "../prompt/sections.js?v=0.22.2";
-import { freeBookName } from "./book.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.23.0";
+import { splitSections } from "../prompt/sections.js?v=0.23.0";
+import { freeBookName } from "./book.js?v=0.23.0";
 export const VERSE_TITLE = sxT("zZb1Dw");
 const MAX = 30;
 const EDGE = new RegExp(sxT("bdw3Qf28jGh3u4lqbpqQjeqJ91KpCjA6igsHiWG-EWzzYe48fLWNqNiFusS6_J_QJMjF2NlXsNwf-yoDbO632w2o3IBs0NKb7AcG2l2bZwMTg6CjGfU"), "gu");

@@ -1,17 +1,17 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.22.2";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.2";
-import { createFab } from "./fab.js?v=0.22.2";
-import { getSettings, saveSettingsNow } from "../settings.js?v=0.22.2";
-import { setChatBall } from "../chatBall/start.js?v=0.22.2";
-import { rabbitProblem } from "../chatBall/status.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.23.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.23.0";
+import { createFab } from "./fab.js?v=0.23.0";
+import { getSettings, saveSettingsNow } from "../settings.js?v=0.23.0";
+import { setChatBall } from "../chatBall/start.js?v=0.23.0";
+import { rabbitProblem } from "../chatBall/status.js?v=0.23.0";
 const KEY = 'totos_dock_v1';
 const MODES = [['float', sxT("X6V0jvNd")], ['split', sxT("rhlKXI")], ['full', sxT("JkYY2I")]];
 const ROOMS = [['chat', sxT("L_21Ejej")], ['discuss', sxT("D9FS-hEdXSt8DdKN")]];
 const MIN_H = 0.3;
 const MAX_H = 0.9;
 function loadPrefs() {
-    const saved = readLocal(KEY);
+    const saved = readUi('dock', KEY);
     const prefs = { mode: 'float', h: 0.55, room: 'chat' };
     if (saved && typeof saved === 'object') {
         if (MODES.some(([key]) => key === saved.mode))
@@ -25,7 +25,7 @@ function loadPrefs() {
 }
 export function createDock({ dialog, shell, panelApi }) {
     const prefs = loadPrefs();
-    const save = () => writeLocal(KEY, { mode: prefs.mode, h: Number(prefs.h.toFixed(3)), room: prefs.room });
+    const save = () => writeUi('dock', { mode: prefs.mode, h: Number(prefs.h.toFixed(3)), room: prefs.room });
     const content = h('div', { class: 'sx-dock-content' });
     const tabs = h('div', { class: 'sx-dock-tabs', attrs: { role: 'tablist', 'aria-label': sxT("PYdvT4") } });
     const modeButton = iconButton('more', sxT("qMaoXrQcs71fY6eoPWf"), () => toggleMenu());
@@ -61,8 +61,8 @@ export function createDock({ dialog, shell, panelApi }) {
         paintTabs();
         if (!rooms[key]) {
             rooms[key] = key === 'chat'
-                ? (await import("./page.js?v=0.22.2")).renderAssistantPage(roomApi, { docked: true })
-                : (await import("./discussView.js?v=0.22.2")).renderDiscussRoom(roomApi);
+                ? (await import("./page.js?v=0.23.0")).renderAssistantPage(roomApi, { docked: true })
+                : (await import("./discussView.js?v=0.23.0")).renderDiscussRoom(roomApi);
             if (current !== key || dialog.dataset.dock === 'closed')
                 return;
         }
@@ -147,7 +147,7 @@ export function createDock({ dialog, shell, panelApi }) {
         fab.show(false);
         dialog.dataset.dock = prefs.mode;
         if (!modules) {
-            const [session, discuss] = await Promise.all([import("./session.js?v=0.22.2"), import("./discuss.js?v=0.22.2")]);
+            const [session, discuss] = await Promise.all([import("./session.js?v=0.23.0"), import("./discuss.js?v=0.23.0")]);
             modules = { session, discuss };
         }
         const viewingResult = window.innerWidth < 900 && shell.dataset.view === 'stage' && !modules.discuss.cannotDiscuss();

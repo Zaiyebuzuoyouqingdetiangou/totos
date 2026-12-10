@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { h, replace } from "../shared/dom.js?v=0.22.2";
-import { errorText } from "../shared/text.js?v=0.22.2";
-import { fieldValue } from "../prompt/sections.js?v=0.22.2";
-import { currentPersona, readPersona } from "../host/personas.js?v=0.22.2";
-import { currentCharacter } from "../host/characters.js?v=0.22.2";
-import { getStatus, watchStatus, startStatus, redrawLook, stopStatus } from "./job.js?v=0.22.2";
-import { renderPreview } from "./preview.js?v=0.22.2";
-import { renderManage } from "./manage.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { h, replace } from "../shared/dom.js?v=0.23.0";
+import { errorText } from "../shared/text.js?v=0.23.0";
+import { fieldValue } from "../prompt/sections.js?v=0.23.0";
+import { currentPersona, readPersona } from "../host/personas.js?v=0.23.0";
+import { currentCharacter } from "../host/characters.js?v=0.23.0";
+import { getStatus, watchStatus, startStatus, redrawLook, stopStatus } from "./job.js?v=0.23.0";
+import { renderPreview } from "./preview.js?v=0.23.0";
+import { renderManage } from "./manage.js?v=0.23.0";
 export function renderStatusTab({ getProfile }) {
     const status = h('p', { class: 'sx-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     const body = h('div', { class: 'sx-body sx-st-body' });
@@ -40,7 +40,7 @@ export function renderStatusTab({ getProfile }) {
                 const persona = chosen ? await readPersona(chosen.id) : await currentPersona();
                 if (!persona)
                     throw new Error(chosen ? sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv") : sxT("zmrM6buafsIL1h4Ufs-sIJ-M79QuJp92O1czKdtYndtv3a4fxms50cxOM0O_vLplpIbJsozVDjhEYD-7"));
-                const { readWholePersona } = await import("../personaTools/whole.js?v=0.22.2");
+                const { readWholePersona } = await import("../personaTools/whole.js?v=0.23.0");
                 source = { kind: 'persona', id: persona.id, name: persona.name || '', text: (await readWholePersona(persona)).text };
             }
             else {
@@ -62,7 +62,7 @@ export function renderStatusTab({ getProfile }) {
             return;
         }
         try {
-            const { installStatus } = await import("./install.js?v=0.22.2");
+            const { installStatus } = await import("./install.js?v=0.23.0");
             say(await installStatus({ personaId: target.id, plan: job.plan, looks: job.looks, look: picked }), 'ok');
         }
         catch (error) {

@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { getContext, requestHeaders } from "./context.js?v=0.22.2";
-import { characterByAvatar } from "./characters.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { getContext, requestHeaders } from "./context.js?v=0.23.0";
+import { characterByAvatar } from "./characters.js?v=0.23.0";
 const listOf = character => (Array.isArray(character?.data?.alternate_greetings) ? character.data.alternate_greetings.map(item => (typeof item === 'string' ? item : '')) : []);
 const whole = character => !!character && !character.shallow && !!character.data && typeof character.data === 'object';
 async function saveList(avatar, next) {

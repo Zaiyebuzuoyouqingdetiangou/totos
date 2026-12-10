@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.22.2";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.2";
-import { lift, setBallMood } from "./start.js?v=0.22.2";
-import { makeRoom } from "./room.js?v=0.22.2";
-import { getSupplement, watchSupplement } from "./supplement.js?v=0.22.2";
-import { supplementRoom } from "./supplementView.js?v=0.22.2";
-import { isFreshChat, chatKey } from "../host/greetings.js?v=0.22.2";
-import { applyTheme } from "../appearance/theme.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.23.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.23.0";
+import { lift, setBallMood } from "./start.js?v=0.23.0";
+import { makeRoom } from "./room.js?v=0.23.0";
+import { getSupplement, watchSupplement } from "./supplement.js?v=0.23.0";
+import { supplementRoom } from "./supplementView.js?v=0.23.0";
+import { isFreshChat, chatKey } from "../host/greetings.js?v=0.23.0";
+import { applyTheme } from "../appearance/theme.js?v=0.23.0";
 const BIG_KEY = 'totos_chatwin_big_v1';
 const TABS = [['supplement', sxT("CVVRdvOkVTf")], ['opening', sxT("koI1fylUnUEqn4")], ['greeting', sxT("MSo9F9ORPE8")]];
 let open = null;
@@ -31,7 +31,7 @@ watchSupplement(mood);
 async function loadFlow() {
     if (flow)
         return;
-    flow = await import("../opening/flow.js?v=0.22.2");
+    flow = await import("../opening/flow.js?v=0.23.0");
     flow.watchOpening(mood);
 }
 export async function toggleSupplement(ball) {
@@ -69,7 +69,7 @@ function build(ball, startTab) {
     const body = h('div', { class: 'sx-body' });
     const foot = h('footer', { class: 'sx-foot' });
     const tabs = h('div', { class: 'sx-chat-tabs', attrs: { role: 'tablist' } });
-    let big = readLocal(BIG_KEY, false) === true;
+    let big = readUi('chatBig', BIG_KEY) === true;
     const sizeButton = h('button', { type: 'button', class: 'sx-icon-btn' });
     const node = h('section', { class: 'sx-root sx-chat-win', attrs: { 'aria-label': sxT("PYdvT4") } }, h('header', { class: 'sx-chat-head' }, tabs, h('span', { class: 'sx-head-gap' }), sizeButton, iconButton('minimize', sxT("QtXxJPreaAG"), () => close())), body, foot);
     applyTheme(node);
@@ -88,7 +88,7 @@ function build(ball, startTab) {
     }
     sizeButton.addEventListener('click', () => {
         big = !big;
-        writeLocal(BIG_KEY, big);
+        writeUi('chatBig', big);
         paintSize();
         room.fit();
     });
@@ -114,16 +114,16 @@ function build(ball, startTab) {
         }
         if (tab === 'greeting') {
             if (!greet) {
-                greet = await import("../greeting/flow.js?v=0.22.2");
+                greet = await import("../greeting/flow.js?v=0.23.0");
                 greet.watchGreeting(mood);
             }
-            const { greetingRoom } = await import("../greeting/chatTab.js?v=0.22.2");
+            const { greetingRoom } = await import("../greeting/chatTab.js?v=0.23.0");
             if (tab !== 'greeting' || !open)
                 return;
             current = greetingRoom(body, foot);
             return;
         }
-        const { openingRoom } = await import("../opening/chatTab.js?v=0.22.2");
+        const { openingRoom } = await import("../opening/chatTab.js?v=0.23.0");
         if (tab !== 'opening' || !open)
             return;
         current = openingRoom(body, foot);

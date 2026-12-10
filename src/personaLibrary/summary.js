@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { summaryLine } from "../prompt/sections.js?v=0.22.2";
+import { sxT } from "../textTable.js?v=0.23.0";
+import { summaryLine } from "../prompt/sections.js?v=0.23.0";
 const cache = new Map();
 const MAX_CACHE = 400;
 const PREVIEW = 80;

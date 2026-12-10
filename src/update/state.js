@@ -1,10 +1,12 @@
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.2";
-import { VERSION } from "../settings.js?v=0.22.2";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.23.0";
+import { VERSION } from "../settings.js?v=0.23.0";
+export const CACHE_KEY = 'totos_update_v1';
+export const SEEN_KEY = 'totos_seen_version_v1';
 export function versionState() {
-    const check = readLocal('totos_update_v1');
-    let seen = readLocal('totos_seen_version_v1');
+    const check = readUi('update', CACHE_KEY);
+    let seen = readUi('seen', SEEN_KEY);
     if (!seen) {
-        writeLocal('totos_seen_version_v1', VERSION);
+        writeUi('seen', VERSION);
         seen = VERSION;
     }
     return { available: check?.version === VERSION && !!check.available, updated: seen !== VERSION };

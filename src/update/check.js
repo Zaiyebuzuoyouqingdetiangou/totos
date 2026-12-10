@@ -1,9 +1,8 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { requestHeaders } from "../host/context.js?v=0.22.2";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.2";
-import { VERSION } from "../settings.js?v=0.22.2";
-const CACHE_KEY = 'totos_update_v1';
-const SEEN_KEY = 'totos_seen_version_v1';
+import { sxT } from "../textTable.js?v=0.23.0";
+import { requestHeaders } from "../host/context.js?v=0.23.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.23.0";
+import { VERSION } from "../settings.js?v=0.23.0";
+import { CACHE_KEY, SEEN_KEY } from "./state.js?v=0.23.0";
 const REUSE_MS = 6 * 60 * 60 * 1000;
 export function ownFolder(moduleUrl = import.meta.url) {
     const match = new URL(moduleUrl).pathname.match(/\/third-party\/([^/]+)\/(?:src\/(?:[^/]+\/)*)?[^/]+\.js$/);
@@ -46,7 +45,7 @@ const whereFrom = info => ({
 });
 const fromSaved = saved => ({ available: !!saved.available, checkedAt: Number(saved.at || 0), branch: String(saved.branch || ''), remote: String(saved.remote || '') });
 export async function checkUpdate({ force = false } = {}) {
-    const saved = readLocal(CACHE_KEY);
+    const saved = readUi('update', CACHE_KEY);
     if (!force && saved?.version === VERSION && Date.now() - Number(saved.at || 0) < REUSE_MS)
         return fromSaved(saved);
     const response = await ask('/api/extensions/version', await installed(), 30000, sxT("jnjqMGnwmfa"));
@@ -54,11 +53,11 @@ export async function checkUpdate({ force = false } = {}) {
         throw new Error(response.status === 403 || response.status === 401 ? sxT("DpKMtC_KClaTa_AM023Om08G0N4dXRVCYW1-xAp1OgsuqhcfWhfdH6f89UMd0KghJ3-sH2xAdC8KCI") : sxT("0niATkRT9Zn_prKme50yCVwEf1UcolQxnwJy8Z07CuyXZp6tHD9vTS3W6PWyiQjHmKw"));
     const info = await response.json();
     const result = { available: info?.isUpToDate === false, checkedAt: Date.now(), ...whereFrom(info) };
-    writeLocal(CACHE_KEY, { at: result.checkedAt, version: VERSION, available: result.available, branch: result.branch, remote: result.remote });
+    writeUi('update', { at: result.checkedAt, version: VERSION, available: result.available, branch: result.branch, remote: result.remote });
     return result;
 }
 export function lastCheck() {
-    const saved = readLocal(CACHE_KEY);
+    const saved = readUi('update', CACHE_KEY);
     return saved?.version === VERSION ? fromSaved(saved) : null;
 }
 export async function runUpdate() {
@@ -75,19 +74,19 @@ export async function runUpdate() {
     }
     const result = await response.json();
     const updated = result?.isUpToDate === false;
-    const saved = readLocal(CACHE_KEY);
-    writeLocal(CACHE_KEY, { at: Date.now(), version: VERSION, available: false, branch: saved?.branch || '', remote: saved?.remote || '' });
+    const saved = readUi('update', CACHE_KEY);
+    writeUi('update', { at: Date.now(), version: VERSION, available: false, branch: saved?.branch || '', remote: saved?.remote || '' });
     return updated;
 }
 export function updatedFrom() {
-    const seen = readLocal(SEEN_KEY);
+    const seen = readUi('seen', SEEN_KEY);
     if (!seen) {
-        writeLocal(SEEN_KEY, VERSION);
+        writeUi('seen', VERSION);
         return '';
     }
     return seen === VERSION ? '' : String(seen);
 }
 export function markSeen() {
-    writeLocal(SEEN_KEY, VERSION);
+    writeUi('seen', VERSION);
 }
-export { compareVersions } from "./versionCompare.js?v=0.22.2";
+export { compareVersions } from "./versionCompare.js?v=0.23.0";

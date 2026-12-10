@@ -1,15 +1,19 @@
-import { sxT } from "../textTable.js?v=0.22.2";
-import { readLocal, writeLocal } from "../shared/localStore.js?v=0.22.2";
-import { errorText } from "../shared/text.js?v=0.22.2";
-import { sendChat } from "../connection/send.js?v=0.22.2";
-import { getJob } from "../generate/job.js?v=0.22.2";
-import { readCard, settingsForModel } from "./context.js?v=0.22.2";
-import { loadCard, handsOff } from "./store.js?v=0.22.2";
-const KEY = 'totos_discuss_v1';
+import { sxT } from "../textTable.js?v=0.23.0";
+import { errorText } from "../shared/text.js?v=0.23.0";
+import { sendChat } from "../connection/send.js?v=0.23.0";
+import { getJob } from "../generate/job.js?v=0.23.0";
+import { readCard, settingsForModel } from "./context.js?v=0.23.0";
+import { loadCard, handsOff } from "./store.js?v=0.23.0";
+import { makeShelf } from "../storage/shelf.js?v=0.23.0";
+import { report } from "../storage/files.js?v=0.23.0";
+import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.23.0";
+const OLD_KEY = 'totos_discuss_v1';
 const MAX_THREADS = 8;
 const MAX_LOG = 40;
+const shelf = makeShelf('discuss', MAX_THREADS);
 const listeners = new Set();
 const state = { status: 'idle', chars: 0, key: '' };
+const thread = { key: '', log: [], loaded: false, loading: null };
 let controller = null;
 export function profileKey(text) {
     const value = String(text || '');
@@ -18,21 +22,60 @@ export function profileKey(text) {
         hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
     return `${value.length}:${(hash >>> 0).toString(36)}`;
 }
-function loadAll() {
-    const all = readLocal(KEY);
-    return all && typeof all === 'object' && !Array.isArray(all) ? all : {};
+const moveOld = once(async () => {
+    const old = oldLocal(OLD_KEY);
+    if (old === null)
+        return;
+    const threads = old && typeof old === 'object' && !Array.isArray(old) ? Object.entries(old).filter(([, entry]) => Array.isArray(entry?.log)) : [];
+    let ok = true;
+    if (threads.length) {
+        const have = await shelf.list();
+        for (const [key, entry] of threads.sort((a, b) => (Number(a[1].at) || 0) - (Number(b[1].at) || 0))) {
+            if (have.some(item => item.key === key))
+                continue;
+            ok = await shelf.put(key, { log: entry.log.slice(-MAX_LOG) }, { at: Number(entry.at) || 1 }) && ok;
+        }
+        if (ok)
+            await shelf.list();
+    }
+    if (ok)
+        dropOldLocal(OLD_KEY);
+});
+function loadThread(key) {
+    if (thread.key === key && (thread.loaded || thread.loading))
+        return thread.loading || Promise.resolve(thread.log);
+    Object.assign(thread, { key, log: [], loaded: false });
+    const loading = (async () => {
+        let log = [];
+        try {
+            await moveOld();
+            const saved = await shelf.get(key);
+            if (Array.isArray(saved?.log))
+                log = saved.log;
+        }
+        catch (error) {
+            report(error);
+        }
+        if (thread.loading === loading)
+            Object.assign(thread, { log, loaded: true, loading: null });
+        emit();
+        return thread.key === key ? thread.log : log;
+    })();
+    thread.loading = loading;
+    return loading;
 }
 function saveThread(key, log) {
-    const all = loadAll();
-    all[key] = { log: log.slice(-MAX_LOG), at: Date.now() };
-    const keys = Object.keys(all).sort((a, b) => (all[b].at || 0) - (all[a].at || 0));
-    for (const old of keys.slice(MAX_THREADS))
-        delete all[old];
-    writeLocal(KEY, all);
+    return shelf.save(key, { log: log.slice(-MAX_LOG) }, { at: Date.now() });
+}
+export function loadThreadFor(text) {
+    return loadThread(profileKey(text));
 }
 export function threadFor(text) {
-    const entry = loadAll()[profileKey(text)];
-    return Array.isArray(entry?.log) ? entry.log : [];
+    const key = profileKey(text);
+    if (thread.key === key && thread.loaded)
+        return thread.log;
+    loadThread(key);
+    return [];
 }
 export function getDiscuss() {
     return { ...state };
@@ -66,17 +109,17 @@ export async function askDiscuss(text, quote = '') {
         throw new Error(problem);
     const profile = getJob().output;
     const key = profileKey(profile);
-    const log = threadFor(profile);
+    Object.assign(state, { status: 'thinking', chars: 0, key });
+    const own = controller = new AbortController();
+    const log = await loadThread(key);
     const before = log.map(item => ({ who: item.who, text: item.quote ? (sxT("XOk") + String(item.quote) + sxT("PFumaI") + String(item.text)) : item.text }));
     log.push({ id: `u${Date.now()}`, who: 'user', text: said, ...(quote ? { quote: String(quote).slice(0, 1200) } : {}) });
     saveThread(key, log);
-    Object.assign(state, { status: 'thinking', chars: 0, key });
     emit();
-    const own = controller = new AbortController();
     try {
         const card = await readCard();
-        const digest = card.available ? loadCard(card.cardKey).digest || null : null;
-        const { buildDiscussRequest, parseDiscussReply } = await import("../prompt/core/lib/assistantDiscuss.js?v=0.22.2");
+        const digest = card.available ? (await loadCard(card.cardKey)).digest || null : null;
+        const { buildDiscussRequest, parseDiscussReply } = await import("../prompt/core/lib/assistantDiscuss.js?v=0.23.0");
         const request = buildDiscussRequest({ profile, settings: settingsForModel(), digest, log: before, user: said, quote });
         const raw = await sendChat({
             system: request.systemPrompt, user: request.userPrompt, maxTokens: 4000, signal: own.signal,
@@ -103,15 +146,16 @@ export async function askDiscuss(text, quote = '') {
 export function stopDiscuss() {
     controller?.abort();
 }
-export function clearDiscuss() {
-    const profile = getJob().output;
-    const all = loadAll();
-    delete all[profileKey(profile)];
-    writeLocal(KEY, all);
+export async function clearDiscuss() {
+    const key = profileKey(getJob().output);
+    if (thread.key === key)
+        Object.assign(thread, { log: [], loaded: true, loading: null });
     emit();
+    await moveOld();
+    return shelf.remove(key);
 }
 export async function reviseWith(how) {
-    const { startSpend } = await import("./runner.js?v=0.22.2");
+    const { startSpend } = await import("./runner.js?v=0.23.0");
     await startSpend({ do: 'rewrite', how });
 }
 export { handsOff };
