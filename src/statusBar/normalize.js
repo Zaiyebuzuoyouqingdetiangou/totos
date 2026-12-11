@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.29.2";
-import { STATUS_LINES } from "../prompt/core/lib/statusBar.js?v=0.29.2";
+import { sxT } from "../textTable.js?v=0.30.0";
+import { STATUS_LINES } from "../prompt/core/lib/statusBar.js?v=0.30.0";
 const OPEN = new RegExp(sxT("EnOQCPu6sMeXnv7gcdT4jiI0c6yL33CCeBhj4YMfQPxLTugoNe01h2tu22iGh4eWrzVkk4BpquUAZVlRXj7iESf65GyaGbJOXMsYevDTs4t3stU9oQIhiI"), "i");
 const CLOSE = new RegExp(sxT("Cw6r1hVyJ2XLv_RvfU5YgcYhzjnT6jNOLp0_snN5inwlIyajkhvDcGMGW5dZIIdF-gJ-WNj4ssVrA0-abqsUhDtRfO1Bo-jdNi9R8OuC0dTQzw"), "i");
 const clean = value => String(value || '').replace(/["<>]/g, '').replace(new RegExp(sxT("gi2-fvDVVhNCcUtnjnVor39GYmf"), "g"), sxT("l67")).trim();
@@ -41,7 +41,7 @@ export function normalizeStatus(text, code, plan) {
         if (item.kind === sxT("NYa8X4") && found[item.name])
             found[item.name] = found[item.name].replace(/\d{1,4}/, n => String(Math.min(100, Number(n))));
     }
-    const order = [sxT("p8Nr44"), sxT("EGNjN4"), sxT("FJ99Tw"), sxT("8e8"), ...plan.items.map(item => item.name), sxT("dsgFPw"), sxT("LQb2yy"), sxT("VH8"), sxT("x07"), sxT("xi8")];
+    const order = [sxT("p8Nr44"), sxT("6k2r44"), sxT("EGNjN4"), sxT("FJ99Tw"), sxT("8e8"), ...plan.items.map(item => item.name), sxT("dsgFPw"), sxT("LQb2yy"), sxT("VH8"), sxT("x07"), sxT("xi8")];
     const lines = order.filter(name => found[name]).map(name => ("" + String(name) + sxT("sE7") + String(clean(found[name]))));
     const block = (sxT("N-ao0VELji4") + String(code) + ">\n" + String(lines.join('\n')) + sxT("uvXUz9gROtZMEBlq") + String(code) + ">");
     return `${source.slice(0, open.index)}${block}${source.slice(end)}`;

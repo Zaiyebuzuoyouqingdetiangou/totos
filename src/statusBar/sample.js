@@ -1,4 +1,5 @@
-import { sxT } from "../textTable.js?v=0.29.2";
+import { sxT } from "../textTable.js?v=0.30.0";
+import { statusKeep } from "../prompt/core/lib/statusBar.js?v=0.30.0";
 const pieces = text => String(text || '').split(new RegExp(sxT("NtJyKHs_Fp6I36ZR8V4h2mfwW4c224"), "")).map(part => part.replace(new RegExp(sxT("YJJVBJB_Fn6R38UuJlqq_yV-V4c224"), ""), '').trim()).filter(Boolean);
 function schedule(plan, night) {
     const first = String(plan.routine || '').split(new RegExp(sxT("NCXh2bVRHd2v345q"), ""))[0] || '';
@@ -8,14 +9,20 @@ function schedule(plan, night) {
     const now = night ? items.length - 1 : Math.min(items.length - 1, 2);
     return items.map((item, index) => (index < now ? `${item}✓` : index === now ? `▶${item}` : item)).join(sxT("l67"));
 }
+function doing(plan, night) {
+    const now = schedule(plan, night).split(sxT("l67")).find(item => item.startsWith('▶')) || '';
+    return now.replace(/^▶/, '').replace(/^\S*\d\S*\s*/, '').trim() || (night ? sxT("pFiXEEBi") : sxT("ep_4woDX_Nt0kF0A"));
+}
 export function sampleBlock(plan, code, { night = false } = {}) {
+    const keep = statusKeep(plan);
     const wear = pieces(plan.wardrobe)[0] || sxT("onS5xBNlal1WD-3A");
     const lines = [
         (sxT("RNlZJPyu0HIpygYq") + String(night ? sxT("T3vJ66rSQKzwu882Cov") : sxT("TbvC66rStKzbu882WqU"))),
-        (sxT("OzWXymUH") + String(schedule(plan, night))),
-        (sxT("Cs_9Hw") + String(wear) + String(night ? sxT("JNKNr0mmGaWfSNLVSwy") : '')),
+        ...(Array.isArray(plan.keep) ? [(sxT("K6i1SmUH") + String(doing(plan, night)))] : []),
+        ...(keep.includes(sxT("EGNjN4")) ? [(sxT("OzWXymUH") + String(schedule(plan, night)))] : []),
+        ...(keep.includes(sxT("8e8")) ? [(sxT("Cs_9Hw") + String(wear) + String(night ? sxT("JNKNr0mmGaWfSNLVSwy") : ''))] : []),
         ...plan.items.slice(0, 2).map(item => ("" + String(item.name) + sxT("sE7") + String(item.start) + sxT("l67") + String(item.kind === sxT("NYa8X4") ? sxT("UR3_MnyZD-CPuy") : sxT("rHdMdK3PRCa")))),
-        ...(night ? [sxT("pUf2WdfmIsdzThSRX_m")] : []),
+        ...(night && keep.includes(sxT("VH8")) ? [sxT("pUf2WdfmIsdzThSRX_m")] : []),
     ];
     return (sxT("N-ao0VELji4") + String(code) + ">\n" + String(lines.join('\n')) + sxT("uvXUz9gROtZMEBlq") + String(code) + ">");
 }

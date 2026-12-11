@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.29.2";
-import { h } from "../shared/dom.js?v=0.29.2";
-import { openSheet } from "../panel/sheet.js?v=0.29.2";
-import { formatCount, errorText } from "../shared/text.js?v=0.29.2";
-import { tapTwice } from "../shared/tapTwice.js?v=0.29.2";
+import { sxT } from "../textTable.js?v=0.30.0";
+import { h } from "../shared/dom.js?v=0.30.0";
+import { openSheet } from "../panel/sheet.js?v=0.30.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.30.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.30.0";
 const DEFAULT_TARGET = 1500;
 function check(input, title, sub, extra) {
     const node = h('label', { class: 'sx-tool-check', dataset: { on: String(input.checked) } }, input, h('span', null, h('b', { text: title }), h('small', { text: sub }), extra));
@@ -16,7 +16,7 @@ export function openSlimSheet(persona, { api, onDone }) {
     openSheet((sxT("2n028I") + String(name) + sxT("HQDd15pi")), close => {
         const host = h('div', { class: 'sx-tool-stack' }, h('p', { class: 'sx-note', text: sxT("WueX1gAm") }));
         async function build() {
-            const slim = await import("./slim.js?v=0.29.2");
+            const slim = await import("./slim.js?v=0.30.0");
             const plan = await slim.slimPlan(persona.id);
             if (!alive)
                 return;

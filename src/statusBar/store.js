@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.29.2";
-import { getSettings, saveSettingsNow } from "../settings.js?v=0.29.2";
-import { loadRawWorldBook } from "../host/worldInfo.js?v=0.29.2";
+import { sxT } from "../textTable.js?v=0.30.0";
+import { getSettings, saveSettingsNow } from "../settings.js?v=0.30.0";
+import { loadRawWorldBook } from "../host/worldInfo.js?v=0.30.0";
 export const MARK = sxT("YusMkZKZNSKAEwbAS3XGO4");
 export const RULE_TITLE = sxT("jDSg44");
 export const LOOKS_TITLE = sxT("qhpUDy");
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
 export const SCRIPT_COUNT = 3;
 export const LAYOUT = 3;
-export const MOTION = 1;
+export const MOTION = 2;
 export const RULE_VERSION = 2;
 export const styleFile = code => `sxcss-${code}`;
 export const isOldInstall = record => !!record?.code && (record.layout !== LAYOUT || record.scripts?.length !== SCRIPT_COUNT || record.rule !== RULE_VERSION || record.motion !== MOTION);

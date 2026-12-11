@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.29.2";
-import { STATUS_LINES } from "../prompt/core/lib/statusBar.js?v=0.29.2";
+import { sxT } from "../textTable.js?v=0.30.0";
+import { STATUS_LINES } from "../prompt/core/lib/statusBar.js?v=0.30.0";
 export const MAX_ITEMS = 8;
 const BAR = sxT("xclkrIQDAS4");
 const ITEM_BAR = sxT("8jzmWn6SXBKhu6a2vPG");
@@ -29,11 +29,14 @@ export function findSource(code, plan) {
     let items = item(0);
     for (let i = 1; i < MAX_ITEMS; i++)
         items += `(?:${item(i)})?`;
-    const now = ("(?=(?:[^\\r\\n]*?\u25B6" + String(SP) + sxT("fvyf3wyG7L2qV0dbJAAFFAJuwUm6ykSU1XB9JKj49tuE_GpIG5Sd00fOb4otigwe") + String(SP) + "(?:" + String(ITEM_BAR) + "|" + String(EOL) + "))?)");
+    const hereAt = at(labelsOf('here'));
+    const now = ("(?:(?=" + String(hereAt) + ")|(?=(?:" + String(at(labelsOf('plan'))) + "[^\\r\\n]*?\u25B6" + String(SP) + sxT("fvyf3wyG7L2qV0dbJAAFFAJuwUm6ykSU1XB9JKj49tuE_GpIG5Sd00fOb4otigwe") + String(SP) + "(?:" + String(ITEM_BAR) + "|" + String(EOL) + "))?))");
     const parts = [
         OPEN,
         ("(?=(?:" + String(at(labelsOf('when'))) + "(?<when>" + String(VAL) + "*?)" + String(SP) + "(?:" + String(BAR) + String(SP) + sxT("RJwnCqs6TXe5nvUguBXDju40uzKm39CCD_he4zMfBgxWTixoPe0jh2zu1Thizlg76FVFkTBpYu54W-5jCmCCEEy60kyLGLOOQxsfetBTiwtEstw9PQIiiI") + String(EOL) + ")?)"),
-        `(?=(?:${at(labelsOf('plan'))}${now}${items}[^\\r\\n]*?${EOL})?)`,
+        field(labelsOf('here'), 'here'),
+        now,
+        `(?=(?:${at(labelsOf('plan'))}${items}[^\\r\\n]*?${EOL})?)`,
         field(labelsOf('promise'), 'promise'),
         field(labelsOf('wear'), 'wear', true),
         ...plan.items.slice(0, 2).map((one, index) => (one.kind === sxT("NYa8X4") ? gauge(escape(one.name), `u${index + 1}`) : field(escape(one.name), `u${index + 1}`, true))),

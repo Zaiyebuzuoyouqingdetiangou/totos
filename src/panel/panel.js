@@ -1,18 +1,18 @@
-import { sxT } from "../textTable.js?v=0.29.2";
-import { h } from "../shared/dom.js?v=0.29.2";
-import { flushSettings } from "../settings.js?v=0.29.2";
-import { renderMainPage } from "./mainPage.js?v=0.29.2";
-import { renderResultPage } from "../result/resultPage.js?v=0.29.2";
-import { createDock } from "../assistant/dock.js?v=0.29.2";
-import { checkRabbit } from "../chatBall/start.js?v=0.29.2";
-import { applyTheme } from "../appearance/theme.js?v=0.29.2";
+import { sxT } from "../textTable.js?v=0.30.0";
+import { h } from "../shared/dom.js?v=0.30.0";
+import { flushSettings } from "../settings.js?v=0.30.0";
+import { renderMainPage } from "./mainPage.js?v=0.30.0";
+import { renderResultPage } from "../result/resultPage.js?v=0.30.0";
+import { createDock } from "../assistant/dock.js?v=0.30.0";
+import { checkRabbit } from "../chatBall/start.js?v=0.30.0";
+import { applyTheme } from "../appearance/theme.js?v=0.30.0";
 const SIDE_PAGES = {
     main: async () => renderMainPage,
-    connection: async () => (await import("../connection/page.js?v=0.29.2")).renderConnectionPage,
-    history: async () => (await import("../history/page.js?v=0.29.2")).renderHistoryPage,
-    library: async () => (await import("../personaLibrary/page.js?v=0.29.2")).renderLibraryPage,
-    relationship: async () => (await import("../relationship/page.js?v=0.29.2")).renderRelationshipPage,
-    settings: async () => (await import("./settingsPage.js?v=0.29.2")).renderSettingsPage,
+    connection: async () => (await import("../connection/page.js?v=0.30.0")).renderConnectionPage,
+    history: async () => (await import("../history/page.js?v=0.30.0")).renderHistoryPage,
+    library: async () => (await import("../personaLibrary/page.js?v=0.30.0")).renderLibraryPage,
+    relationship: async () => (await import("../relationship/page.js?v=0.30.0")).renderRelationshipPage,
+    settings: async () => (await import("./settingsPage.js?v=0.30.0")).renderSettingsPage,
 };
 const TAB_PAGES = new Set(['main', 'library', 'history']);
 let open = null;
@@ -145,7 +145,7 @@ export async function openPanel(view = 'side', page = 'main', focus = '') {
     if (open && focus)
         await open.focus(focus);
     announce();
-    import("../personaWrite/upgrade.js?v=0.29.2").then(module => module.upgradeBooksOnce()).catch(() => { });
+    import("../personaWrite/upgrade.js?v=0.30.0").then(module => module.upgradeBooksOnce()).catch(() => { });
 }
 export function closePanel() {
     if (!open)
