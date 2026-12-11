@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.29.0";
-import { VERSION } from "../version.js?v=0.29.0";
-import { compareVersions } from "./versionCompare.js?v=0.29.0";
+import { sxT } from "../textTable.js?v=0.29.1";
+import { VERSION } from "../version.js?v=0.29.1";
+import { compareVersions } from "./versionCompare.js?v=0.29.1";
 const HOME = 'Zaiyebuzuoyouqingdetiangou/totos';
 const FILES = ['src/update/notes.js', 'src/textTable.js'];
 const MAX_BYTES = 2 * 1024 * 1024;

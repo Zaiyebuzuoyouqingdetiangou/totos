@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.29.0";
-import { parseCss, stringifyCss } from "../prompt/core/lib/statusBarClean.js?v=0.29.0";
-import { MAX_ITEMS } from "./regex.js?v=0.29.0";
+import { sxT } from "../textTable.js?v=0.29.1";
+import { parseCss, stringifyCss, cleanStatusCss } from "../prompt/core/lib/statusBarClean.js?v=0.29.1";
+import { MAX_ITEMS } from "./regex.js?v=0.29.1";
 const SLOT_GROUPS = Object.freeze({
     [sxT("p8Nr44")]: 'when', [sxT("GpoLqw")]: 'now', [sxT("FJ99Tw")]: 'promise', [sxT("8e8")]: 'wear', [sxT("yMbwS9BP")]: 'wearx', [sxT("dsgFPw")]: 'body', [sxT("LQb2yy")]: 'hold',
     [sxT("VH8")]: 'eat', [sxT("x07")]: 'stay', [sxT("xi8")]: 'go', [sxT("Zxbxz-BN")]: 'gox', [sxT("ig_AaI")]: 'u1', [sxT("hDDbS8eEhv8")]: 'u1x', [sxT("ig_vaI")]: 'u2', [sxT("hDDLS8eEhv8")]: 'u2x',
@@ -139,7 +139,7 @@ export function assembleLook(draw, { code, look = 0, open = true, tod = 'story',
         + `<details class="${P}-sx" data-night="${night}"${open ? ' open' : ''}><summary class="${P}-sum"><span class="${P}-strip">${strip}</span><span class="${P}-arrow"></span></summary>`
         + ("<div class=\"" + String(P) + "-sx-full\">" + String(full) + "<span class=\"" + String(P) + "-dots\">" + String(dots) + "</span><i class=\"" + String(P) + sxT("LlNW2HKdoODHw2H6DCJDhoU8ZbbxQW6ae3q6uiZJjRlqht3su74Xned0mLQNyI0nK3BetxU9nMwas2fndO8YF-9QZI1VqooMqJ71haPtA6Xq_sMqOqOprKHV7UmQ9i3TFmiI9q49K5guzMOuoVkf3SeyggoUxr2omfV9E4"));
 }
-const lookCss = (draw, P) => WRAP_CSS.replace(/\.P-/g, `.${P}-`) + scopeCss(String(draw.css || '').replace(/\$/g, ''), P);
+const lookCss = (draw, P) => WRAP_CSS.replace(/\.P-/g, `.${P}-`) + scopeCss(cleanStatusCss(String(draw.css || '').replace(/\$/g, '')), P);
 export function pageCss(draw, code) {
     const P = prefixOf(code);
     const walk = list => list.map(node => {

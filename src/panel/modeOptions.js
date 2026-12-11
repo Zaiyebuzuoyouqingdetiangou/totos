@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.29.0";
+import { sxT } from "../textTable.js?v=0.29.1";
 export const MODE_FIELDS = Object.freeze({
     genderMode: { label: sxT("zQub44"), options: [['female', sxT("CgC")], ['male', sxT("z3f")], ['intersex_f', sxT("E44AruBrL7vxQTNZJQa")], ['intersex_m', sxT("E44AruBrL7zlXTNZJQa")], ['futa', sxT("J8lPTy")], ['cuntboy', sxT("Q84AJyj-T-8")]] },
     healthMode: { label: sxT("-lFgFfTE_Af"), options: [['healthy', sxT("MOd7f3PzyT0Duy")], ['tragic', sxT("JMwtfEcY4_ePuy")]] },

@@ -163,19 +163,35 @@ function cleanDecl([prop, raw]) {
         return null;
     return [prop, value];
 }
+const isAnimation = prop => /^(?:-webkit-)?animation(?:-|$)/.test(prop);
+function opened(selector) {
+    return splitTop(selector).map(part => {
+        const bare = part.replace(/^\s*(?::root|html|body)\b\s*/i, "");
+        const head = bare.match(/^[^\s>+~]+/)?.[0] || "";
+        if (/\.sx(?![\w-])/.test(head))
+            return /\[open\]/.test(head) ? bare : `${head}[open]${bare.slice(head.length)}`;
+        return `.sx[open] ${bare}`.trim();
+    }).join(",");
+}
 function cleanNodes(nodes) {
     const out = [];
     for (const node of nodes) {
         if (node.at) {
-            const children = cleanNodes(node.children);
+            const children = node.at === "keyframes" ? node.children.map(frame => (frame.at ? frame : { selector: frame.selector, decls: frame.decls.map(cleanDecl).filter(Boolean) })).filter(frame => frame.at || (frame.selector && frame.decls.length)) : cleanNodes(node.children);
             if (children.length && !/[{};<]/.test(node.prelude))
                 out.push({ ...node, children });
             continue;
         }
         const selector = splitTop(node.selector).filter(part => !/:has\(|[<{}]/.test(part)).join(",");
         const decls = node.decls.map(cleanDecl).filter(Boolean);
-        if (selector && decls.length)
-            out.push({ selector, decls });
+        if (!selector || !decls.length)
+            continue;
+        const still = decls.filter(([prop]) => !isAnimation(prop));
+        const plays = decls.filter(([prop]) => isAnimation(prop));
+        if (still.length)
+            out.push({ selector, decls: still });
+        if (plays.length)
+            out.push({ selector: opened(selector), decls: plays });
     }
     return out;
 }

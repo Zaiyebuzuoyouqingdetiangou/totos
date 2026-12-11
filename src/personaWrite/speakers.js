@@ -1,5 +1,5 @@
-import { listCharacters } from "../host/characters.js?v=0.29.0";
-import { listPersonas } from "../host/personas.js?v=0.29.0";
+import { listCharacters } from "../host/characters.js?v=0.29.1";
+import { listPersonas } from "../host/personas.js?v=0.29.1";
 export function speakerNames(...more) {
     const names = [...listCharacters().map(item => item.name), ...listPersonas().map(item => item.name), ...more];
     return [...new Set(names.map(name => String(name || '').trim()).filter(Boolean))];

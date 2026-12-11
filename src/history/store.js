@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.29.0";
-import { fieldValue } from "../prompt/sections.js?v=0.29.0";
-import { verseOf } from "../personaWrite/verse.js?v=0.29.0";
-import { makeShelf } from "../storage/shelf.js?v=0.29.0";
-import { report } from "../storage/files.js?v=0.29.0";
-import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.29.0";
+import { sxT } from "../textTable.js?v=0.29.1";
+import { fieldValue } from "../prompt/sections.js?v=0.29.1";
+import { verseOf } from "../personaWrite/verse.js?v=0.29.1";
+import { makeShelf } from "../storage/shelf.js?v=0.29.1";
+import { report } from "../storage/files.js?v=0.29.1";
+import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.29.1";
 const MAX_ITEMS = 12;
 const OLD_KEY = 'totos_history_v1';
 const shelf = makeShelf('history', MAX_ITEMS);

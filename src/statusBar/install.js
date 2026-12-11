@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.29.0";
-import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.29.0";
-import { loadRegexModule } from "../host/stModules.js?v=0.29.0";
-import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription, personaAvatarUrl } from "../host/personas.js?v=0.29.0";
-import { writeMarkedEntries } from "../personaWrite/book.js?v=0.29.0";
-import { writeIntoBook } from "../personaWrite/write.js?v=0.29.0";
-import { newBookName } from "../personaWrite/verse.js?v=0.29.0";
-import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.29.0";
-import { findRegexString } from "./regex.js?v=0.29.0";
-import { assembleLook, pageCss } from "./template.js?v=0.29.0";
-import { writeJson, removeJson } from "../storage/files.js?v=0.29.0";
-import { MARK, RULE_TITLE, LOOKS_TITLE, SCRIPT_COUNT, RULE_VERSION, LAYOUT, isOldInstall, styleFile, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.29.0";
-import { startStatusBars, foldOlder, applyStyle, dropStyle } from "./start.js?v=0.29.0";
+import { sxT } from "../textTable.js?v=0.29.1";
+import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.29.1";
+import { loadRegexModule } from "../host/stModules.js?v=0.29.1";
+import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription, personaAvatarUrl } from "../host/personas.js?v=0.29.1";
+import { writeMarkedEntries } from "../personaWrite/book.js?v=0.29.1";
+import { writeIntoBook } from "../personaWrite/write.js?v=0.29.1";
+import { newBookName } from "../personaWrite/verse.js?v=0.29.1";
+import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.29.1";
+import { findRegexString } from "./regex.js?v=0.29.1";
+import { assembleLook, pageCss } from "./template.js?v=0.29.1";
+import { writeJson, removeJson } from "../storage/files.js?v=0.29.1";
+import { MARK, RULE_TITLE, LOOKS_TITLE, SCRIPT_COUNT, RULE_VERSION, LAYOUT, MOTION, isOldInstall, styleFile, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.29.1";
+import { startStatusBars, foldOlder, applyStyle, dropStyle } from "./start.js?v=0.29.1";
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-sx`);
 async function readScripts() {
     const engine = await loadRegexModule();
@@ -87,7 +87,7 @@ export async function installStatus({ personaId, plan, looks, look = 0 }) {
         throw new Error(sxT("HBKpM5yH2HIDvTDuGqhPktyuGjnsVtfZ1N_SMlU3"));
     const had = recordOf(personaId);
     const book = persona.lorebook || had?.book || newBookName(persona);
-    const record = { code: codeFor(personaId), name: persona.name || '', book, look: looks[look] ? look : looks.findIndex(Boolean), tod: had?.tod || 'story', on: true, scripts: had?.scripts || [], rule: RULE_VERSION, layout: LAYOUT };
+    const record = { code: codeFor(personaId), name: persona.name || '', book, look: looks[look] ? look : looks.findIndex(Boolean), tod: had?.tod || 'story', on: true, scripts: had?.scripts || [], rule: RULE_VERSION, layout: LAYOUT, motion: MOTION };
     const saved = { plan, looks };
     await putEntries(book, record, saved);
     if (had?.book && had.book !== book)
@@ -118,7 +118,7 @@ async function update(personaId, change, { rerender = true } = {}) {
     if ('on' in change || 'rule' in change)
         await putEntries(record.book, next, saved);
     next.scripts = await putScripts(next, saved, personaAvatarUrl(personaId));
-    if ('look' in change || 'layout' in change || !next.style)
+    if ('look' in change || 'layout' in change || 'motion' in change || !next.style)
         next.style = await putStyle(next, saved);
     await saveRecord(personaId, next);
     if (rerender)
@@ -147,7 +147,7 @@ export async function rebuildStyle(code) {
     const saved = await readLooks(record.book);
     if (!saved)
         return;
-    await saveRecord(personaId, { ...record, style: await putStyle(record, saved) });
+    await saveRecord(personaId, { ...record, motion: MOTION, style: await putStyle(record, saved) });
 }
 export async function upgradeOldInstalls() {
     for (const [personaId, record] of Object.entries(statusRecords())) {
@@ -155,14 +155,17 @@ export async function upgradeOldInstalls() {
             continue;
         try {
             if (record.layout !== LAYOUT || record.scripts?.length !== SCRIPT_COUNT) {
-                await update(personaId, { layout: LAYOUT, rule: RULE_VERSION });
+                await update(personaId, { layout: LAYOUT, rule: RULE_VERSION, motion: MOTION });
                 continue;
             }
             const saved = await readLooks(record.book);
             if (!saved)
                 continue;
-            const next = { ...record, rule: RULE_VERSION };
-            await putEntries(record.book, next, saved);
+            const next = { ...record, rule: RULE_VERSION, motion: MOTION };
+            if (record.rule !== RULE_VERSION)
+                await putEntries(record.book, next, saved);
+            if (record.motion !== MOTION)
+                next.style = await putStyle(next, saved);
             await saveRecord(personaId, next);
         }
         catch (error) {

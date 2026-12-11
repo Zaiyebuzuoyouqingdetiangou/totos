@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.29.0";
-import { getContext } from "./context.js?v=0.29.0";
+import { sxT } from "../textTable.js?v=0.29.1";
+import { getContext } from "./context.js?v=0.29.1";
 export const KEEP_KEY = 'totos_greeting';
 const loaded = new WeakSet();
 const firstOf = ctx => (Array.isArray(ctx?.chat) && ctx.chat.length ? ctx.chat[0] : null);
@@ -19,7 +19,7 @@ async function onReceived(id, type) {
     if (!ctx.chatMetadata?.[KEEP_KEY])
         return;
     try {
-        (await import("./greetingSwipes.js?v=0.29.0")).restoreGreeting(ctx, first);
+        (await import("./greetingSwipes.js?v=0.29.1")).restoreGreeting(ctx, first);
     }
     catch (error) {
         console.error(sxT("M1fIUYAwr8Ehbjw_RY1m3LNoyNbyQf1K"), error);

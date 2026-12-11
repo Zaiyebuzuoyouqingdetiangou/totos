@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.29.0";
-import { getContext } from "../host/context.js?v=0.29.0";
-import { currentPersonaId } from "../host/personas.js?v=0.29.0";
-import { statusRecords, recordOf, readLooks } from "./store.js?v=0.29.0";
-import { normalizeStatus } from "./normalize.js?v=0.29.0";
-import { findStatus } from "./regex.js?v=0.29.0";
+import { sxT } from "../textTable.js?v=0.29.1";
+import { getContext } from "../host/context.js?v=0.29.1";
+import { currentPersonaId } from "../host/personas.js?v=0.29.1";
+import { statusRecords, recordOf, readLooks } from "./store.js?v=0.29.1";
+import { normalizeStatus } from "./normalize.js?v=0.29.1";
+import { findStatus } from "./regex.js?v=0.29.1";
 let busy = false;
 export async function pickLook(code, look) {
     if (busy)
@@ -13,7 +13,7 @@ export async function pickLook(code, look) {
         return;
     busy = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.29.0");
+        const { switchLook } = await import("./install.js?v=0.29.1");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -37,7 +37,7 @@ export async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.29.0");
+            const { setTod } = await import("./install.js?v=0.29.1");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
