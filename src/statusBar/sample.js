@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.31.0";
-import { statusKeep, statusPages } from "../prompt/core/lib/statusBar.js?v=0.31.0";
+import { sxT } from "../textTable.js?v=0.31.1";
+import { statusKeep, statusPages } from "../prompt/core/lib/statusBar.js?v=0.31.1";
 const pieces = text => String(text || '').split(new RegExp(sxT("NtJyKHs_Fp6I36ZR8V4h2mfwW4c224"), "")).map(part => part.replace(new RegExp(sxT("YJJVBJB_Fn6R38UuJlqq_yV-V4c224"), ""), '').trim()).filter(Boolean);
 function schedule(plan, night) {
     const first = String(plan.routine || '').split(new RegExp(sxT("NCXh2bVRHd2v345q"), ""))[0] || '';

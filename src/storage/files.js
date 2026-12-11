@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.31.0";
-import { requestHeaders, toast } from "../host/context.js?v=0.31.0";
+import { sxT } from "../textTable.js?v=0.31.1";
+import { requestHeaders, toast } from "../host/context.js?v=0.31.1";
 const PREFIX = 'totos-';
 const TIMEOUT = 20000;
 const lanes = new Map();

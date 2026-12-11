@@ -164,6 +164,7 @@ function cleanDecl([prop, raw]) {
     return [prop, value];
 }
 const isAnimation = prop => /^(?:-webkit-)?animation(?:-|$)/.test(prop);
+const stated = selector => selector.replace(/\[\s*data-done\s*\]/g, '[data-done="✓"]').replace(/\[\s*data-now\s*\]/g, '[data-now="▶"]');
 function opened(selector) {
     return splitTop(selector).map(part => {
         const bare = part.replace(/^\s*(?::root|html|body)\b\s*/i, "");
@@ -182,7 +183,7 @@ function cleanNodes(nodes) {
                 out.push({ ...node, children });
             continue;
         }
-        const selector = splitTop(node.selector).filter(part => !/:has\(|[<{}]/.test(part)).join(",");
+        const selector = stated(splitTop(node.selector).filter(part => !/:has\(|[<{}]/.test(part)).join(","));
         const decls = node.decls.map(cleanDecl).filter(Boolean);
         if (!selector || !decls.length)
             continue;

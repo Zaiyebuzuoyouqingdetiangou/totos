@@ -1,20 +1,20 @@
-import { sxT } from "../textTable.js?v=0.31.0";
-import { h, replace } from "../shared/dom.js?v=0.31.0";
-import { errorText } from "../shared/text.js?v=0.31.0";
-import { fieldValue } from "../prompt/sections.js?v=0.31.0";
-import { currentPersona, readPersona, personaAvatarUrl } from "../host/personas.js?v=0.31.0";
-import { currentCharacter } from "../host/characters.js?v=0.31.0";
-import { getStatus, watchStatus, startStatus, redrawLook, stopStatus, reviseStatus } from "./job.js?v=0.31.0";
-import { getJob } from "../generate/job.js?v=0.31.0";
-import { shapeOfResult, shapeOfPersona, statusTextOf, shapeToSend } from "./shape.js?v=0.31.0";
-import { renderPreview } from "./preview.js?v=0.31.0";
-import { renderManage } from "./manage.js?v=0.31.0";
-import { hasOldInstalls } from "./store.js?v=0.31.0";
+import { sxT } from "../textTable.js?v=0.31.1";
+import { h, replace } from "../shared/dom.js?v=0.31.1";
+import { errorText } from "../shared/text.js?v=0.31.1";
+import { fieldValue } from "../prompt/sections.js?v=0.31.1";
+import { currentPersona, readPersona, personaAvatarUrl } from "../host/personas.js?v=0.31.1";
+import { currentCharacter } from "../host/characters.js?v=0.31.1";
+import { getStatus, watchStatus, startStatus, redrawLook, stopStatus, reviseStatus } from "./job.js?v=0.31.1";
+import { getJob } from "../generate/job.js?v=0.31.1";
+import { shapeOfResult, shapeOfPersona, statusTextOf, shapeToSend } from "./shape.js?v=0.31.1";
+import { renderPreview } from "./preview.js?v=0.31.1";
+import { renderManage } from "./manage.js?v=0.31.1";
+import { hasOldInstalls } from "./store.js?v=0.31.1";
 let upgraded = false;
 export function renderStatusTab({ getProfile }) {
     if (!upgraded && hasOldInstalls()) {
         upgraded = true;
-        import("./install.js?v=0.31.0").then(install => install.upgradeOldInstalls()).catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
+        import("./install.js?v=0.31.1").then(install => install.upgradeOldInstalls()).catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
     }
     const status = h('p', { class: 'sx-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     const body = h('div', { class: 'sx-body sx-st-body' });
@@ -62,7 +62,7 @@ export function renderStatusTab({ getProfile }) {
         return card ? [card.name, card.description, card.scenario].filter(Boolean).join('\n') : '';
     }
     async function personaSource(persona) {
-        const { readWholePersona } = await import("../personaTools/whole.js?v=0.31.0");
+        const { readWholePersona } = await import("../personaTools/whole.js?v=0.31.1");
         return { kind: 'persona', id: persona.id, name: persona.name || '', text: (await readWholePersona(persona)).text };
     }
     async function begin() {
@@ -122,7 +122,7 @@ export function renderStatusTab({ getProfile }) {
         }
     }
     async function openRedo() {
-        const { openRedoSheet } = await import("./redoSheet.js?v=0.31.0");
+        const { openRedoSheet } = await import("./redoSheet.js?v=0.31.1");
         if (!alive)
             return;
         openRedoSheet({
@@ -150,7 +150,7 @@ export function renderStatusTab({ getProfile }) {
             return;
         }
         try {
-            const { installStatus } = await import("./install.js?v=0.31.0");
+            const { installStatus } = await import("./install.js?v=0.31.1");
             say(await installStatus({ personaId: target.id, plan: job.plan, looks: job.looks, look: picked }), 'ok');
         }
         catch (error) {

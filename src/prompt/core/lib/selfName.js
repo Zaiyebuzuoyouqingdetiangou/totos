@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.31.0";
+import { sxT } from "../../../textTable.js?v=0.31.1";
 const USER = "{{user}}";
 const LATIN = /[A-Za-z0-9_]/;
 const PARTICLES = sxT("CjVY8QAxuQB16NBJ-SYaY6MPcqSr4OpbJkY4l3gUlKl6PMJWI2okVREZ2rWT1-fduzPDG8vRg4IkpJTNMxt-ftuUOK-uOM3FKp0k9WKtkf1vvke4zdYv7jnCii-oufUvlaXQwf_wTUcFvaNvPt_uO9-lU86PgAQStaCIOJcNDu2MpXVyBQDMLNn1");
