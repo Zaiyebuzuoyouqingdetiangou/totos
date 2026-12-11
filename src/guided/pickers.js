@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.31.1";
-import { h } from "../shared/dom.js?v=0.31.1";
-import { openSheet, radioGroup } from "../panel/sheet.js?v=0.31.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.31.1";
-import { listCharacters, currentCardAvatar, openCharacter } from "../host/characters.js?v=0.31.1";
-import { MODE_FIELDS } from "../panel/modeOptions.js?v=0.31.1";
-import { errorText } from "../shared/text.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
+import { h } from "../shared/dom.js?v=0.32.0";
+import { openSheet, radioGroup } from "../panel/sheet.js?v=0.32.0";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.32.0";
+import { listCharacters, currentCardAvatar, openCharacter } from "../host/characters.js?v=0.32.0";
+import { MODE_FIELDS, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "../panel/modeOptions.js?v=0.32.0";
+import { errorText } from "../shared/text.js?v=0.32.0";
 export function avatarOf(url, name, round = false) {
     const letter = h('span', { class: `sx-gd-av${round ? ' sx-gd-av-round' : ''}`, attrs: { 'aria-hidden': 'true' }, text: (name || sxT("PF7")).trim().slice(0, 1) });
     const image = h('img', { class: `sx-gd-av${round ? ' sx-gd-av-round' : ''}`, alt: '', loading: 'lazy', decoding: 'async', width: 40, height: 40 });
@@ -53,12 +53,23 @@ export function openCardPicker(onDone) {
 export function openGenderPicker(onDone) {
     const settings = getSettings();
     openSheet(sxT("zQub44"), close => {
+        const own = h('textarea', { class: 'sx-field', rows: 2, maxLength: CUSTOM_GENDER_MAX, value: settings.modes.customGender || '', placeholder: CUSTOM_GENDER_HINT, attrs: { 'aria-label': sxT("BitGJAbd3ZVrEP0x") } });
+        own.addEventListener('input', () => { settings.modes.customGender = own.value; saveSettingsLater(); });
+        const done = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("hHkkP4") });
+        const custom = h('div', { class: 'sx-gd-own' }, own, done);
+        const finish = () => { close(); onDone?.(); };
+        done.addEventListener('click', () => { settings.modes.customGender = own.value.trim(); saveSettings(); finish(); });
+        custom.hidden = settings.modes.genderMode !== 'custom';
         const group = radioGroup(sxT("zQub44"), MODE_FIELDS.genderMode.options.map(([value, title]) => ({ value, title })), settings.modes.genderMode, value => {
             settings.modes.genderMode = value;
             saveSettings();
-            close();
-            onDone?.();
-        });
-        return [group.node];
+            custom.hidden = value !== 'custom';
+            if (value === 'custom') {
+                own.focus();
+                return;
+            }
+            finish();
+        }, { grid: true });
+        return [group.node, custom];
     });
 }

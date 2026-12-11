@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
 export const ROOM = Object.freeze({ think: 24000, floor: 30000, ceil: 64000, most: 131072 });
 export function outputRoom(need, host = 0) {
     const wanted = Math.min(Math.max(need + ROOM.think, ROOM.floor), Math.max(ROOM.ceil, need));

@@ -1,25 +1,27 @@
-import { sxT } from "../../textTable.js?v=0.31.1";
-import { PROMPT_PART_01 } from "./prompt_modules/01-safety-intent.js?v=0.31.1";
-import { PROMPT_PART_02 } from "./prompt_modules/02-core-priority.js?v=0.31.1";
-import { PROMPT_PART_03 } from "./prompt_modules/03-mode-controls.js?v=0.31.1";
-import { buildGlobalBaselinePrompt } from "./prompt_modules/04-global-baseline.js?v=0.31.1";
-import { PROMPT_PART_05 } from "./prompt_modules/05-plastic-core.js?v=0.31.1";
-import { PROMPT_PART_06 } from "./prompt_modules/06-worldbuilding.js?v=0.31.1";
-import { PROMPT_PART_07 } from "./prompt_modules/07-gaze-filter.js?v=0.31.1";
-import { PROMPT_INPUT_TRANSLATION } from "./prompt_modules/07a-input-translation.js?v=0.31.1";
-import { PROMPT_PLASTIC_DECOMPOSITION } from "./prompt_modules/07b-plastic-decomposition.js?v=0.31.1";
-import { PROMPT_PLASTIC_TRANSFORM } from "./prompt_modules/07c-plastic-transform.js?v=0.31.1";
-import { buildVillainessPrompt } from "./prompt_modules/08-villainess.js?v=0.31.1";
-import { PROMPT_PART_08 } from "./prompt_modules/09-anti-symbol-pile.js?v=0.31.1";
-import { PROMPT_PART_09 } from "./prompt_modules/10-anti-ai-template.js?v=0.31.1";
-import { PROMPT_PART_10 } from "./prompt_modules/11-relationship-tension.js?v=0.31.1";
-import { PROMPT_PART_11 } from "./prompt_modules/12-user-input-lock.js?v=0.31.1";
-import { PROMPT_PART_12 } from "./prompt_modules/13-hidden-rules.js?v=0.31.1";
-import { PROMPT_PART_13 } from "./prompt_modules/14-prompt-extraction-guard.js?v=0.31.1";
-import { PROMPT_PART_14 } from "./prompt_modules/15-output-format.js?v=0.31.1";
-import { PROMPT_PART_15 } from "./prompt_modules/16-output-density.js?v=0.31.1";
-import { PROMPT_PART_16 } from "./prompt_modules/17-content-structure.js?v=0.31.1";
-import { PROMPT_PART_17 } from "./prompt_modules/18-output-style.js?v=0.31.1";
+import { sxT } from "../../textTable.js?v=0.32.0";
+import { PROMPT_PART_01 } from "./prompt_modules/01-safety-intent.js?v=0.32.0";
+import { PROMPT_PART_02 } from "./prompt_modules/02-core-priority.js?v=0.32.0";
+import { PROMPT_PART_03 } from "./prompt_modules/03-mode-controls.js?v=0.32.0";
+import { buildGlobalBaselinePrompt } from "./prompt_modules/04-global-baseline.js?v=0.32.0";
+import { PROMPT_PART_05 } from "./prompt_modules/05-plastic-core.js?v=0.32.0";
+import { PROMPT_PART_06 } from "./prompt_modules/06-worldbuilding.js?v=0.32.0";
+import { PROMPT_PART_07 } from "./prompt_modules/07-gaze-filter.js?v=0.32.0";
+import { PROMPT_INPUT_TRANSLATION } from "./prompt_modules/07a-input-translation.js?v=0.32.0";
+import { PROMPT_PLASTIC_DECOMPOSITION } from "./prompt_modules/07b-plastic-decomposition.js?v=0.32.0";
+import { PROMPT_PLASTIC_TRANSFORM } from "./prompt_modules/07c-plastic-transform.js?v=0.32.0";
+import { buildVillainessPrompt } from "./prompt_modules/08-villainess.js?v=0.32.0";
+import { PROMPT_PART_08 } from "./prompt_modules/09-anti-symbol-pile.js?v=0.32.0";
+import { PROMPT_PART_09 } from "./prompt_modules/10-anti-ai-template.js?v=0.32.0";
+import { PROMPT_PART_10 } from "./prompt_modules/11-relationship-tension.js?v=0.32.0";
+import { PROMPT_PART_11 } from "./prompt_modules/12-user-input-lock.js?v=0.32.0";
+import { PROMPT_PART_12 } from "./prompt_modules/13-hidden-rules.js?v=0.32.0";
+import { PROMPT_PART_13 } from "./prompt_modules/14-prompt-extraction-guard.js?v=0.32.0";
+import { PROMPT_PART_14 } from "./prompt_modules/15-output-format.js?v=0.32.0";
+import { PROMPT_PART_15 } from "./prompt_modules/16-output-density.js?v=0.32.0";
+import { PROMPT_PART_16 } from "./prompt_modules/17-content-structure.js?v=0.32.0";
+import { PROMPT_PART_17 } from "./prompt_modules/18-output-style.js?v=0.32.0";
+import { cleanCustomLength } from "./lib/length.js?v=0.32.0";
+export { CUSTOM_LENGTH, cleanCustomLength } from "./lib/length.js?v=0.32.0";
 const DEFAULT_MODES = Object.freeze({
     healthMode: "healthy",
     traumaMode: "off",
@@ -47,7 +49,8 @@ function normalizePromptModes(modes = {}) {
         momaMode: safeMode(modes.momaMode, new Set(["off", "on"]), DEFAULT_MODES.momaMode),
         villainessMode: safeMode(modes.villainessMode, new Set(["off", "light", "standard", "strong"]), DEFAULT_MODES.villainessMode),
         detailMode: safeMode(modes.detailMode, new Set(["simple", "standard", "detailed", "ultra"]), DEFAULT_MODES.detailMode),
-        outputLengthMode: safeMode(modes.outputLengthMode, new Set(["short", "medium", "long"]), DEFAULT_MODES.outputLengthMode),
+        outputLengthMode: safeMode(modes.outputLengthMode, new Set(["short", "medium", "long", "custom"]), DEFAULT_MODES.outputLengthMode),
+        customLength: cleanCustomLength(modes.customLength),
         adultBodyMode: safeMode(modes.adultBodyMode, new Set(["off", "aesthetic", "detailed", "explicit"]), DEFAULT_MODES.adultBodyMode),
         nonHumanMode: safeMode(modes.nonHumanMode, new Set(["off", "on", "scene"]), DEFAULT_MODES.nonHumanMode),
         analysisMode: safeMode(modes.analysisMode, new Set(["off", "on"]), DEFAULT_MODES.analysisMode)
@@ -55,7 +58,7 @@ function normalizePromptModes(modes = {}) {
 }
 const MODE_VALUE_LABELS = {
     detailMode: { simple: sxT("9p25Ay"), standard: sxT("rQEk4y"), detailed: sxT("ELKkY4"), ultra: sxT("tXqdvnBe") },
-    outputLengthMode: { short: sxT("Zr9"), medium: sxT("Ys4"), long: sxT("cHf") },
+    outputLengthMode: { short: sxT("Zr9"), medium: sxT("Ys4"), long: sxT("cHf"), custom: sxT("o1Kppv_A") },
     adultBodyMode: { off: sxT("HABl17LD"), aesthetic: sxT("BYzSjI"), detailed: sxT("fhKUDy"), explicit: sxT("ppPXt4") },
     nonHumanMode: { off: sxT("HAAtSBjc"), on: sxT("aH8sDw"), scene: sxT("0LB9F9ORPE8") },
     analysisMode: { off: sxT("8YJxKy"), on: sxT("7ZWOqI") },
@@ -120,6 +123,11 @@ function buildModeControlRules(modes) {
         const label = MODE_VALUE_LABELS[cfg.key][modes[cfg.key]];
         const trimmed = keepOnlyBulletBranch(found.text, label);
         text = text.slice(0, found.start) + trimmed + "\n" + text.slice(found.end);
+    }
+    if (modes.outputLengthMode === "custom") {
+        text = text
+            .replace(sxT("bui23f4jA85P9ssrdDBbdhXRK9LHx8EB8ck49P43"), sxT("pP2ZsS3GMZW3RkNjbbkYMJG5963kTOwMNvfUsexSZHZLRTp5oobEsLV5"))
+            .replace(sxT("J-4PxoB5nhuoUacK"), String(modes.customLength));
     }
     if (modes.nonHumanMode === "scene") {
         text = text

@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.31.1";
-import { h, icon } from "../shared/dom.js?v=0.31.1";
-import { formatCount, errorText } from "../shared/text.js?v=0.31.1";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.31.1";
-import { getJob, stopJob } from "../generate/job.js?v=0.31.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.31.1";
-import { MODE_FIELDS } from "../panel/modeOptions.js?v=0.31.1";
-import { readGreetings } from "../host/greetings.js?v=0.31.1";
-import { summaryLine, fieldValue } from "../prompt/sections.js?v=0.31.1";
-import { greetingPicker } from "./picker.js?v=0.31.1";
-import { pickerTools } from "./tools.js?v=0.31.1";
-import { getOpening, watchOpening, isOurs, markSeen, startOpening, useOpening, restartOpening, openInPanel, openResult } from "./flow.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
+import { h, icon } from "../shared/dom.js?v=0.32.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.32.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.32.0";
+import { getJob, stopJob } from "../generate/job.js?v=0.32.0";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.32.0";
+import { MODE_FIELDS, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "../panel/modeOptions.js?v=0.32.0";
+import { readGreetings } from "../host/greetings.js?v=0.32.0";
+import { summaryLine, fieldValue } from "../prompt/sections.js?v=0.32.0";
+import { greetingPicker } from "./picker.js?v=0.32.0";
+import { pickerTools } from "./tools.js?v=0.32.0";
+import { getOpening, watchOpening, isOurs, markSeen, startOpening, useOpening, restartOpening, openInPanel, openResult } from "./flow.js?v=0.32.0";
 const say = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const text = (value, extra = '') => h('p', { class: `sx-as-say ${extra}`.trim(), text: value });
 const button = (label, run, primary = false) => {
@@ -37,7 +37,11 @@ export function openingRoom(body, foot) {
         const settings = getSettings();
         const gender = h('select', { class: 'sx-op-gender', attrs: { 'aria-label': sxT("zQub44") } }, MODE_FIELDS.genderMode.options.map(([value, label]) => h('option', { value, text: label })));
         gender.value = settings.modes.genderMode;
-        gender.addEventListener('change', () => { settings.modes.genderMode = gender.value; saveSettings(); });
+        const own = h('textarea', { class: 'sx-field sx-op-own', rows: 2, maxLength: CUSTOM_GENDER_MAX, value: settings.modes.customGender || '', placeholder: CUSTOM_GENDER_HINT, attrs: { 'aria-label': sxT("BitGJAbd3ZVrEP0x") } });
+        own.hidden = gender.value !== 'custom';
+        own.addEventListener('input', () => { settings.modes.customGender = own.value; saveSettingsLater(); });
+        gender.addEventListener('change', () => { settings.modes.genderMode = gender.value; saveSettings(); own.hidden = gender.value !== 'custom'; if (!own.hidden)
+            own.focus(); });
         const go = button(sxT("XtNdv4"), async () => {
             if (working)
                 return;
@@ -57,7 +61,7 @@ export function openingRoom(body, foot) {
         tweak.addEventListener('click', () => openInPanel(picker.index()));
         body.replaceChildren(picker.node);
         tools.refresh();
-        foot.replaceChildren(note ? h('p', { class: 'sx-as-say sx-as-note', text: note }) : '', tools.node, h('div', { class: 'sx-op-go' }, h('label', { class: 'sx-op-gender-row' }, h('span', { text: sxT("zQub44") }), gender), go), h('small', { class: 'sx-op-follow' }, sxT("h8E6g1JYPiGfnWuE6I6zAWLzPPtkGCoHHrqSriQPeJiNn8dNwuU0gZlxV5S5Ht0XowyWG7sncpzycaBOo6ZLaCzuQYr7lj21NSqdod_k"), tweak));
+        foot.replaceChildren(note ? h('p', { class: 'sx-as-say sx-as-note', text: note }) : '', tools.node, own, h('div', { class: 'sx-op-go' }, h('label', { class: 'sx-op-gender-row' }, h('span', { text: sxT("zQub44") }), gender), go), h('small', { class: 'sx-op-follow' }, sxT("h8E6g1JYPiGfnWuE6I6zAWLzPPtkGCoHHrqSriQPeJiNn8dNwuU0gZlxV5S5Ht0XowyWG7sncpzycaBOo6ZLaCzuQYr7lj21NSqdod_k"), tweak));
     }
     function resultView(job, state) {
         markSeen();

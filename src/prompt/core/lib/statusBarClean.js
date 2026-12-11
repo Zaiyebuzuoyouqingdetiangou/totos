@@ -33,7 +33,7 @@ function skipBlock(src, from) {
     }
     return i;
 }
-const splitTop = text => {
+export const splitTop = text => {
     const parts = [];
     let from = 0;
     for (;;) {

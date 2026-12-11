@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
 const GRAIN = { [sxT("Kj4")]: 0.9, [sxT("Ys4")]: 0.5, [sxT("33Q")]: 0.2 };
 const TILE = { [sxT("Kj4")]: 140, [sxT("Ys4")]: 170, [sxT("33Q")]: 230 };
 const DIRECTIONS = [sxT("kaf"), sxT("Nmw"), sxT("jjw")];

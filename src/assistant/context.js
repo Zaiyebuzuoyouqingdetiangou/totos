@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.31.1";
-import { getSettings } from "../settings.js?v=0.31.1";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.31.1";
-import { getRelations } from "../relationship/store.js?v=0.31.1";
-import { RELATIONS } from "../relationship/options.js?v=0.31.1";
-import { specialLabel } from "../panel/specialWorld.js?v=0.31.1";
-import { getJob } from "../generate/job.js?v=0.31.1";
-import { ASSISTANT_SETTINGS, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
+import { getSettings } from "../settings.js?v=0.32.0";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.32.0";
+import { getRelations } from "../relationship/store.js?v=0.32.0";
+import { RELATIONS } from "../relationship/options.js?v=0.32.0";
+import { specialLabel } from "../panel/specialWorld.js?v=0.32.0";
+import { getJob } from "../generate/job.js?v=0.32.0";
+import { ASSISTANT_SETTINGS, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.32.0";
 function markOf(sources) {
     let hash = 5381;
     const feed = value => {
@@ -48,6 +48,10 @@ export function settingsForModel() {
     }
     if (modes.worldMode === 'custom')
         out.customWorld = String(modes.customWorld || '').slice(0, 600);
+    if (modes.genderMode === 'custom')
+        out.customGender = String(modes.customGender || '').slice(0, 200);
+    if (modes.outputLengthMode === 'custom')
+        out.customLength = String(modes.customLength || '');
     out[sxT("9x0pR2g33f1B-4")] = specialLabel() || sxT("CgU");
     return out;
 }

@@ -1,10 +1,10 @@
-import { h } from "../shared/dom.js?v=0.31.1";
-import { assembleLook } from "./template.js?v=0.31.1";
-import { applyStatus } from "./render.js?v=0.31.1";
-import { sampleBlock } from "./sample.js?v=0.31.1";
-import { sxNav } from "./start.js?v=0.31.1";
+import { h } from "../shared/dom.js?v=0.32.0";
+import { assembleLook } from "./template.js?v=0.32.0";
+import { applyStatus } from "./render.js?v=0.32.0";
+import { sampleBlock } from "./sample.js?v=0.32.0";
+import { sxNav } from "./start.js?v=0.32.0";
 const CODE = 'look';
-export function renderPreview({ plan, draw, look, night, avatar = '', onPick, onTod }) {
+export function renderPreview({ plan, draw, look, night, avatar = '', page = 1, onPick, onTod, onPage }) {
     const host = h('div', { class: 'sx-st-preview' });
     const names = plan.looks.map(item => item.name);
     const replace = assembleLook(draw, { code: CODE, look, open: true, tod: night ? 'night' : 'day', names, avatar });
@@ -20,11 +20,15 @@ export function renderPreview({ plan, draw, look, night, avatar = '', onPick, on
         }
         const dot = target?.closest('[data-sxlook]');
         if (!dot) {
-            sxNav(target);
+            if (sxNav(target))
+                onPage?.(Number(root.querySelector('[data-sxto][data-sxon]')?.getAttribute('data-sxto')) || 1);
             return;
         }
         event.preventDefault();
         onPick?.(Number(dot.getAttribute('data-sxlook')));
     });
+    const tab = page > 1 ? root.querySelector(`[data-sxto="${page}"]`) : null;
+    if (tab)
+        sxNav(tab);
     return host;
 }

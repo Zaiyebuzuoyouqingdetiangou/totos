@@ -1,8 +1,9 @@
-import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.31.1";
+import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.32.0";
 export const SETTINGS_KEY = 'totos';
-export { VERSION } from "./version.js?v=0.31.1";
+export { VERSION } from "./version.js?v=0.32.0";
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
+    customGender: '',
     healthMode: 'healthy',
     traumaMode: 'off',
     momaMode: 'off',
@@ -12,6 +13,7 @@ export const DEFAULT_MODES = Object.freeze({
     wealthMode: 'middle',
     detailMode: 'standard',
     outputLengthMode: 'medium',
+    customLength: 3000,
     adultBodyMode: 'aesthetic',
     nonHumanMode: 'off',
     analysisMode: 'on',

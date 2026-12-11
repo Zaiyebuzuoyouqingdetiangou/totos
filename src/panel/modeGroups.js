@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.31.1";
-import { h, icon } from "../shared/dom.js?v=0.31.1";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.31.1";
-import { MODE_FIELDS, fieldLabel, optionText, worldModeFor } from "./modeOptions.js?v=0.31.1";
-import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.31.1";
-import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
+import { h, icon } from "../shared/dom.js?v=0.32.0";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.32.0";
+import { MODE_FIELDS, fieldLabel, optionText, worldModeFor, cleanLength, lengthText, genderText, CUSTOM_LENGTH, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "./modeOptions.js?v=0.32.0";
+import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.32.0";
+import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.32.0";
 function selectRow(field, modes, onChange, { disabledValues = [], shown = modes[field] } = {}) {
     const spec = MODE_FIELDS[field];
     const label = fieldLabel(field, modes);
@@ -37,19 +37,31 @@ export function renderModeGroups({ hasCharacter }) {
         attrs: { 'aria-label': sxT("C1s4tVMjC9tDzpikH5v") },
     });
     customWorld.addEventListener('input', () => { modes.customWorld = customWorld.value; saveSettingsLater(); });
+    const customGender = h('textarea', {
+        class: 'sx-field', rows: 2, value: modes.customGender || '', maxLength: CUSTOM_GENDER_MAX,
+        placeholder: CUSTOM_GENDER_HINT, attrs: { 'aria-label': sxT("BitGJAbd3ZVrEP0x") },
+    });
+    customGender.addEventListener('input', () => { modes.customGender = customGender.value; saveSettingsLater(); paintMeta(); });
+    const customLength = h('input', {
+        type: 'number', class: 'sx-field sx-num', value: String(cleanLength(modes.customLength)),
+        attrs: { inputmode: 'numeric', min: String(CUSTOM_LENGTH.min), max: String(CUSTOM_LENGTH.max), step: '500', 'aria-label': sxT("1KNb9Wl22_bhhI") },
+    });
+    customLength.addEventListener('change', () => { modes.customLength = cleanLength(customLength.value); customLength.value = String(modes.customLength); saveSettings(); paintOutputMeta(); });
     function paint() {
-        personaBody.replaceChildren(selectRow('genderMode', modes, paint), renderSpecialWorld({ hasCharacter, onChange: paintMeta }), selectRow('healthMode', modes, paint), ...(modes.healthMode === 'tragic'
+        personaBody.replaceChildren(selectRow('genderMode', modes, paint), ...(modes.genderMode === 'custom' ? [h('div', { class: 'sx-row sx-row-block' }, customGender)] : []), renderSpecialWorld({ hasCharacter, onChange: paintMeta }), selectRow('healthMode', modes, paint), ...(modes.healthMode === 'tragic'
             ? [switchRow(sxT("ivwQ6dD_IDRZ3LKW7w09MFt3LQyj9y"), modes.traumaMode === 'on', on => { modes.traumaMode = on ? 'on' : 'off'; saveSettings(); })]
             : []), selectRow('worldMode', modes, paint, { disabledValues: hasCharacter ? [] : ['reference'], shown: world() }), ...(world() === 'custom' ? [h('div', { class: 'sx-row sx-row-block' }, customWorld)] : []), selectRow('wealthMode', modes, paint), selectRow('villainessMode', modes, paint), switchRow(sxT("EY4rfMyzwyGVEiXJbPJ2T_Xk"), modes.momaMode === 'on', on => { modes.momaMode = on ? 'on' : 'off'; saveSettings(); }));
         if (modes.healthMode !== 'tragic')
             modes.traumaMode = 'off';
-        outputBody.replaceChildren(selectRow('detailMode', modes, paint), selectRow('outputLengthMode', modes, paint), selectRow('adultBodyMode', modes, paint), selectRow('nonHumanMode', modes, paint), selectRow('analysisMode', modes, paint));
+        outputBody.replaceChildren(selectRow('detailMode', modes, paint), selectRow('outputLengthMode', modes, paint), ...(modes.outputLengthMode === 'custom' ? [h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("1KNb9Wl22_bhhI") }), customLength)] : []), selectRow('adultBodyMode', modes, paint), selectRow('nonHumanMode', modes, paint), selectRow('analysisMode', modes, paint));
         paintMeta();
-        output.meta.textContent = [optionText('detailMode', modes.detailMode), optionText('outputLengthMode', modes.outputLengthMode) + sxT("K3a"), optionText('adultBodyMode', modes.adultBodyMode)].join(' · ');
+        paintOutputMeta();
+    }
+    function paintOutputMeta() {
+        output.meta.textContent = [optionText('detailMode', modes.detailMode), lengthText(modes), optionText('adultBodyMode', modes.adultBodyMode)].join(' · ');
     }
     function paintMeta() {
-        const gender = modes.genderMode && modes.genderMode !== 'female' ? optionText('genderMode', modes.genderMode) : '';
-        persona.meta.textContent = [gender, specialLabel()].filter(Boolean).join(' · ');
+        persona.meta.textContent = [genderText(modes), specialLabel()].filter(Boolean).join(' · ');
     }
     paint();
     return { nodes: [persona.details, output.details] };

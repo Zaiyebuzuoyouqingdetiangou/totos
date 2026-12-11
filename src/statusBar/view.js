@@ -1,20 +1,20 @@
-import { sxT } from "../textTable.js?v=0.31.1";
-import { h, replace } from "../shared/dom.js?v=0.31.1";
-import { errorText } from "../shared/text.js?v=0.31.1";
-import { fieldValue } from "../prompt/sections.js?v=0.31.1";
-import { currentPersona, readPersona, personaAvatarUrl } from "../host/personas.js?v=0.31.1";
-import { currentCharacter } from "../host/characters.js?v=0.31.1";
-import { getStatus, watchStatus, startStatus, redrawLook, stopStatus, reviseStatus } from "./job.js?v=0.31.1";
-import { getJob } from "../generate/job.js?v=0.31.1";
-import { shapeOfResult, shapeOfPersona, statusTextOf, shapeToSend } from "./shape.js?v=0.31.1";
-import { renderPreview } from "./preview.js?v=0.31.1";
-import { renderManage } from "./manage.js?v=0.31.1";
-import { hasOldInstalls } from "./store.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
+import { h, replace } from "../shared/dom.js?v=0.32.0";
+import { errorText } from "../shared/text.js?v=0.32.0";
+import { fieldValue } from "../prompt/sections.js?v=0.32.0";
+import { currentPersona, readPersona, personaAvatarUrl } from "../host/personas.js?v=0.32.0";
+import { currentCharacter } from "../host/characters.js?v=0.32.0";
+import { getStatus, watchStatus, startStatus, redrawLook, stopStatus, reviseStatus, redrawPage } from "./job.js?v=0.32.0";
+import { getJob } from "../generate/job.js?v=0.32.0";
+import { shapeOfResult, shapeOfPersona, statusTextOf, shapeToSend } from "./shape.js?v=0.32.0";
+import { renderPreview } from "./preview.js?v=0.32.0";
+import { renderManage } from "./manage.js?v=0.32.0";
+import { hasOldInstalls } from "./store.js?v=0.32.0";
 let upgraded = false;
 export function renderStatusTab({ getProfile }) {
     if (!upgraded && hasOldInstalls()) {
         upgraded = true;
-        import("./install.js?v=0.31.1").then(install => install.upgradeOldInstalls()).catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
+        import("./install.js?v=0.32.0").then(install => install.upgradeOldInstalls()).catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
     }
     const status = h('p', { class: 'sx-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     const body = h('div', { class: 'sx-body sx-st-body' });
@@ -28,6 +28,7 @@ export function renderStatusTab({ getProfile }) {
     let notice = { text: '', kind: '' };
     let picked = 0;
     let night = false;
+    let page = 1;
     let chosen = null;
     let target = null;
     let alive = true;
@@ -62,7 +63,7 @@ export function renderStatusTab({ getProfile }) {
         return card ? [card.name, card.description, card.scenario].filter(Boolean).join('\n') : '';
     }
     async function personaSource(persona) {
-        const { readWholePersona } = await import("../personaTools/whole.js?v=0.31.1");
+        const { readWholePersona } = await import("../personaTools/whole.js?v=0.32.0");
         return { kind: 'persona', id: persona.id, name: persona.name || '', text: (await readWholePersona(persona)).text };
     }
     async function begin() {
@@ -83,33 +84,38 @@ export function renderStatusTab({ getProfile }) {
             if (sent)
                 source.shape = sent;
             picked = 0;
+            page = 1;
             await startStatus({ source, world: await worldText(), wish: wish.value });
         }
         catch (error) {
             say(errorText(error), 'error');
         }
     }
+    async function sourceAgain(job) {
+        const kept = job.source || {};
+        let source;
+        if (kept.kind === 'persona' && kept.id) {
+            const persona = await readPersona(kept.id);
+            if (!persona)
+                throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
+            source = await personaSource(persona);
+        }
+        else {
+            const text = getProfile();
+            if (!text.trim())
+                throw new Error(sxT("Hhbvfxdsk-6RCQJGnfmEnxRsHBzQ2688iVwMs_tNXsawAPa-d8v"));
+            source = { kind: 'result', name: fieldValue(text, sxT("yYS1qI")), text: statusTextOf(text) };
+        }
+        const sent = kept.shape || shapeToSend(shapeInput.value, shape);
+        if (sent)
+            source.shape = sent;
+        return source;
+    }
     async function revise(change) {
         notice = { text: '', kind: '' };
         try {
             const job = getStatus();
-            const kept = job.source || {};
-            let source;
-            if (kept.kind === 'persona' && kept.id) {
-                const persona = await readPersona(kept.id);
-                if (!persona)
-                    throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-                source = await personaSource(persona);
-            }
-            else {
-                const text = getProfile();
-                if (!text.trim())
-                    throw new Error(sxT("Hhbvfxdsk-6RCQJGnfmEnxRsHBzQ2688iVwMs_tNXsawAPa-d8v"));
-                source = { kind: 'result', name: fieldValue(text, sxT("yYS1qI")), text: statusTextOf(text) };
-            }
-            const sent = kept.shape || shapeToSend(shapeInput.value, shape);
-            if (sent)
-                source.shape = sent;
+            const source = await sourceAgain(job);
             await reviseStatus({ source, world: await worldText(), change, look: Math.min(picked, (job.plan?.looks.length || 1) - 1) });
             const after = getStatus();
             if (!after.fault && after.plan !== job.plan) {
@@ -121,14 +127,36 @@ export function renderStatusTab({ getProfile }) {
             say(errorText(error), 'error');
         }
     }
+    async function redrawOnePage(n, text) {
+        notice = { text: '', kind: '' };
+        try {
+            const job = getStatus();
+            const source = await sourceAgain(job);
+            page = n;
+            await redrawPage({ page: n, wish: text, source, look: picked });
+            if (!getStatus().fault)
+                say((sxT("XOk") + String(job.plan.pages[n - 2].name) + sxT("1F-UAa3XOJNcJB0fTo5bY_Dl")), 'ok');
+        }
+        catch (error) {
+            say(errorText(error), 'error');
+        }
+    }
     async function openRedo() {
-        const { openRedoSheet } = await import("./redoSheet.js?v=0.31.1");
+        const { openRedoSheet } = await import("./redoSheet.js?v=0.32.0");
         if (!alive)
             return;
+        const job = getStatus();
         openRedoSheet({
             wish: wish.value,
-            canRevise: !!getStatus().looks[picked],
-            onPick(way, text) {
+            canRevise: !!job.looks[picked],
+            pages: (job.plan?.pages || []).map(one => one.name),
+            page,
+            onPick(way, text, which) {
+                if (way === 'page') {
+                    redrawOnePage(which, text);
+                    return;
+                }
+                page = 1;
                 if (way === 'revise') {
                     revise(text);
                     return;
@@ -150,7 +178,7 @@ export function renderStatusTab({ getProfile }) {
             return;
         }
         try {
-            const { installStatus } = await import("./install.js?v=0.31.1");
+            const { installStatus } = await import("./install.js?v=0.32.0");
             say(await installStatus({ personaId: target.id, plan: job.plan, looks: job.looks, look: picked }), 'ok');
         }
         catch (error) {
@@ -159,7 +187,11 @@ export function renderStatusTab({ getProfile }) {
     }
     function paintStatus(job) {
         const done = job.looks.filter(Boolean).length;
-        if (job.status === 'running') {
+        if (job.page) {
+            status.textContent = (sxT("Aetnu7bXhn4") + String(job.page.name) + sxT("pl-e8153H27erw"));
+            status.dataset.kind = '';
+        }
+        else if (job.status === 'running') {
             const one = job.looks.length === 1 ? job.plan?.looks[0]?.name : '';
             status.textContent = job.step === 'revise' ? sxT("1YClSsribVf2dWJoU4qeqv0P") : job.step === 'plan' ? sxT("xUsScQ-I58jjLdevZBLbVzG8epP7MEfQe_IHW4") : one ? (sxT("Wue11rg9") + String(one) + sxT("PFu8CI")) : (sxT("BZTrty") + String(count(job.looks.length)) + sxT("XnQ1Skd774H3EcYJxyvdBv_g") + String(done) + " / " + String(job.looks.length));
             status.dataset.kind = '';
@@ -178,7 +210,8 @@ export function renderStatusTab({ getProfile }) {
         }
         else {
             const failed = job.failed.map((text, i) => (text ? (sxT("XOk") + String(job.plan?.looks[i]?.name) + sxT("sUarRabXCfQ")) : '')).filter(Boolean);
-            status.textContent = job.plan && !stale(job) ? (failed.length ? ("" + String(failed.join(sxT("X67"))) + sxT("cMU-J8B-AVVJkbXK")) : job.looks.length === 1 ? (sxT("XOk") + String(job.plan.looks[0].name) + sxT("sULcg4z-pBk")) : ("" + String(count(job.looks.length)) + sxT("R_4e8M68rXt6bZfUUwZI9FJVAg1RtNFiCzh3lHMSlEQ"))) : '';
+            const drawing = job.drawing.findIndex(Boolean);
+            status.textContent = job.plan && !stale(job) ? (drawing >= 0 ? (sxT("Wue11rg9") + String(job.plan.looks[drawing]?.name) + sxT("PFu8CI")) : failed.length ? ("" + String(failed.join(sxT("X67"))) + sxT("cMU-J8B-AVVJkbXK")) : job.looks.length === 1 ? (sxT("XOk") + String(job.plan.looks[0].name) + sxT("sULcg4z-pBk")) : ("" + String(count(job.looks.length)) + sxT("R_4e8M68rXt6bZfUUwZI9FJVAg1RtNFiCzh3lHMSlEQ"))) : '';
             status.dataset.kind = '';
         }
     }
@@ -194,7 +227,7 @@ export function renderStatusTab({ getProfile }) {
         const draw = job.looks[picked];
         const look = job.plan.looks[picked];
         if (draw)
-            return renderPreview({ plan: job.plan, draw, look: picked, night, avatar: personaAvatarUrl(target?.id), onPick: i => { picked = i; paint(getStatus()); }, onTod: () => { night = !night; paint(getStatus()); } });
+            return renderPreview({ plan: job.plan, draw, look: picked, night, page, onPage: n => { page = n; }, avatar: personaAvatarUrl(target?.id), onPick: i => { picked = i; paint(getStatus()); }, onTod: () => { night = !night; paint(getStatus()); } });
         return h('p', { class: 'sx-empty sx-st-empty', text: job.drawing[picked] ? (sxT("6JSv-9bXhn4") + String(look.name) + sxT("PFu8CI")) : job.failed[picked] || sxT("k6yGB28X1p1qruskhmG") });
     }
     function items(job) {

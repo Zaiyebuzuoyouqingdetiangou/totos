@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.31.1";
-import { getJob, startJob } from "../generate/job.js?v=0.31.1";
-import { buildMoveInstruction } from "../prompt/core/lib/personaTasks.js?v=0.31.1";
-import { readPersona } from "../host/personas.js?v=0.31.1";
-import { readWholePersona } from "./whole.js?v=0.31.1";
-import { taskInput } from "./taskInput.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
+import { getJob, startJob } from "../generate/job.js?v=0.32.0";
+import { buildMoveInstruction } from "../prompt/core/lib/personaTasks.js?v=0.32.0";
+import { readPersona } from "../host/personas.js?v=0.32.0";
+import { readWholePersona } from "./whole.js?v=0.32.0";
+import { taskInput } from "./taskInput.js?v=0.32.0";
 export async function startMove({ persona, card, keepName, keepIdentity, relations, extra = '' }) {
     if (getJob().status === 'running')
         throw new Error(sxT("YpvGGsN_qMrhfbqm0Aap8QdXW7dP5r0UAsdhsx0pEr7LAX4wd8v"));

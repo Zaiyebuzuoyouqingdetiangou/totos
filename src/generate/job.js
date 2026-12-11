@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.31.1";
-import { sendChat } from "../connection/send.js?v=0.31.1";
-import { errorText } from "../shared/text.js?v=0.31.1";
-import { saveInflight, clearInflight } from "./inflight.js?v=0.31.1";
-import { addHistory } from "../history/store.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
+import { sendChat } from "../connection/send.js?v=0.32.0";
+import { errorText } from "../shared/text.js?v=0.32.0";
+import { saveInflight, clearInflight } from "./inflight.js?v=0.32.0";
+import { addHistory } from "../history/store.js?v=0.32.0";
 const listeners = new Set();
 let controller = null;
 let lastSaved = 0;
 let starting = false;
 const state = { status: 'idle', kind: '', text: '', output: '', error: '', symbol: '', startedAt: 0, revising: false, carry: null, task: null };
-const CARRY_KEYS = ['genderMode', 'worldMode', 'wealthMode', 'healthMode', 'nonHumanMode'];
+const CARRY_KEYS = ['genderMode', 'customGender', 'worldMode', 'wealthMode', 'healthMode', 'nonHumanMode'];
 export function getJob() {
     return { ...state };
 }
@@ -50,7 +50,7 @@ export async function startJob(kind, input, { task } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("../prompt/request.js?v=0.31.1");
+        const { buildRequest } = await import("../prompt/request.js?v=0.32.0");
         request = buildRequest(kind, input);
     }
     finally {

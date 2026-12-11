@@ -1,15 +1,16 @@
-import { sxT } from "../textTable.js?v=0.31.1";
-import { sendChat } from "../connection/send.js?v=0.31.1";
-import { errorText } from "../shared/text.js?v=0.31.1";
-import { readJson, writeJson, report } from "../storage/files.js?v=0.31.1";
-import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.31.1";
-import { trackTask } from "../generate/pill.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
+import { sendChat } from "../connection/send.js?v=0.32.0";
+import { errorText } from "../shared/text.js?v=0.32.0";
+import { readJson, writeJson, report } from "../storage/files.js?v=0.32.0";
+import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.32.0";
+import { trackTask } from "../generate/pill.js?v=0.32.0";
 const FILE = 'status';
 const OLD_KEY = 'totos_status_v1';
 const listeners = new Set();
+const pageLast = new Map();
 const controllers = new Set();
 let restored = false;
-const state = { status: 'idle', step: '', error: '', fault: '', source: null, wish: '', plan: null, looks: [], drawing: [], failed: [], last: [] };
+const state = { status: 'idle', step: '', error: '', fault: '', page: null, source: null, wish: '', plan: null, looks: [], drawing: [], failed: [], last: [] };
 const slots = (n, list, fallback) => Array.from({ length: n }, (_, i) => (Array.isArray(list) && list[i]) || fallback);
 function emit() {
     const snapshot = { ...state, looks: [...state.looks], drawing: [...state.drawing], failed: [...state.failed] };
@@ -68,7 +69,7 @@ async function ask(request, onText) {
     }
 }
 async function draw(i) {
-    const core = await import("../prompt/core/lib/statusBarDraw.js?v=0.31.1");
+    const core = await import("../prompt/core/lib/statusBarDraw.js?v=0.32.0");
     state.drawing[i] = true;
     state.failed[i] = '';
     state.fault = '';
@@ -93,7 +94,7 @@ const planPart = text => text.match(/<plan>([\s\S]*?)<\/plan>/i)?.[1];
 export async function startStatus({ source, world = '', wish = '' }) {
     if (state.status === 'running')
         throw new Error(sxT("NcQahN_qlEqgwf9zuZ_tSuQfOT1aXZqfhE1hhJH0bna"));
-    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarOnce.js?v=0.31.1"), import("../prompt/core/lib/statusBar.js?v=0.31.1")]);
+    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarOnce.js?v=0.32.0"), import("../prompt/core/lib/statusBar.js?v=0.32.0")]);
     const pick = 1 + Math.floor(Math.random() * 3);
     const request = core.buildStatusRequest({ persona: source, world, wish, pick });
     Object.assign(state, { status: 'running', step: 'plan', error: '', fault: '', source, wish: String(wish || '').trim(), plan: null, looks: [], drawing: [], failed: [], last: [] });
@@ -140,7 +141,7 @@ export async function startStatus({ source, world = '', wish = '' }) {
 export async function reviseStatus({ source, world = '', change, look = 0 }) {
     if (state.status === 'running' || state.drawing.some(Boolean))
         throw new Error(sxT("NcQahN_qlEqgwf9zuZ_tSuQfOT1aXZqfhE1hhJH0bna"));
-    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarRevise.js?v=0.31.1"), import("../prompt/core/lib/statusBar.js?v=0.31.1")]);
+    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarRevise.js?v=0.32.0"), import("../prompt/core/lib/statusBar.js?v=0.32.0")]);
     const keep = planCore.statusKeep(state.plan);
     const pages = planCore.statusPages(state.plan);
     const request = core.buildStatusReviseRequest({ plan: state.plan, look, draw: state.looks[look], persona: source, world, change });
@@ -165,6 +166,35 @@ export async function redrawLook(i, wish) {
     if (typeof wish === 'string')
         state.wish = wish.trim();
     await draw(i);
+}
+export async function redrawPage({ page: n, wish = '', source, look = 0 }) {
+    if (state.status === 'running' || state.drawing.some(Boolean))
+        throw new Error(sxT("NcQahN_qlEqgwf9zuZ_tSuQfOT1aXZqfhE1hhJH0bna"));
+    const page = state.plan?.pages?.[n - 2];
+    const current = state.looks[look];
+    if (!page || !current)
+        throw new Error(sxT("0ONQiz8--j39-OsVDcN87D7nhmk2IZ9mw2UA04"));
+    const core = await import("../prompt/core/lib/statusBarPage.js?v=0.32.0");
+    Object.assign(state, { page: { n, name: page.name }, fault: '' });
+    state.drawing[look] = true;
+    emit();
+    try {
+        const request = core.buildStatusPageRequest({ plan: state.plan, look, page: n, css: current.css, persona: source, wish, last: pageLast.get(n) || '' });
+        const part = core.parseStatusPage(await ask(request), state.plan, n);
+        state.looks[look] = core.replaceStatusPage(state.looks[look], state.plan, n, part);
+        pageLast.delete(n);
+    }
+    catch (error) {
+        if (error?.last)
+            pageLast.set(n, error.last);
+        state.fault = error?.name === 'AbortError' ? '' : ("" + String(errorText(error, (sxT("XOk") + String(page.name) + sxT("1F-UAa3XOJY10OEQxyzX4_Dl")))) + sxT("nyqz79Me8GdkE-NihmG"));
+    }
+    finally {
+        state.page = null;
+        state.drawing[look] = false;
+        persist();
+        emit();
+    }
 }
 export function stopStatus() {
     for (const own of controllers)

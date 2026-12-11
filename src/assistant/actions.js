@@ -1,12 +1,13 @@
-import { sxT } from "../textTable.js?v=0.31.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.31.1";
-import { specialState, specialLabel } from "../panel/specialWorld.js?v=0.31.1";
-import { getRelations, ensureCardRow, addTarget, saveRelations } from "../relationship/store.js?v=0.31.1";
-import { RELATIONS } from "../relationship/options.js?v=0.31.1";
-import { settingLabel, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.31.1";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.32.0";
+import { specialState, specialLabel } from "../panel/specialWorld.js?v=0.32.0";
+import { getRelations, ensureCardRow, addTarget, saveRelations } from "../relationship/store.js?v=0.32.0";
+import { RELATIONS } from "../relationship/options.js?v=0.32.0";
+import { settingLabel, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.32.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.32.0";
 const INSIDE = new Set(['symbol', 'modes', 'special', 'relation']);
 const clone = value => JSON.parse(JSON.stringify(value));
+const SIDE_TEXT = new Set(['customWorld', 'customGender', 'customLength']);
 export function isInside(action) {
     return INSIDE.has(action?.do);
 }
@@ -42,12 +43,12 @@ function applyModes(action, card) {
             continue;
         before[key] = modes[key];
         modes[key] = value;
-        if (key !== 'customWorld')
-            said.push(`${settingLabel(key)}→${settingOptionLabel(key, value)}`);
+        if (!SIDE_TEXT.has(key))
+            said.push(`${settingLabel(key)}→${key === 'outputLengthMode' && value === 'custom' ? (sxT("FJ0uaI") + String(set.customLength) + sxT("v_cnTw")) : settingOptionLabel(key, value)}`);
     }
     if (!Object.keys(before).length)
         return null;
-    return { label: (sxT("moSjGG7IwBQL2I") + String(said.join(sxT("4qk")) || sxT("G20h-Wg33f1B-4"))), undo: { kind: 'modes', value: before } };
+    return { label: (sxT("moSjGG7IwBQL2I") + String(said.join(sxT("4qk")) || sxT("C1s4tVQH9DlXS6eXDq7"))), undo: { kind: 'modes', value: before } };
 }
 function applySpecial(action, card) {
     const state = specialState();
@@ -147,9 +148,12 @@ export function planRows(actions) {
             }
         }
         else if (action.do === 'modes') {
-            for (const [key, value] of Object.entries(action.set))
-                if (key !== 'customWorld')
-                    rows.push([settingLabel(key), settingOptionLabel(key, value)]);
+            for (const [key, value] of Object.entries(action.set)) {
+                if (key === 'customGender')
+                    rows.push([sxT("zQub44"), value]);
+                else if (!SIDE_TEXT.has(key))
+                    rows.push([settingLabel(key), key === 'outputLengthMode' && value === 'custom' ? (sxT("FJ0uaI") + String(action.set.customLength) + sxT("v_cnTw")) : settingOptionLabel(key, value)]);
+            }
         }
         else if (action.do === 'special') {
             rows.push([sxT("9x0pR2g33f1B-4"), action.on === false ? sxT("CgU") : specialLabel({ on: true, type: action.type, roles: { [action.type]: action.role } })]);

@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.31.1";
-import { h, iconButton } from "../shared/dom.js?v=0.31.1";
-import { applyTheme } from "../appearance/theme.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
+import { h, iconButton } from "../shared/dom.js?v=0.32.0";
+import { applyTheme } from "../appearance/theme.js?v=0.32.0";
 export function openSheet(title, build, { onClose } = {}) {
     const inner = h('div', { class: 'sx-sheet-inner' });
     const dialog = h('dialog', { class: 'sx-root sx-sheet', attrs: { 'aria-label': title } }, inner);
@@ -50,7 +50,7 @@ export function openSheet(title, build, { onClose } = {}) {
     fit();
     return { close };
 }
-export function radioGroup(label, options, initial, onChange) {
+export function radioGroup(label, options, initial, onChange, { grid = false } = {}) {
     let value = initial;
     const buttons = options.map(option => {
         const button = h('button', { type: 'button', class: 'sx-radio', attrs: { role: 'radio' } }, h('span', null, h('span', { text: option.title }), option.sub ? h('small', { text: option.sub }) : null));
@@ -63,7 +63,7 @@ export function radioGroup(label, options, initial, onChange) {
     }
     paint();
     return {
-        node: h('div', { class: 'sx-radio-group', attrs: { role: 'radiogroup', 'aria-label': label } }, buttons.map(item => item.button)),
+        node: h('div', { class: `sx-radio-group${grid ? ' sx-radio-grid' : ''}`, attrs: { role: 'radiogroup', 'aria-label': label } }, buttons.map(item => item.button)),
         get value() { return value; },
     };
 }

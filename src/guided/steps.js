@@ -1,21 +1,21 @@
-import { sxT } from "../textTable.js?v=0.31.1";
-import { h } from "../shared/dom.js?v=0.31.1";
-import { errorText } from "../shared/text.js?v=0.31.1";
-import { getSettings, saveSettingsLater } from "../settings.js?v=0.31.1";
-import { optionText } from "../panel/modeOptions.js?v=0.31.1";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.31.1";
-import { TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.31.1";
-import { listPersonas, personaById } from "../host/personas.js?v=0.31.1";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.31.1";
-import { listCharacters } from "../host/characters.js?v=0.31.1";
-import { readGreetings } from "../host/greetings.js?v=0.31.1";
-import { greetingPicker } from "../opening/picker.js?v=0.31.1";
-import { personaSummary } from "../personaLibrary/summary.js?v=0.31.1";
-import { resolveGroup, readFacts, tagsOf } from "../personaLibrary/groups.js?v=0.31.1";
-import { getGuided, setGuided } from "./state.js?v=0.31.1";
-import { belongsTo, startSay, startOpeningPath, startAdaptPath, startQuizPath } from "./run.js?v=0.31.1";
-import { option, options, button, link, bigText } from "./parts.js?v=0.31.1";
-import { avatarOf, openCardPicker, openGenderPicker } from "./pickers.js?v=0.31.1";
+import { sxT } from "../textTable.js?v=0.32.0";
+import { h } from "../shared/dom.js?v=0.32.0";
+import { errorText } from "../shared/text.js?v=0.32.0";
+import { getSettings, saveSettingsLater } from "../settings.js?v=0.32.0";
+import { genderText } from "../panel/modeOptions.js?v=0.32.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.32.0";
+import { TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.32.0";
+import { listPersonas, personaById } from "../host/personas.js?v=0.32.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.32.0";
+import { listCharacters } from "../host/characters.js?v=0.32.0";
+import { readGreetings } from "../host/greetings.js?v=0.32.0";
+import { greetingPicker } from "../opening/picker.js?v=0.32.0";
+import { personaSummary } from "../personaLibrary/summary.js?v=0.32.0";
+import { resolveGroup, readFacts, tagsOf } from "../personaLibrary/groups.js?v=0.32.0";
+import { getGuided, setGuided } from "./state.js?v=0.32.0";
+import { belongsTo, startSay, startOpeningPath, startAdaptPath, startQuizPath } from "./run.js?v=0.32.0";
+import { option, options, button, link, bigText } from "./parts.js?v=0.32.0";
+import { avatarOf, openCardPicker, openGenderPicker } from "./pickers.js?v=0.32.0";
 const SEARCH_FROM = 7;
 export function sourcePage(kit) {
     const { card } = kit;
@@ -26,7 +26,7 @@ export function sourcePage(kit) {
             body: any ? [button(sxT("qpi9njpn45v"), () => openCardPicker(kit.repaint), true)] : [],
         };
     }
-    const gender = optionText('genderMode', getSettings().modes.genderMode) || sxT("CgC");
+    const gender = genderText(getSettings().modes) || sxT("CgC");
     const sub = h('div', { class: 'sx-gd-sub' }, h('span', { text: gender }), link(sxT("8mm"), () => openGenderPicker(kit.repaint)), h('i', { text: '·', attrs: { 'aria-hidden': 'true' } }), h('span', { text: sxT("ckZ-aYEdmHBXKmm_") }), link(sxT("yESQEVLY"), () => openCardPicker(kit.repaint)));
     const choose = (source, step) => () => {
         const fresh = getGuided().source !== source ? { extra: '', greeting: null, personaId: '' } : {};
