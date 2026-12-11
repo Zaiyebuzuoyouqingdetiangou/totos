@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.33.1";
-import { splitGreeting } from "../prompt/core/lib/charTarget.js?v=0.33.1";
-import { planWrite } from "../personaWrite/split.js?v=0.33.1";
-import { writeMarkedEntries, freeBookName, MARK, SECTION_FIELDS } from "../personaWrite/book.js?v=0.33.1";
-import { writeIntoBook } from "../personaWrite/write.js?v=0.33.1";
-import { createCard } from "../host/cardCreate.js?v=0.33.1";
+import { sxT } from "../textTable.js?v=0.35.0";
+import { splitGreeting } from "../prompt/core/lib/charTarget.js?v=0.35.0";
+import { planWrite } from "../personaWrite/split.js?v=0.35.0";
+import { writeMarkedEntries, freeBookName, MARK, SECTION_FIELDS } from "../personaWrite/book.js?v=0.35.0";
+import { writeIntoBook } from "../personaWrite/write.js?v=0.35.0";
+import { createCard } from "../host/cardCreate.js?v=0.35.0";
 const toItem = section => ({ title: section.title, keys: section.keys, content: (sxT("0hL8qFK3r5syGAc2_sAodcPR0w-Dx6jB8cZQqbmb") + String(section.title) + sxT("4FumaI") + String(section.body)), fields: { ...SECTION_FIELDS } });
 export function planCard(output) {
     const { body, greeting } = splitGreeting(output);

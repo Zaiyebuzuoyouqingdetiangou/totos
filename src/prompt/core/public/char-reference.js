@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.33.1";
+import { sxT } from "../../../textTable.js?v=0.35.0";
 (() => {
     "use strict";
     const MAX_FILE_BYTES = 20 * 1024 * 1024;

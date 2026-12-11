@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.33.1";
-import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.33.1";
-import { loadWorldInfoModule } from "../host/stModules.js?v=0.33.1";
+import { sxT } from "../textTable.js?v=0.35.0";
+import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.35.0";
+import { loadWorldInfoModule } from "../host/stModules.js?v=0.35.0";
 export const MARK = sxT("qfljf8J4Cp4");
 const FALLBACK_ENTRY = Object.freeze({
     key: [], keysecondary: [], comment: '', content: '', constant: false, vectorized: false, selective: true, selectiveLogic: 0,
@@ -23,10 +23,10 @@ export function freeBookName(personaName, verse = '') {
             return `${base} ${n}`;
     return `${base} ${Date.now()}`;
 }
-export function writeMarkedEntries(bookName, mark, items, { keepOthers = false } = {}) {
-    return bookTask(() => writeNow(bookName, mark, items, keepOthers));
+export function writeMarkedEntries(bookName, mark, items, { keepOthers = false, drop = null } = {}) {
+    return bookTask(() => writeNow(bookName, mark, items, keepOthers, drop));
 }
-async function writeNow(bookName, mark, items, keepOthers) {
+async function writeNow(bookName, mark, items, keepOthers, drop) {
     const data = (await loadRawWorldBook(bookName)) || { entries: {} };
     const template = await entryTemplate();
     const replacing = new Set(items.map(item => `${mark}${item.title}`));
@@ -35,7 +35,7 @@ async function writeNow(bookName, mark, items, keepOthers) {
         const comment = typeof entry?.comment === 'string' ? entry.comment : '';
         if (!comment.startsWith(mark))
             continue;
-        if (!keepOthers || replacing.has(comment))
+        if (!keepOthers || replacing.has(comment) || drop?.(comment.slice(mark.length)))
             delete data.entries[uid];
         else
             order = Math.max(order, (Number(entry.order) || 0) + 10);

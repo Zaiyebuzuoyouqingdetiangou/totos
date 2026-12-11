@@ -1,10 +1,16 @@
-import { sxT } from "../textTable.js?v=0.33.1";
+import { sxT } from "../textTable.js?v=0.35.0";
 export const TARGET_LABEL = sxT("BBKOKjO8");
-export const TARGET_OPTIONS = Object.freeze([['user', sxT("FdFLfWyzwIniTfBZg-uWABJ8")], ['char', sxT("GBFzfWIzwIniTIqwq-w2vdJ8")]]);
+export const TARGET_OPTIONS = Object.freeze([['user', sxT("FdFLfWyzwIniTfBZg-uWABJ8")], ['char', sxT("GBFzfWIzwIniTIqwq-w2vdJ8")], ['npc', sxT("MS2vfNoVM9VIvh5EEfOdOyq0XYw")]]);
 export const isCharMode = modes => modes?.targetMode === 'char';
+export const isNpcMode = modes => modes?.targetMode === 'npc';
+const npcInput = count => ({ target: 'npc', count, greeting: false, opening: null, relationshipContext: {} });
 export function targetInput(modes) {
+    if (isNpcMode(modes))
+        return npcInput(modes.npcCount);
     return isCharMode(modes) ? { target: 'char', greeting: modes.charGreeting !== false, opening: null } : {};
 }
 export function targetOfJob(job) {
+    if (job?.target === 'npc')
+        return npcInput(job.count);
     return job?.target === 'char' ? { target: 'char', greeting: !!job.greeting, opening: null } : { target: 'user', greeting: false };
 }

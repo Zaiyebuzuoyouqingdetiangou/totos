@@ -1,13 +1,14 @@
-import { sxT } from "../textTable.js?v=0.33.1";
-import { sendChat } from "../connection/send.js?v=0.33.1";
-import { errorText } from "../shared/text.js?v=0.33.1";
-import { saveInflight, clearInflight } from "./inflight.js?v=0.33.1";
-import { addHistory } from "../history/store.js?v=0.33.1";
+import { sxT } from "../textTable.js?v=0.35.0";
+import { sendChat } from "../connection/send.js?v=0.35.0";
+import { errorText } from "../shared/text.js?v=0.35.0";
+import { saveInflight, clearInflight } from "./inflight.js?v=0.35.0";
+import { addHistory } from "../history/store.js?v=0.35.0";
+import { looksLikeNpcBatch, parseNpcs } from "../prompt/core/lib/npcFormat.js?v=0.35.0";
 const listeners = new Set();
 let controller = null;
 let lastSaved = 0;
 let starting = false;
-const state = { status: 'idle', kind: '', text: '', output: '', error: '', symbol: '', startedAt: 0, revising: false, carry: null, task: null, target: 'user', greeting: false };
+const state = { status: 'idle', kind: '', text: '', output: '', error: '', symbol: '', startedAt: 0, revising: false, carry: null, task: null, target: 'user', greeting: false, count: 0 };
 const CARRY_KEYS = ['genderMode', 'customGender', 'worldMode', 'wealthMode', 'healthMode', 'nonHumanMode'];
 export function looksLikeChar(text) {
     const content = String(text || '');
@@ -33,14 +34,16 @@ function emit() {
 function joinOutput(kind, base, text) {
     if (kind !== 'continue')
         return text;
-    return text.trim() ? `${String(base).trimEnd()}\n\n${text.trim()}` : String(base);
+    const head = String(base).trimEnd();
+    return text.trim() ? (head ? `${head}\n\n${text.trim()}` : text.trim()) : String(base);
 }
 export function loadOutput(output, { status = 'done', symbol = '', revise = false, task = null, edited = false } = {}) {
     if (state.status === 'running')
         return false;
-    const char = !revise && !task && looksLikeChar(output);
+    const npc = !revise && !task && looksLikeNpcBatch(output);
+    const char = !npc && !revise && !task && looksLikeChar(output);
     const same = edited ? { startedAt: state.startedAt, carry: state.carry, revising: state.revising }
-        : { startedAt: 0, carry: null, revising: !!revise, target: char ? 'char' : 'user', greeting: char && String(output).includes(sxT("_Pf1fylUnUU6qw")) };
+        : { startedAt: 0, carry: null, revising: !!revise, target: npc ? 'npc' : char ? 'char' : 'user', greeting: char && String(output).includes(sxT("_Pf1fylUnUU6qw")), count: npc ? parseNpcs(output).length : 0 };
     Object.assign(state, { status, kind: '', text: '', output: String(output || ''), error: '', symbol, task, ...same });
     emit();
     return true;
@@ -57,7 +60,7 @@ export async function startJob(kind, input, { task } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("../prompt/request.js?v=0.33.1");
+        const { buildRequest } = await import("../prompt/request.js?v=0.35.0");
         request = buildRequest(kind, input);
     }
     finally {
@@ -69,8 +72,9 @@ export async function startJob(kind, input, { task } = {}) {
         state.revising = false;
         state.carry = input.opening ? { opening: input.opening, symbol: String(input.symbol || ''), ...Object.fromEntries(CARRY_KEYS.map(key => [key, input[key]])) } : null;
         state.task = null;
-        state.target = input.target === 'char' ? 'char' : 'user';
+        state.target = ['char', 'npc'].includes(input.target) ? input.target : 'user';
         state.greeting = state.target === 'char' && input.greeting === true;
+        state.count = state.target === 'npc' ? Number(input.count) || 0 : 0;
     }
     if (task !== undefined) {
         state.task = task;
@@ -78,6 +82,7 @@ export async function startJob(kind, input, { task } = {}) {
         state.carry = null;
         state.target = 'user';
         state.greeting = false;
+        state.count = 0;
     }
     Object.assign(state, { status: 'running', kind, text: '', output: kind === 'continue' ? base : '', error: '', symbol: String(input.symbol || ''), startedAt: Date.now() });
     lastSaved = 0;

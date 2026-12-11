@@ -1,6 +1,6 @@
-import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.33.1";
+import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.35.0";
 export const SETTINGS_KEY = 'totos';
-export { VERSION } from "./version.js?v=0.33.1";
+export { VERSION } from "./version.js?v=0.35.0";
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     customGender: '',
@@ -16,6 +16,7 @@ export const DEFAULT_MODES = Object.freeze({
     customLength: 3000,
     targetMode: 'user',
     charGreeting: true,
+    npcCount: 5,
     adultBodyMode: 'aesthetic',
     nonHumanMode: 'off',
     analysisMode: 'on',
@@ -27,9 +28,11 @@ const DEFAULTS = Object.freeze({
     assistant: { handsOff: false },
     symbol: '',
     reviseDraft: '',
+    npcSymbol: '',
     reference: { enabled: true, skippedBooks: [], skippedEntries: {} },
     relationships: {},
     write: { target: 'current', mode: 'split', switchTo: true },
+    cardSave: { where: 'card', when: 'key' },
     bookUpgrade: 0,
     verses: {},
     library: { native: true, groups: {}, tags: {}, by: 'card', collapsed: [], collapsedTags: [] },

@@ -1,9 +1,10 @@
-import { sxT } from "../textTable.js?v=0.33.1";
-import { fieldValue } from "../prompt/sections.js?v=0.33.1";
-import { verseOf } from "../personaWrite/verse.js?v=0.33.1";
-import { makeShelf } from "../storage/shelf.js?v=0.33.1";
-import { report } from "../storage/files.js?v=0.33.1";
-import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.33.1";
+import { sxT } from "../textTable.js?v=0.35.0";
+import { fieldValue } from "../prompt/sections.js?v=0.35.0";
+import { looksLikeNpcBatch, parseNpcs } from "../prompt/core/lib/npcFormat.js?v=0.35.0";
+import { verseOf } from "../personaWrite/verse.js?v=0.35.0";
+import { makeShelf } from "../storage/shelf.js?v=0.35.0";
+import { report } from "../storage/files.js?v=0.35.0";
+import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.35.0";
 const MAX_ITEMS = 12;
 const OLD_KEY = 'totos_history_v1';
 const shelf = makeShelf('history', MAX_ITEMS);
@@ -14,8 +15,14 @@ function sig(text) {
         value = Math.imul(value ^ text.charCodeAt(i), 16777619);
     return `${text.length}:${(value >>> 0).toString(36)}`;
 }
+function nameOf(output) {
+    if (!looksLikeNpcBatch(output))
+        return fieldValue(output, sxT("yYS1qI"));
+    const people = parseNpcs(output);
+    return ("NPC " + String(people.length) + sxT("IhDWEmUH") + String(people.map(npc => npc.name).filter(Boolean).join(sxT("4qk")))).slice(0, 80);
+}
 function metaOf(output, { symbol = '', charName = '', at }) {
-    return { at: Number(at) || Date.now(), symbol: String(symbol || ''), charName: String(charName || ''), name: fieldValue(output, sxT("yYS1qI")), verse: verseOf(output), chars: output.length, sig: sig(output) };
+    return { at: Number(at) || Date.now(), symbol: String(symbol || ''), charName: String(charName || ''), name: nameOf(output), verse: verseOf(output), chars: output.length, sig: sig(output) };
 }
 function oldItems() {
     const old = oldLocal(OLD_KEY);

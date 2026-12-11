@@ -1,12 +1,13 @@
-import { sxT } from "../textTable.js?v=0.33.1";
-import { h, iconButton } from "../shared/dom.js?v=0.33.1";
-import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.33.1";
-import { nextInput } from "../generate/collectInput.js?v=0.33.1";
-import { renderReading } from "./readingView.js?v=0.33.1";
-import { fieldValue } from "../prompt/sections.js?v=0.33.1";
-import { formatCount, errorText } from "../shared/text.js?v=0.33.1";
-import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.33.1";
-import { renderNav } from "../panel/nav.js?v=0.33.1";
+import { sxT } from "../textTable.js?v=0.35.0";
+import { h, iconButton } from "../shared/dom.js?v=0.35.0";
+import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.35.0";
+import { nextInput } from "../generate/collectInput.js?v=0.35.0";
+import { renderReading } from "./readingView.js?v=0.35.0";
+import { fieldValue } from "../prompt/sections.js?v=0.35.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.35.0";
+import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.35.0";
+import { renderNav } from "../panel/nav.js?v=0.35.0";
+import { renderNpcList } from "../npcBatch/view.js?v=0.35.0";
 const STATUS_TEXT = {
     stopped: sxT("Sv88hSiIc127TeNevdbQgngyTeRgcCOxftv"),
     interrupted: sxT("-7_cFxrAaZatO596b9MeACi8MpnPL_VCoCpKT89V0W8ctbej10tGVYaFUb2vWv4-GbsZQI28aDQ"),
@@ -25,6 +26,8 @@ export function renderResultPage(api) {
     let frame = 0;
     let notice = { text: '', kind: '' };
     let footKey = '';
+    let npcList = null;
+    let npcPicked = 0;
     const say = (text, kind = '') => { notice = { text, kind }; paint(getJob()); };
     async function run(kind, extra = {}) {
         notice = { text: '', kind: '' };
@@ -36,7 +39,7 @@ export function renderResultPage(api) {
         }
     }
     function paintFoot(job) {
-        const key = `${job.status}|${!!job.output.trim()}|${!!editing}|${job.target}`;
+        const key = `${job.status}|${!!job.output.trim()}|${!!editing}|${job.target}|${npcPicked}|${!!npcList?.unfinished}`;
         if (key === footKey)
             return;
         footKey = key;
@@ -57,19 +60,24 @@ export function renderResultPage(api) {
             return;
         }
         const has = !!job.output.trim();
-        const cutOff = job.status === 'stopped' || job.status === 'interrupted';
+        const cutOff = job.status === 'stopped' || job.status === 'interrupted' || (job.target === 'npc' && !!npcList?.unfinished);
         const next = cutOff ? h('button', { type: 'button', class: 'sx-btn', text: sxT("U8Ft3DrXCfQ"), disabled: !has }) : null;
         next?.addEventListener('click', () => run('continue'));
         const rewrite = h('button', { type: 'button', class: 'sx-btn', text: sxT("Vg8g4y"), disabled: !has });
-        rewrite.addEventListener('click', () => openRewriteSheet(instruction => run('rewrite', { rewriteInstruction: instruction })));
+        const npc = job.target === 'npc';
+        rewrite.addEventListener('click', () => openRewriteSheet(instruction => run('rewrite', { rewriteInstruction: instruction }), npc ? { placeholder: sxT("ic9JV0EchETiLYNRa3N62uAR9AMZHCewYDQD_kDeKnYCD8_Wq0CQ_Bt5rOAAgjpRSaS2ep7ucB4I0HoofclsBe0yOPrLIw") } : undefined));
         const char = job.target === 'char';
-        const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: char ? sxT("fq4MMdmWeXFFJI") : sxT("MSxqdvOkVTf"), disabled: !has });
+        const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: npc ? (sxT("Sp7hdlT--n07D3G_") + String(npcPicked) + sxT("IhDWEjyH")) : char ? sxT("_uh5zXT1") : sxT("MSxqdvOkVTf"), disabled: !has || (npc && !npcPicked) });
         write.addEventListener('click', async () => {
-            if (char) {
-                (await import("../charCard/sheet.js?v=0.33.1")).openCardSheet(getJob().output, say);
+            if (npc) {
+                (await import("../npcBatch/sheet.js?v=0.35.0")).openNpcSheet(npcList?.chosen() || [], say);
                 return;
             }
-            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.33.1");
+            if (char) {
+                (await import("../charCard/sheet.js?v=0.35.0")).openCardSheet(getJob().output, say);
+                return;
+            }
+            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.35.0");
             openWriteSheet(getJob().output, say, getJob().task);
         });
         foot.replaceChildren(h('div', { class: 'sx-row-btns' }, next, rewrite, write));
@@ -106,13 +114,16 @@ export function renderResultPage(api) {
             body.replaceChildren(h('p', { class: 'sx-empty', text: sxT("2mpR2f5wUfPrV7kdOYGp9BdntmEWplLo") }));
             return;
         }
-        body.replaceChildren(renderReading(job.output));
+        npcList = job.target === 'npc' ? renderNpcList(job.output, count => { npcPicked = count; paintFoot(getJob()); }) : null;
+        body.replaceChildren(npcList ? npcList.node : renderReading(job.output));
         if (shownStatus === 'running')
             body.scrollTop = 0;
     }
     function paint(job) {
         frame = 0;
-        if (job.status !== 'running' || shownStatus !== 'running' || title.textContent === sxT("T8TmWSjQ5fC"))
+        if (job.target === 'npc')
+            title.textContent = sxT("CGSpb7hR-B223qPq");
+        else if (job.status !== 'running' || shownStatus !== 'running' || title.textContent === sxT("T8TmWSjQ5fC"))
             title.textContent = fieldValue(job.output, sxT("yYS1qI")) || sxT("T8TmWSjQ5fC");
         if (job.status === 'running') {
             status.textContent = (sxT("GQ4zp6qC74H3EcYJRW-Nvv_g") + String(formatCount(job.text.length)) + sxT("v_cnTw"));
@@ -133,7 +144,8 @@ export function renderResultPage(api) {
         paintBody(job);
         paintFoot(job);
         for (const tab of tabs)
-            tab.button.hidden = tab.key !== 'persona' && job.target === 'char';
+            tab.button.hidden = tab.key !== 'persona' && job.target !== 'user';
+        tabs[0].button.textContent = job.target === 'npc' ? sxT("1Ve9ny6aDBk") : sxT("HYfi8Rj6pCa");
         shownStatus = job.status;
     }
     const unwatch = watchJob(job => {
@@ -164,7 +176,7 @@ export function renderResultPage(api) {
     const onSelection = () => {
         const selection = document.getSelection();
         const text = selection && !selection.isCollapsed ? selection.toString().trim() : '';
-        picked = text.length >= 2 && !editing && body.contains(selection.anchorNode) && body.contains(selection.focusNode) ? text : '';
+        picked = text.length >= 2 && !editing && getJob().target !== 'npc' && body.contains(selection.anchorNode) && body.contains(selection.focusNode) ? text : '';
         askPick.hidden = !picked;
     };
     document.addEventListener('selectionchange', onSelection);
@@ -197,7 +209,7 @@ export function renderResultPage(api) {
         avatarPane.hidden = key !== 'avatar';
         if (key === 'behavior') {
             if (!behavior) {
-                const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.33.1");
+                const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.35.0");
                 if (behavior)
                     return;
                 behavior = renderBehaviorTab({ getProfile: () => getJob().output });
@@ -207,7 +219,7 @@ export function renderResultPage(api) {
         }
         else if (key === 'status') {
             if (!statusTab) {
-                const { renderStatusTab } = await import("../statusBar/view.js?v=0.33.1");
+                const { renderStatusTab } = await import("../statusBar/view.js?v=0.35.0");
                 if (statusTab)
                     return;
                 statusTab = renderStatusTab({ getProfile: () => getJob().output });
@@ -217,7 +229,7 @@ export function renderResultPage(api) {
         }
         else if (key === 'avatar') {
             if (!avatarTab) {
-                const { renderAvatarTab } = await import("../avatar/view.js?v=0.33.1");
+                const { renderAvatarTab } = await import("../avatar/view.js?v=0.35.0");
                 if (avatarTab)
                     return;
                 avatarTab = renderAvatarTab({ getProfile: () => getJob().output });

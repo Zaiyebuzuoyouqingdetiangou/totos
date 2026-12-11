@@ -92,6 +92,7 @@ const ICONS = {
     copy: 'M9 9h10v10H9zM5 15V5h10',
     link: 'M10 14a4 4 0 005.660 0l3-3a4 4 0 00-5.660-5.660l-1 1M14 10a4 4 0 00-5.660 0l-3 3a4 4 0 005.660 5.660l1-1',
     portrait: 'M5 3.5h14v17H5zM12 7.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM8 17.5c.6-2.2 2-3.3 4-3.3s3.4 1.1 4 3.3',
+    book: 'M6.5 4.5H18v15H7.75a1.25 1.25 0 01-1.25-1.25zM6.5 18.25A1.25 1.25 0 017.75 17H18',
 };
 export function icon(name, size = 20) {
     const svg = document.createElementNS(SVG_NS, 'svg');
