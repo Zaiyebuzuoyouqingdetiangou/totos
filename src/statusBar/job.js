@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.30.0";
-import { sendChat } from "../connection/send.js?v=0.30.0";
-import { errorText } from "../shared/text.js?v=0.30.0";
-import { readJson, writeJson, report } from "../storage/files.js?v=0.30.0";
-import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.30.0";
-import { trackTask } from "../generate/pill.js?v=0.30.0";
+import { sxT } from "../textTable.js?v=0.31.0";
+import { sendChat } from "../connection/send.js?v=0.31.0";
+import { errorText } from "../shared/text.js?v=0.31.0";
+import { readJson, writeJson, report } from "../storage/files.js?v=0.31.0";
+import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.31.0";
+import { trackTask } from "../generate/pill.js?v=0.31.0";
 const FILE = 'status';
 const OLD_KEY = 'totos_status_v1';
 const listeners = new Set();
@@ -68,7 +68,7 @@ async function ask(request, onText) {
     }
 }
 async function draw(i) {
-    const core = await import("../prompt/core/lib/statusBarDraw.js?v=0.30.0");
+    const core = await import("../prompt/core/lib/statusBarDraw.js?v=0.31.0");
     state.drawing[i] = true;
     state.failed[i] = '';
     state.fault = '';
@@ -93,7 +93,7 @@ const planPart = text => text.match(/<plan>([\s\S]*?)<\/plan>/i)?.[1];
 export async function startStatus({ source, world = '', wish = '' }) {
     if (state.status === 'running')
         throw new Error(sxT("NcQahN_qlEqgwf9zuZ_tSuQfOT1aXZqfhE1hhJH0bna"));
-    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarOnce.js?v=0.30.0"), import("../prompt/core/lib/statusBar.js?v=0.30.0")]);
+    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarOnce.js?v=0.31.0"), import("../prompt/core/lib/statusBar.js?v=0.31.0")]);
     const pick = 1 + Math.floor(Math.random() * 3);
     const request = core.buildStatusRequest({ persona: source, world, wish, pick });
     Object.assign(state, { status: 'running', step: 'plan', error: '', fault: '', source, wish: String(wish || '').trim(), plan: null, looks: [], drawing: [], failed: [], last: [] });
@@ -140,14 +140,15 @@ export async function startStatus({ source, world = '', wish = '' }) {
 export async function reviseStatus({ source, world = '', change, look = 0 }) {
     if (state.status === 'running' || state.drawing.some(Boolean))
         throw new Error(sxT("NcQahN_qlEqgwf9zuZ_tSuQfOT1aXZqfhE1hhJH0bna"));
-    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarRevise.js?v=0.30.0"), import("../prompt/core/lib/statusBar.js?v=0.30.0")]);
+    const [core, planCore] = await Promise.all([import("../prompt/core/lib/statusBarRevise.js?v=0.31.0"), import("../prompt/core/lib/statusBar.js?v=0.31.0")]);
     const keep = planCore.statusKeep(state.plan);
+    const pages = planCore.statusPages(state.plan);
     const request = core.buildStatusReviseRequest({ plan: state.plan, look, draw: state.looks[look], persona: source, world, change });
     const before = { plan: state.plan, looks: [...state.looks], failed: [...state.failed], last: [...state.last] };
     Object.assign(state, { status: 'running', step: 'revise', error: '', fault: '' });
     emit();
     try {
-        const reply = core.parseStatusReviseReply(await ask(request), { keep });
+        const reply = core.parseStatusReviseReply(await ask(request), { keep, pages });
         if (!reply.draw)
             throw new Error((sxT("qYwQSWreszn8S1tNZghMWy") + String(reply.error)));
         Object.assign(state, { status: 'done', step: '', source: { ...source }, plan: reply.plan, looks: [reply.draw], drawing: [false], failed: [''], last: [''] });

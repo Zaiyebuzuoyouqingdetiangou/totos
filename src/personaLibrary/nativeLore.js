@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.30.0";
-import { getContext, toast } from "../host/context.js?v=0.30.0";
-import { worldBookNames, refreshWorldList } from "../host/worldInfo.js?v=0.30.0";
-import { loadWorldInfoModule } from "../host/stModules.js?v=0.30.0";
+import { sxT } from "../textTable.js?v=0.31.0";
+import { getContext, toast } from "../host/context.js?v=0.31.0";
+import { worldBookNames, refreshWorldList } from "../host/worldInfo.js?v=0.31.0";
+import { loadWorldInfoModule } from "../host/stModules.js?v=0.31.0";
 const WAITS = [300, 600, 1200];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 function loreName() {

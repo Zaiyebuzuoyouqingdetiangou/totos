@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.30.0";
-import { STATUS_LINES } from "../prompt/core/lib/statusBar.js?v=0.30.0";
+import { sxT } from "../textTable.js?v=0.31.0";
+import { STATUS_LINES, statusPages } from "../prompt/core/lib/statusBar.js?v=0.31.0";
 export const MAX_ITEMS = 8;
 const BAR = sxT("xclkrIQDAS4");
 const ITEM_BAR = sxT("8jzmWn6SXBKhu6a2vPG");
@@ -25,6 +25,12 @@ export function findSource(code, plan) {
     const at = labels => `(?:${T}*?\\n)?${LEAD}(?:${labels})${AFTER}`;
     const field = (labels, name, note = false) => `(?=(?:${at(labels)}(?<${name}>${VAL}*?)${SP}${note ? `(?:${BAR}${SP}(?<${name}x>${NOTE}*?))?` : ''}${EOL})?)`;
     const gauge = (labels, name) => ("(?=(?:" + String(at(labels)) + sxT("aCc_irazOai-RIxW-a-PNY8QH1Ru2gd4jxJJNnAsko7Uk4") + String(name) + ">\\d{1,3})?" + String(VAL) + "*?" + String(SP) + "(?:" + String(BAR) + String(SP) + "(?<" + String(name) + "x>" + String(NOTE) + "*?))?" + String(EOL) + ")?)");
+    const pageLine = (page, n) => {
+        let segments = `(?<pg${n}s1>${VAL}*?)${SP}`;
+        for (let m = 2; m <= page.parts.length; m++)
+            segments += `(?:${BAR}${SP}(?<pg${n}s${m}>${VAL}*?)${SP})?`;
+        return `(?=(?:${at(escape(page.name))}${segments}(?:${BAR}[^\\r\\n]*?)?${EOL})?)`;
+    };
     const item = i => ("" + String(i ? ITEM_BAR : '') + String(SP) + "(?<m" + String(i) + ">\u25B6?)" + String(SP) + "(?<b" + String(i) + ">\u2713?)" + String(SP) + "(?:(?<t" + String(i) + sxT("dk0y3EcFyi3rWmuNTunkRXUZTa9_bkCRqXMY5EcBam2qAYYEqj_ySJ9AOrVbH0zUzKrgsUb89UI8cPa1XnDkII") + String(i) + sxT("HutyIABRz-_6gS53uoIFhR0FhrZLWR7uFsHCNQJMcM8yZoxORjXPyy") + String(SP) + "(?<d" + String(i) + ">\u2713?)" + String(SP) + "(?=" + String(ITEM_BAR) + "|" + String(EOL) + ")");
     let items = item(0);
     for (let i = 1; i < MAX_ITEMS; i++)
@@ -45,6 +51,7 @@ export function findSource(code, plan) {
         field(labelsOf('eat'), 'eat'),
         field(labelsOf('stay'), 'stay'),
         field(labelsOf('go'), 'go', true),
+        ...statusPages(plan).map((page, index) => pageLine(page, index + 2)),
         `(?:${T}*?${CLOSE}|${T2}*?(?=${BLANK}|$))(?:\\r?\\n?[ \\t]*\`\`\`)?`,
     ];
     return parts.join('');

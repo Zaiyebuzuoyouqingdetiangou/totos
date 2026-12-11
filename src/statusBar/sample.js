@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.30.0";
-import { statusKeep } from "../prompt/core/lib/statusBar.js?v=0.30.0";
+import { sxT } from "../textTable.js?v=0.31.0";
+import { statusKeep, statusPages } from "../prompt/core/lib/statusBar.js?v=0.31.0";
 const pieces = text => String(text || '').split(new RegExp(sxT("NtJyKHs_Fp6I36ZR8V4h2mfwW4c224"), "")).map(part => part.replace(new RegExp(sxT("YJJVBJB_Fn6R38UuJlqq_yV-V4c224"), ""), '').trim()).filter(Boolean);
 function schedule(plan, night) {
     const first = String(plan.routine || '').split(new RegExp(sxT("NCXh2bVRHd2v345q"), ""))[0] || '';
@@ -23,6 +23,7 @@ export function sampleBlock(plan, code, { night = false } = {}) {
         ...(keep.includes(sxT("8e8")) ? [(sxT("Cs_9Hw") + String(wear) + String(night ? sxT("JNKNr0mmGaWfSNLVSwy") : ''))] : []),
         ...plan.items.slice(0, 2).map(item => ("" + String(item.name) + sxT("sE7") + String(item.start) + sxT("l67") + String(item.kind === sxT("NYa8X4") ? sxT("UR3_MnyZD-CPuy") : sxT("rHdMdK3PRCa")))),
         ...(night && keep.includes(sxT("VH8")) ? [sxT("pUf2WdfmIsdzThSRX_m")] : []),
+        ...statusPages(plan).map(page => ("" + String(page.name) + sxT("sE7") + String(page.start || page.parts.join(sxT("l67"))))),
     ];
     return (sxT("N-ao0VELji4") + String(code) + ">\n" + String(lines.join('\n')) + sxT("uvXUz9gROtZMEBlq") + String(code) + ">");
 }

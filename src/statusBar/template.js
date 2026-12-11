@@ -1,13 +1,14 @@
-import { sxT } from "../textTable.js?v=0.30.0";
-import { parseCss, stringifyCss, cleanStatusCss } from "../prompt/core/lib/statusBarClean.js?v=0.30.0";
-import { MAX_ITEMS } from "./regex.js?v=0.30.0";
+import { sxT } from "../textTable.js?v=0.31.0";
+import { parseCss, stringifyCss, cleanStatusCss } from "../prompt/core/lib/statusBarClean.js?v=0.31.0";
+import { MAX_ITEMS } from "./regex.js?v=0.31.0";
+import { textureValue } from "./texture.js?v=0.31.0";
 const SLOT_GROUPS = Object.freeze({
     [sxT("p8Nr44")]: 'when', [sxT("GpoLqw")]: 'now', [sxT("FJ99Tw")]: 'promise', [sxT("8e8")]: 'wear', [sxT("yMbwS9BP")]: 'wearx', [sxT("dsgFPw")]: 'body', [sxT("LQb2yy")]: 'hold',
     [sxT("VH8")]: 'eat', [sxT("x07")]: 'stay', [sxT("xi8")]: 'go', [sxT("Zxbxz-BN")]: 'gox', [sxT("ig_AaI")]: 'u1', [sxT("hDDbS8eEhv8")]: 'u1x', [sxT("ig_vaI")]: 'u2', [sxT("hDDLS8eEhv8")]: 'u2x',
 });
 export const prefixOf = code => `sx${String(code).toLowerCase()}`;
 const WRAP_CSS = [
-    '.P-sxbox{margin:.75em 0;max-width:100%;box-sizing:border-box}',
+    '.P-sxbox{margin:.75em 0;max-width:100%;box-sizing:border-box;--tex1:none;--tex2:none;--tex3:none}',
     '.P-sxbox,.P-sxbox *{text-shadow:none}',
     '.P-sxbox *,.P-sxbox *::before,.P-sxbox *::after{box-sizing:border-box}',
     '.P-sxbox .P-sx{position:relative;display:block}',
@@ -31,6 +32,11 @@ const WRAP_CSS = [
     '.P-sxbox .P-sx-ava{width:44px;height:44px;border-radius:50%;overflow:hidden;margin:0 0 8px}',
     '.P-sxbox .P-sx [data-v=""]{display:none!important}',
     '.P-sxbox .P-it[data-e=""]{display:none!important}',
+    '.P-sxbox [data-sxpg]:not([data-sxpg="1"]):not([data-sxon]),.P-sxbox [data-sxin]:not([data-sxon]),.P-sxbox [data-sxoff]{display:none!important}',
+    '.P-sxbox [data-sxto],.P-sxbox [data-sxopen],.P-sxbox [data-sxback]{cursor:pointer}',
+    '.P-sxbox .P-sx-tabs{display:flex;gap:16px;margin-top:8px;font-size:12px}',
+    '.P-sxbox .P-sx-tabs>*{opacity:.55}',
+    '.P-sxbox .P-sx-tabs>[data-sxon]{opacity:1;font-weight:700}',
 ].join('');
 function scopeSelector(selector, P) {
     let out = '';
@@ -112,7 +118,7 @@ function scopeCss(css, P) {
         if (node.at)
             return { ...node, children: walk(node.children) };
         const selector = splitSelectors(node.selector).map(part => scopeSelector(part, P)).join(',');
-        const decls = node.decls.map(([prop, value]) => [prop, /^(?:-webkit-)?animation(?:-name)?$/.test(prop) ? renameAnimation(value) : prop === 'content' ? textInContent(value) : value]);
+        const decls = node.decls.map(([prop, value]) => [prop, /^(?:-webkit-)?animation(?:-name)?$/.test(prop) ? renameAnimation(value) : prop === 'content' ? textInContent(value) : /^--tex[1-3]$/.test(prop) ? textureValue(value) : value]);
         return { selector, decls };
     });
     return stringifyCss(walk(nodes));
@@ -128,7 +134,12 @@ const textInContent = value => asText(value).replace(/\\([0-9a-fA-F]{2,6})\s?(?!
 const scopeHtml = (html, P) => textInHtml(String(html || ''))
     .replace(/\$/g, '&#36;')
     .replace(/\bclass="([^"]*)"/g, (_, names) => `class="${names.split(/\s+/).filter(Boolean).map(name => `${P}-${name}`).join(' ')}"`);
-const fillSlots = html => html.replace(/\[\[([^\]]{1,8})\]\]/g, (whole, slot) => (slot === sxT("GpoLqw") ? '$<here>$<now>' : SLOT_GROUPS[slot] ? `$<${SLOT_GROUPS[slot]}>` : ''));
+const fillSlots = html => html.replace(/\[\[([^\]]{1,8})\]\]/g, (whole, slot) => {
+    if (slot === sxT("GpoLqw"))
+        return '$<here>$<now>';
+    const page = slot.match(new RegExp(sxT("bvcbUT7zu9hqua-W-7dCNrEMSxIg2gi4nxJrNdhsE279k4"), ""));
+    return page ? `$<pg${page[1]}s${page[2]}>` : SLOT_GROUPS[slot] ? `$<${SLOT_GROUPS[slot]}>` : '';
+});
 const attr = text => String(text || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 function scheduleItem(item, i) {
     const marked = item.replace(/^<([a-zA-Z][\w:-]*)([^>]*?)(\/?)>/, (_, tag, attrs, self) => `<${tag}${attrs} data-now="$<m${i}>" data-done="$<b${i}>$<d${i}>" data-e="$<n${i}>"${self}>`);
