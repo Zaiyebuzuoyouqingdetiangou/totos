@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.32.0";
+import { sxT } from "../textTable.js?v=0.33.0";
 export const MODE_FIELDS = Object.freeze({
-    genderMode: { label: sxT("zQub44"), options: [['female', sxT("CgC")], ['male', sxT("z3f")], ['intersex_f', sxT("E44AruBrL7vxQTNZJQa")], ['intersex_m', sxT("E44AruBrL7zlXTNZJQa")], ['futa', sxT("J8lPTy")], ['cuntboy', sxT("Q84AJyj-T-8")], ['custom', sxT("lJCvd_Dpq57")]] },
+    genderMode: { label: sxT("zQub44"), options: [['female', sxT("CgC")], ['male', sxT("z3f")], ['intersex_f', sxT("-UaYLCbqk1IG1TnGOG_F_1Cw9slL9w")], ['intersex_m', sxT("E44AruBrL7zlXTNZJQa")], ['futa', sxT("JiyAJm3XT-8")], ['cuntboy', sxT("Q84AJyj-T-8")], ['custom', sxT("lJCvd_Dpq57")]] },
     healthMode: { label: sxT("-lFgFfTE_Af"), options: [['healthy', sxT("MOd7f3PzyT0Duy")], ['tragic', sxT("JMwtfEcY4_ePuy")]] },
     worldMode: {
         label: sxT("F5A71t66"),

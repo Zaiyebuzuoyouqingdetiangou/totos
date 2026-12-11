@@ -1,17 +1,19 @@
-import { sxT } from "../../../textTable.js?v=0.32.0";
-import { buildSystemPrompt } from "../prompt.js?v=0.32.0";
-import { cleanCustomLength } from "./length.js?v=0.32.0";
-import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.32.0";
-import { settleSelfName } from "./selfName.js?v=0.32.0";
-import { normalizeGenderMode, cleanCustomGender, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.32.0";
-import { normalizeSpecialWorld, buildSpecialWorldPrompt, specialWorldUserLine } from "./worldview.js?v=0.32.0";
-import { normalizeOpening, withoutGreetings, resolveSceneModes, buildOpeningPrompts, OPENING_SYMBOL } from "./opening.js?v=0.32.0";
-import { normalizeVerse, buildVersePrompt, verseUserLine } from "./verse.js?v=0.32.0";
-import { normalizeAvatarFormat, buildAvatarPromptSection, avatarUserLine } from "./avatarPrompt.js?v=0.32.0";
-import "../public/char-reference.js?v=0.32.0";
-import "../public/relationship-context.js?v=0.32.0";
+import { sxT } from "../../../textTable.js?v=0.33.0";
+import { buildSystemPrompt } from "../prompt.js?v=0.33.0";
+import { cleanCustomLength } from "./length.js?v=0.33.0";
+import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.33.0";
+import { settleSelfName } from "./selfName.js?v=0.33.0";
+import { normalizeGenderMode, cleanCustomGender, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.33.0";
+import { normalizeTarget, applyTarget, buildTargetPrompt, targetUserLine } from "./charTarget.js?v=0.33.0";
+import { normalizeSpecialWorld, buildSpecialWorldPrompt, specialWorldUserLine } from "./worldview.js?v=0.33.0";
+import { normalizeOpening, withoutGreetings, resolveSceneModes, buildOpeningPrompts, OPENING_SYMBOL } from "./opening.js?v=0.33.0";
+import { normalizeVerse, buildVersePrompt, verseUserLine } from "./verse.js?v=0.33.0";
+import { normalizeAvatarFormat, buildAvatarPromptSection, avatarUserLine } from "./avatarPrompt.js?v=0.33.0";
+import "../public/char-reference.js?v=0.33.0";
+import "../public/relationship-context.js?v=0.33.0";
 const { normalizeRelationshipContext, buildRelationshipPrompts } = globalThis.SuxiangRelationships;
 const { normalizeReferences, buildReferencePrompts } = globalThis.SuxiangReferences;
+const PLAYER = sxT("rRaz0fRF894");
 export const MAX_INPUT_CHARS = 12000;
 export const CONTINUE_CONTEXT_CHARS = 36000;
 export function getMaxOutputTokens(outputLengthMode = "medium", customLength) {
@@ -270,13 +272,16 @@ export function buildPersonaRequest(kind, input = {}) {
     }
     if (symbol.length > MAX_INPUT_CHARS)
         throw new Error((sxT("OZwa_CZVU6oUDT-mfRO_iso62tNsQjuW") + String(MAX_INPUT_CHARS) + sxT("27F9FEH3l_IBqw")));
+    const target = normalizeTarget(input.target);
+    const greeting = target === "char" && input.greeting === true;
+    const keep = (text) => (target === "char" ? String(text ?? "").replaceAll("{{user}}", PLAYER) : text);
     let taskPrompt;
     if (kind === "continue")
-        taskPrompt = buildContinuePrompt({ symbol, previousOutput, ...modes });
+        taskPrompt = buildContinuePrompt({ symbol: keep(symbol), previousOutput: keep(previousOutput), ...modes });
     else if (kind === "rewrite")
-        taskPrompt = buildRewritePrompt({ symbol, previousOutput, rewriteInstruction, ...modes });
+        taskPrompt = buildRewritePrompt({ symbol: keep(symbol), previousOutput: keep(previousOutput), rewriteInstruction: keep(rewriteInstruction), ...modes });
     else
-        taskPrompt = buildUserPrompt(symbol, ...MODE_KEYS.map((key) => modes[key]));
+        taskPrompt = buildUserPrompt(keep(symbol), ...MODE_KEYS.map((key) => modes[key]));
     const operationMode = kind === "continue" ? "continue" : kind === "rewrite" ? "rewrite" : "full";
     const enforceStartsFromBase = kind !== "continue";
     const referencePrompts = buildReferencePrompts(charReferences, modes.worldMode);
@@ -299,20 +304,26 @@ export function buildPersonaRequest(kind, input = {}) {
     modes.opening = !!opening;
     const verse = normalizeVerse(input.verse);
     const avatar = normalizeAvatarFormat(input.avatar);
-    const systemPrompt = applyGender(buildSystemPrompt({ ...modes, operationMode }) + referencePrompts.system + relationshipPrompts.system + openingPrompts.system, genderMode)
+    if (target === "char") {
+        modes.target = target;
+        modes.greeting = greeting;
+    }
+    const systemPrompt = applyTarget(applyGender(buildSystemPrompt({ ...modes, operationMode }) + referencePrompts.system + relationshipPrompts.system + openingPrompts.system, genderMode)
         + buildGenderPrompt(genderMode, customGender)
         + buildSpecialWorldPrompt(specialWorld)
         + buildVersePrompt(verse, modes.analysisMode)
-        + buildAvatarPromptSection(avatar, modes.analysisMode);
+        + buildAvatarPromptSection(avatar, modes.analysisMode), target)
+        + buildTargetPrompt(target, { greeting, analysisMode: modes.analysisMode });
     return {
         systemPrompt,
-        userPrompt: genderUserLine(genderMode, customGender) + specialWorldUserLine(specialWorld) + verseUserLine(verse, kind, modes.analysisMode) + avatarUserLine(avatar, kind, modes.analysisMode) + applyGender(taskPrompt, genderMode) + referencePrompts.user + relationshipPrompts.user + openingPrompts.user,
+        userPrompt: targetUserLine(target, { greeting, kind, analysisMode: modes.analysisMode }) + genderUserLine(genderMode, customGender) + specialWorldUserLine(specialWorld) + verseUserLine(verse, kind, modes.analysisMode) + avatarUserLine(avatar, kind, modes.analysisMode) + applyTarget(applyGender(taskPrompt, genderMode), target).replaceAll(PLAYER, "{{user}}") + referencePrompts.user + relationshipPrompts.user + openingPrompts.user,
         maxOutputTokens: getMaxOutputTokens(modes.outputLengthMode, modes.customLength),
         symbol,
         modes,
         finalize: (raw) => settleSelfName(cleanGeneratedContent(raw, { enforceStartsFromBase, analysisMode: modes.analysisMode }), {
             previous: kind === "generate" ? "" : String(previousOutput || ""),
-            continues: kind === "continue"
+            continues: kind === "continue",
+            self: target === "char" ? "{{char}}" : "{{user}}"
         })
     };
 }

@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.32.0";
+import { sxT } from "../textTable.js?v=0.33.0";
 let started = false;
 let checkedOld = false;
 const ctx = () => globalThis.SillyTavern?.getContext?.() || null;
@@ -33,14 +33,14 @@ function loadStyles() {
                 throw new Error(sxT("OiMAiwpnV8e8ZFiV"));
             applyStyle(record.code, String(data.css), record.style);
         })
-            .catch(() => import("./install.js?v=0.32.0").then(module => module.rebuildStyle(record.code)).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmB3hCseLyEiyQPpI"), error)));
+            .catch(() => import("./install.js?v=0.33.0").then(module => module.rebuildStyle(record.code)).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmB3hCseLyEiyQPpI"), error)));
     }
 }
 function flipTod(box, code) {
     const night = (box.querySelector(':scope > details')?.getAttribute('data-night') || '') === '' ? sxT("PlC") : '';
     for (const details of document.querySelectorAll(`#chat [data-sxcode="${code}"] > details`))
         details.setAttribute('data-night', night);
-    import("./live.js?v=0.32.0").then(module => module.pickTod(code, night ? 'night' : 'day')).catch(error => console.warn(sxT("NtJE8xlQULRZ3x6Za20Z3SuhZagNHy"), error));
+    import("./live.js?v=0.33.0").then(module => module.pickTod(code, night ? 'night' : 'day')).catch(error => console.warn(sxT("NtJE8xlQULRZ3x6Za20Z3SuhZagNHy"), error));
 }
 const each = (scope, selector, run) => { for (const node of scope.querySelectorAll(selector))
     run(node); };
@@ -88,7 +88,7 @@ function onClick(event) {
         return;
     }
     const look = Number(dot.getAttribute('data-sxlook'));
-    import("./live.js?v=0.32.0").then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
+    import("./live.js?v=0.33.0").then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
 }
 function onRendered(messageId) {
     foldOlder();
@@ -100,13 +100,13 @@ function onRendered(messageId) {
     const block = document.querySelector(`#chat .mes[mesid="${id}"] .mes_text`);
     if (!block || block.querySelector('[data-sxcode]'))
         return;
-    import("./live.js?v=0.32.0").then(module => module.rescue(id)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
+    import("./live.js?v=0.33.0").then(module => module.rescue(id)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
 }
 function onChatChanged() {
     if (checkedOld)
         return;
     checkedOld = true;
-    import("./store.js?v=0.32.0").then(store => store.hasOldInstalls() && import("./install.js?v=0.32.0").then(install => install.upgradeOldInstalls()))
+    import("./store.js?v=0.33.0").then(store => store.hasOldInstalls() && import("./install.js?v=0.33.0").then(install => install.upgradeOldInstalls()))
         .catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
 }
 export function startStatusBars() {

@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.32.0";
+import { sxT } from "../../../textTable.js?v=0.33.0";
 export const GENDER_MODES = Object.freeze(["female", "male", "intersex_f", "intersex_m", "futa", "cuntboy", "custom"]);
 export const CUSTOM_GENDER_MAX = 200;
 export function cleanCustomGender(text) {
@@ -6,15 +6,15 @@ export function cleanCustomGender(text) {
 }
 const PROFILES = Object.freeze({
     male: Object.freeze({ noun: sxT("ttNJvI"), label: sxT("ttNJvI"), pronoun: sxT("jD4"), villain: sxT("J8utty") }),
-    intersex_f: Object.freeze({ noun: sxT("VZoJvI"), label: sxT("XZITm9P2t3vScJDtq2_Hr_J8"), pronoun: sxT("uPC"), villain: sxT("J8czTy") }),
+    intersex_f: Object.freeze({ noun: sxT("VZoJvI"), label: sxT("MvS-OeFQC8_FLLLoj5tf0WLP5JPWnhf17XI7by"), pronoun: sxT("uPC"), villain: sxT("J8czTy") }),
     intersex_m: Object.freeze({ noun: sxT("VZoJvI"), label: sxT("XZITm9P2t3vScJDtwyBHr_J8"), pronoun: sxT("jD4"), villain: sxT("J8utty") }),
-    futa: Object.freeze({ noun: sxT("J8lPTy"), label: sxT("cNlJvwP2aR5as6zffIopj5bEbjvagPVB-mzaoFBwOgGtPy"), pronoun: sxT("uPC"), villain: sxT("J8czTy") }),
+    futa: Object.freeze({ noun: sxT("JiyAJm3XT-8"), label: sxT("XJtZLXiIOMXNPyR5B_vGGsJPW7-OU92v1LyFXqWd0D4WBfGIf9y"), pronoun: sxT("uPC"), villain: sxT("J8czTy") }),
     cuntboy: Object.freeze({ noun: sxT("Q84AJyj-T-8"), label: sxT("ohpZLPNvOMXNPmKxB_vGGsJPW7-OU92v1LyFXr2T0D4WBfGIf9y"), pronoun: sxT("jD4"), villain: sxT("J8utty") })
 });
 const VARIANTS = Object.freeze({
     intersex_f: Object.freeze({ name: sxT("VZoJvI"), record: sxT("VZoJvI"), look: sxT("ZdVZkNDW"), body: sxT("btUmEx6Yqs2bV00bNcAxFznu8MQCyK7jlYVkjmmarANLe_9PnhTj_HtgLLwVzbUi") }),
     intersex_m: Object.freeze({ name: sxT("VZoJvI"), record: sxT("VZoJvI"), look: sxT("ZdD51NDW"), body: sxT("btUmEx6Yqs2bV00bNcAxFznu8MQCyK7jlYVkjmmarANLe_9PnhTj_HtgLLwVzbUi") }),
-    futa: Object.freeze({ name: sxT("J8lPTy"), record: sxT("0KQZ7mgtG_4r2I"), look: sxT("05AZkPNm"), body: sxT("xXv06t99Gs_AxjsCxQgAh-q809wEr_aDBtK3OFAsDS_-N_u08HLWNwZkbDKtV3NHH4HC8-Ghy7GOv2wXnmnyUQ14ylJlGA-JPKPIXLy5N2Y9EbO1183lF8Tn9qXWd7ejsDC63hrHFBHqJ09ng3Zo7-qwq7jk1w6mpPzYvfQ8S8ZuCcfK1ABhSy") }),
+    futa: Object.freeze({ name: sxT("JiyAJm3XT-8"), record: sxT("oyGIWnIM-tjlXYNhJQa"), look: sxT("05AZkPNm"), body: sxT("bF7V7VWEO-ARcj1OarphlnpAYzWUh84mUYWZtZz7ENpm9Gnf2FhoobhBLJVgHtfn8bUeD2DArdjaQPWNtMY_xqc6i3EtXP1lnGm2upqgUhkjzSh9PexQNxST6ILUSDG3tF_W-19L0ywLjrnlIe-ZJTWxvYKK5n8FvWjZPQu_6IAWpJ1-e8LzYXVw9W8") }),
     cuntboy: Object.freeze({ name: sxT("Q84AJyj-T-8"), record: sxT("X28IWFyA-tmxQYNhJQa"), look: sxT("05B51PNm"), body: sxT("ugN2w_snaViWaY3vcHD556HhXrGB6VBOotgvczZNcco5EJ2ZR-KrvtexYZLMkHX2ZG9T5wwHYXdOCTuzNPPmBi8S2uv2tFktcFK04O5NNZdjqw") })
 });
 export function normalizeGenderMode(value) {

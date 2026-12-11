@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.32.0";
+import { sxT } from "../../../textTable.js?v=0.33.0";
 const USER = "{{user}}";
 const LATIN = /[A-Za-z0-9_]/;
 const PARTICLES = sxT("CjVY8QAxuQB16NBJ-SYaY6MPcqSr4OpbJkY4l3gUlKl6PMJWI2okVREZ2rWT1-fduzPDG8vRg4IkpJTNMxt-ftuUOK-uOM3FKp0k9WKtkf1vvke4zdYv7jnCii-oufUvlaXQwf_wTUcFvaNvPt_uO9-lU86PgAQStaCIOJcNDu2MpXVyBQDMLNn1");
@@ -80,7 +80,7 @@ function lastHeading(text) {
     }
     return title;
 }
-export function settleSelfName(text, { previous = "", continues = false } = {}) {
+export function settleSelfName(text, { previous = "", continues = false, self = USER } = {}) {
     const content = String(text ?? "");
     if (!content)
         return content;
@@ -103,6 +103,6 @@ export function settleSelfName(text, { previous = "", continues = false } = {}) 
             return line;
         if (ABOUT_NAME.has(section))
             return old && now ? swap(line, old, now, guards.get(old)) : line;
-        return names.reduce((out, name) => swap(out, name, USER, guards.get(name)), line);
+        return names.reduce((out, name) => swap(out, name, self, guards.get(name)), line);
     }).join("\n");
 }

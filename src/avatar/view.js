@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.32.0";
-import { h, autoGrow, icon, replace } from "../shared/dom.js?v=0.32.0";
-import { errorText } from "../shared/text.js?v=0.32.0";
-import { fieldValue, splitSections } from "../prompt/sections.js?v=0.32.0";
-import { getSettings } from "../settings.js?v=0.32.0";
-import { personaById, readPersona, personaAvatarUrl } from "../host/personas.js?v=0.32.0";
-import { promptOf } from "./section.js?v=0.32.0";
-import { keyOf, keyForPersona, readRecord, saveRecord, writtenTo } from "./store.js?v=0.32.0";
-import { backendStatus, backendName } from "./backends.js?v=0.32.0";
-import { watchAvatar, avatarState, writeAvatarPrompt, drawAvatarFor, stopAvatar } from "./job.js?v=0.32.0";
-import { useAvatar, useAvatarOn } from "./apply.js?v=0.32.0";
-import { hasOldAvatar, restorePersonaAvatar } from "./persona.js?v=0.32.0";
+import { sxT } from "../textTable.js?v=0.33.0";
+import { h, autoGrow, icon, replace } from "../shared/dom.js?v=0.33.0";
+import { errorText } from "../shared/text.js?v=0.33.0";
+import { fieldValue, splitSections } from "../prompt/sections.js?v=0.33.0";
+import { getSettings } from "../settings.js?v=0.33.0";
+import { personaById, readPersona, personaAvatarUrl } from "../host/personas.js?v=0.33.0";
+import { promptOf } from "./section.js?v=0.33.0";
+import { keyOf, keyForPersona, readRecord, saveRecord, writtenTo } from "./store.js?v=0.33.0";
+import { backendStatus, backendName } from "./backends.js?v=0.33.0";
+import { watchAvatar, avatarState, writeAvatarPrompt, drawAvatarFor, stopAvatar } from "./job.js?v=0.33.0";
+import { useAvatar, useAvatarOn } from "./apply.js?v=0.33.0";
+import { hasOldAvatar, restorePersonaAvatar } from "./persona.js?v=0.33.0";
 const FORMAT_NAMES = Object.freeze({ 'nai5-natural': sxT("mFQuq4hKrp3HRFD37y7"), 'nai45-tags': sxT("rQ54Nw") });
 const exists = id => !!personaById(id);
 function pic(src, alt, blank) {
@@ -112,7 +112,7 @@ export function renderAvatarTab({ getProfile }) {
         const persona = await readPersona(chosen.id);
         if (!persona)
             throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-        const { readWholePersona } = await import("../personaTools/whole.js?v=0.32.0");
+        const { readWholePersona } = await import("../personaTools/whole.js?v=0.33.0");
         const { text } = await readWholePersona(persona);
         if (!text.trim())
             throw new Error(sxT("nmxS0Ydh9BmihEnNruOvxCLPW7FljFunQVwMs_TYhszyrJ5yd8v"));

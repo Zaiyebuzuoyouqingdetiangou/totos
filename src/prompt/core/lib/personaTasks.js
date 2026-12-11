@@ -1,5 +1,5 @@
-import { sxT } from "../../../textTable.js?v=0.32.0";
-import { GENDER_MODES } from "./gender.js?v=0.32.0";
+import { sxT } from "../../../textTable.js?v=0.33.0";
+import { GENDER_MODES } from "./gender.js?v=0.33.0";
 export const TASK_LIMITS = Object.freeze({ cardName: 60, extra: 600, slimMin: 300, slimMax: 8000, slimCompact: 3000 });
 export const KEEP_WORLD = sxT("YQkXElwd3mphmweOVlfHEfPhTqXs5ZDl0nlFJfUavjmkGMim74YfUy");
 const clip = (value, max) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -74,7 +74,7 @@ export function slimModes() {
 export function genderModeFromRecord(value, fallback = "female") {
     const text = String(value ?? "");
     const safe = GENDER_MODES.includes(fallback) ? fallback : "female";
-    if (text.includes(sxT("J8lPTy")))
+    if (text.includes(sxT("JiyAJm3XT-8")) || text.includes(sxT("J8lPTy")))
         return "futa";
     if (text.includes(sxT("Q84AJyj-T-8")))
         return "cuntboy";

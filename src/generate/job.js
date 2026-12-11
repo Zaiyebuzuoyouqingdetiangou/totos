@@ -1,14 +1,19 @@
-import { sxT } from "../textTable.js?v=0.32.0";
-import { sendChat } from "../connection/send.js?v=0.32.0";
-import { errorText } from "../shared/text.js?v=0.32.0";
-import { saveInflight, clearInflight } from "./inflight.js?v=0.32.0";
-import { addHistory } from "../history/store.js?v=0.32.0";
+import { sxT } from "../textTable.js?v=0.33.0";
+import { sendChat } from "../connection/send.js?v=0.33.0";
+import { errorText } from "../shared/text.js?v=0.33.0";
+import { saveInflight, clearInflight } from "./inflight.js?v=0.33.0";
+import { addHistory } from "../history/store.js?v=0.33.0";
 const listeners = new Set();
 let controller = null;
 let lastSaved = 0;
 let starting = false;
-const state = { status: 'idle', kind: '', text: '', output: '', error: '', symbol: '', startedAt: 0, revising: false, carry: null, task: null };
+const state = { status: 'idle', kind: '', text: '', output: '', error: '', symbol: '', startedAt: 0, revising: false, carry: null, task: null, target: 'user', greeting: false };
 const CARRY_KEYS = ['genderMode', 'customGender', 'worldMode', 'wealthMode', 'healthMode', 'nonHumanMode'];
+export function looksLikeChar(text) {
+    const content = String(text || '');
+    const chars = content.split('{{char}}').length - 1;
+    return chars > 0 && chars > content.split('{{user}}').length - 1;
+}
 export function getJob() {
     return { ...state };
 }
@@ -33,7 +38,9 @@ function joinOutput(kind, base, text) {
 export function loadOutput(output, { status = 'done', symbol = '', revise = false, task = null, edited = false } = {}) {
     if (state.status === 'running')
         return false;
-    const same = edited ? { startedAt: state.startedAt, carry: state.carry, revising: state.revising } : { startedAt: 0, carry: null, revising: !!revise };
+    const char = !revise && !task && looksLikeChar(output);
+    const same = edited ? { startedAt: state.startedAt, carry: state.carry, revising: state.revising }
+        : { startedAt: 0, carry: null, revising: !!revise, target: char ? 'char' : 'user', greeting: char && String(output).includes(sxT("_Pf1fylUnUU6qw")) };
     Object.assign(state, { status, kind: '', text: '', output: String(output || ''), error: '', symbol, task, ...same });
     emit();
     return true;
@@ -50,7 +57,7 @@ export async function startJob(kind, input, { task } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("../prompt/request.js?v=0.32.0");
+        const { buildRequest } = await import("../prompt/request.js?v=0.33.0");
         request = buildRequest(kind, input);
     }
     finally {
@@ -62,11 +69,15 @@ export async function startJob(kind, input, { task } = {}) {
         state.revising = false;
         state.carry = input.opening ? { opening: input.opening, symbol: String(input.symbol || ''), ...Object.fromEntries(CARRY_KEYS.map(key => [key, input[key]])) } : null;
         state.task = null;
+        state.target = input.target === 'char' ? 'char' : 'user';
+        state.greeting = state.target === 'char' && input.greeting === true;
     }
     if (task !== undefined) {
         state.task = task;
         state.revising = false;
         state.carry = null;
+        state.target = 'user';
+        state.greeting = false;
     }
     Object.assign(state, { status: 'running', kind, text: '', output: kind === 'continue' ? base : '', error: '', symbol: String(input.symbol || ''), startedAt: Date.now() });
     lastSaved = 0;

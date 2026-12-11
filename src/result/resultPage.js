@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.32.0";
-import { h, iconButton } from "../shared/dom.js?v=0.32.0";
-import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.32.0";
-import { nextInput } from "../generate/collectInput.js?v=0.32.0";
-import { renderReading } from "./readingView.js?v=0.32.0";
-import { fieldValue } from "../prompt/sections.js?v=0.32.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.32.0";
-import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.32.0";
-import { renderNav } from "../panel/nav.js?v=0.32.0";
+import { sxT } from "../textTable.js?v=0.33.0";
+import { h, iconButton } from "../shared/dom.js?v=0.33.0";
+import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.33.0";
+import { nextInput } from "../generate/collectInput.js?v=0.33.0";
+import { renderReading } from "./readingView.js?v=0.33.0";
+import { fieldValue } from "../prompt/sections.js?v=0.33.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.33.0";
+import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.33.0";
+import { renderNav } from "../panel/nav.js?v=0.33.0";
 const STATUS_TEXT = {
     stopped: sxT("Sv88hSiIc127TeNevdbQgngyTeRgcCOxftv"),
     interrupted: sxT("-7_cFxrAaZatO596b9MeACi8MpnPL_VCoCpKT89V0W8ctbej10tGVYaFUb2vWv4-GbsZQI28aDQ"),
@@ -36,7 +36,7 @@ export function renderResultPage(api) {
         }
     }
     function paintFoot(job) {
-        const key = `${job.status}|${!!job.output.trim()}|${!!editing}`;
+        const key = `${job.status}|${!!job.output.trim()}|${!!editing}|${job.target}`;
         if (key === footKey)
             return;
         footKey = key;
@@ -62,9 +62,14 @@ export function renderResultPage(api) {
         next?.addEventListener('click', () => run('continue'));
         const rewrite = h('button', { type: 'button', class: 'sx-btn', text: sxT("Vg8g4y"), disabled: !has });
         rewrite.addEventListener('click', () => openRewriteSheet(instruction => run('rewrite', { rewriteInstruction: instruction })));
-        const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("MSxqdvOkVTf"), disabled: !has });
+        const char = job.target === 'char';
+        const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: char ? sxT("fq4MMdmWeXFFJI") : sxT("MSxqdvOkVTf"), disabled: !has });
         write.addEventListener('click', async () => {
-            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.32.0");
+            if (char) {
+                (await import("../charCard/sheet.js?v=0.33.0")).openCardSheet(getJob().output, say);
+                return;
+            }
+            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.33.0");
             openWriteSheet(getJob().output, say, getJob().task);
         });
         foot.replaceChildren(h('div', { class: 'sx-row-btns' }, next, rewrite, write));
@@ -127,6 +132,8 @@ export function renderResultPage(api) {
         }
         paintBody(job);
         paintFoot(job);
+        for (const tab of tabs)
+            tab.button.hidden = tab.key !== 'persona' && job.target === 'char';
         shownStatus = job.status;
     }
     const unwatch = watchJob(job => {
@@ -190,7 +197,7 @@ export function renderResultPage(api) {
         avatarPane.hidden = key !== 'avatar';
         if (key === 'behavior') {
             if (!behavior) {
-                const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.32.0");
+                const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.33.0");
                 if (behavior)
                     return;
                 behavior = renderBehaviorTab({ getProfile: () => getJob().output });
@@ -200,7 +207,7 @@ export function renderResultPage(api) {
         }
         else if (key === 'status') {
             if (!statusTab) {
-                const { renderStatusTab } = await import("../statusBar/view.js?v=0.32.0");
+                const { renderStatusTab } = await import("../statusBar/view.js?v=0.33.0");
                 if (statusTab)
                     return;
                 statusTab = renderStatusTab({ getProfile: () => getJob().output });
@@ -210,7 +217,7 @@ export function renderResultPage(api) {
         }
         else if (key === 'avatar') {
             if (!avatarTab) {
-                const { renderAvatarTab } = await import("../avatar/view.js?v=0.32.0");
+                const { renderAvatarTab } = await import("../avatar/view.js?v=0.33.0");
                 if (avatarTab)
                     return;
                 avatarTab = renderAvatarTab({ getProfile: () => getJob().output });
