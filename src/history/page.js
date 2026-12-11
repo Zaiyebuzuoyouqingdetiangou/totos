@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.33.0";
-import { h } from "../shared/dom.js?v=0.33.0";
-import { listHistory, openHistory, removeHistory, clearHistory } from "./store.js?v=0.33.0";
-import { loadOutput } from "../generate/job.js?v=0.33.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.33.0";
-import { formatCount } from "../shared/text.js?v=0.33.0";
-import { renderNav } from "../panel/nav.js?v=0.33.0";
+import { sxT } from "../textTable.js?v=0.33.1";
+import { h } from "../shared/dom.js?v=0.33.1";
+import { listHistory, openHistory, removeHistory, clearHistory } from "./store.js?v=0.33.1";
+import { loadOutput } from "../generate/job.js?v=0.33.1";
+import { tapTwice } from "../shared/tapTwice.js?v=0.33.1";
+import { formatCount } from "../shared/text.js?v=0.33.1";
+import { renderNav } from "../panel/nav.js?v=0.33.1";
 function when(at) {
     const date = new Date(at);
     const pad = n => String(n).padStart(2, '0');

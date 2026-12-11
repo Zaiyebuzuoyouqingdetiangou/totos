@@ -1,6 +1,6 @@
-import { sxT } from "../../../textTable.js?v=0.33.0";
-import { cleanCustomGender } from "./gender.js?v=0.33.0";
-import { cleanCustomLength } from "./length.js?v=0.33.0";
+import { sxT } from "../../../textTable.js?v=0.33.1";
+import { cleanCustomGender } from "./gender.js?v=0.33.1";
+import { cleanCustomLength } from "./length.js?v=0.33.1";
 export const ASSISTANT_SETTINGS = Object.freeze([
     { key: "genderMode", label: sxT("zQub44"), help: sxT("mjRqTI7kwFmmF0AG04fptvIq7jD_e4pq75-2_9OplTOTloVyVxsETOREaxj6co8j-1bo8ADpIP2XPp6iV_y2hCcGXmv9CRxOSwafjI"), options: [["female", sxT("CgC")], ["male", sxT("z3f")], ["intersex_f", sxT("-UaYLCbqk1IG1TnGOG_F_1Cw9slL9w")], ["intersex_m", sxT("E44AruBrL7zlXTNZJQa")], ["futa", sxT("JiyAJm3XT-8")], ["cuntboy", sxT("Q84AJyj-T-8")], ["custom", sxT("lJCvd_Dpq57")]] },
     { key: "healthMode", label: sxT("-lFgFfTE_Af"), help: sxT("qB5TFQsWJ3DhDzCO-_H7kl_NSYVyN4dN7rxYURWaHvs2WO_ue3DOi0pfvBhQ8fdFYFo37lghcYhVPWoBI_h-lMD5ECP_lUoMA6PMrCDQ"), options: [["healthy", sxT("MOd7f3PzyT0Duy")], ["tragic", sxT("JMwtfEcY4_ePuy")]] },

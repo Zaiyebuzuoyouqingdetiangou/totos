@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.33.0";
-import { h, icon } from "../shared/dom.js?v=0.33.0";
+import { sxT } from "../textTable.js?v=0.33.1";
+import { h, icon } from "../shared/dom.js?v=0.33.1";
 const PAGE = 10;
 const SWIPE = 48;
 export const greetingBody = item => (item.title ? item.text.split('\n').filter(line => line.trim()).slice(1).join('\n') : item.text).trim();

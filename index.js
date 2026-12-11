@@ -1,9 +1,9 @@
-import { sxT } from "./src/textTable.js?v=0.33.0";
-import { mountEntry } from "./src/panel/entry.js?v=0.33.0";
-import { watchFirstMessage } from "./src/host/greetingKeep.js?v=0.33.0";
-import { scheduleNative, watchPersonaLore } from "./src/personaLibrary/autostart.js?v=0.33.0";
-import { scheduleChatBall } from "./src/chatBall/start.js?v=0.33.0";
-import { startStatusBars } from "./src/statusBar/start.js?v=0.33.0";
+import { sxT } from "./src/textTable.js?v=0.33.1";
+import { mountEntry } from "./src/panel/entry.js?v=0.33.1";
+import { watchFirstMessage } from "./src/host/greetingKeep.js?v=0.33.1";
+import { scheduleNative, watchPersonaLore } from "./src/personaLibrary/autostart.js?v=0.33.1";
+import { scheduleChatBall } from "./src/chatBall/start.js?v=0.33.1";
+import { startStatusBars } from "./src/statusBar/start.js?v=0.33.1";
 function start() {
     try {
         mountEntry();

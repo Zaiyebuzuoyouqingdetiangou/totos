@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.33.0";
-import { h, icon } from "../shared/dom.js?v=0.33.0";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.33.0";
-import { MODE_FIELDS, fieldLabel, optionText, worldModeFor, cleanLength, lengthText, genderText, CUSTOM_LENGTH, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "./modeOptions.js?v=0.33.0";
-import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.33.0";
-import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.33.0";
-import { TARGET_LABEL, TARGET_OPTIONS, isCharMode } from "../charCard/target.js?v=0.33.0";
+import { sxT } from "../textTable.js?v=0.33.1";
+import { h, icon } from "../shared/dom.js?v=0.33.1";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.33.1";
+import { MODE_FIELDS, fieldLabel, optionText, worldModeFor, cleanLength, lengthText, genderText, CUSTOM_LENGTH, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "./modeOptions.js?v=0.33.1";
+import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.33.1";
+import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.33.1";
+import { TARGET_LABEL, TARGET_OPTIONS, isCharMode } from "../charCard/target.js?v=0.33.1";
 function selectRow(field, modes, onChange, { disabledValues = [], shown = modes[field] } = {}) {
     const spec = MODE_FIELDS[field];
     const label = fieldLabel(field, modes);

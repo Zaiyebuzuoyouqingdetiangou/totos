@@ -1,16 +1,16 @@
-import { sxT } from "../../../textTable.js?v=0.33.0";
-import { buildSystemPrompt } from "../prompt.js?v=0.33.0";
-import { cleanCustomLength } from "./length.js?v=0.33.0";
-import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.33.0";
-import { settleSelfName } from "./selfName.js?v=0.33.0";
-import { normalizeGenderMode, cleanCustomGender, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.33.0";
-import { normalizeTarget, applyTarget, buildTargetPrompt, targetUserLine } from "./charTarget.js?v=0.33.0";
-import { normalizeSpecialWorld, buildSpecialWorldPrompt, specialWorldUserLine } from "./worldview.js?v=0.33.0";
-import { normalizeOpening, withoutGreetings, resolveSceneModes, buildOpeningPrompts, OPENING_SYMBOL } from "./opening.js?v=0.33.0";
-import { normalizeVerse, buildVersePrompt, verseUserLine } from "./verse.js?v=0.33.0";
-import { normalizeAvatarFormat, buildAvatarPromptSection, avatarUserLine } from "./avatarPrompt.js?v=0.33.0";
-import "../public/char-reference.js?v=0.33.0";
-import "../public/relationship-context.js?v=0.33.0";
+import { sxT } from "../../../textTable.js?v=0.33.1";
+import { buildSystemPrompt } from "../prompt.js?v=0.33.1";
+import { cleanCustomLength } from "./length.js?v=0.33.1";
+import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.33.1";
+import { settleSelfName } from "./selfName.js?v=0.33.1";
+import { normalizeGenderMode, cleanCustomGender, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.33.1";
+import { normalizeTarget, applyTarget, buildTargetPrompt, targetUserLine, settleTargetSelf } from "./charTarget.js?v=0.33.1";
+import { normalizeSpecialWorld, buildSpecialWorldPrompt, specialWorldUserLine } from "./worldview.js?v=0.33.1";
+import { normalizeOpening, withoutGreetings, resolveSceneModes, buildOpeningPrompts, OPENING_SYMBOL } from "./opening.js?v=0.33.1";
+import { normalizeVerse, buildVersePrompt, verseUserLine } from "./verse.js?v=0.33.1";
+import { normalizeAvatarFormat, buildAvatarPromptSection, avatarUserLine } from "./avatarPrompt.js?v=0.33.1";
+import "../public/char-reference.js?v=0.33.1";
+import "../public/relationship-context.js?v=0.33.1";
 const { normalizeRelationshipContext, buildRelationshipPrompts } = globalThis.SuxiangRelationships;
 const { normalizeReferences, buildReferencePrompts } = globalThis.SuxiangReferences;
 const PLAYER = sxT("rRaz0fRF894");
@@ -320,10 +320,10 @@ export function buildPersonaRequest(kind, input = {}) {
         maxOutputTokens: getMaxOutputTokens(modes.outputLengthMode, modes.customLength),
         symbol,
         modes,
-        finalize: (raw) => settleSelfName(cleanGeneratedContent(raw, { enforceStartsFromBase, analysisMode: modes.analysisMode }), {
+        finalize: (raw) => settleTargetSelf(settleSelfName(cleanGeneratedContent(raw, { enforceStartsFromBase, analysisMode: modes.analysisMode }), {
             previous: kind === "generate" ? "" : String(previousOutput || ""),
             continues: kind === "continue",
             self: target === "char" ? "{{char}}" : "{{user}}"
-        })
+        }), target, { previous: kind === "generate" ? "" : String(previousOutput || ""), continues: kind === "continue" })
     };
 }

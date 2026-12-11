@@ -853,4 +853,4 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-av-none { margin: 0; padding: 0 14px 14px; color: var(--sx-text-2); font-size: 13px; }
 .sx-av-redo { display: flex; justify-content: flex-end; }
 .sx-set-sub { margin: 4px 0 0; color: var(--sx-text-3); font-size: 12px; }
-:root { --sx-style-version: "0.33.0"; }
+:root { --sx-style-version: "0.33.1"; }

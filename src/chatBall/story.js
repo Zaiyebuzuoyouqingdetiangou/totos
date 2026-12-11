@@ -1,7 +1,7 @@
-import { readJsonOr, updateJson, report } from "../storage/files.js?v=0.33.0";
-import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.33.0";
-import { chatKey } from "../host/greetings.js?v=0.33.0";
-import { chatLength, readChatFrom } from "../host/chatLog.js?v=0.33.0";
+import { readJsonOr, updateJson, report } from "../storage/files.js?v=0.33.1";
+import { oldLocal, dropOldLocal } from "../storage/legacy.js?v=0.33.1";
+import { chatKey } from "../host/greetings.js?v=0.33.1";
+import { chatLength, readChatFrom } from "../host/chatLog.js?v=0.33.1";
 const FILE = 'story';
 const OLD_KEY = 'totos_story_marks_v1';
 const FIRST = 40;
@@ -46,7 +46,7 @@ export async function storyRange() {
     const mark = Number((await marks())[chat]?.at);
     const start = Number.isInteger(mark) && mark <= total ? mark : Math.max(0, total - FIRST);
     const all = readChatFrom(start);
-    const { storyWindow } = await import("../prompt/core/lib/assistantSupplement.js?v=0.33.0");
+    const { storyWindow } = await import("../prompt/core/lib/assistantSupplement.js?v=0.33.1");
     const messages = storyWindow({ messages: all });
     const first = all[all.length - messages.length];
     return { chat, total, messages, from: first ? first.at + 1 : total, count: messages.length };

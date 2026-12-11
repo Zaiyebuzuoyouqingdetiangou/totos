@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.33.0";
-import { h } from "../shared/dom.js?v=0.33.0";
-import { openSheet, radioGroup } from "../panel/sheet.js?v=0.33.0";
-import { getSettings, saveSettings } from "../settings.js?v=0.33.0";
-import { planCard, saveAsCard } from "./save.js?v=0.33.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.33.0";
+import { sxT } from "../textTable.js?v=0.33.1";
+import { h } from "../shared/dom.js?v=0.33.1";
+import { openSheet, radioGroup } from "../panel/sheet.js?v=0.33.1";
+import { getSettings, saveSettings } from "../settings.js?v=0.33.1";
+import { planCard, saveAsCard } from "./save.js?v=0.33.1";
+import { formatCount, errorText } from "../shared/text.js?v=0.33.1";
 export function openCardSheet(output, say) {
     const settings = getSettings();
     const plan = planCard(output);
