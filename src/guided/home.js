@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.29.1";
-import { h } from "../shared/dom.js?v=0.29.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.29.1";
-import { knownHistoryCount, hasOldHistory } from "../history/store.js?v=0.29.1";
-import { resetGuided } from "./state.js?v=0.29.1";
-import { currentCardAvatar } from "../host/characters.js?v=0.29.1";
+import { sxT } from "../textTable.js?v=0.29.2";
+import { h } from "../shared/dom.js?v=0.29.2";
+import { getSettings, saveSettings } from "../settings.js?v=0.29.2";
+import { knownHistoryCount, hasOldHistory } from "../history/store.js?v=0.29.2";
+import { resetGuided } from "./state.js?v=0.29.2";
+import { currentCardAvatar } from "../host/characters.js?v=0.29.2";
 const MODES = [['step', sxT("rH-qIRF6qUC")], ['full', sxT("o1KpprJ8")]];
 export function homeMode() {
     const settings = getSettings();

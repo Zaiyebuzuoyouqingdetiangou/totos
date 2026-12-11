@@ -1,4 +1,4 @@
-import { readJson, writeJson, updateJson, report } from "./files.js?v=0.29.1";
+import { readJson, writeJson, updateJson, report } from "./files.js?v=0.29.2";
 function hash(text) {
     let value = 2166136261;
     for (let i = 0; i < text.length; i += 1)

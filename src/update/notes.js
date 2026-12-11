@@ -1,5 +1,8 @@
-import { sxT } from "../textTable.js?v=0.29.1";
+import { sxT } from "../textTable.js?v=0.29.2";
 export const NOTES = Object.freeze([
+    { version: '0.29.2', date: '2026-12-11', items: [
+            sxT("s_q68Jwk_9o-prdnTdK7A2mhi-YmVUKDYsONjBSkUAqTmw2vp22nf6hwYHfJWxHVXbOawcWWeEgZ61wu4DbCJaObFmmTyzEqidjjX-7Q6IpbU2wbF-Rso8NjO5sMrnTUciivrgtY8GpHn8mXzvFEjutF82kKNNUrZsxZ2prtXSqOPDmnH8Rk4I5e17I7zpFQ5XlXXTnFW0kjpwOgq4nC9GhIKAQdd8OlVi5YmcejZby"),
+        ] },
     { version: '0.29.1', date: '2026-12-11', items: [
             sxT("tQC4w9L7lrbL13GV956YIpEvbX-DvT_Hz7o99VEIEbqLHo7_uRcEFlmP8sP51NNORkNSstwOxIWPQTjZpQ2SewI5j8DbfpEIJwmi4_8DG-dDDATnspNNdCkL-25-RmDPGYFR8faWWw1TzVprHOSVj7-k"),
         ] },

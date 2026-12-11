@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.29.1";
-import { errorText } from "../shared/text.js?v=0.29.1";
-import { trackTask } from "../generate/pill.js?v=0.29.1";
-import { askTidy } from "./tidy.js?v=0.29.1";
+import { sxT } from "../textTable.js?v=0.29.2";
+import { errorText } from "../shared/text.js?v=0.29.2";
+import { trackTask } from "../generate/pill.js?v=0.29.2";
+import { askTidy } from "./tidy.js?v=0.29.2";
 const job = { status: 'idle', chars: 0, reply: null, error: '' };
 const listeners = new Set();
 export const getTidy = () => ({ ...job });

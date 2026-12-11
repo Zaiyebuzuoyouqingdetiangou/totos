@@ -1,5 +1,5 @@
-import { readUi, writeUi } from "../storage/uiState.js?v=0.29.1";
-import { VERSION } from "../settings.js?v=0.29.1";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.29.2";
+import { VERSION } from "../settings.js?v=0.29.2";
 export const CACHE_KEY = 'totos_update_v1';
 export const SEEN_KEY = 'totos_seen_version_v1';
 export function versionState() {
