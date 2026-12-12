@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.37.0";
-import { requestHeaders } from "../host/context.js?v=0.37.0";
-import { getSettings } from "../settings.js?v=0.37.0";
-import { backendPayload } from "./payload.js?v=0.37.0";
-import { sendChat } from "./send.js?v=0.37.0";
-import { errorText } from "../shared/text.js?v=0.37.0";
+import { sxT } from "../textTable.js?v=0.38.0";
+import { requestHeaders } from "../host/context.js?v=0.38.0";
+import { getSettings } from "../settings.js?v=0.38.0";
+import { backendPayload } from "./payload.js?v=0.38.0";
+import { sendChat } from "./send.js?v=0.38.0";
+import { errorText } from "../shared/text.js?v=0.38.0";
 export async function fetchModels() {
     const { connection } = getSettings();
     if (connection.source === 'profile')

@@ -1,11 +1,12 @@
-import { sxT } from "../textTable.js?v=0.37.0";
-import { h, icon, revealNewest } from "../shared/dom.js?v=0.37.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.37.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.37.0";
-import { changeView } from "./changeView.js?v=0.37.0";
-import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, writeSupplement, undoSupplement, dropProposal, proposalDraft, editedChange, editProposal, editWritten } from "./supplement.js?v=0.37.0";
-import { storyRange } from "./story.js?v=0.37.0";
-import { getContext } from "../host/context.js?v=0.37.0";
+import { sxT } from "../textTable.js?v=0.38.0";
+import { h, icon, revealNewest } from "../shared/dom.js?v=0.38.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.38.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.38.0";
+import { changeView } from "./changeView.js?v=0.38.0";
+import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, dropProposal, proposalDraft, editedChange, editProposal, runItems } from "./supplement.js?v=0.38.0";
+import { writeSupplement, undoSupplement, editWritten, writeRun, undoRun } from "./supplementWrite.js?v=0.38.0";
+import { storyRange } from "./story.js?v=0.38.0";
+import { getContext } from "../host/context.js?v=0.38.0";
 const MAX_TEXT = 1000;
 const row = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const CHAT_EVENTS = ['CHAT_CHANGED', 'MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_DELETED'];
@@ -89,7 +90,7 @@ export function supplementRoom(body, foot) {
             const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: item.busy ? sxT("WuGOSPAm") : sxT("BBKxzdSP"), disabled: !!item.busy });
             write.addEventListener('click', () => writeSupplement(item.id));
             const again = h('button', { type: 'button', class: 'sx-btn', text: sxT("6tiBnkeEFUy") });
-            again.addEventListener('click', () => { dropProposal(item.id); ask(sxT("6tiBnkeEFUy"), item.story ? { about: item.id } : undefined); });
+            again.addEventListener('click', () => { dropProposal(item.id); ask(sxT("6tiBnkeEFUy"), item.run ? { about: item.id } : undefined); });
             const own = h('button', { type: 'button', class: 'sx-btn', text: sxT("o1Kpps2K"), disabled: !!item.busy });
             own.addEventListener('click', () => { editing = { id: item.id, text: proposalDraft(item) }; shown = ''; paint(); });
             card.append(h('div', { class: 'sx-btn-row' }, again, own, write));
@@ -107,6 +108,23 @@ export function supplementRoom(body, foot) {
             card.append(h('p', { class: 'sx-as-say sx-as-note', text: item.error }));
         return card;
     }
+    function runButtons(item) {
+        const items = runItems(item.run);
+        if (items.length < 2 || items[items.length - 1] !== item)
+            return null;
+        const working = items.some(one => one.busy);
+        const waiting = items.filter(one => one.status === 'proposed');
+        if (waiting.length) {
+            const all = h('button', { type: 'button', class: 'sx-btn sx-btn-primary sx-chat-all', text: working ? sxT("WuGOSPAm") : (sxT("sn7Gn-_yNLzJKjG_") + String(waiting.length) + sxT("IhDvkryH")), disabled: working });
+            all.addEventListener('click', () => writeRun(item.run));
+            return all;
+        }
+        if (items.filter(one => one.status === 'written').length < 2)
+            return null;
+        const back = h('button', { type: 'button', class: 'sx-btn sx-chat-all', text: working ? sxT("AeQ4MiqIOQ4") : sxT("ceOvu6no-A8"), disabled: working });
+        back.addEventListener('click', () => undoRun(item.run));
+        return back;
+    }
     function entry(item, busy) {
         if (item.who === 'user')
             return h('div', { class: 'sx-as-me', text: item.text });
@@ -119,7 +137,7 @@ export function supplementRoom(body, foot) {
             }
             return row(...parts);
         }
-        const node = row(item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit ? proposal(item) : null);
+        const node = row(item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit ? proposal(item) : null, item.run ? runButtons(item) : null);
         if (item.follow)
             node.classList.add('sx-as-follow');
         return node;
@@ -140,7 +158,7 @@ export function supplementRoom(body, foot) {
         paintStory();
         const rows = snap.personaId ? [] : [row(h('p', { class: 'sx-as-say', text: sxT("Nsrqz1WdiQV1W_P8B6NtpD9hOGI9tidGELYgcEEXHeZ6rYcfLncruWUtB2AGGL-qXUB50P5pGbfKCI") }))];
         if (snap.personaId && !snap.log.length)
-            rows.push(row(h('p', { class: 'sx-as-say', text: (sxT("aFjOKjg9") + String(snap.personaName) + sxT("BfSt8PYhFGj1Sr19O6kW3LTy8gaqtZuIC_4RaDMFUdilVDlcT_6-TKBMwNRNoV4M3qi3FPaZ9eojIVA3ZLBB4ItE8263q9GdlREyPckkEa9")) })));
+            rows.push(row(h('p', { class: 'sx-as-say', text: (sxT("aFjOKjg9") + String(snap.personaName) + sxT("rtrggK9-ip5_Jbs4Yw0IOJ1GpPR5O_E4GT6YvbL3TrGJ9FdPqacGy3zD6rzNz8y_VIA0n1qoiSMY4MNwNU0KnXlf606g4FelW3CCyEMsiPWfZEANd8RIOKjAW3-kFDjfIsHOVtlhSQa")) })));
         const entries = snap.log.map(item => entry(item, busy));
         rows.push(...entries);
         live = busy ? h('p', { class: 'sx-as-live', text: (sxT("r88qDDwzNS1JR5J2csgJ64") + String(formatCount(snap.chars)) + sxT("v_cnTw")), attrs: { role: 'status' } }) : null;

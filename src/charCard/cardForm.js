@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.37.0";
-import { h } from "../shared/dom.js?v=0.37.0";
-import { radioGroup } from "../panel/sheet.js?v=0.37.0";
-import { saveAsCard } from "./save.js?v=0.37.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.37.0";
+import { sxT } from "../textTable.js?v=0.38.0";
+import { h } from "../shared/dom.js?v=0.38.0";
+import { radioGroup } from "../panel/sheet.js?v=0.38.0";
+import { saveAsCard } from "./save.js?v=0.38.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.38.0";
 export function cardForm({ output, plan, shared, settings, done }) {
     const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
     const name = h('input', { class: 'sx-field', value: shared.name, maxLength: 60, placeholder: sxT("CHo1qI"), attrs: { 'aria-label': sxT("CHo1qI") } });

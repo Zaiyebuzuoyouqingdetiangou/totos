@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.37.0";
-import { h } from "../shared/dom.js?v=0.37.0";
-import { resetGuided, getGuided } from "./state.js?v=0.37.0";
-import { getJob } from "../generate/job.js?v=0.37.0";
-import { currentCardAvatar } from "../host/characters.js?v=0.37.0";
+import { sxT } from "../textTable.js?v=0.38.0";
+import { h } from "../shared/dom.js?v=0.38.0";
+import { resetGuided, getGuided } from "./state.js?v=0.38.0";
+import { getJob } from "../generate/job.js?v=0.38.0";
+import { currentCardAvatar } from "../host/characters.js?v=0.38.0";
 const MODES = [['step', sxT("rH-qIRF6qUC")], ['full', sxT("o1KpprJ8")]];
 let mode = 'full';
 export function homeMode() {

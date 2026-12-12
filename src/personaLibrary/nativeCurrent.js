@@ -1,20 +1,40 @@
-import { sxT } from "../textTable.js?v=0.37.0";
-import { h } from "../shared/dom.js?v=0.37.0";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.37.0";
-import { currentPersona } from "../host/personas.js?v=0.37.0";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.37.0";
-import { personaSummary } from "./summary.js?v=0.37.0";
-import { cardMap } from "./nativeFilter.js?v=0.37.0";
+import { sxT } from "../textTable.js?v=0.38.0";
+import { h, icon } from "../shared/dom.js?v=0.38.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.38.0";
+import { currentPersona } from "../host/personas.js?v=0.38.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.38.0";
+import { personaSummary } from "./summary.js?v=0.38.0";
+import { cardMap } from "./nativeFilter.js?v=0.38.0";
+import { anyLocked, watchLocks, openLockSheet } from "./nativeLocks.js?v=0.38.0";
 const OPEN_KEY = 'totos_native_current_open_v1';
 let host = null;
 let card = null;
 let parts = null;
 let list = null;
 let ticket = 0;
+let unwatchLocks = () => { };
 function setEditing(open) {
     writeUi('currentOpen', open);
     host.classList.toggle('sx-native-editing', open);
     parts.fold.hidden = !open;
+    parts.more.setAttribute('aria-expanded', String(open));
+}
+function paintLocks() {
+    if (!parts)
+        return;
+    const on = anyLocked();
+    parts.lock.dataset.on = String(on);
+    parts.lock.setAttribute('aria-label', on ? sxT("A7OGk7123C-k7IOyna5yWy") : sxT("7gQ9Tw"));
+}
+function openLore() {
+    const globe = document.getElementById('persona_lore_button');
+    if (!globe)
+        return;
+    try {
+        globe.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    }
+    catch { }
+    globe.click();
 }
 function showNative() {
     if (!host)
@@ -24,7 +44,7 @@ function showNative() {
 }
 async function edit() {
     try {
-        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.37.0");
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.38.0");
         await openPersonaEditor({ onNative: showNative });
     }
     catch (error) {
@@ -45,6 +65,7 @@ export async function paintCurrent() {
     card.hidden = !persona;
     if (!persona)
         return;
+    paintLocks();
     const name = persona.name || sxT("uMERL0_s5ZWj1jf_");
     parts.initial.textContent = Array.from(name)[0] || '';
     if (parts.face.dataset.id !== persona.id) {
@@ -63,13 +84,13 @@ async function readAll() {
     const persona = await currentPersona().catch(() => null);
     if (!persona)
         return;
-    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.37.0"), import("../result/readingView.js?v=0.37.0")]);
+    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.38.0"), import("../result/readingView.js?v=0.38.0")]);
     const text = String(persona.description || '').trim();
     openSheet(persona.name || sxT("ei94Dw"), () => [text ? renderReading(text) : h('p', { class: 'sx-note', text: sxT("sTAD53VpBX9kUX5S7fKq66egqVf") })]);
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("../chatBall/window.js?v=0.37.0");
+        const { showChatWindow } = await import("../chatBall/window.js?v=0.38.0");
         await showChatWindow('supplement');
     }
     catch (error) {
@@ -109,19 +130,24 @@ export function startCurrentTop() {
         group: h('span', { class: 'sx-native-card-group' }),
         fold: h('button', { type: 'button', class: 'sx-native-fold', text: sxT("E8poAKdCFnAznfDfU4qrPgkG"), hidden: true }),
     };
-    const editButton = h('button', { type: 'button', class: 'sx-native-btn', text: sxT("qJI-Vw") });
-    const read = h('button', { type: 'button', class: 'sx-native-btn', text: sxT("efHISzNK") });
-    const helper = h('button', { type: 'button', class: 'sx-native-btn', text: sxT("si0LfKd_t57") });
-    editButton.addEventListener('click', edit);
+    const action = (name, label, run) => {
+        const node = h('button', { type: 'button', class: 'sx-native-btn sx-native-act' }, icon(name, 18), h('span', { text: label }));
+        node.addEventListener('click', run);
+        return node;
+    };
+    parts.lock = action('lock', sxT("7gQ9Tw"), openLockSheet);
+    parts.more = action('more', sxT("pks9Ty"), showNative);
+    parts.more.setAttribute('aria-label', sxT("JLuOcQhbv80ZaXe21W96zloUJMnRLVfl3h7Os8WC67LVtQDSyDt_15kzpFhBumds0DP9Qqs5LNm"));
+    const buttons = [action('pencil', sxT("qJI-Vw"), edit), action('page', sxT("efHISzNK"), readAll), action('spark', sxT("si0LfKd_t57"), askHelper),
+        action('globe', sxT("F5A71XBi"), openLore), parts.lock, parts.more];
     parts.fold.addEventListener('click', () => setEditing(false));
-    read.addEventListener('click', readAll);
-    helper.addEventListener('click', askHelper);
-    card = h('section', { class: 'sx-native sx-native-card', attrs: { 'aria-label': sxT("7i-G8aSa6nn8DdKN") } }, parts.face, h('div', { class: 'sx-native-card-main' }, h('div', { class: 'sx-native-card-name' }, parts.name, h('span', { class: 'sx-native-tag', text: sxT("yFiIZgDR") })), h('div', { class: 'sx-native-card-line' }, parts.sum, parts.group)), h('div', { class: 'sx-native-card-actions' }, editButton, read, helper), parts.fold);
+    card = h('section', { class: 'sx-native sx-native-card', attrs: { 'aria-label': sxT("7i-G8aSa6nn8DdKN") } }, parts.face, h('div', { class: 'sx-native-card-main' }, h('div', { class: 'sx-native-card-name' }, parts.name, h('span', { class: 'sx-native-tag', text: sxT("yFiIZgDR") })), h('div', { class: 'sx-native-card-line' }, parts.sum, parts.group)), h('div', { class: 'sx-native-card-actions' }, buttons), parts.fold);
     host.prepend(card);
     host.classList.add('sx-native-top');
     setEditing(readUi('currentOpen', OPEN_KEY) === true);
     list = document.getElementById('user_avatar_block');
     list?.addEventListener('click', onPick);
+    unwatchLocks = watchLocks(paintLocks);
     paintCurrent();
 }
 export function stopCurrentTop() {
@@ -129,6 +155,8 @@ export function stopCurrentTop() {
         return;
     list?.removeEventListener('click', onPick);
     list = null;
+    unwatchLocks();
+    unwatchLocks = () => { };
     card?.remove();
     host.classList.remove('sx-native-top', 'sx-native-editing');
     host = null;

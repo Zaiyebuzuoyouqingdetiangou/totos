@@ -307,6 +307,9 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sx-primary); }
 .sx-pill[data-state="done"]::before { background: var(--sx-ok); }
 .sx-pill[data-state="error"]::before { background: var(--sx-error); }
+.sx-lock-row .sx-row-label { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; }
+.sx-lock-row .sx-row-label b { color: var(--sx-text); font-weight: 600; }
+.sx-lock-row .sx-row-label small { color: var(--sx-text-3); font-size: 12px; line-height: 1.5; }
 .sx-lib-tools { flex: none; padding: 12px 12px 0; display: flex; flex-direction: column; gap: 10px; }
 .sx-lib-search { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--sx-border); border-radius: 10px; background: var(--sx-field); color: var(--sx-text-3); }
 .sx-lib-search svg { flex: none; }
@@ -434,6 +437,11 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-native-card-group { flex: 0 0 auto; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sx-native-card-actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .sx-native-btn { min-height: 38px; margin: 0; padding: 0 6px; overflow: hidden; border: 1px solid var(--sxn-line); border-radius: 10px; background: transparent; color: var(--sxn-text); font: inherit; font-size: .92em; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.sx-native-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; padding: 6px 4px; line-height: 1.2; }
+.sx-native-act svg { flex: none; }
+.sx-native-act span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sx-native-act[data-on="true"] { border-color: var(--sxn-text); background: var(--sxn-text); color: var(--sxn-back); }
+.sx-native-act[aria-expanded="true"] { border-color: var(--sxn-text); }
 .sx-native-fold { grid-column: 1 / -1; min-height: 32px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--sxn-dim); font: inherit; font-size: .86em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sx-native-fold[hidden] { display: none; }
 @media screen and (max-width: 1000px) {
@@ -639,6 +647,8 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-chat-clash { color: var(--sx-accent); }
 .sx-btn-row { display: flex; gap: 8px; }
 .sx-btn-row > .sx-btn { flex: 1 1 0; }
+.sx-chat-all { width: 100%; margin-top: 8px; }
+.sx-as-card > .sx-btn-row > .sx-btn { min-width: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
 .sx-op-pick { display: flex; flex-direction: column; gap: 10px; }
 .sx-op-nav { display: flex; align-items: center; gap: 6px; }
 .sx-op-arrow { flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--sx-raised); color: var(--sx-text-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -914,4 +924,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-pe-back > svg { flex: none; color: var(--sx-text-3); }
 .sx-pe-native { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; border: 0; background: transparent; color: var(--sx-text-3); font-size: 12px; }
 .sx-pe-native:hover { color: var(--sx-text); }
-:root { --sx-style-version: "0.37.0"; }
+:root { --sx-style-version: "0.38.0"; }
