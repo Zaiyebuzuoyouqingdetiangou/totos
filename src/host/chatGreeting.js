@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { getContext, inGroupChat } from "./context.js?v=0.35.0";
-import { loadScriptModule } from "./stModules.js?v=0.35.0";
-import { currentCharacter } from "./characters.js?v=0.35.0";
-import { rawGreetings, firstMessage, greetingPlaces, addCardSwipe, throughRegex, chatKey, ensureNotGenerating } from "./greetings.js?v=0.35.0";
-import { plainText, sameGreeting, hasSwipes, addSwipe, showSwipe, extraGreetings, keepGreeting, greetingRecord } from "./greetingSwipes.js?v=0.35.0";
+import { sxT } from "../textTable.js?v=0.36.0";
+import { getContext, inGroupChat } from "./context.js?v=0.36.0";
+import { loadScriptModule } from "./stModules.js?v=0.36.0";
+import { currentCharacter } from "./characters.js?v=0.36.0";
+import { rawGreetings, firstMessage, greetingPlaces, addCardSwipe, throughRegex, chatKey, ensureNotGenerating } from "./greetings.js?v=0.36.0";
+import { plainText, sameGreeting, hasSwipes, addSwipe, showSwipe, extraGreetings, keepGreeting, greetingRecord } from "./greetingSwipes.js?v=0.36.0";
 export function greetingSlot() {
     const ctx = getContext();
     if (!ctx || inGroupChat() || ctx.characterId === undefined || ctx.characterId === null || ctx.characterId === '')

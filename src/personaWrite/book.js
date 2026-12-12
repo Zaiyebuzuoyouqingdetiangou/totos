@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.35.0";
-import { loadWorldInfoModule } from "../host/stModules.js?v=0.35.0";
+import { sxT } from "../textTable.js?v=0.36.0";
+import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.36.0";
+import { loadWorldInfoModule } from "../host/stModules.js?v=0.36.0";
 export const MARK = sxT("qfljf8J4Cp4");
 const FALLBACK_ENTRY = Object.freeze({
     key: [], keysecondary: [], comment: '', content: '', constant: false, vectorized: false, selective: true, selectiveLogic: 0,
@@ -74,6 +74,21 @@ export async function addSectionsToBook(bookName, sections) {
     const had = new Set((await ownEntries(bookName)).list.map(entry => entry.comment));
     await writeMarkedEntries(bookName, MARK, sections.map(toItem), { keepOthers: true });
     return sections.map(section => section.title).filter(title => !had.has(`${MARK}${title}`));
+}
+export function setSectionBodies(bookName, sections) {
+    return bookTask(async () => {
+        const { data, list } = await ownEntries(bookName);
+        const found = sections.map(section => [section, list.find(item => item.comment.slice(MARK.length).trim() === section.title)]);
+        const lost = found.find(([, entry]) => !entry);
+        if (lost)
+            throw new Error((sxT("4Y-GgqRkhn4") + String(bookName) + sxT("c54vnKWX5SYoK3ZK") + String(lost[0].title) + sxT("dEKYnUkcu7TIqa3W39xslPmF7NEk4wAwpOEVDAH1KdzibokG")));
+        for (const [section, entry] of found) {
+            const head = String(entry.content || '').match(new RegExp(sxT("Dk0V35HFFS9bW1RjNuGwu2kZrG8pbSfRowMp5p-Bv91DAQMz6b5YSuaAhrVUH93vwRr1sEr8UvRucX81rnV5II"), ""))?.[0].trim() || (sxT("0hL8qFK3r5syGAc2Z0AtdclR0w-Dx6jB8cZQqbmb") + String(section.title) + sxT("7qk"));
+            entry.content = `${head}\n${String(section.body || '').trim()}`;
+        }
+        if (found.length)
+            await saveWorldBook(bookName, data);
+    });
 }
 export function removeSections(bookName, titles) {
     return bookTask(async () => {

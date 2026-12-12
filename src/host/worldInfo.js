@@ -1,5 +1,11 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { getContext } from "./context.js?v=0.35.0";
+import { sxT } from "../textTable.js?v=0.36.0";
+import { getContext } from "./context.js?v=0.36.0";
+export function reloadBookPage(name) {
+    try {
+        getContext()?.reloadWorldInfoEditor?.(name, false);
+    }
+    catch { }
+}
 export function worldBookNames() {
     try {
         const names = getContext()?.getWorldInfoNames?.();

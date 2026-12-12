@@ -380,11 +380,14 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-native-bar > #create_dummy_persona > i { display: none; }
 .sx-native-bar > #create_dummy_persona::before { content: "＋"; }
 .sx-native-bar > .sx-native-break { order: 3; flex: 0 0 100%; height: 0; margin: 0; padding: 0; }
-.sx-native-bar > .sx-native-groups { order: 4; }
-.sx-native-bar > #persona_sort_order { order: 5; margin: 0 0 0 auto; }
-.sx-native-bar > #persona_grid_toggle { order: 6; margin: 0; }
-.sx-native-bar > .sx-native-menu { order: 7; flex: 0 0 100%; }
-.sx-native-bar > #persona_pagination_container { order: 8; flex: 1 1 100%; }
+.sx-native-bar > .sx-native-scope { order: 4; flex: 0 0 100%; margin: 0; }
+.sx-native-bar > .sx-native-groups { order: 5; }
+.sx-native-bar > #persona_sort_order { order: 6; margin: 0 0 0 auto; }
+.sx-native-bar > #persona_grid_toggle { order: 7; margin: 0; }
+.sx-native-bar > .sx-native-menu { order: 8; flex: 0 0 100%; }
+.sx-native-bar > #persona_pagination_container { order: 9; flex: 1 1 100%; }
+.sx-native-bar.sx-native-mine > #persona_sort_order, .sx-native-bar.sx-native-mine > #persona_grid_toggle { display: none; }
+.sx-native-scope[hidden] { display: none; }
 #persona_pagination_container.sx-native-onepage { display: none !important; }
 .sx-native-groupbar { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; }
 .sx-native-groups { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; max-width: 70%; margin: 0; padding: 0 10px 0 12px; border: 1px solid var(--sxn-line); border-radius: 10px; background: var(--sxn-fill); color: var(--sxn-text); font: inherit; cursor: pointer; }
@@ -404,10 +407,14 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-native-seg button[aria-pressed="true"] { background: var(--sxn-text); color: var(--sxn-back); font-weight: 600; }
 .sx-native-groups:focus-visible, .sx-native-option:focus-visible, .sx-native-btn:focus-visible, .sx-native-seg button:focus-visible { outline: 2px solid var(--sxn-text); outline-offset: 1px; }
 #user_avatar_block.sx-native-on { justify-content: flex-start; }
-.sx-native-label { display: flex; align-items: baseline; gap: 6px; flex: 0 0 100%; width: 100%; margin: 8px 0 0; padding: 0 4px 4px; border-bottom: 1px solid var(--sxn-line); color: var(--sxn-dim); font-size: .85em; font-weight: 700; }
-#user_avatar_block > .sx-native-label:first-child { margin-top: 0; }
-.sx-native-label span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sx-native-label small { flex: none; font-weight: 400; }
+#user_avatar_block.sx-native-on .avatar-container.sx-native-first { position: relative; }
+.sx-native-cap { position: absolute; z-index: 1; overflow: hidden; color: var(--sxn-dim); font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; pointer-events: none; }
+.sx-native-cap span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.sx-native-cap-mine { color: var(--sxn-text); }
+#user_avatar_block.gridView.sx-native-on .avatar-container { padding-top: 20px; }
+#user_avatar_block.gridView .sx-native-cap { top: 0; bottom: 4px; left: 0; width: 100%; padding-left: 6px; border-left: 1.5px solid var(--sxn-line); }
+#user_avatar_block:not(.gridView) .sx-native-cap { top: 0; left: 0; right: 0; padding: 2px 8px 0 50%; border-top: 1px solid var(--sxn-line); text-align: right; }
+#user_avatar_block:not(.gridView) > .sx-native-first:first-child > .sx-native-cap { border-top-color: transparent; }
 #user_avatar_block.sx-native-on:not(.gridView) .avatar-container { --avatar-base-width: 40px; --avatar-base-height: 40px; align-items: center; }
 #user_avatar_block.sx-native-on .avatar-container .ch_description { display: none; }
 .sx-native-summary { width: 100%; font-size: .85em; opacity: .8; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
@@ -425,7 +432,8 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-native-card-group { flex: 0 0 auto; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sx-native-card-actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .sx-native-btn { min-height: 38px; margin: 0; padding: 0 6px; overflow: hidden; border: 1px solid var(--sxn-line); border-radius: 10px; background: transparent; color: var(--sxn-text); font: inherit; font-size: .92em; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-.sx-native-btn[aria-expanded="true"] { border-color: var(--sxn-text); background: var(--sxn-text); color: var(--sxn-back); }
+.sx-native-fold { grid-column: 1 / -1; min-height: 32px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--sxn-dim); font: inherit; font-size: .86em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sx-native-fold[hidden] { display: none; }
 @media screen and (max-width: 1000px) {
   #persona-management-block.sx-native-top { flex-direction: column; flex-wrap: nowrap; }
   #persona-management-block.sx-native-top > .persona_management_right_column { display: contents; }
@@ -877,4 +885,28 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-npc-body { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 14px; border-top: 1px solid var(--sx-line); color: var(--sx-text-2); font-size: 13px; line-height: 1.75; overflow-wrap: anywhere; }
 .sx-npc-body p { margin: 0; }
 .sx-npc-body b { color: var(--sx-accent); font-weight: 400; }
-:root { --sx-style-version: "0.35.0"; }
+.sx-sheet-head .sx-pe-save { flex: none; min-height: 36px; margin-right: 6px; padding: 0 16px; }
+.sx-pe-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.sx-pe-body { display: flex; flex-direction: column; gap: 10px; }
+.sx-pe-parts { display: flex; flex-direction: column; gap: 10px; }
+textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); height: clamp(180px, calc(100dvh - 400px), 70vh); font-size: 15px; line-height: 1.75; overscroll-behavior: contain; }
+.sx-sheet-typing .sx-sheet-inner:has(.sx-pe-text:focus) :is(.sx-pe-top, .sx-pe-foot, .sx-pe-native) { display: none; }
+.sx-sheet-typing .sx-sheet-inner:has(.sx-pe-text:focus) textarea.sx-field.sx-pe-text { height: max(120px, calc(var(--sx-sheet-h, 100vh) - 218px)); }
+.sx-pe-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--sx-text-3); font-size: 12px; }
+.sx-pe-foot span:first-child { flex: none; }
+.sx-pe-foot span + span { min-width: 0; text-align: right; }
+.sx-pe-list { display: flex; flex-direction: column; border: 1px solid var(--sx-border); border-radius: var(--sx-radius); background: var(--sx-card); overflow: hidden; }
+.sx-pe-row { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 12px; border: 0; border-top: 1px solid var(--sx-line); background: transparent; color: var(--sx-text); text-align: left; }
+.sx-pe-row:first-child { border-top: 0; }
+.sx-pe-row:hover { background: var(--sx-raised); }
+.sx-pe-row > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sx-pe-row > small { flex: none; margin-left: auto; color: var(--sx-text-3); font-size: 12px; }
+.sx-pe-row > svg { flex: none; color: var(--sx-text-3); }
+.sx-pe-row em, .sx-pe-back em { flex: none; padding: 0 7px; border: 1px solid var(--sx-border); border-radius: 999px; color: var(--sx-accent); font-size: 11px; font-style: normal; line-height: 18px; }
+.sx-pe-back { display: flex; align-items: center; gap: 6px; min-height: 40px; margin-left: -6px; padding: 0 8px 0 2px; border: 0; border-radius: 10px; background: transparent; color: var(--sx-text); font-weight: 600; text-align: left; align-self: flex-start; max-width: 100%; }
+.sx-pe-back:hover { background: var(--sx-raised); }
+.sx-pe-back > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sx-pe-back > svg { flex: none; color: var(--sx-text-3); }
+.sx-pe-native { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; border: 0; background: transparent; color: var(--sx-text-3); font-size: 12px; }
+.sx-pe-native:hover { color: var(--sx-text); }
+:root { --sx-style-version: "0.36.0"; }

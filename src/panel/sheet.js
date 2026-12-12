@@ -1,20 +1,24 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { h, iconButton } from "../shared/dom.js?v=0.35.0";
-import { applyTheme } from "../appearance/theme.js?v=0.35.0";
-export function openSheet(title, build, { onClose } = {}) {
+import { sxT } from "../textTable.js?v=0.36.0";
+import { h, iconButton } from "../shared/dom.js?v=0.36.0";
+import { applyTheme } from "../appearance/theme.js?v=0.36.0";
+export function openSheet(title, build, { onClose, action = null, canClose = null } = {}) {
     const inner = h('div', { class: 'sx-sheet-inner' });
     const dialog = h('dialog', { class: 'sx-root sx-sheet', attrs: { 'aria-label': title } }, inner);
     applyTheme(dialog);
     const viewport = window.visualViewport;
+    let tallest = window.innerHeight;
     const fit = () => {
-        if (!viewport || window.innerWidth >= 900) {
-            dialog.style.marginBottom = '';
-            dialog.style.maxHeight = '';
-            return;
-        }
-        const covered = Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop));
+        const narrow = !!viewport && window.innerWidth < 900;
+        tallest = Math.max(tallest, window.innerHeight);
+        const covered = narrow ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop)) : 0;
+        const typing = narrow && (covered > 0 || window.innerHeight < tallest - 120);
         dialog.style.marginBottom = covered ? `${covered}px` : '';
         dialog.style.maxHeight = covered ? `${Math.max(160, Math.round(viewport.height) - 12)}px` : '';
+        dialog.classList.toggle('sx-sheet-typing', typing);
+        if (typing)
+            dialog.style.setProperty('--sx-sheet-h', `${Math.round(viewport.height)}px`);
+        else
+            dialog.style.removeProperty('--sx-sheet-h');
     };
     viewport?.addEventListener('resize', fit);
     viewport?.addEventListener('scroll', fit);
@@ -33,13 +37,15 @@ export function openSheet(title, build, { onClose } = {}) {
         }
         catch { }
     };
-    inner.append(h('div', { class: 'sx-sheet-head' }, h('h3', { text: title }), iconButton('close', sxT("8YJxKy"), close)));
+    const askClose = () => { if (!canClose || canClose())
+        close(); };
+    inner.append(h('div', { class: 'sx-sheet-head' }, h('h3', { text: title }), action, iconButton('close', sxT("8YJxKy"), askClose)));
     for (const child of build(close))
         if (child)
             inner.append(child);
-    dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+    dialog.addEventListener('cancel', event => { event.preventDefault(); askClose(); });
     dialog.addEventListener('click', event => { if (event.target === dialog)
-        close(); });
+        askClose(); });
     document.body.append(dialog);
     try {
         dialog.showModal();

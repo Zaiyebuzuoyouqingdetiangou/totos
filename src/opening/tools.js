@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { h, icon } from "../shared/dom.js?v=0.35.0";
-import { errorText } from "../shared/text.js?v=0.35.0";
-import { switchGreeting } from "../host/greetings.js?v=0.35.0";
+import { sxT } from "../textTable.js?v=0.36.0";
+import { h, icon } from "../shared/dom.js?v=0.36.0";
+import { errorText } from "../shared/text.js?v=0.36.0";
+import { switchGreeting } from "../host/greetings.js?v=0.36.0";
 export function pickerTools(picker, info, onUsed = () => { }) {
     const many = info.list.length > 1;
     const list = h('button', { type: 'button', class: 'sx-btn', text: sxT("5JPHXw"), disabled: !many });

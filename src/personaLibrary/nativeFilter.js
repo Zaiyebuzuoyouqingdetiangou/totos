@@ -1,9 +1,34 @@
-import { personasFilter } from "../host/personaAdmin.js?v=0.35.0";
-import { listPersonas } from "../host/personas.js?v=0.35.0";
-import { readFacts, resolveGroup, compareGroups, viewBy, tagsOf, tagSizes, primaryTags } from "./groups.js?v=0.35.0";
+import { personasFilter } from "../host/personaAdmin.js?v=0.36.0";
+import { listPersonas } from "../host/personas.js?v=0.36.0";
+import { readFacts, resolveGroup, compareGroups, viewBy, tagsOf, tagSizes, primaryTags, currentCardName } from "./groups.js?v=0.36.0";
 const KEY = 'totos_group';
 let hooked = null;
 let active = null;
+let scope = 'card';
+let known = null;
+function strangerCame(cards, here) {
+    const fresh = known ? [...cards.keys()].filter(id => !known.has(id)) : [];
+    known = new Set(cards.keys());
+    return fresh.some(id => cards.get(id) !== here);
+}
+export function scopeNow() {
+    return scope;
+}
+export function setScope(value) {
+    scope = value === 'all' ? 'all' : 'card';
+}
+const searching = () => !!String(globalThis.document?.getElementById('persona_search_bar')?.value || '').trim();
+export function scopedCard(cards = cardMap()) {
+    if (scope !== 'card' || searching())
+        return null;
+    const name = currentCardName();
+    if (!name)
+        return null;
+    for (const card of cards.values())
+        if (card === name)
+            return name;
+    return null;
+}
 export function activeGroup() {
     return active;
 }
@@ -35,7 +60,7 @@ export function groupSizes(map = groupMap()) {
         sizes.set('', bare);
     return sizes;
 }
-export function arrange(ids, map) {
+export function arrange(ids, map, first = '') {
     const buckets = new Map();
     for (const id of ids) {
         const name = map.get(id) ?? '';
@@ -44,7 +69,8 @@ export function arrange(ids, map) {
         buckets.get(name).push(id);
     }
     const out = [];
-    for (const name of [...buckets.keys()].sort(compareGroups))
+    const order = (a, b) => (first && a === first ? -1 : first && b === first ? 1 : compareGroups(a, b));
+    for (const name of [...buckets.keys()].sort(order))
         out.push(...buckets.get(name));
     return out;
 }
@@ -52,6 +78,13 @@ function filterStep(ids) {
     if (!Array.isArray(ids))
         return ids;
     const map = groupMap();
+    const cards = viewBy() === 'tag' ? cardMap() : map;
+    if (strangerCame(cards, currentCardName()) && scope === 'card')
+        scope = 'all';
+    const mine = scopedCard(cards);
+    if (mine !== null)
+        return ids.filter(id => (cards.get(id) ?? '') === mine);
+    const first = viewBy() === 'tag' ? '' : currentCardName();
     const inGroup = viewBy() === 'tag' ? id => (active ? tagsOf(id).includes(active) : !tagsOf(id).length) : id => (map.get(id) ?? '') === active;
     const out = active === null ? ids.slice() : ids.filter(inGroup);
     if (active !== null)
@@ -60,7 +93,7 @@ function filterStep(ids) {
         configurable: true, writable: true, enumerable: false,
         value(compare) {
             Array.prototype.sort.call(this, compare);
-            const next = arrange(Array.from(this), map);
+            const next = arrange(Array.from(this), map, first);
             this.length = 0;
             for (const id of next)
                 this.push(id);
@@ -84,4 +117,6 @@ export function unhookFilter() {
         delete hooked.filterFunctions[KEY];
     hooked = null;
     active = null;
+    scope = 'card';
+    known = null;
 }

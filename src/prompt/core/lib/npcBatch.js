@@ -1,8 +1,8 @@
-import { sxT } from "../../../textTable.js?v=0.35.0";
-import { getModeLabels, normalizeModes, MAX_INPUT_CHARS } from "./personaRequest.js?v=0.35.0";
-import { isPromptExtractionAttempt } from "./sanitize.js?v=0.35.0";
-import { normalizeNpcCount, parseNpcs, wholeNpcText } from "./npcFormat.js?v=0.35.0";
-import "../public/char-reference.js?v=0.35.0";
+import { sxT } from "../../../textTable.js?v=0.36.0";
+import { getModeLabels, normalizeModes, MAX_INPUT_CHARS } from "./personaRequest.js?v=0.36.0";
+import { isPromptExtractionAttempt } from "./sanitize.js?v=0.36.0";
+import { normalizeNpcCount, parseNpcs, wholeNpcText } from "./npcFormat.js?v=0.36.0";
+import "../public/char-reference.js?v=0.36.0";
 const { normalizeReferences } = globalThis.SuxiangReferences;
 const FORMAT = sxT("0kyw4Dy48fFa7ZgjNIeph-_DEkSl7MYV1qwz3MAUEctgWEKIDGK_x1OGYVw7QAp6vaMuBorUjBpIJyUJDTf0VB1k1wsFr6VKwYGPDqa7g0eDk3x0mNRXld45NDpFDiLHxHLhlgQjVY09q7x1RaGKYzfQTxHPons7iqYcJLkF9H8Nm7-gkvdxUz8kgLcjwEI5uTwmX-0Styp3fF44XH0jdvniNYKwROUdgqrLPZXooChdfrVBivi_A3FxgFcjVc7pLFJgcbonedYgt7AKBAX7hD_Pm4v_d_Llju1YXWdfX64k-kFv5EmHYJXo8avkBEfw");
 function buildSystemPrompt({ worldModeLabel, byReference, hasReferences }) {

@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { h } from "../shared/dom.js?v=0.35.0";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.35.0";
-import { currentPersona } from "../host/personas.js?v=0.35.0";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.35.0";
-import { personaSummary } from "./summary.js?v=0.35.0";
-import { cardMap } from "./nativeFilter.js?v=0.35.0";
+import { sxT } from "../textTable.js?v=0.36.0";
+import { h } from "../shared/dom.js?v=0.36.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.36.0";
+import { currentPersona } from "../host/personas.js?v=0.36.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.36.0";
+import { personaSummary } from "./summary.js?v=0.36.0";
+import { cardMap } from "./nativeFilter.js?v=0.36.0";
 const OPEN_KEY = 'totos_native_current_open_v1';
 let host = null;
 let card = null;
@@ -14,8 +14,26 @@ let ticket = 0;
 function setEditing(open) {
     writeUi('currentOpen', open);
     host.classList.toggle('sx-native-editing', open);
-    parts.edit.setAttribute('aria-expanded', String(open));
-    parts.edit.textContent = open ? sxT("QtXxJsRtU2U") : sxT("qJI-Vw");
+    parts.fold.hidden = !open;
+}
+function showNative() {
+    if (!host)
+        return;
+    setEditing(true);
+    host.querySelector('.persona_management_current_persona')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+async function edit() {
+    try {
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.36.0");
+        await openPersonaEditor({ onNative: showNative });
+    }
+    catch (error) {
+        console.error(sxT("M1fIUYAwr8EhbmQuYDw1HljjlS1ErgcE"), error);
+        try {
+            globalThis.toastr?.error?.(error?.message || sxT("PYIKpZzXgUjor8bWfW0j6_hVzHzY0Ac35ikO-xilTSGTm4"), sxT("wHEst4"));
+        }
+        catch { }
+    }
 }
 export async function paintCurrent() {
     if (!card)
@@ -45,13 +63,13 @@ async function readAll() {
     const persona = await currentPersona().catch(() => null);
     if (!persona)
         return;
-    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.35.0"), import("../result/readingView.js?v=0.35.0")]);
+    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.36.0"), import("../result/readingView.js?v=0.36.0")]);
     const text = String(persona.description || '').trim();
     openSheet(persona.name || sxT("ei94Dw"), () => [text ? renderReading(text) : h('p', { class: 'sx-note', text: sxT("sTAD53VpBX9kUX5S7fKq66egqVf") })]);
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("../chatBall/window.js?v=0.35.0");
+        const { showChatWindow } = await import("../chatBall/window.js?v=0.36.0");
         await showChatWindow('supplement');
     }
     catch (error) {
@@ -64,7 +82,7 @@ async function askHelper() {
 }
 function onPick(event) {
     const row = event.target instanceof Element ? event.target.closest('.avatar-container[data-avatar-id]') : null;
-    if (!row || event.target.closest('button, a, input, .sx-native-label'))
+    if (!row || event.target.closest('button, a, input'))
         return;
     setTimeout(() => {
         paintCurrent();
@@ -89,14 +107,16 @@ export function startCurrentTop() {
         name: h('b'),
         sum: h('span', { class: 'sx-native-card-sum' }),
         group: h('span', { class: 'sx-native-card-group' }),
-        edit: h('button', { type: 'button', class: 'sx-native-btn', attrs: { 'aria-expanded': 'false' } }),
+        fold: h('button', { type: 'button', class: 'sx-native-fold', text: sxT("E8poAKdCFnAznfDfU4qrPgkG"), hidden: true }),
     };
+    const editButton = h('button', { type: 'button', class: 'sx-native-btn', text: sxT("qJI-Vw") });
     const read = h('button', { type: 'button', class: 'sx-native-btn', text: sxT("efHISzNK") });
     const helper = h('button', { type: 'button', class: 'sx-native-btn', text: sxT("si0LfKd_t57") });
-    parts.edit.addEventListener('click', () => setEditing(!host.classList.contains('sx-native-editing')));
+    editButton.addEventListener('click', edit);
+    parts.fold.addEventListener('click', () => setEditing(false));
     read.addEventListener('click', readAll);
     helper.addEventListener('click', askHelper);
-    card = h('section', { class: 'sx-native sx-native-card', attrs: { 'aria-label': sxT("7i-G8aSa6nn8DdKN") } }, parts.face, h('div', { class: 'sx-native-card-main' }, h('div', { class: 'sx-native-card-name' }, parts.name, h('span', { class: 'sx-native-tag', text: sxT("yFiIZgDR") })), h('div', { class: 'sx-native-card-line' }, parts.sum, parts.group)), h('div', { class: 'sx-native-card-actions' }, parts.edit, read, helper));
+    card = h('section', { class: 'sx-native sx-native-card', attrs: { 'aria-label': sxT("7i-G8aSa6nn8DdKN") } }, parts.face, h('div', { class: 'sx-native-card-main' }, h('div', { class: 'sx-native-card-name' }, parts.name, h('span', { class: 'sx-native-tag', text: sxT("yFiIZgDR") })), h('div', { class: 'sx-native-card-line' }, parts.sum, parts.group)), h('div', { class: 'sx-native-card-actions' }, editButton, read, helper), parts.fold);
     host.prepend(card);
     host.classList.add('sx-native-top');
     setEditing(readUi('currentOpen', OPEN_KEY) === true);

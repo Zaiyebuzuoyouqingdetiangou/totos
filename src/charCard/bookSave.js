@@ -1,11 +1,10 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { planCard } from "./save.js?v=0.35.0";
-import { sectionKeys } from "../personaWrite/keys.js?v=0.35.0";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.35.0";
-import { writeMarkedEntries, SECTION_FIELDS } from "../personaWrite/book.js?v=0.35.0";
-import { worldBookNames, readWorldBook } from "../host/worldInfo.js?v=0.35.0";
-import { currentCharacter, characterBookNames } from "../host/characters.js?v=0.35.0";
-import { getContext } from "../host/context.js?v=0.35.0";
+import { sxT } from "../textTable.js?v=0.36.0";
+import { planCard } from "./save.js?v=0.36.0";
+import { sectionKeys } from "../personaWrite/keys.js?v=0.36.0";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.36.0";
+import { writeMarkedEntries, SECTION_FIELDS } from "../personaWrite/book.js?v=0.36.0";
+import { worldBookNames, readWorldBook, reloadBookPage } from "../host/worldInfo.js?v=0.36.0";
+import { currentCharacter, characterBookNames } from "../host/characters.js?v=0.36.0";
 export const CHAR_MARK = sxT("NszpYOvvGqB2UNRAc7G");
 const AND_ANY = 0;
 const ORIGIN_TEXT = Object.freeze({ [sxT("BftqhWg33fKeuy")]: sxT("hGS5SJi7ZWS8jzbOcDzE4I"), [sxT("SFniES5fFmrDzpikT1w")]: sxT("hGS5SJi7ZWS8j7TpOLnE4I"), [sxT("CFvqYXG7MaRDzpikT1w")]: sxT("k6yTBSPSA9eKqmTLSwy") });
@@ -27,12 +26,7 @@ export async function namesInBook(bookName) {
     }
     return names;
 }
-export function refreshBookPage(bookName) {
-    try {
-        getContext()?.reloadWorldInfoEditor?.(bookName, false);
-    }
-    catch { }
-}
+export const refreshBookPage = reloadBookPage;
 const named = (text, who) => String(text || '').replace(/\{\{char\}\}/gi, who);
 const block = (who, section) => (sxT("zcLPSbkDCn4") + String(who) + " \u00B7 " + String(section.title) + sxT("4FumaI") + String(named(section.body, who)));
 export function bookItems({ output, name, mode, when, skip = [] }) {

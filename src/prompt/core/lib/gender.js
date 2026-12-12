@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.35.0";
+import { sxT } from "../../../textTable.js?v=0.36.0";
 export const GENDER_MODES = Object.freeze(["female", "male", "intersex_f", "intersex_m", "futa", "cuntboy", "custom"]);
 export const CUSTOM_GENDER_MAX = 200;
 export function cleanCustomGender(text) {

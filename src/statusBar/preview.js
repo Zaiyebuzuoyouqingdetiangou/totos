@@ -1,8 +1,8 @@
-import { h } from "../shared/dom.js?v=0.35.0";
-import { assembleLook } from "./template.js?v=0.35.0";
-import { applyStatus } from "./render.js?v=0.35.0";
-import { sampleBlock } from "./sample.js?v=0.35.0";
-import { sxNav } from "./start.js?v=0.35.0";
+import { h } from "../shared/dom.js?v=0.36.0";
+import { assembleLook } from "./template.js?v=0.36.0";
+import { applyStatus } from "./render.js?v=0.36.0";
+import { sampleBlock } from "./sample.js?v=0.36.0";
+import { sxNav } from "./start.js?v=0.36.0";
 const CODE = 'look';
 export function renderPreview({ plan, draw, look, night, avatar = '', page = 1, onPick, onTod, onPage }) {
     const host = h('div', { class: 'sx-st-preview' });

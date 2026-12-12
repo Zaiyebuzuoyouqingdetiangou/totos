@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { h, icon } from "../shared/dom.js?v=0.35.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.35.0";
-import { compareGroups, viewBy, setViewBy, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.35.0";
-import { activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.35.0";
+import { sxT } from "../textTable.js?v=0.36.0";
+import { h, icon } from "../shared/dom.js?v=0.36.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.36.0";
+import { compareGroups, viewBy, setViewBy, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.36.0";
+import { activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.36.0";
 const WORDS = { card: sxT("sGxc4w"), tag: sxT("ezSAmod-") };
 export function createGroupPicker() {
     const button = h('button', { type: 'button', class: 'sx-native sx-native-groups', attrs: { 'aria-expanded': 'false', 'aria-haspopup': 'listbox' } });
@@ -62,6 +62,10 @@ export function createGroupPicker() {
             button.replaceChildren(h('span', { class: 'sx-native-groups-text', text: ("" + String(WORDS[by]) + sxT("sE7") + String(label)) }), h('small', { text: String(count) }), icon('down', 16));
             button.setAttribute('aria-label', ("" + String(WORDS[by]) + sxT("sE7") + String(label) + sxT("X67") + String(count) + sxT("v_uaP4")));
             menu.replaceChildren(modes(by), option(sxT("uZJLyI"), total, null), ...names.map(name => option(name || none, sizes.get(name), name)));
+        },
+        hide() {
+            button.hidden = true;
+            setOpen(false);
         },
         remove() {
             button.remove();

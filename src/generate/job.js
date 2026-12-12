@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { sendChat } from "../connection/send.js?v=0.35.0";
-import { errorText } from "../shared/text.js?v=0.35.0";
-import { saveInflight, clearInflight } from "./inflight.js?v=0.35.0";
-import { addHistory } from "../history/store.js?v=0.35.0";
-import { looksLikeNpcBatch, parseNpcs } from "../prompt/core/lib/npcFormat.js?v=0.35.0";
+import { sxT } from "../textTable.js?v=0.36.0";
+import { sendChat } from "../connection/send.js?v=0.36.0";
+import { errorText } from "../shared/text.js?v=0.36.0";
+import { saveInflight, clearInflight } from "./inflight.js?v=0.36.0";
+import { addHistory } from "../history/store.js?v=0.36.0";
+import { looksLikeNpcBatch, parseNpcs } from "../prompt/core/lib/npcFormat.js?v=0.36.0";
 const listeners = new Set();
 let controller = null;
 let lastSaved = 0;
@@ -60,7 +60,7 @@ export async function startJob(kind, input, { task } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("../prompt/request.js?v=0.35.0");
+        const { buildRequest } = await import("../prompt/request.js?v=0.36.0");
         request = buildRequest(kind, input);
     }
     finally {

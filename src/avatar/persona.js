@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { getContext, requestHeaders } from "../host/context.js?v=0.35.0";
-import { loadPersonasModule } from "../host/stModules.js?v=0.35.0";
-import { personaAvatarUrl } from "../host/personas.js?v=0.35.0";
-import { storeImage } from "./backends.js?v=0.35.0";
-import { oldAvatarOf, keepOldAvatar, forgetOldAvatar } from "./store.js?v=0.35.0";
+import { sxT } from "../textTable.js?v=0.36.0";
+import { getContext, requestHeaders } from "../host/context.js?v=0.36.0";
+import { loadPersonasModule } from "../host/stModules.js?v=0.36.0";
+import { personaAvatarUrl } from "../host/personas.js?v=0.36.0";
+import { storeImage } from "./backends.js?v=0.36.0";
+import { oldAvatarOf, keepOldAvatar, forgetOldAvatar } from "./store.js?v=0.36.0";
 const RATIO = 2 / 3;
 export function cropOf({ width, height }) {
     if (width / height > RATIO) {

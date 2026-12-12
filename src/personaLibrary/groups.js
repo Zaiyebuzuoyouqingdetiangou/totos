@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { getSettings, saveSettings } from "../settings.js?v=0.35.0";
-import { getContext } from "../host/context.js?v=0.35.0";
+import { sxT } from "../textTable.js?v=0.36.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.36.0";
+import { getContext } from "../host/context.js?v=0.36.0";
 export const UNGROUPED = '';
 export const UNGROUPED_LABEL = sxT("FpgDF9p945v");
 export const UNTAGGED_LABEL = sxT("Fp0FMg3uPzf");
@@ -77,6 +77,17 @@ export function readFacts() {
     const { cardNames, chatGroupNames } = hostNames();
     const names = new Set([...Object.values(assigned), ...cardNames.values()].map(name => String(name || '').trim()).filter(name => name.length >= 2));
     return { assigned, cardNames, chatGroupNames, known: [...names].sort((a, b) => b.length - a.length) };
+}
+export function currentCardName() {
+    const ctx = getContext();
+    if (!ctx)
+        return '';
+    if (ctx.groupId)
+        return String((ctx.groups || []).find(group => String(group?.id) === String(ctx.groupId))?.name || '').trim();
+    const id = ctx.characterId;
+    if (id === undefined || id === null || id === '')
+        return '';
+    return String(ctx.characters?.[id]?.name || '').trim();
 }
 export function compareGroups(a, b) {
     if (a === b)

@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.35.0";
-import { h, icon, iconButton } from "../shared/dom.js?v=0.35.0";
-import { VERSION } from "../version.js?v=0.35.0";
-import { versionState } from "../update/state.js?v=0.35.0";
-import { connectionSummary } from "../connection/payload.js?v=0.35.0";
-import { THEME_CHOICES, themeChoice, setThemeChoice, hostTheme } from "../appearance/theme.js?v=0.35.0";
-import { radioGroup } from "./sheet.js?v=0.35.0";
-import { getSettings, saveSettingsNow } from "../settings.js?v=0.35.0";
-import { BACKENDS, backendStatus } from "../avatar/backends.js?v=0.35.0";
+import { sxT } from "../textTable.js?v=0.36.0";
+import { h, icon, iconButton } from "../shared/dom.js?v=0.36.0";
+import { VERSION } from "../version.js?v=0.36.0";
+import { versionState } from "../update/state.js?v=0.36.0";
+import { connectionSummary } from "../connection/payload.js?v=0.36.0";
+import { THEME_CHOICES, themeChoice, setThemeChoice, hostTheme } from "../appearance/theme.js?v=0.36.0";
+import { radioGroup } from "./sheet.js?v=0.36.0";
+import { getSettings, saveSettingsNow } from "../settings.js?v=0.36.0";
+import { BACKENDS, backendStatus } from "../avatar/backends.js?v=0.36.0";
 export function renderSettingsPage(api) {
     const head = h('header', { class: 'sx-head' }, iconButton('back', sxT("KDRIq4"), () => api.back(), 'sx-back'), h('h2', { text: sxT("HL1wYw") }), h('span', { class: 'sx-head-gap' }), iconButton('close', sxT("8YJxKy"), () => api.close()));
     const summary = connectionSummary();
@@ -27,7 +27,7 @@ export function renderSettingsPage(api) {
         version.replaceChildren(h('span', { class: 'sx-set-text' }, h('b', { text: (sxT("7CSIZgla") + String(VERSION)) })), h('small', { class: 'sx-set-hint', dataset: { hot: String(state.available || state.updated) } }, hint), icon('right', 18));
     }
     async function openUpdates() {
-        const { openUpdateSheet } = await import("../update/sheet.js?v=0.35.0");
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.36.0");
         openUpdateSheet(paintVersion);
     }
     paintVersion();
