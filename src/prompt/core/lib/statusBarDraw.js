@@ -1,7 +1,7 @@
-import { sxT } from "../../../textTable.js?v=0.38.0";
-import { isPromptExtractionAttempt } from "./sanitize.js?v=0.38.0";
-import { cleanStatusCss, cleanStatusHtml } from "./statusBarClean.js?v=0.38.0";
-import { STATUS_LIMITS, statusKeep, statusPages } from "./statusBar.js?v=0.38.0";
+import { sxT } from "../../../textTable.js?v=0.39.0";
+import { isPromptExtractionAttempt } from "./sanitize.js?v=0.39.0";
+import { cleanStatusCss, cleanStatusHtml } from "./statusBarClean.js?v=0.39.0";
+import { STATUS_LIMITS, statusKeep, statusPages } from "./statusBar.js?v=0.39.0";
 export const STATUS_DRAW_MAX_TOKENS = 16000;
 export const STATUS_SIZES = Object.freeze({ css: 6000, full: 4500, strip: 600, item: 400, page: 2000, pageCss: 2500 });
 export const STATUS_CAPS = Object.freeze({ css: 20000, full: 10000, strip: 1200, item: 800 });

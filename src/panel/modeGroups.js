@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.38.0";
-import { h, icon } from "../shared/dom.js?v=0.38.0";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.38.0";
-import { MODE_FIELDS, fieldLabel, optionText, worldModeFor, cleanLength, lengthText, genderText, CUSTOM_LENGTH, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "./modeOptions.js?v=0.38.0";
-import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.38.0";
-import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.38.0";
-import { TARGET_LABEL, TARGET_OPTIONS, isCharMode, isNpcMode } from "../charCard/target.js?v=0.38.0";
-import { NPC_COUNTS, normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.38.0";
+import { sxT } from "../textTable.js?v=0.39.0";
+import { h, icon } from "../shared/dom.js?v=0.39.0";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.39.0";
+import { MODE_FIELDS, fieldLabel, optionText, worldModeFor, cleanLength, lengthText, genderText, CUSTOM_LENGTH, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "./modeOptions.js?v=0.39.0";
+import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.39.0";
+import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.39.0";
+import { TARGET_LABEL, TARGET_OPTIONS, isCharMode, isNpcMode } from "../charCard/target.js?v=0.39.0";
+import { NPC_COUNTS, normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.39.0";
 function selectRow(field, modes, onChange, { disabledValues = [], shown = modes[field] } = {}) {
     const spec = MODE_FIELDS[field];
     const label = fieldLabel(field, modes);

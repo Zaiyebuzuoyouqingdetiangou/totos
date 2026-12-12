@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.38.0";
-import { getContext, requestHeaders } from "./context.js?v=0.38.0";
+import { sxT } from "../textTable.js?v=0.39.0";
+import { getContext, requestHeaders } from "./context.js?v=0.39.0";
 export async function createCard({ name, description, firstMes = '', world = '' }) {
     const form = new FormData();
     const fields = {

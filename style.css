@@ -418,11 +418,15 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-native-cap-mine { color: var(--sxn-text); }
 #user_avatar_block.gridView.sx-native-on .avatar-container { padding-top: 20px; }
 #user_avatar_block.gridView .sx-native-cap { top: 0; bottom: 4px; left: 0; width: 100%; padding-left: 6px; border-left: 1.5px solid var(--sxn-line); }
-#user_avatar_block:not(.gridView) .sx-native-cap { top: 0; left: 0; right: 0; padding: 2px 8px 0 50%; border-top: 1px solid var(--sxn-line); text-align: right; }
+#user_avatar_block:not(.gridView) .sx-native-cap { top: 0; left: 0; right: 0; padding: 2px 50px 0 50%; border-top: 1px solid var(--sxn-line); text-align: right; }
 #user_avatar_block:not(.gridView) > .sx-native-first:first-child > .sx-native-cap { border-top-color: transparent; }
 #user_avatar_block.sx-native-on:not(.gridView) .avatar-container { --avatar-base-width: 40px; --avatar-base-height: 40px; align-items: center; }
 #user_avatar_block.sx-native-on .avatar-container .ch_description { display: none; }
 .sx-native-summary { width: 100%; font-size: .85em; opacity: .8; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+#user_avatar_block.sx-native-on .avatar-container { position: relative; }
+#user_avatar_block.sx-native-on:not(.gridView) .avatar-container { padding-right: 48px; }
+.sx-native-more { position: absolute; z-index: 2; top: 50%; right: 6px; display: grid; place-items: center; width: 36px; height: 36px; margin: 0; padding: 0; transform: translateY(-50%); border: 1px solid var(--sxn-line); border-radius: 10px; background: var(--sxn-back); color: var(--sxn-text); cursor: pointer; }
+#user_avatar_block.gridView .sx-native-more { top: 22px; right: 2px; width: 28px; height: 28px; transform: none; border-radius: 8px; }
 #user_avatar_block.gridView .sx-native-summary { display: none; }
 .sx-native-card { display: none; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 10px 12px; width: 100%; margin: 0 0 10px; padding: 12px; border: 1px solid var(--sxn-line); border-radius: 14px; background: var(--sxn-fill); }
 .sx-native-face { position: relative; display: grid; place-items: center; width: 48px; height: 48px; overflow: hidden; border-radius: 50%; background: var(--sxn-fill); box-shadow: inset 0 0 0 1px var(--sxn-line); font-weight: 700; }
@@ -924,4 +928,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-pe-back > svg { flex: none; color: var(--sx-text-3); }
 .sx-pe-native { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; border: 0; background: transparent; color: var(--sx-text-3); font-size: 12px; }
 .sx-pe-native:hover { color: var(--sx-text); }
-:root { --sx-style-version: "0.38.0"; }
+:root { --sx-style-version: "0.39.0"; }

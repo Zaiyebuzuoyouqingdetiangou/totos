@@ -1,24 +1,24 @@
-import { sxT } from "../textTable.js?v=0.38.0";
-import { h, icon } from "../shared/dom.js?v=0.38.0";
-import { openSheet } from "../panel/sheet.js?v=0.38.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.38.0";
-import { errorText, formatCount } from "../shared/text.js?v=0.38.0";
-import { isLongPersona } from "./summary.js?v=0.38.0";
-import { listPersonas } from "../host/personas.js?v=0.38.0";
-import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.38.0";
-import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.38.0";
-import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.38.0";
-import { cardPicker } from "./cardPicker.js?v=0.38.0";
+import { sxT } from "../textTable.js?v=0.39.0";
+import { h, icon } from "../shared/dom.js?v=0.39.0";
+import { openSheet } from "../panel/sheet.js?v=0.39.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.39.0";
+import { errorText, formatCount } from "../shared/text.js?v=0.39.0";
+import { isLongPersona } from "./summary.js?v=0.39.0";
+import { listPersonas } from "../host/personas.js?v=0.39.0";
+import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.39.0";
+import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.39.0";
+import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.39.0";
+import { cardPicker } from "./cardPicker.js?v=0.39.0";
 const NO_CARD = sxT("sZ-DF9p945v");
 const HELPERS = [
-    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("../guided/home.js?v=0.38.0")).openGuidedFor },
-    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("../statusBar/sheet.js?v=0.38.0")).openStatusSheet },
-    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("../avatar/sheet.js?v=0.38.0")).openAvatarSheet },
-    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("../personaTools/moveSheet.js?v=0.38.0")).openMoveSheet },
-    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.38.0")).openLinkSheet },
-    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("../personaTools/slimSheet.js?v=0.38.0")).openSlimSheet },
+    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("../guided/home.js?v=0.39.0")).openGuidedFor },
+    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("../statusBar/sheet.js?v=0.39.0")).openStatusSheet },
+    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("../avatar/sheet.js?v=0.39.0")).openAvatarSheet },
+    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("../personaTools/moveSheet.js?v=0.39.0")).openMoveSheet },
+    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.39.0")).openLinkSheet },
+    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("../personaTools/slimSheet.js?v=0.39.0")).openSlimSheet },
 ];
-export function openRowMenu(persona, { inUse, onDone, api }) {
+export function openRowMenu(persona, { inUse, onDone, api, onNative }) {
     const name = persona.name || sxT("WEHjZbW4");
     openSheet(name, close => {
         const title = h('input', { class: 'sx-field', id: 'sx-lib-title', value: persona.title || '', maxLength: 60, placeholder: sxT("oNogSjA2YbIiREAn9TL6_icb") });
@@ -158,6 +158,13 @@ export function openRowMenu(persona, { inUse, onDone, api }) {
             note, save,
             remove,
             inUse ? h('p', { class: 'sx-note sx-lib-del-note', text: sxT("j8uSc_89cHoCqcfL6rgslNUWm2ShDTxwlTpNS7cI1cKVa2kG") }) : null,
+            onNative ? h('span', { class: 'sx-label', text: sxT("dFej6iXkKC2Qwy") }) : null,
+            onNative ? nativeRow(close, onNative) : null,
         ];
     });
+}
+function nativeRow(close, onNative) {
+    const button = h('button', { type: 'button', class: 'sx-btn sx-help-card sx-help-wide sx-lib-native' }, icon('adjust', 20), h('span', { class: 'sx-help-text' }, h('b', { text: sxT("ifNdZPwnTsh9XDOs4ya") }), h('small', { text: sxT("DziAl1vjq-Ps_heI03BiS5OVSMd2NNmiwvk2oRze") })), icon('right', 18));
+    button.addEventListener('click', () => { close(); onNative(); });
+    return button;
 }

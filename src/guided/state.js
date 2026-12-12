@@ -1,4 +1,4 @@
-import { getJob } from "../generate/job.js?v=0.38.0";
+import { getJob } from "../generate/job.js?v=0.39.0";
 const listeners = new Set();
 const blank = () => ({
     step: 'source', source: '', greeting: null, scene: '', extra: '', personaId: '', change: 'adapt',

@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.38.0";
-import { planCard } from "./save.js?v=0.38.0";
-import { sectionKeys } from "../personaWrite/keys.js?v=0.38.0";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.38.0";
-import { writeMarkedEntries, SECTION_FIELDS } from "../personaWrite/book.js?v=0.38.0";
-import { worldBookNames, readWorldBook, reloadBookPage } from "../host/worldInfo.js?v=0.38.0";
-import { currentCharacter, characterBookNames } from "../host/characters.js?v=0.38.0";
+import { sxT } from "../textTable.js?v=0.39.0";
+import { planCard } from "./save.js?v=0.39.0";
+import { sectionKeys } from "../personaWrite/keys.js?v=0.39.0";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.39.0";
+import { writeMarkedEntries, SECTION_FIELDS } from "../personaWrite/book.js?v=0.39.0";
+import { worldBookNames, readWorldBook, reloadBookPage } from "../host/worldInfo.js?v=0.39.0";
+import { currentCharacter, characterBookNames } from "../host/characters.js?v=0.39.0";
 export const CHAR_MARK = sxT("NszpYOvvGqB2UNRAc7G");
 const AND_ANY = 0;
 const ORIGIN_TEXT = Object.freeze({ [sxT("BftqhWg33fKeuy")]: sxT("hGS5SJi7ZWS8jzbOcDzE4I"), [sxT("SFniES5fFmrDzpikT1w")]: sxT("hGS5SJi7ZWS8j7TpOLnE4I"), [sxT("CFvqYXG7MaRDzpikT1w")]: sxT("k6yTBSPSA9eKqmTLSwy") });

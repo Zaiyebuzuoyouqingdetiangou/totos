@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.38.0";
-import { h } from "../shared/dom.js?v=0.38.0";
-import { getContext } from "../host/context.js?v=0.38.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.38.0";
-import { currentCardName } from "./groups.js?v=0.38.0";
-import { scopeNow, setScope, setActiveGroup } from "./nativeFilter.js?v=0.38.0";
+import { sxT } from "../textTable.js?v=0.39.0";
+import { h } from "../shared/dom.js?v=0.39.0";
+import { getContext } from "../host/context.js?v=0.39.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.39.0";
+import { currentCardName } from "./groups.js?v=0.39.0";
+import { scopeNow, setScope, setActiveGroup } from "./nativeFilter.js?v=0.39.0";
 export function createScopeSwitch(repaint) {
     const card = h('button', { type: 'button' });
     const all = h('button', { type: 'button' });

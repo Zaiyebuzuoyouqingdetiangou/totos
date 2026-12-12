@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.38.0";
+import { sxT } from "../../../textTable.js?v=0.39.0";
 export const STATUS_LIMITS = Object.freeze({ persona: 20000, name: 60, world: 4000, wish: 600, shapeName: 60, shapeHow: 2000 });
 export const STATUS_LINES = Object.freeze([
     { key: "when", label: sxT("p8Nr44"), also: [sxT("p8tNKy"), sxT("GpoLqw")] },

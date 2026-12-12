@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.38.0";
-import { errorText } from "../shared/text.js?v=0.38.0";
-import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.38.0";
-import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.38.0";
-import { freshKeys } from "../personaWrite/entryKeys.js?v=0.38.0";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.38.0";
-import { markStory } from "./story.js?v=0.38.0";
-import { splitChange } from "./changeView.js?v=0.38.0";
-import { findItem, runItems, notify, loadCore } from "./supplement.js?v=0.38.0";
+import { sxT } from "../textTable.js?v=0.39.0";
+import { errorText } from "../shared/text.js?v=0.39.0";
+import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.39.0";
+import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.39.0";
+import { freshKeys } from "../personaWrite/entryKeys.js?v=0.39.0";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.39.0";
+import { markStory } from "./story.js?v=0.39.0";
+import { splitChange } from "./changeView.js?v=0.39.0";
+import { findItem, runItems, notify, loadCore } from "./supplement.js?v=0.39.0";
 async function readPart(item) {
     if (item.edit.part === 'desc')
         return { text: String((await currentPersona())?.description || '') };

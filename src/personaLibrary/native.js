@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.38.0";
-import { h } from "../shared/dom.js?v=0.38.0";
-import { getContext } from "../host/context.js?v=0.38.0";
-import { listPersonas } from "../host/personas.js?v=0.38.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.38.0";
-import { nativeEnabled, viewBy, setViewBy, tagSizes, tagsOf, currentCardName, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.38.0";
-import { hookFilter, unhookFilter, groupMap, cardMap, groupSizes, activeGroup, setActiveGroup, scopedCard, showingFolders } from "./nativeFilter.js?v=0.38.0";
-import { createScopeSwitch } from "./nativeScope.js?v=0.38.0";
-import { personaSummary } from "./summary.js?v=0.38.0";
-import { startCurrentTop, stopCurrentTop, paintCurrent } from "./nativeCurrent.js?v=0.38.0";
-import { createFolders } from "./nativeFolders.js?v=0.38.0";
+import { sxT } from "../textTable.js?v=0.39.0";
+import { h, icon } from "../shared/dom.js?v=0.39.0";
+import { getContext } from "../host/context.js?v=0.39.0";
+import { listPersonas } from "../host/personas.js?v=0.39.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.39.0";
+import { nativeEnabled, viewBy, setViewBy, tagSizes, tagsOf, currentCardName, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.39.0";
+import { hookFilter, unhookFilter, groupMap, cardMap, groupSizes, activeGroup, setActiveGroup, scopedCard, showingFolders } from "./nativeFilter.js?v=0.39.0";
+import { createScopeSwitch } from "./nativeScope.js?v=0.39.0";
+import { personaSummary } from "./summary.js?v=0.39.0";
+import { startCurrentTop, stopCurrentTop, paintCurrent } from "./nativeCurrent.js?v=0.39.0";
+import { createFolders } from "./nativeFolders.js?v=0.39.0";
 const ROW = ':scope > .avatar-container[data-avatar-id]';
 let block = null;
 let observer = null;
@@ -64,6 +64,18 @@ function setSummary(row, text) {
     line.textContent = text || block.getAttribute('no_desc_text') || '';
     line.classList.toggle('text_muted', !text);
 }
+function setMore(row, persona) {
+    if (row.querySelector(':scope > .sx-native-more'))
+        return;
+    const button = h('button', { type: 'button', class: 'sx-native sx-native-more', attrs: { 'aria-label': ("" + String(persona?.name || sxT("1VeBnUOkVTf")) + sxT("WOVcpHck8-EQrYFsCPQv1p12PDSzmp623je26SaLeaqfVwWpKW-gA4")) } }, icon('more', 18));
+    button.addEventListener('click', async (event) => {
+        event.stopPropagation();
+        event.preventDefault();
+        const { openNativeMenu } = await import("./nativeMenu.js?v=0.39.0");
+        await openNativeMenu(row.getAttribute('data-avatar-id'));
+    });
+    row.append(button);
+}
 function paintPager() {
     const pager = document.getElementById('persona_pagination_container');
     if (!pager)
@@ -109,6 +121,8 @@ function decorate() {
     for (const row of rows) {
         const persona = personas.get(row.getAttribute('data-avatar-id'));
         setSummary(row, persona ? personaSummary(persona.id, persona.description) : '');
+        if (persona)
+            setMore(row, persona);
     }
     if (grouped) {
         folders.paint({
@@ -213,7 +227,7 @@ export async function stopNative() {
     bar?.classList.remove('sx-native-bar', 'sx-native-mine');
     bar = null;
     document.getElementById('persona_pagination_container')?.classList.remove('sx-native-onepage');
-    for (const node of block.querySelectorAll('.sx-native-cap, .sx-native-summary'))
+    for (const node of block.querySelectorAll('.sx-native-cap, .sx-native-summary, .sx-native-more'))
         node.remove();
     for (const node of block.querySelectorAll('.sx-native-first'))
         node.classList.remove('sx-native-first');

@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.38.0";
-import { h, icon } from "../shared/dom.js?v=0.38.0";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.38.0";
-import { currentPersona } from "../host/personas.js?v=0.38.0";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.38.0";
-import { personaSummary } from "./summary.js?v=0.38.0";
-import { cardMap } from "./nativeFilter.js?v=0.38.0";
-import { anyLocked, watchLocks, openLockSheet } from "./nativeLocks.js?v=0.38.0";
+import { sxT } from "../textTable.js?v=0.39.0";
+import { h, icon } from "../shared/dom.js?v=0.39.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.39.0";
+import { currentPersona } from "../host/personas.js?v=0.39.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.39.0";
+import { personaSummary } from "./summary.js?v=0.39.0";
+import { cardMap } from "./nativeFilter.js?v=0.39.0";
+import { anyLocked, watchLocks, openLockSheet } from "./nativeLocks.js?v=0.39.0";
 const OPEN_KEY = 'totos_native_current_open_v1';
 let host = null;
 let card = null;
@@ -42,9 +42,16 @@ function showNative() {
     setEditing(true);
     host.querySelector('.persona_management_current_persona')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
+async function openMore() {
+    const id = parts.face?.dataset.id;
+    if (!id)
+        return;
+    const { openNativeMenu } = await import("./nativeMenu.js?v=0.39.0");
+    await openNativeMenu(id, { onNative: showNative });
+}
 async function edit() {
     try {
-        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.38.0");
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.39.0");
         await openPersonaEditor({ onNative: showNative });
     }
     catch (error) {
@@ -84,13 +91,13 @@ async function readAll() {
     const persona = await currentPersona().catch(() => null);
     if (!persona)
         return;
-    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.38.0"), import("../result/readingView.js?v=0.38.0")]);
+    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.39.0"), import("../result/readingView.js?v=0.39.0")]);
     const text = String(persona.description || '').trim();
     openSheet(persona.name || sxT("ei94Dw"), () => [text ? renderReading(text) : h('p', { class: 'sx-note', text: sxT("sTAD53VpBX9kUX5S7fKq66egqVf") })]);
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("../chatBall/window.js?v=0.38.0");
+        const { showChatWindow } = await import("../chatBall/window.js?v=0.39.0");
         await showChatWindow('supplement');
     }
     catch (error) {
@@ -136,8 +143,8 @@ export function startCurrentTop() {
         return node;
     };
     parts.lock = action('lock', sxT("7gQ9Tw"), openLockSheet);
-    parts.more = action('more', sxT("pks9Ty"), showNative);
-    parts.more.setAttribute('aria-label', sxT("JLuOcQhbv80ZaXe21W96zloUJMnRLVfl3h7Os8WC67LVtQDSyDt_15kzpFhBumds0DP9Qqs5LNm"));
+    parts.more = action('more', sxT("pks9Ty"), openMore);
+    parts.more.setAttribute('aria-label', sxT("UBFT83kRjzc0nc9YRG42TT01LKGIntIZuZLxYVI9blk00jcnklNjhhOy2FgtGk5__V3Xey"));
     const buttons = [action('pencil', sxT("qJI-Vw"), edit), action('page', sxT("efHISzNK"), readAll), action('spark', sxT("si0LfKd_t57"), askHelper),
         action('globe', sxT("F5A71XBi"), openLore), parts.lock, parts.more];
     parts.fold.addEventListener('click', () => setEditing(false));

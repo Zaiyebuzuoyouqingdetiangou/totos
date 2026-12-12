@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.38.0";
-import { readWorldBook } from "../host/worldInfo.js?v=0.38.0";
+import { sxT } from "../textTable.js?v=0.39.0";
+import { readWorldBook } from "../host/worldInfo.js?v=0.39.0";
 const MARK = sxT("qfljf8J4Cp4");
 export async function readWholePersona(persona) {
     const description = String(persona?.description || '').trim();

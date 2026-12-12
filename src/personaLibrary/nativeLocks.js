@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.38.0";
-import { h } from "../shared/dom.js?v=0.38.0";
-import { getContext } from "../host/context.js?v=0.38.0";
-import { currentCardName } from "./groups.js?v=0.38.0";
+import { sxT } from "../textTable.js?v=0.39.0";
+import { h } from "../shared/dom.js?v=0.39.0";
+import { getContext } from "../host/context.js?v=0.39.0";
+import { currentCardName } from "./groups.js?v=0.39.0";
 const LOCKS = Object.freeze([
     { id: 'lock_persona_default', title: sxT("WXJWECQM1kV7U-NkZW7"), note: () => sxT("R6JhUIDhj29cmdmwAhFYXFDmYAM8sadeavCshELOXRUShk_9YUnFnpt6gTfhkzVPgPO4pv4vXjIwQ2FIFd-ccw") },
     { id: 'lock_persona_to_char', title: () => (sxT("1se28I") + String(currentCardName() || sxT("uXNGpMoP")) + sxT("c5TNF9_kXV1Nk6si")), note: () => sxT("0kluI3NVYM9hhjFpc64PLP_QHuVTuXq0XLRjQx_pJ8EIQdIjqxI"), needs: 'card' },
@@ -32,7 +32,7 @@ export function watchLocks(onChange) {
     return () => observer.disconnect();
 }
 export async function openLockSheet() {
-    const { openSheet } = await import("../panel/sheet.js?v=0.38.0");
+    const { openSheet } = await import("../panel/sheet.js?v=0.39.0");
     let stop = () => { };
     openSheet(sxT("CjbihhEdDNt8DdKN"), () => {
         const rows = LOCKS.filter(usable).map(lock => {
