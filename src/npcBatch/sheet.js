@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.36.0";
-import { h } from "../shared/dom.js?v=0.36.0";
-import { openSheet } from "../panel/sheet.js?v=0.36.0";
-import { bookRow } from "../charCard/bookRow.js?v=0.36.0";
-import { saveNpcs, npcItems } from "./save.js?v=0.36.0";
-import { errorText } from "../shared/text.js?v=0.36.0";
+import { sxT } from "../textTable.js?v=0.37.0";
+import { h } from "../shared/dom.js?v=0.37.0";
+import { openSheet } from "../panel/sheet.js?v=0.37.0";
+import { bookRow } from "../charCard/bookRow.js?v=0.37.0";
+import { saveNpcs, npcItems } from "./save.js?v=0.37.0";
+import { errorText } from "../shared/text.js?v=0.37.0";
 export function openNpcSheet(npcs, say) {
     openSheet(sxT("COHG82g33fKeuy"), close => {
         const names = npcItems(npcs).map(item => item.title);

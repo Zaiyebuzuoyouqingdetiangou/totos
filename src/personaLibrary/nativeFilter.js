@@ -1,15 +1,16 @@
-import { personasFilter } from "../host/personaAdmin.js?v=0.36.0";
-import { listPersonas } from "../host/personas.js?v=0.36.0";
-import { readFacts, resolveGroup, compareGroups, viewBy, tagsOf, tagSizes, primaryTags, currentCardName } from "./groups.js?v=0.36.0";
+import { personasFilter } from "../host/personaAdmin.js?v=0.37.0";
+import { listPersonas } from "../host/personas.js?v=0.37.0";
+import { readFacts, resolveGroup, compareGroups, viewBy, setViewBy, tagsOf, tagSizes, primaryTags, currentCardName } from "./groups.js?v=0.37.0";
 const KEY = 'totos_group';
 let hooked = null;
 let active = null;
 let scope = 'card';
 let known = null;
-function strangerCame(cards, here) {
+function strangerCame(cards, showing) {
     const fresh = known ? [...cards.keys()].filter(id => !known.has(id)) : [];
     known = new Set(cards.keys());
-    return fresh.some(id => cards.get(id) !== here);
+    const lost = fresh.find(id => (cards.get(id) ?? '') !== showing);
+    return lost === undefined ? null : cards.get(lost) ?? '';
 }
 export function scopeNow() {
     return scope;
@@ -34,6 +35,9 @@ export function activeGroup() {
 }
 export function setActiveGroup(name) {
     active = name;
+}
+export function showingFolders(cards = cardMap()) {
+    return active === null && !searching() && scopedCard(cards) === null;
 }
 export function cardMap() {
     const facts = readFacts();
@@ -77,13 +81,23 @@ export function arrange(ids, map, first = '') {
 function filterStep(ids) {
     if (!Array.isArray(ids))
         return ids;
-    const map = groupMap();
+    let map = groupMap();
     const cards = viewBy() === 'tag' ? cardMap() : map;
-    if (strangerCame(cards, currentCardName()) && scope === 'card')
+    const showing = scopedCard(cards) ?? (viewBy() === 'card' && active !== null ? active : undefined);
+    const lost = strangerCame(cards, showing);
+    if (lost !== null && !searching()) {
         scope = 'all';
+        if (viewBy() === 'tag') {
+            setViewBy('card');
+            map = cards;
+        }
+        active = lost;
+    }
     const mine = scopedCard(cards);
     if (mine !== null)
         return ids.filter(id => (cards.get(id) ?? '') === mine);
+    if (showingFolders(cards))
+        return [];
     const first = viewBy() === 'tag' ? '' : currentCardName();
     const inGroup = viewBy() === 'tag' ? id => (active ? tagsOf(id).includes(active) : !tagsOf(id).length) : id => (map.get(id) ?? '') === active;
     const out = active === null ? ids.slice() : ids.filter(inGroup);

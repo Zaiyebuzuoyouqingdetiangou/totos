@@ -1,22 +1,35 @@
-import { sxT } from "../textTable.js?v=0.36.0";
-import { h } from "../shared/dom.js?v=0.36.0";
-import { errorText } from "../shared/text.js?v=0.36.0";
-import { getSettings, saveSettingsLater } from "../settings.js?v=0.36.0";
-import { genderText } from "../panel/modeOptions.js?v=0.36.0";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.36.0";
-import { TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.36.0";
-import { listPersonas, personaById } from "../host/personas.js?v=0.36.0";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.36.0";
-import { listCharacters } from "../host/characters.js?v=0.36.0";
-import { readGreetings } from "../host/greetings.js?v=0.36.0";
-import { greetingPicker } from "../opening/picker.js?v=0.36.0";
-import { personaSummary } from "../personaLibrary/summary.js?v=0.36.0";
-import { resolveGroup, readFacts, tagsOf } from "../personaLibrary/groups.js?v=0.36.0";
-import { getGuided, setGuided } from "./state.js?v=0.36.0";
-import { belongsTo, startSay, startOpeningPath, startAdaptPath, startQuizPath } from "./run.js?v=0.36.0";
-import { option, options, button, link, bigText } from "./parts.js?v=0.36.0";
-import { avatarOf, openCardPicker, openGenderPicker } from "./pickers.js?v=0.36.0";
+import { sxT } from "../textTable.js?v=0.37.0";
+import { h } from "../shared/dom.js?v=0.37.0";
+import { errorText } from "../shared/text.js?v=0.37.0";
+import { getSettings, saveSettingsLater } from "../settings.js?v=0.37.0";
+import { genderText } from "../panel/modeOptions.js?v=0.37.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.37.0";
+import { TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.37.0";
+import { listPersonas, personaById } from "../host/personas.js?v=0.37.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.37.0";
+import { listCharacters } from "../host/characters.js?v=0.37.0";
+import { readGreetings } from "../host/greetings.js?v=0.37.0";
+import { greetingPicker } from "../opening/picker.js?v=0.37.0";
+import { personaSummary } from "../personaLibrary/summary.js?v=0.37.0";
+import { resolveGroup, readFacts, tagsOf } from "../personaLibrary/groups.js?v=0.37.0";
+import { getGuided, setGuided } from "./state.js?v=0.37.0";
+import { belongsTo, startSay, startOpeningPath, startAdaptPath, startQuizPath } from "./run.js?v=0.37.0";
+import { option, options, button, link, bigText } from "./parts.js?v=0.37.0";
+import { avatarOf, openCardPicker, openGenderPicker } from "./pickers.js?v=0.37.0";
+import { openSheet } from "../panel/sheet.js?v=0.37.0";
 const SEARCH_FROM = 7;
+function confirmQuiz(kit) {
+    openSheet(sxT("i04eZgFl2k71nWWQ0dv9v-q8"), close => {
+        const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy") });
+        const go = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("cJU9Tw") });
+        cancel.addEventListener('click', close);
+        go.addEventListener('click', () => { close(); kit.run(() => startQuizPath(kit.api)); });
+        return [
+            h('p', { class: 'sx-note sx-gd-confirm', text: (sxT("zyUiY57jZtRIzp668aG") + String(kit.card.name) + sxT("BfZIr1PS6GVsSNDBK-FuWAOmB-PJf2_DbSb8OX5l01h4m1oztcpTJPX4LNVKirGSNq57oilY887iZ7YVHbATWMJtjeMdqGG6AOUhEU76Ea9")) }),
+            h('div', { class: 'sx-row-btns' }, cancel, go),
+        ];
+    });
+}
 export function sourcePage(kit) {
     const { card } = kit;
     if (!card) {
@@ -34,7 +47,7 @@ export function sourcePage(kit) {
     };
     return {
         ask: (sxT("2n028I") + String(card.name) + sxT("1FFGQ5zXMGrwKO2lgWQDq-q8")),
-        body: [sub, options(option(sxT("si0LfpTMrcv"), sxT("36CUkJQ-PWHfItPNdCcnJDncgqG"), () => kit.run(() => startQuizPath(kit.api))), option(sxT("bCfFDerc"), sxT("2bGsvY6FPoap2aKRm3qE4I"), choose('say', 'say')), option(sxT("M1G1fylUnUEqn4"), sxT("8-af6pMIGtCLqztwJxS50QqAZ79H-I"), choose('opening', 'opening')), option(sxT("AGqLFP6OpF8"), sxT("8-af6_cyGtc7KdbDJyav0ONwVDNLHw"), choose('existing', 'pick')))],
+        body: [sub, options(option(sxT("si0LfpTMrcv"), sxT("36CUkJQ-PWHfItPNdCcnJDncgqG"), () => confirmQuiz(kit)), option(sxT("bCfFDerc"), sxT("2bGsvY6FPoap2aKRm3qE4I"), choose('say', 'say')), option(sxT("M1G1fylUnUEqn4"), sxT("8-af6pMIGtCLqztwJxS50QqAZ79H-I"), choose('opening', 'opening')), option(sxT("AGqLFP6OpF8"), sxT("8-af6_cyGtc7KdbDJyav0ONwVDNLHw"), choose('existing', 'pick')))],
     };
 }
 export function sayPage(kit) {

@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.36.0";
-import { h } from "../shared/dom.js?v=0.36.0";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.36.0";
-import { currentPersona } from "../host/personas.js?v=0.36.0";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.36.0";
-import { personaSummary } from "./summary.js?v=0.36.0";
-import { cardMap } from "./nativeFilter.js?v=0.36.0";
+import { sxT } from "../textTable.js?v=0.37.0";
+import { h } from "../shared/dom.js?v=0.37.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.37.0";
+import { currentPersona } from "../host/personas.js?v=0.37.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.37.0";
+import { personaSummary } from "./summary.js?v=0.37.0";
+import { cardMap } from "./nativeFilter.js?v=0.37.0";
 const OPEN_KEY = 'totos_native_current_open_v1';
 let host = null;
 let card = null;
@@ -24,7 +24,7 @@ function showNative() {
 }
 async function edit() {
     try {
-        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.36.0");
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.37.0");
         await openPersonaEditor({ onNative: showNative });
     }
     catch (error) {
@@ -63,13 +63,13 @@ async function readAll() {
     const persona = await currentPersona().catch(() => null);
     if (!persona)
         return;
-    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.36.0"), import("../result/readingView.js?v=0.36.0")]);
+    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.37.0"), import("../result/readingView.js?v=0.37.0")]);
     const text = String(persona.description || '').trim();
     openSheet(persona.name || sxT("ei94Dw"), () => [text ? renderReading(text) : h('p', { class: 'sx-note', text: sxT("sTAD53VpBX9kUX5S7fKq66egqVf") })]);
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("../chatBall/window.js?v=0.36.0");
+        const { showChatWindow } = await import("../chatBall/window.js?v=0.37.0");
         await showChatWindow('supplement');
     }
     catch (error) {

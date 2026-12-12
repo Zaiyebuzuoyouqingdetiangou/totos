@@ -1,18 +1,19 @@
-import { sxT } from "../textTable.js?v=0.36.0";
-import { h } from "../shared/dom.js?v=0.36.0";
-import { flushSettings } from "../settings.js?v=0.36.0";
-import { renderMainPage } from "./mainPage.js?v=0.36.0";
-import { renderResultPage } from "../result/resultPage.js?v=0.36.0";
-import { createDock } from "../assistant/dock.js?v=0.36.0";
-import { checkRabbit } from "../chatBall/start.js?v=0.36.0";
-import { applyTheme } from "../appearance/theme.js?v=0.36.0";
+import { sxT } from "../textTable.js?v=0.37.0";
+import { h } from "../shared/dom.js?v=0.37.0";
+import { flushSettings } from "../settings.js?v=0.37.0";
+import { renderMainPage } from "./mainPage.js?v=0.37.0";
+import { renderResultPage } from "../result/resultPage.js?v=0.37.0";
+import { createDock } from "../assistant/dock.js?v=0.37.0";
+import { checkRabbit } from "../chatBall/start.js?v=0.37.0";
+import { applyTheme } from "../appearance/theme.js?v=0.37.0";
+import { resetHomeMode } from "../guided/home.js?v=0.37.0";
 const SIDE_PAGES = {
     main: async () => renderMainPage,
-    connection: async () => (await import("../connection/page.js?v=0.36.0")).renderConnectionPage,
-    history: async () => (await import("../history/page.js?v=0.36.0")).renderHistoryPage,
-    library: async () => (await import("../personaLibrary/page.js?v=0.36.0")).renderLibraryPage,
-    relationship: async () => (await import("../relationship/page.js?v=0.36.0")).renderRelationshipPage,
-    settings: async () => (await import("./settingsPage.js?v=0.36.0")).renderSettingsPage,
+    connection: async () => (await import("../connection/page.js?v=0.37.0")).renderConnectionPage,
+    history: async () => (await import("../history/page.js?v=0.37.0")).renderHistoryPage,
+    library: async () => (await import("../personaLibrary/page.js?v=0.37.0")).renderLibraryPage,
+    relationship: async () => (await import("../relationship/page.js?v=0.37.0")).renderRelationshipPage,
+    settings: async () => (await import("./settingsPage.js?v=0.37.0")).renderSettingsPage,
 };
 const TAB_PAGES = new Set(['main', 'library', 'history']);
 let open = null;
@@ -41,6 +42,7 @@ export async function openPanel(view = 'side', page = 'main', focus = '') {
         await open.focus(focus);
         return;
     }
+    resetHomeMode();
     const side = h('section', { class: 'sx-pane sx-side', attrs: { 'aria-label': sxT("HLy9Tw") } });
     const stage = h('section', { class: 'sx-pane sx-stage', attrs: { 'aria-label': sxT("T8TmWSjQ5fC") } });
     const shell = h('div', { class: 'sx-shell', dataset: { view } }, side, stage);
@@ -145,7 +147,7 @@ export async function openPanel(view = 'side', page = 'main', focus = '') {
     if (open && focus)
         await open.focus(focus);
     announce();
-    import("../personaWrite/upgrade.js?v=0.36.0").then(module => module.upgradeBooksOnce()).catch(() => { });
+    import("../personaWrite/upgrade.js?v=0.37.0").then(module => module.upgradeBooksOnce()).catch(() => { });
 }
 export function closePanel() {
     if (!open)

@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.36.0";
+import { sxT } from "../textTable.js?v=0.37.0";
 export const TARGET_LABEL = sxT("BBKOKjO8");
 export const TARGET_OPTIONS = Object.freeze([['user', sxT("FdFLfWyzwIniTfBZg-uWABJ8")], ['char', sxT("GBFzfWIzwIniTIqwq-w2vdJ8")], ['npc', sxT("MS2vfNoVM9VIvh5EEfOdOyq0XYw")]]);
 export const isCharMode = modes => modes?.targetMode === 'char';

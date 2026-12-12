@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.36.0";
-import { getSettings } from "../settings.js?v=0.36.0";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.36.0";
-import { toContext } from "../relationship/store.js?v=0.36.0";
-import { specialPayload } from "../panel/specialWorld.js?v=0.36.0";
-import { worldModeFor } from "../panel/modeOptions.js?v=0.36.0";
-import { panelOpening } from "../opening/panelRow.js?v=0.36.0";
-import { targetOfJob } from "../charCard/target.js?v=0.36.0";
-import { wholeNpcText } from "../prompt/core/lib/npcFormat.js?v=0.36.0";
+import { sxT } from "../textTable.js?v=0.37.0";
+import { getSettings } from "../settings.js?v=0.37.0";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.37.0";
+import { toContext } from "../relationship/store.js?v=0.37.0";
+import { specialPayload } from "../panel/specialWorld.js?v=0.37.0";
+import { worldModeFor } from "../panel/modeOptions.js?v=0.37.0";
+import { panelOpening } from "../opening/panelRow.js?v=0.37.0";
+import { targetOfJob } from "../charCard/target.js?v=0.37.0";
+import { wholeNpcText } from "../prompt/core/lib/npcFormat.js?v=0.37.0";
 export async function collectInput({ forceReference = false } = {}) {
     const settings = getSettings();
     let sources = [];
@@ -23,7 +23,7 @@ export async function collectInput({ forceReference = false } = {}) {
 export async function nextInput(kind, job) {
     const filler = kind === 'continue' ? sxT("zYtT27jescj4VNrvnaEItw") : '';
     if (job.task) {
-        const { taskInput } = await import("../personaTools/taskInput.js?v=0.36.0");
+        const { taskInput } = await import("../personaTools/taskInput.js?v=0.37.0");
         const { input } = await taskInput(job.task, job.output);
         return { ...input, symbol: filler, previousOutput: job.output };
     }

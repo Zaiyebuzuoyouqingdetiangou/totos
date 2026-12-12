@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.36.0";
-import { h } from "../shared/dom.js?v=0.36.0";
-import { openSheet } from "../panel/sheet.js?v=0.36.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.36.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.36.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.36.0";
-import { deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.36.0";
-import { applyMany, forgetPersona, cleanTag, TAG_MAX } from "./groups.js?v=0.36.0";
-import { tidySnapshot } from "./tidy.js?v=0.36.0";
-import { getTidy, watchTidy, startTidy, takeTidy } from "./tidyJob.js?v=0.36.0";
+import { sxT } from "../textTable.js?v=0.37.0";
+import { h } from "../shared/dom.js?v=0.37.0";
+import { openSheet } from "../panel/sheet.js?v=0.37.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.37.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.37.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.37.0";
+import { deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.37.0";
+import { applyMany, forgetPersona, cleanTag, TAG_MAX } from "./groups.js?v=0.37.0";
+import { tidySnapshot } from "./tidy.js?v=0.37.0";
+import { getTidy, watchTidy, startTidy, takeTidy } from "./tidyJob.js?v=0.37.0";
 const label = persona => `${persona.name || sxT("WEHjZbW4")}${persona.title ? ` · ${persona.title}` : ''}`;
 export function openTidySheet({ currentId, onDone }) {
     let alive = true;

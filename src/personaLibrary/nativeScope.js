@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.36.0";
-import { h } from "../shared/dom.js?v=0.36.0";
-import { getContext } from "../host/context.js?v=0.36.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.36.0";
-import { currentCardName } from "./groups.js?v=0.36.0";
-import { scopeNow, setScope, setActiveGroup } from "./nativeFilter.js?v=0.36.0";
-export function createScopeSwitch() {
+import { sxT } from "../textTable.js?v=0.37.0";
+import { h } from "../shared/dom.js?v=0.37.0";
+import { getContext } from "../host/context.js?v=0.37.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.37.0";
+import { currentCardName } from "./groups.js?v=0.37.0";
+import { scopeNow, setScope, setActiveGroup } from "./nativeFilter.js?v=0.37.0";
+export function createScopeSwitch(repaint) {
     const card = h('button', { type: 'button' });
     const all = h('button', { type: 'button' });
     const node = h('div', { class: 'sx-native sx-native-seg sx-native-scope', hidden: true, attrs: { role: 'group', 'aria-label': sxT("5KgJdNx38Au2-I") } }, card, all);
@@ -12,9 +12,8 @@ export function createScopeSwitch() {
         if (scopeNow() === value)
             return;
         setScope(value);
-        if (value === 'card')
-            setActiveGroup(null);
-        refreshPersonaList();
+        setActiveGroup(null);
+        refreshPersonaList().then(repaint, repaint);
     };
     card.addEventListener('click', () => go('card'));
     all.addEventListener('click', () => go('all'));
@@ -27,7 +26,7 @@ export function createScopeSwitch() {
         stale = false;
         setScope('card');
         setActiveGroup(null);
-        refreshPersonaList();
+        refreshPersonaList().then(repaint, repaint);
     };
     const onChat = () => {
         const now = currentCardName();
