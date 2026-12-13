@@ -1,8 +1,17 @@
-import { sxT } from "../textTable.js?v=0.39.0";
-import { loadScriptModule } from "./stModules.js?v=0.39.0";
+import { sxT } from "../textTable.js?v=0.40.0";
+import { loadScriptModule } from "./stModules.js?v=0.40.0";
 export function getContext() {
     try {
         return globalThis.SillyTavern?.getContext?.() || null;
+    }
+    catch {
+        return null;
+    }
+}
+export async function countTokens(text) {
+    try {
+        const count = await getContext()?.getTokenCountAsync?.(String(text || ''));
+        return Number.isFinite(count) ? count : null;
     }
     catch {
         return null;

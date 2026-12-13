@@ -928,4 +928,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-pe-back > svg { flex: none; color: var(--sx-text-3); }
 .sx-pe-native { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; border: 0; background: transparent; color: var(--sx-text-3); font-size: 12px; }
 .sx-pe-native:hover { color: var(--sx-text); }
-:root { --sx-style-version: "0.39.0"; }
+:root { --sx-style-version: "0.40.0"; }

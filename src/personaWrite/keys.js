@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.39.0";
+import { sxT } from "../textTable.js?v=0.40.0";
 const TRIGGERS = Object.freeze({
     [sxT("E2DdtdamvPzC7hWocOI")]: [sxT("Hdr_V727"), sxT("si9IgkRxu54"), sxT("EnVNX4"), sxT("JZ0-XI"), sxT("Vig144"), sxT("9ZIjP4"), sxT("wYMNX4"), sxT("fPcNX4"), sxT("nh1cP4"), sxT("70CQTw"), sxT("ds0GP4"), sxT("1hrkXw")],
     [sxT("xp4LihrQpAv")]: [sxT("sig8Tw"), sxT("6h2cBI"), sxT("VG2cBI"), sxT("zYZ8Tw"), sxT("2VDxP4"), sxT("XHLxP4"), sxT("PY-8Tw"), sxT("70uDX4"), sxT("PZA8Tw"), sxT("KG29P4"), sxT("7s6HDw"), sxT("4N09P4"), sxT("6hyk4w"), sxT("sZ3LKy"), sxT("6h17m4"), sxT("6igCK4"), sxT("mnZ4TI")],
@@ -8,6 +8,7 @@ const TRIGGERS = Object.freeze({
     [sxT("6zv2B_amTsJhrsBG8Wa")]: [sxT("xSMOvI"), sxT("EGNjN4"), sxT("lNWSTy"), sxT("LhGIgmpRDUa"), sxT("1h7QTw"), sxT("uZBbzw"), sxT("fAYgDhTK"), sxT("Y8Yp4I"), sxT("QnlXTy"), sxT("JZ86Vy"), sxT("Tl6i44"), sxT("ohcx2y"), sxT("sN9L4w")],
     [sxT("NQy4nKsp3Bk")]: [sxT("LQL7zw"), sxT("-hRcPw"), sxT("eFnXS3DX"), 'QQ', sxT("-hM94w"), sxT("Hd7eK1Bi"), sxT("R8bzKw"), sxT("au6gN4"), sxT("zLnt4w"), sxT("PYFt4w"), sxT("tGrBNy"), sxT("yHoGX4"), sxT("mnpcPw"), sxT("lPLzfvSEz5U"), sxT("5nqcPw"), sxT("vSIODw"), sxT("6i3cPw"), sxT("6GqcPw")],
     [sxT("HviaGM537Mq9-w")]: [sxT("oZ24Bw"), sxT("5tpSjI"), sxT("t8Yh4y"), sxT("GgBZ4w"), sxT("plAdTw"), sxT("plBiP4"), sxT("Jn6ztw"), sxT("YQldTw"), sxT("YQaJP4"), sxT("6LMdTw"), sxT("bDGJP4"), sxT("nh1FXw"), sxT("vLGJP4"), sxT("RlZB2y"), sxT("iZhFXw")],
+    [sxT("Cs5_tw")]: [sxT("Cs_1zw"), sxT("CsEzDI"), sxT("Cs5bDI"), sxT("CsEWzw"), sxT("C8x6DI"), sxT("C8wbV4"), sxT("C8omP4"), sxT("htDmP4"), sxT("htV_tw"), sxT("htDxzI"), sxT("wQlwv4"), sxT("qhZnTy"), sxT("205dTw"), sxT("0PXdTw"), sxT("CnX6DI"), sxT("3Hh6DI"), sxT("cD5bDI"), sxT("g05dTw"), sxT("hPYbDI")],
     [sxT("3SlkiTnn2NQ9SFqX")]: [sxT("CS3OvI"), sxT("Hd7ISy0h"), sxT("wdSUkzTF"), sxT("_GNmP4"), sxT("JsGmX4"), sxT("o8smP4"), sxT("CnX144"), sxT("CnqVDy"), sxT("ShJLKy")],
     [sxT("qnchcr3nV6k")]: [sxT("rh-hzw"), sxT("B8Xhzw"), sxT("UZde-cn4Suk"), sxT("wQanNw"), sxT("jDSf44"), sxT("YQi3zw"), sxT("mYWqvy"), sxT("F8EzvI"), sxT("5JspBI")],
 });

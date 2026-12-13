@@ -1,8 +1,9 @@
-import { sxT } from "../textTable.js?v=0.39.0";
-import { h } from "../shared/dom.js?v=0.39.0";
-import { openSheet } from "../panel/sheet.js?v=0.39.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.39.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.39.0";
+import { sxT } from "../textTable.js?v=0.40.0";
+import { h } from "../shared/dom.js?v=0.40.0";
+import { openSheet } from "../panel/sheet.js?v=0.40.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.40.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.40.0";
+import { countTokens } from "../host/context.js?v=0.40.0";
 const DEFAULT_TARGET = 1500;
 function check(input, title, sub, extra) {
     const node = h('label', { class: 'sx-tool-check', dataset: { on: String(input.checked) } }, input, h('span', null, h('b', { text: title }), h('small', { text: sub }), extra));
@@ -16,7 +17,7 @@ export function openSlimSheet(persona, { api, onDone }) {
     openSheet((sxT("2n028I") + String(name) + sxT("HQDd15pi")), close => {
         const host = h('div', { class: 'sx-tool-stack' }, h('p', { class: 'sx-note', text: sxT("WueX1gAm") }));
         async function build() {
-            const slim = await import("./slim.js?v=0.39.0");
+            const slim = await import("./slim.js?v=0.40.0");
             const plan = await slim.slimPlan(persona.id);
             if (!alive)
                 return;
@@ -24,7 +25,10 @@ export function openSlimSheet(persona, { api, onDone }) {
                 host.replaceChildren(h('p', { class: 'sx-note', text: plan ? sxT("sTAD53VpBX9kUX5SI-nq66egqVf") : sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv") }));
                 return;
             }
-            const nowRow = h('div', { class: 'sx-meter-row' }, h('span', null, sxT("7CSIZgla"), h('b', { text: formatCount(plan.now) }), sxT("v_cnTw")), h('span', { text: sxT("E1Rt70vluPB6Sc2xYwm") }));
+            const nowText = h('span', null, sxT("7CSIZgla"), h('b', { text: formatCount(plan.now) }), sxT("v_cnTw"));
+            const nowRow = h('div', { class: 'sx-meter-row' }, nowText, h('span', { text: sxT("E1Rt70vluPB6Sc2xYwm") }));
+            countTokens(plan.description).then(count => { if (alive && count !== null)
+                nowText.append((sxT("HaQdKVla") + String(formatCount(count)) + sxT("IhjrvgB-"))); });
             const afterCount = h('b');
             const afterSide = h('span');
             const fill = h('i');
