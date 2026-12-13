@@ -310,6 +310,7 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-lock-row .sx-row-label { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; }
 .sx-lock-row .sx-row-label b { color: var(--sx-text); font-weight: 600; }
 .sx-lock-row .sx-row-label small { color: var(--sx-text-3); font-size: 12px; line-height: 1.5; }
+.sx-confirm-note { color: var(--sx-text-2); font-size: 14px; line-height: 1.7; }
 .sx-lib-tools { flex: none; padding: 12px 12px 0; display: flex; flex-direction: column; gap: 10px; }
 .sx-lib-search { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--sx-border); border-radius: 10px; background: var(--sx-field); color: var(--sx-text-3); }
 .sx-lib-search svg { flex: none; }
@@ -805,7 +806,6 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-gd-done svg { flex: none; margin-top: 3px; color: var(--sx-ok); }
 .sx-gd-col { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .sx-gd-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.sx-gd-confirm { color: var(--sx-text-2); font-size: 14px; line-height: 1.7; }
 .sx-nav { gap: 18px; overflow-x: auto; scrollbar-width: none; }
 .sx-nav::-webkit-scrollbar { display: none; }
 .sx-nav button { flex: none; font-size: 15px; white-space: nowrap; }
@@ -928,4 +928,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-pe-back > svg { flex: none; color: var(--sx-text-3); }
 .sx-pe-native { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; border: 0; background: transparent; color: var(--sx-text-3); font-size: 12px; }
 .sx-pe-native:hover { color: var(--sx-text); }
-:root { --sx-style-version: "0.40.0"; }
+:root { --sx-style-version: "0.40.1"; }

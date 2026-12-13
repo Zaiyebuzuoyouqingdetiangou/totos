@@ -1,6 +1,6 @@
-import { buildPersonaRequest } from "./core/lib/personaRequest.js?v=0.40.0";
-import { buildNpcRequest } from "./core/lib/npcBatch.js?v=0.40.0";
-import { getSettings } from "../settings.js?v=0.40.0";
+import { buildPersonaRequest } from "./core/lib/personaRequest.js?v=0.40.1";
+import { buildNpcRequest } from "./core/lib/npcBatch.js?v=0.40.1";
+import { getSettings } from "../settings.js?v=0.40.1";
 export function buildRequest(kind, input) {
     if (input.target === 'npc') {
         const batch = buildNpcRequest(kind, input);

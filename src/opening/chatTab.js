@@ -1,15 +1,16 @@
-import { sxT } from "../textTable.js?v=0.40.0";
-import { h, icon } from "../shared/dom.js?v=0.40.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.40.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.40.0";
-import { getJob, stopJob } from "../generate/job.js?v=0.40.0";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.40.0";
-import { MODE_FIELDS, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "../panel/modeOptions.js?v=0.40.0";
-import { readGreetings } from "../host/greetings.js?v=0.40.0";
-import { summaryLine, fieldValue } from "../prompt/sections.js?v=0.40.0";
-import { greetingPicker } from "./picker.js?v=0.40.0";
-import { pickerTools } from "./tools.js?v=0.40.0";
-import { getOpening, watchOpening, isOurs, markSeen, startOpening, useOpening, restartOpening, openInPanel, openResult } from "./flow.js?v=0.40.0";
+import { sxT } from "../textTable.js?v=0.40.1";
+import { h, icon } from "../shared/dom.js?v=0.40.1";
+import { formatCount, errorText } from "../shared/text.js?v=0.40.1";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.40.1";
+import { getJob, stopJob } from "../generate/job.js?v=0.40.1";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.40.1";
+import { MODE_FIELDS, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "../panel/modeOptions.js?v=0.40.1";
+import { readGreetings } from "../host/greetings.js?v=0.40.1";
+import { summaryLine, fieldValue } from "../prompt/sections.js?v=0.40.1";
+import { greetingPicker } from "./picker.js?v=0.40.1";
+import { pickerTools } from "./tools.js?v=0.40.1";
+import { confirmFirst } from "../panel/confirm.js?v=0.40.1";
+import { getOpening, watchOpening, isOurs, markSeen, startOpening, useOpening, restartOpening, openInPanel, openResult } from "./flow.js?v=0.40.1";
 const say = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const text = (value, extra = '') => h('p', { class: `sx-as-say ${extra}`.trim(), text: value });
 const button = (label, run, primary = false) => {
@@ -42,7 +43,9 @@ export function openingRoom(body, foot) {
         own.addEventListener('input', () => { settings.modes.customGender = own.value; saveSettingsLater(); });
         gender.addEventListener('change', () => { settings.modes.genderMode = gender.value; saveSettings(); own.hidden = gender.value !== 'custom'; if (!own.hidden)
             own.focus(); });
-        const go = button(sxT("XtNdv4"), async () => {
+        const go = button(sxT("XtNdv4"), () => { if (!working)
+            confirmFirst(sxT("2vUrAkhwRdViNBAIKIymLtoMsHw"), sxT("mCRrN3coPafSNUq4th50Ietw28jYDQqooiRHW_IxxMdMcvBCbUQDprU23OJcAicaVhM6fYXe9S7xWHwu4LVLMcgWL6mj_YkcqDTIU_czn3zhNQG9BYIgLI"), run); }, true);
+        async function run() {
             if (working)
                 return;
             working = true;
@@ -56,7 +59,7 @@ export function openingRoom(body, foot) {
             }
             working = false;
             paint(true);
-        }, true);
+        }
         const tweak = h('button', { type: 'button', class: 'sx-as-link', text: sxT("B7f") });
         tweak.addEventListener('click', () => openInPanel(picker.index()));
         body.replaceChildren(picker.node);
