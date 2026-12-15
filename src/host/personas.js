@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.41.0";
-import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.41.0";
-import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.41.0";
-import { rememberGreeting } from "./greetingSwipes.js?v=0.41.0";
+import { sxT } from "../textTable.js?v=0.42.0";
+import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.42.0";
+import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.42.0";
+import { rememberGreeting } from "./greetingSwipes.js?v=0.42.0";
 function powerUser() {
     const power = getContext()?.powerUserSettings;
     return power && typeof power === 'object' ? power : null;
@@ -152,6 +152,32 @@ export async function writePersonaDescription(id, description, { lorebook } = {}
     if (!saved)
         throw new Error(sxT("_tmCJ1gDdhjJKa3bz_iYT6tmAqFxjJobI344aChNJ7tFZvfEmKcCfP5fuJjZbIG8XUKpLG1OP2maQkwIADQ20XTMlvZFPQG6lR_HVsw4Ea9"));
     return id;
+}
+export async function writePersonaDescriptions(next) {
+    const current = await currentPersonaId();
+    const power = powerUser();
+    if (!power?.personas)
+        throw new Error(sxT("WqmR65Vf5-g6XrJGExS9Cs6jWsoF_4"));
+    let others = 0;
+    for (const [id, description] of next) {
+        if (id === current || !(id in power.personas))
+            continue;
+        power.persona_descriptions ||= {};
+        const descriptor = power.persona_descriptions[id] ||= { description: '', position: 0, depth: 2, role: 0, lorebook: '', title: '' };
+        descriptor.description = description;
+        const row = [...document.querySelectorAll('#user_avatar_block .avatar-container')].find(node => node.getAttribute('data-avatar-id') === id);
+        const target = row?.querySelector('.ch_description');
+        if (target)
+            target.textContent = description || '';
+        others += 1;
+    }
+    if (others && !await saveHostSettingsNow())
+        throw new Error(sxT("J8uIOToTnk8Gp-GSn47StUV0bjNqdRZt5AACHJ4b8IOvHvBVBmApgLqiup3--8fGylxCfgA6oxqR_Rkd65v4LbRuNbr111Zc"));
+    for (const id of next.keys())
+        if (id !== current && id in power.personas)
+            await emitUpdated(id);
+    if (current && next.has(current))
+        await writeCurrentDescription(next.get(current));
 }
 export async function bindCurrentLorebook(lorebook) {
     const id = await currentPersonaId();

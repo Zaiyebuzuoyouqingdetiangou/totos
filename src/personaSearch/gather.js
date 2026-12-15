@@ -1,0 +1,36 @@
+import { sxT } from "../textTable.js?v=0.42.0";
+import { readWorldBook } from "../host/worldInfo.js?v=0.42.0";
+import { countIn, snippet } from "./find.js?v=0.42.0";
+export async function partsOf(persona, books = new Map(), seen = new Set()) {
+    const parts = [];
+    if (String(persona.description || '').trim())
+        parts.push({ key: `desc:${persona.id}`, kind: 'desc', personaId: persona.id, title: sxT("HYfi8Hrb9WU"), text: String(persona.description) });
+    const book = persona.lorebook;
+    if (!book)
+        return parts;
+    if (!books.has(book))
+        books.set(book, await readWorldBook(book) || []);
+    for (const entry of books.get(book)) {
+        const key = `wb:${book}:${entry.uid}`;
+        if (!entry.content.trim() || seen.has(key))
+            continue;
+        seen.add(key);
+        parts.push({ key, kind: 'wb', personaId: persona.id, book, uid: entry.uid, title: (sxT("JQSvwyT-mdKb3PYq") + String(entry.title.replace(new RegExp(sxT("8EPWWKbbJzHGFjI-3MMx64"), ""), ''))), text: entry.content });
+    }
+    return parts;
+}
+export async function searchPersonas(personas, query) {
+    const word = String(query || '').trim();
+    if (!word)
+        return [];
+    const books = new Map();
+    const seen = new Set();
+    const found = [];
+    for (const persona of personas) {
+        const parts = (await partsOf(persona, books, seen)).map(part => ({ ...part, count: countIn(part.text, word) })).filter(part => part.count);
+        if (!parts.length)
+            continue;
+        found.push({ persona, parts, count: parts.reduce((sum, part) => sum + part.count, 0), first: snippet(parts[0].text, word) });
+    }
+    return found;
+}

@@ -1,0 +1,106 @@
+import { sxT } from "../textTable.js?v=0.42.0";
+import { h, icon } from "../shared/dom.js?v=0.42.0";
+import { openSheet } from "../panel/sheet.js?v=0.42.0";
+import { errorText } from "../shared/text.js?v=0.42.0";
+import { renderReading } from "../result/readingView.js?v=0.42.0";
+import { readPersona } from "../host/personas.js?v=0.42.0";
+import { partsOf } from "./gather.js?v=0.42.0";
+import { hitsIn } from "./find.js?v=0.42.0";
+import { replaceOne, replaceParts } from "./apply.js?v=0.42.0";
+import { doneLine } from "./replaceSheet.js?v=0.42.0";
+function renderPart(part, word, marks) {
+    let nth = 0;
+    const lines = part.text.split('\n').map(line => {
+        const row = h('div', { class: 'sx-find-line', dataset: { head: String(/^\s*#{1,6}\s/.test(line) || new RegExp(sxT("pYlgqGE3YCPh9zc2KLBHWCVRy4diccKBv-pbqb9b"), "").test(line)) } });
+        let last = 0;
+        for (const at of word ? hitsIn(line, word) : []) {
+            row.append(line.slice(last, at));
+            const mark = h('mark', { class: 'sx-find-mark', text: line.slice(at, at + word.length) });
+            marks.push({ mark, part, nth: nth++ });
+            row.append(mark);
+            last = at + word.length;
+        }
+        row.append(line.slice(last) || (last ? '' : ' '));
+        return row;
+    });
+    return h('section', { class: 'sx-find-part' }, h('h4', { text: part.title }), lines);
+}
+export async function openSearchRead(id, { query = '' } = {}) {
+    let persona = await readPersona(id);
+    if (!persona)
+        return;
+    openSheet(persona.name || sxT("ei94Dw"), () => {
+        const find = h('input', { class: 'sx-input', type: 'search', value: query, attrs: { placeholder: sxT("QhaHzY3XtdtPXvW_8aSdYy"), 'aria-label': sxT("QhaHzY3XtdtPXvW_8aSdYy") } });
+        const where = h('span', { class: 'sx-find-where', attrs: { 'aria-live': 'polite' } });
+        const up = h('button', { type: 'button', class: 'sx-btn sx-find-nav', attrs: { 'aria-label': sxT("e5BQEjsz") } }, icon('up', 18));
+        const down = h('button', { type: 'button', class: 'sx-btn sx-find-nav', attrs: { 'aria-label': sxT("e-BQEjsz") } }, icon('down', 18));
+        const to = h('input', { class: 'sx-input', type: 'text', attrs: { placeholder: sxT("yES8DVAm"), 'aria-label': sxT("C8odv4") } });
+        const one = h('button', { type: 'button', class: 'sx-btn', text: sxT("6tJEJgpkJ-9") });
+        const all = h('button', { type: 'button', class: 'sx-btn sx-btn-primary' });
+        const swap = h('div', { class: 'sx-find-swap' }, to, one, all);
+        const status = h('div', { class: 'sx-find-status' });
+        const body = h('div', { class: 'sx-find-body' });
+        let parts = [];
+        let marks = [];
+        let at = 0;
+        let timer = 0;
+        function focus(index, scroll = true) {
+            if (!marks.length)
+                return;
+            at = (index + marks.length) % marks.length;
+            marks.forEach((item, i) => item.mark.classList.toggle('sx-find-now', i === at));
+            where.textContent = `${at + 1}/${marks.length}`;
+            if (scroll)
+                marks[at].mark.scrollIntoView({ block: 'center' });
+        }
+        function paint() {
+            const word = find.value.trim();
+            marks = [];
+            if (!word) {
+                body.replaceChildren(persona.description?.trim() ? renderReading(persona.description) : h('p', { class: 'sx-note', text: sxT("sTAD53VpBX9kUX5S7fKq66egqVf") }));
+                where.textContent = '';
+            }
+            else {
+                const shown = parts.filter(part => hitsIn(part.text, word).length);
+                body.replaceChildren(...(shown.length ? shown.map(part => renderPart(part, word, marks)) : [h('p', { class: 'sx-note', text: (sxT("FpgiWmp9hn4") + String(word) + sxT("PFuU8I")) })]));
+                where.textContent = marks.length ? '' : '0/0';
+            }
+            swap.hidden = !marks.length;
+            up.disabled = down.disabled = marks.length < 2;
+            all.textContent = (sxT("2u1eD3mH") + String(marks.length) + sxT("Tz7"));
+            if (marks.length)
+                focus(Math.min(at, marks.length - 1), false);
+        }
+        async function reload() {
+            persona = await readPersona(id) || persona;
+            parts = await partsOf(persona);
+            paint();
+        }
+        async function run(task) {
+            one.disabled = all.disabled = true;
+            try {
+                const word = find.value.trim();
+                const result = await task(word);
+                await reload();
+                status.replaceChildren(doneLine({ ...result, to: to.value, skipped: result.skipped || 0 }, word, async (message) => { await reload(); status.replaceChildren(h('p', { class: 'sx-note', attrs: { role: 'status' }, text: message })); }));
+            }
+            catch (error) {
+                status.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' }, text: errorText(error) }));
+            }
+            one.disabled = all.disabled = false;
+        }
+        up.addEventListener('click', () => focus(at - 1));
+        down.addEventListener('click', () => focus(at + 1));
+        one.addEventListener('click', () => { const item = marks[at]; if (item)
+            run(word => replaceOne(item.part, word, to.value, item.nth)); });
+        all.addEventListener('click', () => run(word => replaceParts(parts, word, to.value)));
+        find.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { at = 0; status.replaceChildren(); paint(); }, 200); });
+        find.addEventListener('keydown', event => { if (event.key === 'Enter') {
+            event.preventDefault();
+            focus(at + (event.shiftKey ? -1 : 1));
+        } });
+        reload().then(() => { if (marks.length)
+            focus(0); });
+        return [h('div', { class: 'sx-find-top' }, h('div', { class: 'sx-find-bar' }, find, where, up, down), swap, status), body];
+    });
+}

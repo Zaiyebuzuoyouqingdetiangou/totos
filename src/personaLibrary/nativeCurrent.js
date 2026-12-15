@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.41.0";
-import { h, icon } from "../shared/dom.js?v=0.41.0";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.41.0";
-import { currentPersona } from "../host/personas.js?v=0.41.0";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.41.0";
-import { personaSummary } from "./summary.js?v=0.41.0";
-import { cardMap } from "./nativeFilter.js?v=0.41.0";
-import { anyLocked, watchLocks, openLockSheet } from "./nativeLocks.js?v=0.41.0";
+import { sxT } from "../textTable.js?v=0.42.0";
+import { h, icon } from "../shared/dom.js?v=0.42.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.42.0";
+import { currentPersona } from "../host/personas.js?v=0.42.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.42.0";
+import { personaSummary } from "./summary.js?v=0.42.0";
+import { cardMap } from "./nativeFilter.js?v=0.42.0";
+import { anyLocked, watchLocks, openLockSheet } from "./nativeLocks.js?v=0.42.0";
 const OPEN_KEY = 'totos_native_current_open_v1';
 let host = null;
 let card = null;
@@ -46,12 +46,12 @@ async function openMore() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openNativeMenu } = await import("./nativeMenu.js?v=0.41.0");
+    const { openNativeMenu } = await import("./nativeMenu.js?v=0.42.0");
     await openNativeMenu(id, { onNative: showNative });
 }
 async function edit() {
     try {
-        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.41.0");
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.42.0");
         await openPersonaEditor({ onNative: showNative });
     }
     catch (error) {
@@ -88,16 +88,15 @@ export async function paintCurrent() {
     parts.group.textContent = group ? ` · ${group}` : '';
 }
 async function readAll() {
-    const persona = await currentPersona().catch(() => null);
-    if (!persona)
+    const id = parts.face?.dataset.id;
+    if (!id)
         return;
-    const [{ openSheet }, { renderReading }] = await Promise.all([import("../panel/sheet.js?v=0.41.0"), import("../result/readingView.js?v=0.41.0")]);
-    const text = String(persona.description || '').trim();
-    openSheet(persona.name || sxT("ei94Dw"), () => [text ? renderReading(text) : h('p', { class: 'sx-note', text: sxT("sTAD53VpBX9kUX5S7fKq66egqVf") })]);
+    const { openSearchRead } = await import("../personaSearch/readSheet.js?v=0.42.0");
+    await openSearchRead(id, { query: String(document.getElementById('persona_search_bar')?.value || '').trim() });
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("../chatBall/window.js?v=0.41.0");
+        const { showChatWindow } = await import("../chatBall/window.js?v=0.42.0");
         await showChatWindow('supplement');
     }
     catch (error) {
