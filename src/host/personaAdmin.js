@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.40.1";
-import { getContext, requestHeaders, saveHostSettingsNow } from "./context.js?v=0.40.1";
-import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.40.1";
-import { currentPersonaId } from "./personas.js?v=0.40.1";
+import { sxT } from "../textTable.js?v=0.41.0";
+import { getContext, requestHeaders, saveHostSettingsNow } from "./context.js?v=0.41.0";
+import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.41.0";
+import { currentPersonaId } from "./personas.js?v=0.41.0";
 function powerUser() {
     const power = getContext()?.powerUserSettings;
     return power && typeof power === 'object' ? power : null;
@@ -69,30 +69,57 @@ export async function renamePersona(id, name) {
     return true;
 }
 export async function deletePersona(id) {
-    const power = powerUser();
-    if (!power || !id)
+    if (!powerUser() || !id)
         throw new Error(sxT("WqmR65Vf5-g6XrJGExS9Cs6jWsoF_4"));
     if (id === await currentPersonaId())
         throw new Error(sxT("YnMnbzFDsxIby8Dom_w79KWPQvk2HN9rECDLr7rw92RsY99XpaZBUOmZ3rI"));
-    const name = String(power.personas?.[id] || '');
-    const response = await fetch('/api/avatars/delete', { method: 'POST', headers: requestHeaders(), body: JSON.stringify({ avatar: id }) });
-    if (!response.ok)
+    const { done } = await deletePersonas([id]);
+    if (!done.length)
         throw new Error(sxT("ReHVvuHNizjHzbWuoLT70CDeCprZ5VLo"));
-    if (power.personas)
-        delete power.personas[id];
-    if (power.persona_descriptions)
-        delete power.persona_descriptions[id];
-    if (power.default_persona === id)
-        power.default_persona = null;
+    return done[0].name;
+}
+export async function deletePersonas(ids, onEach) {
+    const power = powerUser();
+    if (!power)
+        throw new Error(sxT("WqmR65Vf5-g6XrJGExS9Cs6jWsoF_4"));
+    const current = await currentPersonaId();
+    const done = [];
+    const failed = [];
+    for (const id of [...new Set(ids)].filter(Boolean)) {
+        let ok = id !== current;
+        if (ok) {
+            try {
+                ok = (await fetch('/api/avatars/delete', { method: 'POST', headers: requestHeaders(), body: JSON.stringify({ avatar: id }) })).ok;
+            }
+            catch {
+                ok = false;
+            }
+        }
+        if (ok) {
+            done.push({ id, name: String(power.personas?.[id] || '') });
+            if (power.personas)
+                delete power.personas[id];
+            if (power.persona_descriptions)
+                delete power.persona_descriptions[id];
+            if (power.default_persona === id)
+                power.default_persona = null;
+        }
+        else
+            failed.push(id);
+        onEach?.(done.length + failed.length);
+    }
+    if (!done.length)
+        return { done, failed };
     await saveHostSettingsNow();
     const ctx = getContext();
-    if (ctx?.chatMetadata?.persona === id) {
+    if (done.some(item => item.id === ctx?.chatMetadata?.persona)) {
         delete ctx.chatMetadata.persona;
         try {
             await ctx.saveMetadata?.();
         }
         catch { }
     }
-    await emit('PERSONA_DELETED', { avatarId: id, name });
-    return name;
+    for (const item of done)
+        await emit('PERSONA_DELETED', { avatarId: item.id, name: item.name });
+    return { done, failed };
 }

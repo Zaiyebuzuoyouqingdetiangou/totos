@@ -88,8 +88,11 @@ html :where(.sx-root) small { color: inherit; opacity: 1; }
   font: inherit;
   color: var(--sxn-text);
 }
+.sx-native { --sxn-danger: #c4453f; --sxn-on-danger: #fff; }
+#user_avatar_block.sx-native-picking { --sxn-picked: transparent; }
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   .sx-root { --sx-error: color-mix(in srgb, #d64541 78%, currentColor); }
+  #user_avatar_block.sx-native-picking { --sxn-picked: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 10%, transparent); }
   .sx-native {
     --sxn-dim: color-mix(in srgb, var(--sxn-text) 68%, transparent);
     --sxn-line: color-mix(in srgb, var(--sxn-text) 24%, transparent);
@@ -131,6 +134,9 @@ dialog.sx-panel:not([open]) { display: none; }
 .sx-btn-primary { background: var(--sx-primary); color: var(--sx-on-primary); font-weight: 600; }
 .sx-btn-primary:hover:not(:disabled) { background: var(--sx-primary-hover); }
 .sx-btn[data-sx-armed="true"] { background: var(--sx-error); color: var(--sx-on-error); }
+.sx-btn-danger { border-color: var(--sx-error); background: var(--sx-error); color: var(--sx-on-error); font-weight: 600; }
+.sx-btn-danger:hover:not(:disabled) { background: var(--sx-error); filter: brightness(.94); }
+.sx-btn-danger:disabled { opacity: .5; }
 .sx-row-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .sx-row-btns > .sx-btn { flex: 1 1 0; min-width: 96px; }
 .sx-note { margin: 0; color: var(--sx-text-3); font-size: 12px; }
@@ -377,6 +383,23 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-lib-now-name small { flex: 0 1 auto; min-width: 0; color: var(--sx-text-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sx-lib-now .sx-lib-sub { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sx-lib-now-top > .sx-icon-btn { flex: none; margin: -6px -6px 0 0; }
+.sx-lib-toprow > .sx-lib-multi { padding: 0 10px 0 8px; }
+.sx-lib-tools[data-picking="true"] .sx-lib-toprow > .sx-ai-btn { display: none; }
+.sx-pick { flex: none; align-self: center; box-sizing: border-box; display: grid; place-items: center; width: 22px; height: 22px; min-height: 0; border: 2px solid var(--sx-text-3); border-radius: 6px; color: var(--sx-on-primary); }
+.sx-lib-row[data-picked="true"] { background: var(--sx-primary-soft); }
+.sx-lib-row[data-picked="true"] .sx-pick { border-color: var(--sx-primary); background: var(--sx-primary); }
+.sx-lib-open:disabled .sx-pick { opacity: .35; }
+.sx-pick-all { margin-left: auto; font-size: 13px; }
+.sx-pick-all + small { margin-left: 4px; }
+.sx-pick-wrap:empty { display: none; }
+.sx-pick-wrap { position: sticky; bottom: 0; z-index: 3; margin: 0 -2px; }
+.sx-pick-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--sx-line); border-radius: var(--sx-radius); background: var(--sx-card); box-shadow: var(--sx-shadow); }
+.sx-pick-count { flex: 1 1 auto; min-width: 0; color: var(--sx-text-2); font-size: 14px; }
+.sx-pick-count b { color: var(--sx-text); }
+.sx-bulk-list { display: grid; gap: 0; max-height: 40vh; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.sx-bulk-item { display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--sx-line); }
+.sx-bulk-item small { color: var(--sx-text-3); }
+.sx-bulk-pic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: var(--sx-raised); color: var(--sx-text-2); }
 .sx-native-bar { row-gap: 8px; }
 .sx-native-bar > * { order: 9; }
 .sx-native-bar > #persona_search_bar { order: 1; flex: 1 1 160px; width: auto; min-width: 0; margin: 0; }
@@ -463,6 +486,24 @@ dialog.sx-sheet:not([open]) { display: none; }
 }
 .sx-native-folders > .sx-native-seg { align-self: flex-start; }
 .sx-native-folders > .sx-native-seg button { min-height: 30px; padding: 0 14px; font-size: .9em; }
+.sx-native-multi { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin: 0; padding: 0 10px; border: 1px solid var(--sxn-line); border-radius: 9px; background: transparent; color: var(--sxn-text); font: inherit; white-space: nowrap; cursor: pointer; }
+.sx-native-multi[aria-pressed="true"] { background: var(--sxn-text); color: var(--sxn-back); }
+.sx-native-bar > .sx-native-multi { order: 2; }
+.sx-native-groupbar > .sx-native-multi { align-self: flex-end; }
+#user_avatar_block.sx-native-picking .sx-native-more { display: none; }
+.sx-native-pick { position: absolute; z-index: 2; top: 50%; right: 12px; display: grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; transform: translateY(-50%); border: 2px solid var(--sxn-dim); border-radius: 6px; color: var(--sxn-back); pointer-events: none; }
+.sx-native-pick[data-off="true"] { opacity: .3; }
+#user_avatar_block .avatar-container[data-sx-picked="true"] { background: var(--sxn-picked); }
+#user_avatar_block .avatar-container[data-sx-picked="true"] .sx-native-pick { border-color: var(--sxn-text); background: var(--sxn-text); }
+#user_avatar_block.gridView .sx-native-pick { top: 24px; right: 4px; transform: none; }
+.sx-native-pickbar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--sxn-line); border-radius: 10px; background: var(--sxn-back); }
+.sx-native-pickbar[hidden] { display: none; }
+.sx-native-pickcount { flex: 1 1 auto; color: var(--sxn-dim); }
+.sx-native-pickcount b { color: var(--sxn-text); }
+.sx-native-pickall { margin: 0; padding: 0 4px; border: 0; background: transparent; color: var(--sxn-text); font: inherit; text-decoration: underline; cursor: pointer; }
+.sx-native-pickbtn { min-height: 38px; margin: 0; padding: 0 14px; border: 1px solid var(--sxn-line); border-radius: 9px; background: transparent; color: var(--sxn-text); font: inherit; cursor: pointer; }
+.sx-native-pickgo { border-color: var(--sxn-danger); background: var(--sxn-danger); color: var(--sxn-on-danger); font-weight: 600; }
+.sx-native-pickbtn:disabled, .sx-native-pickall:disabled { opacity: .45; cursor: default; }
 .sx-root .sx-field,
 .sx-root .sx-lib-search input,
 .sx-root .sx-row > select,
@@ -928,4 +969,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-pe-back > svg { flex: none; color: var(--sx-text-3); }
 .sx-pe-native { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; border: 0; background: transparent; color: var(--sx-text-3); font-size: 12px; }
 .sx-pe-native:hover { color: var(--sx-text); }
-:root { --sx-style-version: "0.40.1"; }
+:root { --sx-style-version: "0.41.0"; }

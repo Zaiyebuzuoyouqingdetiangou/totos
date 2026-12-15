@@ -1,19 +1,21 @@
-import { sxT } from "../textTable.js?v=0.40.1";
-import { h, icon } from "../shared/dom.js?v=0.40.1";
-import { getContext } from "../host/context.js?v=0.40.1";
-import { listPersonas } from "../host/personas.js?v=0.40.1";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.40.1";
-import { nativeEnabled, viewBy, setViewBy, tagSizes, tagsOf, currentCardName, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.40.1";
-import { hookFilter, unhookFilter, groupMap, cardMap, groupSizes, activeGroup, setActiveGroup, scopedCard, showingFolders } from "./nativeFilter.js?v=0.40.1";
-import { createScopeSwitch } from "./nativeScope.js?v=0.40.1";
-import { personaSummary } from "./summary.js?v=0.40.1";
-import { startCurrentTop, stopCurrentTop, paintCurrent } from "./nativeCurrent.js?v=0.40.1";
-import { createFolders } from "./nativeFolders.js?v=0.40.1";
+import { sxT } from "../textTable.js?v=0.41.0";
+import { h, icon } from "../shared/dom.js?v=0.41.0";
+import { getContext } from "../host/context.js?v=0.41.0";
+import { listPersonas } from "../host/personas.js?v=0.41.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.41.0";
+import { nativeEnabled, viewBy, setViewBy, tagSizes, tagsOf, currentCardName, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.41.0";
+import { hookFilter, unhookFilter, groupMap, cardMap, groupSizes, activeGroup, setActiveGroup, scopedCard, showingFolders } from "./nativeFilter.js?v=0.41.0";
+import { createScopeSwitch } from "./nativeScope.js?v=0.41.0";
+import { personaSummary } from "./summary.js?v=0.41.0";
+import { startCurrentTop, stopCurrentTop, paintCurrent } from "./nativeCurrent.js?v=0.41.0";
+import { createFolders } from "./nativeFolders.js?v=0.41.0";
+import { createPick } from "./nativePick.js?v=0.41.0";
 const ROW = ':scope > .avatar-container[data-avatar-id]';
 let block = null;
 let observer = null;
 let folders = null;
 let scopeSwitch = null;
+let pick = null;
 let gridParked = false;
 let bar = null;
 let extras = [];
@@ -71,7 +73,7 @@ function setMore(row, persona) {
     button.addEventListener('click', async (event) => {
         event.stopPropagation();
         event.preventDefault();
-        const { openNativeMenu } = await import("./nativeMenu.js?v=0.40.1");
+        const { openNativeMenu } = await import("./nativeMenu.js?v=0.41.0");
         await openNativeMenu(row.getAttribute('data-avatar-id'));
     });
     row.append(button);
@@ -123,6 +125,7 @@ function decorate() {
         setSummary(row, persona ? personaSummary(persona.id, persona.description) : '');
         if (persona)
             setMore(row, persona);
+        pick?.paintRow(row);
     }
     if (grouped) {
         folders.paint({
@@ -143,6 +146,7 @@ function decorate() {
     }
     paintPager();
     paintCurrent();
+    pick?.paintBar();
     observer?.takeRecords();
 }
 function onDescriptionInput() {
@@ -177,11 +181,11 @@ function mountControls() {
         bar = row;
         const gap = h('div', { class: 'sx-native-break', attrs: { 'aria-hidden': 'true' } });
         bar.classList.add('sx-native-bar');
-        bar.append(gap, scopeSwitch.node);
+        bar.append(gap, scopeSwitch.node, pick.button);
         extras = [gap];
     }
     else {
-        const holder = h('div', { class: 'sx-native sx-native-groupbar' }, scopeSwitch.node);
+        const holder = h('div', { class: 'sx-native sx-native-groupbar' }, scopeSwitch.node, pick.button);
         block.before(holder);
         extras = [holder];
     }
@@ -196,8 +200,15 @@ export async function startNative() {
     block = target;
     grouped = await hookFilter();
     block.classList.add('sx-native-on');
+    pick = createPick(block, decorate);
+    block.after(pick.bar);
     if (grouped)
         mountControls();
+    else {
+        const holder = h('div', { class: 'sx-native sx-native-groupbar' }, pick.button);
+        block.before(holder);
+        extras = [holder];
+    }
     observer = new MutationObserver(decorate);
     observer.observe(block, { childList: true });
     document.getElementById('persona_description')?.addEventListener('input', onDescriptionInput);
@@ -220,6 +231,8 @@ export async function stopNative() {
     folders = null;
     scopeSwitch?.stop();
     scopeSwitch = null;
+    pick?.stop();
+    pick = null;
     parkGrid(false);
     for (const node of extras)
         node.remove();

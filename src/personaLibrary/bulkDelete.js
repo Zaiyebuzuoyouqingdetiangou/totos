@@ -1,0 +1,52 @@
+import { sxT } from "../textTable.js?v=0.41.0";
+import { h } from "../shared/dom.js?v=0.41.0";
+import { openSheet } from "../panel/sheet.js?v=0.41.0";
+import { deletePersonas, personaAvatarUrl, refreshPersonaList } from "../host/personaAdmin.js?v=0.41.0";
+import { forgetPersona } from "./groups.js?v=0.41.0";
+import { errorText } from "../shared/text.js?v=0.41.0";
+function line(persona) {
+    const name = persona.name || sxT("WEHjZbW4");
+    const letter = h('span', { class: 'sx-bulk-pic', attrs: { 'aria-hidden': 'true' }, text: name.trim().slice(0, 1) });
+    const image = h('img', { class: 'sx-bulk-pic', alt: '', loading: 'lazy', decoding: 'async', width: 36, height: 36 });
+    image.addEventListener('error', () => image.replaceWith(letter), { once: true });
+    image.src = personaAvatarUrl(persona.id);
+    return h('li', { class: 'sx-bulk-item' }, image, h('b', { text: name }), persona.title ? h('small', { text: persona.title }) : null);
+}
+export function confirmBulkDelete(personas, { onDone }) {
+    const count = personas.length;
+    if (!count)
+        return;
+    openSheet((sxT("zec4cSupwe4") + String(count) + sxT("27fJGGl3JXQx2I")), close => {
+        const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
+        const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy") });
+        const go = h('button', { type: 'button', class: 'sx-btn sx-btn-danger', text: (sxT("Iu5fYVla") + String(count) + sxT("v_uaP4")) });
+        cancel.addEventListener('click', close);
+        go.addEventListener('click', async () => {
+            go.disabled = true;
+            cancel.disabled = true;
+            note.textContent = '';
+            try {
+                const { done, failed } = await deletePersonas(personas.map(persona => persona.id), finished => { go.textContent = (sxT("6JSv-3p9we4") + String(finished) + "/" + String(count)); });
+                for (const item of done)
+                    forgetPersona(item.id);
+                await refreshPersonaList();
+                if (failed.length && !done.length)
+                    throw new Error(sxT("ReHVvuHNizjHzbWuoLT70CDeCprZ5VLo"));
+                close();
+                onDone(failed.length ? (sxT("zeCFW-Rkwe4") + String(done.length) + sxT("IhDWEj9H") + String(failed.length) + sxT("BnFdCLLgap7zBbw7LCqrwqY1YlSScYKzftv")) : (sxT("zeCFW-Rkwe4") + String(done.length) + sxT("27fJGGl3JXQBqw")), done.map(item => item.id));
+            }
+            catch (error) {
+                note.textContent = errorText(error);
+                go.disabled = false;
+                cancel.disabled = false;
+                go.textContent = (sxT("Iu5fYVla") + String(count) + sxT("v_uaP4"));
+            }
+        });
+        return [
+            h('ul', { class: 'sx-bulk-list' }, personas.map(line)),
+            h('p', { class: 'sx-note sx-confirm-note', text: sxT("hbLcISBfOaNGcOyi8zHw4nDTnInEOUP2KOhWNMCyifJimXjZaCljE6WlGZl1XKP5iKacdq7heTzSwzTWsb5ws3I-KTKqySlfNAeUUlHosZNjqw") }),
+            note,
+            h('div', { class: 'sx-row-btns' }, cancel, go),
+        ];
+    });
+}
