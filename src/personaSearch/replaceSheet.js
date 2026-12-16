@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.42.0";
-import { h } from "../shared/dom.js?v=0.42.0";
-import { openSheet } from "../panel/sheet.js?v=0.42.0";
-import { errorText } from "../shared/text.js?v=0.42.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.42.0";
-import { readFacts, resolveGroup, UNGROUPED_LABEL } from "../personaLibrary/groups.js?v=0.42.0";
-import { replaceParts, undoReplace } from "./apply.js?v=0.42.0";
+import { sxT } from "../textTable.js?v=0.43.0";
+import { h } from "../shared/dom.js?v=0.43.0";
+import { openSheet } from "../panel/sheet.js?v=0.43.0";
+import { errorText } from "../shared/text.js?v=0.43.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.43.0";
+import { readFacts, resolveGroup, UNGROUPED_LABEL } from "../personaLibrary/groups.js?v=0.43.0";
+import { replaceParts, undoReplace } from "./apply.js?v=0.43.0";
 export function snippetLine(piece, word) {
     if (!piece)
         return h('span');
@@ -30,7 +30,7 @@ export function openReplaceSheet(found, query, { only = null, onDone }) {
         for (const item of found)
             picked.add(item.persona.id);
     openSheet((sxT("08L28I") + String(query) + sxT("plFh-6CZdzerbI")), close => {
-        const to = h('input', { class: 'sx-input', type: 'text', attrs: { placeholder: sxT("DziHJXyHxk5XlDBRcWV4yETLp5oS78UG8i1DJgxe"), 'aria-label': sxT("C8odv4") } });
+        const to = h('input', { class: 'sx-field', type: 'text', attrs: { placeholder: sxT("DziHJXyHxk5XlDBRcWV4yETLp5oS78UG8i1DJgxe"), 'aria-label': sxT("C8odv4") } });
         const list = h('div', { class: 'sx-find-list' });
         const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
         const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy"), on: { click: close } });

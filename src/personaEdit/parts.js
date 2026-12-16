@@ -1,4 +1,4 @@
-import { HEADING } from "../prompt/sections.js?v=0.42.0";
+import { HEADING } from "../prompt/sections.js?v=0.43.0";
 export function partsOf(text) {
     const source = String(text ?? '');
     const parts = [];

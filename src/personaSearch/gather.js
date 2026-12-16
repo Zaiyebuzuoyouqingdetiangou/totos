@@ -1,6 +1,8 @@
-import { sxT } from "../textTable.js?v=0.42.0";
-import { readWorldBook } from "../host/worldInfo.js?v=0.42.0";
-import { countIn, snippet } from "./find.js?v=0.42.0";
+import { sxT } from "../textTable.js?v=0.43.0";
+import { readWorldBook } from "../host/worldInfo.js?v=0.43.0";
+import { countIn, snippet } from "./find.js?v=0.43.0";
+import { currentCharacter } from "../host/characters.js?v=0.43.0";
+import { cardParts } from "../host/cardText.js?v=0.43.0";
 export async function partsOf(persona, books = new Map(), seen = new Set()) {
     const parts = [];
     if (String(persona.description || '').trim())
@@ -33,4 +35,24 @@ export async function searchPersonas(personas, query) {
         found.push({ persona, parts, count: parts.reduce((sum, part) => sum + part.count, 0), first: snippet(parts[0].text, word) });
     }
     return found;
+}
+export async function searchCard(query) {
+    const word = String(query || '').trim();
+    const character = word ? await currentCharacter() : null;
+    if (!character?.avatar)
+        return null;
+    const parts = await cardPartsOf(character);
+    const hits = parts.map(part => ({ ...part, count: countIn(part.text, word) })).filter(part => part.count);
+    return hits.length ? { character, parts: hits, count: hits.reduce((sum, part) => sum + part.count, 0) } : null;
+}
+export async function cardPartsOf(character) {
+    const parts = cardParts(character);
+    const book = String(character?.data?.extensions?.world || '');
+    if (!book)
+        return parts;
+    for (const entry of await readWorldBook(book) || []) {
+        if (entry.content.trim())
+            parts.push({ key: `wb:${book}:${entry.uid}`, kind: 'wb', avatar: character.avatar, book, uid: entry.uid, title: (sxT("lQtD1btXmz0c2ow-aMMJ64") + String(entry.title || (sxT("Ap2uaI") + String(entry.uid) + sxT("v_cczw")))), text: entry.content });
+    }
+    return parts;
 }

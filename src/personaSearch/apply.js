@@ -1,9 +1,12 @@
-import { writePersonaDescriptions, readPersona } from "../host/personas.js?v=0.42.0";
-import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.42.0";
-import { freshKeys } from "../personaWrite/entryKeys.js?v=0.42.0";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.42.0";
-import { replaceAll, replaceNth } from "./find.js?v=0.42.0";
+import { writePersonaDescriptions, readPersona } from "../host/personas.js?v=0.43.0";
+import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.43.0";
+import { freshKeys } from "../personaWrite/entryKeys.js?v=0.43.0";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.43.0";
+import { cardPartText, writeCardParts } from "../host/cardText.js?v=0.43.0";
+import { replaceAll, replaceNth } from "./find.js?v=0.43.0";
 async function currentText(part) {
+    if (part.kind === 'card')
+        return String(await cardPartText(part) ?? '');
     if (part.kind === 'desc')
         return String((await readPersona(part.personaId))?.description || '');
     const data = await loadRawWorldBook(part.book);
@@ -23,6 +26,29 @@ async function writeAll(changes) {
     }
     if (descs.size)
         await writePersonaDescriptions(descs);
+    const byCard = new Map();
+    for (const change of changes.filter(item => item.part.kind === 'card')) {
+        if (!byCard.has(change.part.avatar))
+            byCard.set(change.part.avatar, []);
+        byCard.get(change.part.avatar).push(change);
+    }
+    for (const [avatar, list] of byCard) {
+        const fresh = [];
+        for (const change of list)
+            (await currentText(change.part) === change.before ? fresh : skipped).push(change);
+        if (!fresh.length)
+            continue;
+        const { ensureBackup } = await import("./cardBackup.js?v=0.43.0");
+        await ensureBackup(avatar);
+        await writeCardParts(avatar, fresh.map(change => ({ field: change.part.field, index: change.part.index, text: change.after })));
+        written.push(...fresh);
+    }
+    const owners = [...new Set(changes.filter(item => item.part.kind === 'wb' && item.part.avatar).map(item => item.part.avatar))];
+    if (owners.length) {
+        const { ensureBackup } = await import("./cardBackup.js?v=0.43.0");
+        for (const avatar of owners)
+            await ensureBackup(avatar);
+    }
     const byBook = new Map();
     for (const change of changes.filter(item => item.part.kind === 'wb')) {
         if (!byBook.has(change.part.book))

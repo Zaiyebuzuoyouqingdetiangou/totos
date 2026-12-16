@@ -518,6 +518,8 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-native-findmsg { flex: 1 1 100%; color: var(--sxn-dim); }
 .sx-native-mark { padding: 0 1px; border-radius: 3px; background: var(--sxn-mark); color: var(--sxn-on-mark); }
 .sx-native-findn { margin-left: 4px; color: var(--sxn-text); font-weight: 600; }
+.sx-native-findcard { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--sxn-line); }
+.sx-native-findcard > span { flex: 1 1 12em; }
 .sx-root .sx-field,
 .sx-root .sx-lib-search input,
 .sx-root .sx-row > select,
@@ -988,8 +990,8 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-find-top { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; margin: 0 0 10px; padding: 2px 0 10px; border-bottom: 1px solid var(--sx-line); background: var(--sx-card); }
 .sx-find-bar, .sx-find-swap { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .sx-find-swap { flex-wrap: wrap; }
-.sx-find-swap .sx-input { flex-basis: 7em; }
-.sx-find-bar .sx-input, .sx-find-swap .sx-input { flex: 1 1 auto; min-width: 0; }
+.sx-find-swap .sx-field { flex-basis: 7em; }
+.sx-find-bar .sx-field, .sx-find-swap .sx-field { flex: 1 1 auto; min-width: 0; }
 .sx-find-swap[hidden] { display: none; }
 .sx-find-swap .sx-btn { flex: none; padding: 0 10px; white-space: nowrap; }
 .sx-find-where { flex: none; min-width: 2.6em; color: var(--sx-text-2); font-size: 13px; text-align: center; }
@@ -1016,4 +1018,7 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-find-after { color: var(--sx-text-2); font-size: 13px; }
 .sx-find-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; }
 .sx-find-sum > span { flex: 1 1 10em; font-size: 14px; }
-:root { --sx-style-version: "0.42.0"; }
+.sx-find-warn { margin: 0; font-size: 13px; }
+.sx-find-restore { margin-left: 6px; font-size: 13px; }
+.sx-find-restore[hidden] { display: none; }
+:root { --sx-style-version: "0.43.0"; }
