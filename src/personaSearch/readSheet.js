@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.43.0";
-import { h, icon } from "../shared/dom.js?v=0.43.0";
-import { openSheet } from "../panel/sheet.js?v=0.43.0";
-import { errorText } from "../shared/text.js?v=0.43.0";
-import { renderReading } from "../result/readingView.js?v=0.43.0";
-import { readPersona } from "../host/personas.js?v=0.43.0";
-import { partsOf } from "./gather.js?v=0.43.0";
-import { hitsIn } from "./find.js?v=0.43.0";
-import { replaceOne, replaceParts } from "./apply.js?v=0.43.0";
-import { doneLine } from "./replaceSheet.js?v=0.43.0";
+import { sxT } from "../textTable.js?v=0.43.1";
+import { h, icon } from "../shared/dom.js?v=0.43.1";
+import { openSheet } from "../panel/sheet.js?v=0.43.1";
+import { errorText } from "../shared/text.js?v=0.43.1";
+import { renderReading } from "../result/readingView.js?v=0.43.1";
+import { readPersona } from "../host/personas.js?v=0.43.1";
+import { partsOf } from "./gather.js?v=0.43.1";
+import { hitsIn } from "./find.js?v=0.43.1";
+import { replaceOne, replaceParts } from "./apply.js?v=0.43.1";
+import { doneLine } from "./replaceSheet.js?v=0.43.1";
 function renderPart(part, word, marks) {
     let nth = 0;
     const lines = part.text.split('\n').map(line => {

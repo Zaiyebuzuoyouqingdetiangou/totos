@@ -1,9 +1,9 @@
-import { writePersonaDescriptions, readPersona } from "../host/personas.js?v=0.43.0";
-import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.43.0";
-import { freshKeys } from "../personaWrite/entryKeys.js?v=0.43.0";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.43.0";
-import { cardPartText, writeCardParts } from "../host/cardText.js?v=0.43.0";
-import { replaceAll, replaceNth } from "./find.js?v=0.43.0";
+import { writePersonaDescriptions, readPersona } from "../host/personas.js?v=0.43.1";
+import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.43.1";
+import { freshKeys } from "../personaWrite/entryKeys.js?v=0.43.1";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.43.1";
+import { cardPartText, writeCardParts } from "../host/cardText.js?v=0.43.1";
+import { replaceAll, replaceNth } from "./find.js?v=0.43.1";
 async function currentText(part) {
     if (part.kind === 'card')
         return String(await cardPartText(part) ?? '');
@@ -38,14 +38,14 @@ async function writeAll(changes) {
             (await currentText(change.part) === change.before ? fresh : skipped).push(change);
         if (!fresh.length)
             continue;
-        const { ensureBackup } = await import("./cardBackup.js?v=0.43.0");
+        const { ensureBackup } = await import("./cardBackup.js?v=0.43.1");
         await ensureBackup(avatar);
         await writeCardParts(avatar, fresh.map(change => ({ field: change.part.field, index: change.part.index, text: change.after })));
         written.push(...fresh);
     }
     const owners = [...new Set(changes.filter(item => item.part.kind === 'wb' && item.part.avatar).map(item => item.part.avatar))];
     if (owners.length) {
-        const { ensureBackup } = await import("./cardBackup.js?v=0.43.0");
+        const { ensureBackup } = await import("./cardBackup.js?v=0.43.1");
         for (const avatar of owners)
             await ensureBackup(avatar);
     }
