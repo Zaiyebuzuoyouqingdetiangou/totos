@@ -1,11 +1,11 @@
-import { sxT } from "./src/textTable.js?v=0.49.0";
-import { mountEntry } from "./src/panel/entry.js?v=0.49.0";
-import { watchFirstMessage } from "./src/host/greetingKeep.js?v=0.49.0";
-import { scheduleNative, watchPersonaLore } from "./src/personaLibrary/autostart.js?v=0.49.0";
-import { scheduleChatBall } from "./src/chatBall/start.js?v=0.49.0";
-import { startStatusBars } from "./src/statusBar/start.js?v=0.49.0";
-import { watchCardDelete } from "./src/personaSearch/cardDeleteWatch.js?v=0.49.0";
-import { watchNativeEdits } from "./src/personaHistory/watch.js?v=0.49.0";
+import { sxT } from "./src/textTable.js?v=0.49.1";
+import { mountEntry } from "./src/panel/entry.js?v=0.49.1";
+import { watchFirstMessage } from "./src/host/greetingKeep.js?v=0.49.1";
+import { scheduleNative, watchPersonaLore } from "./src/personaLibrary/autostart.js?v=0.49.1";
+import { scheduleChatBall } from "./src/chatBall/start.js?v=0.49.1";
+import { startStatusBars } from "./src/statusBar/start.js?v=0.49.1";
+import { watchCardDelete } from "./src/personaSearch/cardDeleteWatch.js?v=0.49.1";
+import { watchNativeEdits } from "./src/personaHistory/watch.js?v=0.49.1";
 function start() {
     try {
         mountEntry();

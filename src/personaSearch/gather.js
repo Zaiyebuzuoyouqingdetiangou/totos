@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.49.0";
-import { readWorldBook } from "../host/worldInfo.js?v=0.49.0";
-import { countIn, snippet } from "./find.js?v=0.49.0";
-import { currentCharacter } from "../host/characters.js?v=0.49.0";
-import { cardParts } from "../host/cardText.js?v=0.49.0";
+import { sxT } from "../textTable.js?v=0.49.1";
+import { readWorldBook } from "../host/worldInfo.js?v=0.49.1";
+import { countIn, snippet } from "./find.js?v=0.49.1";
+import { currentCharacter } from "../host/characters.js?v=0.49.1";
+import { cardParts } from "../host/cardText.js?v=0.49.1";
 export async function partsOf(persona, books = new Map(), seen = new Set()) {
     const parts = [];
     if (String(persona.description || '').trim())

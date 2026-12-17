@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.49.0";
-import { characterByAvatar } from "../host/characters.js?v=0.49.0";
-import { cardFields, writeCardParts } from "../host/cardText.js?v=0.49.0";
-import { readWorldBook, loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.49.0";
-import { readJson, writeJson, removeJson } from "../storage/files.js?v=0.49.0";
-import { shortHash } from "../shared/hash.js?v=0.49.0";
+import { sxT } from "../textTable.js?v=0.49.1";
+import { characterByAvatar } from "../host/characters.js?v=0.49.1";
+import { cardFields, writeCardParts } from "../host/cardText.js?v=0.49.1";
+import { readWorldBook, loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.49.1";
+import { readJson, writeJson, removeJson } from "../storage/files.js?v=0.49.1";
+import { shortHash } from "../shared/hash.js?v=0.49.1";
 const nameOf = avatar => `card-backup-${shortHash(avatar)}`;
 const known = new Map();
 export async function hasBackup(avatar) {

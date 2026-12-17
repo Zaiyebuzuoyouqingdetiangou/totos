@@ -1,8 +1,8 @@
-import { sxT } from "../../../textTable.js?v=0.49.0";
+import { sxT } from "../../../textTable.js?v=0.49.1";
 export const OPENING_LIMIT = 30000;
 export const SCENE = "scene";
 export const OPENING_SYMBOL = sxT("tn9DYXqZwpyv7ieaguToAO801nIRXAfNuhQuwh6URgRUwlzjxSbQgopJzj-a685TMqSdRt9-LnEq8vJzwlKrC7dGOzek7tVQIKw");
-export const OPENING_REWRITE = sxT("4ePfc4ruZtsV5GvvKQjreM_lGxiAdayHH_Mjj4bL8cblciYHxtUCOEZOjUb9HveZcM6DAH6M-sggqs-7");
+export const OPENING_REWRITE = sxT("pfLQb8HthQVfc0q8MbSw5YV9_lUBPp2Z4iJqTpvyJlVUW2f48bl9LP_1Z_T_DWURdy6ngq2jAuBrAv9PCDaiwZdgfa9VZ7iR5zlNDW0G1ybYmOXs6-vjmvD8yHv89XxUrAqPs4");
 const SCENE_DEFAULTS = Object.freeze({ healthMode: "healthy", wealthMode: "middle", nonHumanMode: "off" });
 export function normalizeOpening(value) {
     if (value == null || value === false)
@@ -44,14 +44,14 @@ export function buildOpeningPrompts(opening, { kind = "generate", noSymbol = fal
         sxT("yDJREVp86Drlvxtl96O3P22FyH8-9rmXgbtdJqU5ptQ3Xzd4KUBWH-XbCFFZHQaf5gc6bburxnXI_z5fMFxx2OTZLunBwPE8d06p0AdVdtmt-qjuVK6C-6-K4oVIVBMJbnymDugiSBeZeGzHXZKqOq_uXHNoRQKsJ1P3hqQPC1sGcV8KcUE8cu_x5JraDQ2s21HoBvqpRhtqkl_CD2bpaWmiSCK04XJZg8yf6Z_ZOmubUT5BOKGKmjHLxjm"),
         sxT("EnFwvh7FrVrr143_0tYV-a4UoQ4vH-RiJ4AezABDwMhYe29YaiKpQq4Dqrs3cVn_KWj5uGvAynpI6Djb5kPVWtGQxHj8_DeasT3hBa9L2EH3N4maK-5yIP1qSGrqF0WKaRVOb-cxJjxeHJOiqQLcA5KKBC8CMw3C"),
         adapt
-            ? sxT("CUCqgbTVVZM2QyHwPicCmt2EdoEcZxMcJeAwVW38cQCTiPZsWb5TUV_j8lJ9SkqiRIMek0GwQ5-FBAeMeSeu6VqH8zosIT5iGGQfnJCEPFc8byeLSYnxgejW9aC0KDEWTpiOIsZBgsgdqbvTJv7GApQ7K9rGVsgWe7P3J_BO4lKWrnBHYV6SJYBdNM8Cuz9xEBkf7JgOpYitemEIG-CPMw") : sxT("CUCqgibcmhb95SgdmlItSKdfn2djkkfqlrZTVWJz8YclsYHMD3VgSJW6a8Apw9DIRMXQ_3UVvWwcPE_C5bOBqDRec6FOZMHc9GEFUnrY9G20sLl8hzUMmB9PAaoiSVbAX-gjfKOI3bbZYiXhY1le-9w27SrqTB9nkNh_wIux6qFCYM03lSrX31ZN82_BwocXEXTvxOHoFGcpI4JhT6GPMw"),
+            ? sxT("IS9Yn7BiGAsVpBeLKEUOCvHDR30L30rDlsws90Jn6YvmAwCFz3gSGXpzefMb89Uy7kuDUGyGoIG2Rrvj0QZNxrhDZvVJiuh3OuiG52WeSBslfDyAyA-M1UFozNje3-TMXR0OoJ1vVPi8gQOoVxCXHWmvVEAngdaIzOiuV4IwcdkRfJ3K") : sxT("CUCqgibcmhb95SgdmlItSKdfn2djkkfqlrZTVWJz8YclsYHMD3VgSJW6a8Apw9DIRMXQ_3UVvWwcPE_C5bOBqDRec6FOZMHc9GEFUnrY9G20sLl8hzUMmB9PAaoiSVbAX-gjfKOI3bbZYiXhY1le-9w27SrqTB9nkNh_wIux6qFCYM03lSrX31ZN82_BwocXEXTvxOHoFGcpI4JhT6GPMw"),
         sxT("zeR719PIT7DXA1Sky1YpXabJYT1gFdrtbU3QE7itohcPIQ48_Bo3GgbDlsH5ftVyNTJjVAbPlVAoKKA2gg5sco30-GDStZDE3SL9V3iyXN2T43QlN2t6urqwX13DmpeENSrQKnv64nsqZrSKMw0U8ajj4nVsObNMvRMbOlJ2G0U"),
     ];
     if (kind === "generate" && noSymbol) {
         lines.push(sxT("9ZbNhUxmyGIvX4xQNMgf8Mb9DIb4PEqqJ64_2gGvOtv2eXun4GzxYyYlEDWvrBmx_dAj-0vp8fstHkwJiyuuVQa6LDJuOWO19yh54tzVt-BL_61-NXnuEt5vONyUaQ5YSF_FrTroMVqeMsCtWhNrpIDuJSnqb2Rr9tpINajf4EYEXn1rMuYE47f0NmXTc2JE51DNwqRrz6eQ6ykHUKzAlzKy6GXVPWdNgPwnRNVmH-1JKjHTU3TuNtW5AX-3UI"));
     }
     else if (adapt) {
-        lines.push(sxT("AxD5YaO2wbA3nnAi92s0D9wQv8vm_yhfYV_FRMMp88vtCQ-jigapsTK93pT4lsbDrCa-UcSgw6LQdB1lZkp72A7GiwRh_Eg6-7BjBKfv10psDMy0woh0HjhavHDHwWOSW1tlXdfA33EnPL6J0qTBPqU7FPNt582Uk1Q8kPjLzlgJWUeKfNm-bBD9p6teiwHu27lKjHYqZYsHpI0_C95DlEzytXMZx9FKCJUC7BwLV80xHeVxRhN8kWcOIpiel-dXfHQzQy"));
+        lines.push(sxT("avjAFQqunyQ4xZc6f2TNgXl1pSjT2H-GH729I5-uva_-1UyfPHmGUjD01i8zR-OIAtOQpdjgWaJFJr-ZiUuM6gvP-loaghQmUI94MNxLH00wRLKtKhgRC2ZuUFpY4-IEg4rNt9DOUTkXSyjTT72a25GcGPd8xk3QAGWs53os8Awg_XUFMnUe6scDcApX8uLBioZegn5hbglVF5URb79RSWYW6y-apyD9xEbBlLOcCsCtb8K41rkkFW8wwvlH-EKbDs3ypwbxCydM1lpZOs3rkPtlI0uwBJh1BbKsfGE5-WRf7lgBzx7fr78r5wLq7LEkqTPg-Yg-AOVPs2y5M4tDHDoknJFLlftbade2lirtLX-j0ffDay7FYgtw_y8In0NL4vJB72cfT0s6dZBoSaD76SNQc1rTFXy4sj-gSpVn11wI1tGh9trVZBtbpl2Xyr4PaPY75JqHAWivoBRVJwZPghybKKaFiwAOxnYP_7nNsJ7PYFAos0kH_oHGnle7SZ1mScr4krfILVmriJgeTofc4rdROKjydnl6RHgnNd925r8neuYaMR5eEVlxJKL1lg8yfBsiyzuuDSuFoVJzoreloJ_qRMt25KtOfjd1G6YQDwU"));
     }
     else if (kind !== "generate") {
         lines.push(sxT("ozXrZzJlZktr5P83ftW3wTa0luAAJVhesbgdATJNRcV9cz-ZcZOtfIAwI5M9qZt8HRGxvfnBx7CNYD-7"));
