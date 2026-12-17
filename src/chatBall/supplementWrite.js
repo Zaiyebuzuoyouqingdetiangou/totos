@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.43.1";
-import { errorText } from "../shared/text.js?v=0.43.1";
-import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.43.1";
-import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.43.1";
-import { freshKeys } from "../personaWrite/entryKeys.js?v=0.43.1";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.43.1";
-import { markStory } from "./story.js?v=0.43.1";
-import { splitChange } from "./changeView.js?v=0.43.1";
-import { findItem, runItems, notify, loadCore } from "./supplement.js?v=0.43.1";
+import { sxT } from "../textTable.js?v=0.43.2";
+import { errorText } from "../shared/text.js?v=0.43.2";
+import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.43.2";
+import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.43.2";
+import { freshKeys } from "../personaWrite/entryKeys.js?v=0.43.2";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.43.2";
+import { markStory } from "./story.js?v=0.43.2";
+import { splitChange } from "./changeView.js?v=0.43.2";
+import { findItem, runItems, notify, loadCore } from "./supplement.js?v=0.43.2";
 async function readPart(item) {
     if (item.edit.part === 'desc')
         return { text: String((await currentPersona())?.description || '') };

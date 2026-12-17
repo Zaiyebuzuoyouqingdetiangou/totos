@@ -1021,4 +1021,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-find-warn { margin: 0; font-size: 13px; }
 .sx-find-restore { margin-left: 6px; font-size: 13px; }
 .sx-find-restore[hidden] { display: none; }
-:root { --sx-style-version: "0.43.1"; }
+:root { --sx-style-version: "0.43.2"; }

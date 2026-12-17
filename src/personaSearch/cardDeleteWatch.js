@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.43.1";
-import { getContext } from "../host/context.js?v=0.43.1";
+import { sxT } from "../textTable.js?v=0.43.2";
+import { getContext } from "../host/context.js?v=0.43.2";
 let pending = null;
 let watching = false;
 export function watchCardDelete() {
@@ -24,14 +24,14 @@ export function watchCardDelete() {
             if (!mine?.box.checked || payload?.character?.avatar !== mine.avatar)
                 return;
             try {
-                const { removeBackup } = await import("./cardBackup.js?v=0.43.1");
+                const { removeBackup } = await import("./cardBackup.js?v=0.43.2");
                 await removeBackup(mine.avatar);
             }
             catch { }
         });
 }
 async function offer(avatar) {
-    const { hasBackup } = await import("./cardBackup.js?v=0.43.1");
+    const { hasBackup } = await import("./cardBackup.js?v=0.43.2");
     if (!await hasBackup(avatar))
         return;
     const add = native => {

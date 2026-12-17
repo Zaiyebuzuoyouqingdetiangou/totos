@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.43.1";
-import { characterByAvatar } from "../host/characters.js?v=0.43.1";
-import { cardFields, writeCardParts } from "../host/cardText.js?v=0.43.1";
-import { readWorldBook, loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.43.1";
-import { readJson, writeJson, removeJson } from "../storage/files.js?v=0.43.1";
+import { sxT } from "../textTable.js?v=0.43.2";
+import { characterByAvatar } from "../host/characters.js?v=0.43.2";
+import { cardFields, writeCardParts } from "../host/cardText.js?v=0.43.2";
+import { readWorldBook, loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.43.2";
+import { readJson, writeJson, removeJson } from "../storage/files.js?v=0.43.2";
 function nameOf(avatar) {
     let hash = 0x811c9dc5;
     for (const char of String(avatar)) {
