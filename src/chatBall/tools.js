@@ -1,18 +1,11 @@
-import { sxT } from "../textTable.js?v=0.47.0";
-import { refreshPersona, getSupplement, personaLog, converse, entries } from "./supplement.js?v=0.47.0";
-import { cardReference } from "./cardRef.js?v=0.47.0";
-export const TOOLS = Object.freeze([
-    { tool: 'conflict', name: sxT("VEUSSzod"), note: sxT("MAZopYxbvzb9TiZqv-R966qp8Ty") },
-    { tool: 'style', name: sxT("28d9nZTdlfI"), note: sxT("u_Qf2uiPi1gm7p_0scZsJTKCcEv") },
-    { tool: 'dice', name: sxT("8kLZWvSfv-f"), note: sxT("3k0K5szXAjiaWjqhHwI1Y-Z7") },
-    { tool: 'keys', name: sxT("XfYW-5QIWchvlw"), note: sxT("j_NwK8Pp4fwsE95rORJHCon0ozf") },
-    { tool: 'card', name: sxT("ZSS9nk6F45v"), note: sxT("xcIBBJajp_7JttA8I6vN8qn5-Tk") },
-    { tool: 'gap', name: sxT("OzH2y2WW"), note: sxT("tT6rkahhP_ARxZxAXKIN8qn5-Tk") },
-    { tool: 'cliche', name: sxT("OzHckQRc"), note: sxT("GU5vmMkkHAKivlwluf4N8zSMmTC") },
-]);
+import { sxT } from "../textTable.js?v=0.48.0";
+import { refreshPersona, getSupplement, personaLog, converse, entries } from "./supplement.js?v=0.48.0";
+import { cardReference } from "./cardRef.js?v=0.48.0";
+import { TOOLS } from "./toolList.js?v=0.48.0";
+export { TOOLS };
 let toolsCore = null;
-const loadTools = () => (toolsCore ??= import("../prompt/core/lib/assistantTools.js?v=0.47.0"));
-export async function askTool(tool) {
+const loadTools = () => (toolsCore ??= import("../prompt/core/lib/assistantTools.js?v=0.48.0"));
+export async function askTool(tool, ask = '') {
     const info = TOOLS.find(item => item.tool === tool);
     if (!info || getSupplement().status === 'thinking')
         return false;
@@ -23,16 +16,19 @@ export async function askTool(tool) {
     for (const item of log)
         if (item.status === 'proposed')
             item.status = 'dropped';
-    log.push({ id: `u${Date.now()}`, who: 'user', text: info.name });
-    const card = await cardReference(String(persona.description || '').slice(0, tool === 'card' ? 20000 : 2000)).catch(() => null);
+    const words = String(ask || '').trim().slice(0, 1000);
+    log.push({ id: `u${Date.now()}`, who: 'user', text: words ? ("" + String(info.name) + sxT("sE7") + String(words)) : info.name });
+    const card = await cardReference(`${words}\n${String(persona.description || '').slice(0, tool === 'card' ? 20000 : 2000)}`.trim()).catch(() => null);
     const why = (sxT("pKCqFFHDHuWZzw") + String(info.name));
-    await converse(persona, log, { retryTool: tool }, 8000, async (parts) => {
+    await converse(persona, log, { retryTool: tool, retryAsk: words }, 8000, async (parts) => {
         const core = await loadTools();
         return {
-            request: core.buildToolRequest(tool, { parts, card }),
+            request: core.buildToolRequest(tool, { parts, card, ask: words }),
             take(raw, proposal) {
                 const reply = core.parseToolReply(tool, raw, parts.map(part => part.id));
                 const tagged = edit => ({ ...proposal(edit), why });
+                if (tool === 'wardrobe')
+                    return groupItems(reply, persona, why, parts);
                 if (reply.conflicts.length)
                     return conflictItems(reply, tagged);
                 if (tool === 'keys')
@@ -66,4 +62,13 @@ function keyItems(reply, parts, persona) {
             where: part?.title || sxT("F5A71XBi"), book: persona.lorebook || '', personaId: persona.id, status: 'proposed' });
     });
     return out;
+}
+function groupItems(reply, persona, why, parts) {
+    const now = Date.now();
+    const run = reply.groups.length > 1 ? `w${now}` : undefined;
+    const has = title => parts.some(part => part.id !== 'desc' && part.title.trim() === (sxT("mEFmSHrZQxGKcwS_bPh98C_g") + String(title)));
+    return [{ id: `x${now}`, who: 'xiaowa', text: reply.say }, ...reply.groups.map((group, index) => ({
+            id: `x${now}-${index}`, who: 'xiaowa', text: '', follow: true, run, group, where: (sxT("WUA-WK_Hhh9fzw") + String(group.title)), into: has(group.title),
+            book: persona.lorebook || '', personaId: persona.id, personaName: persona.name || '', status: 'proposed', why,
+        }))];
 }

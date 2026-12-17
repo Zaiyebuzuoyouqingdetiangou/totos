@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.47.0";
-import { errorText } from "../shared/text.js?v=0.47.0";
-import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.47.0";
-import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.47.0";
-import { freshKeys } from "../personaWrite/entryKeys.js?v=0.47.0";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.47.0";
-import { markStory } from "./story.js?v=0.47.0";
-import { splitChange } from "./changeView.js?v=0.47.0";
-import { findItem, runItems, pairItems, notify, loadCore, personaLog } from "./supplement.js?v=0.47.0";
-import { snapPersona } from "../personaHistory/store.js?v=0.47.0";
+import { sxT } from "../textTable.js?v=0.48.0";
+import { errorText } from "../shared/text.js?v=0.48.0";
+import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.48.0";
+import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.48.0";
+import { freshKeys } from "../personaWrite/entryKeys.js?v=0.48.0";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.48.0";
+import { markStory } from "./story.js?v=0.48.0";
+import { splitChange } from "./changeView.js?v=0.48.0";
+import { findItem, runItems, pairItems, notify, loadCore, personaLog } from "./supplement.js?v=0.48.0";
+import { snapPersona } from "../personaHistory/store.js?v=0.48.0";
 async function readPart(item) {
     if (item.edit.part === 'desc')
         return { text: String((await currentPersona())?.description || '') };
@@ -79,12 +79,16 @@ async function guarded(item, run) {
 }
 export async function writeSupplement(itemId) {
     const item = findItem(itemId);
-    if (!(item?.keys || item?.edit) || item.status !== 'proposed')
+    if (!(item?.keys || item?.edit || item?.group) || item.status !== 'proposed')
         return true;
     if (!await ownBook(item))
         return false;
     if (item.keys) {
         await writeKeys(item);
+        return true;
+    }
+    if (item.group) {
+        await writeGroup(item);
         return true;
     }
     await guarded(item, async () => {
@@ -109,7 +113,7 @@ async function ownBook(item) {
     const part = item.keys?.part || item.edit?.part || '';
     if (part === 'desc' || !item.book)
         return true;
-    const { checkShared } = await import("../personaCopy/sharedGuard.js?v=0.47.0");
+    const { checkShared } = await import("../personaCopy/sharedGuard.js?v=0.48.0");
     const book = await checkShared(item.personaId, item.book);
     if (!book)
         return false;
@@ -153,6 +157,18 @@ async function writeKeys(item) {
         Object.assign(item, { status: 'written', undo: { at: ++order } });
     });
 }
+async function writeGroup(item) {
+    await guarded(item, async () => {
+        await samePersona(item);
+        const { addGroup } = await import("../wardrobeMore/book.js?v=0.48.0");
+        const done = await addGroup({ book: item.book, personaName: item.personaName, group: item.group });
+        if (done.book !== item.book)
+            for (const other of personaLog(item.personaId))
+                if (other.status === 'proposed' && other.book === item.book)
+                    other.book = done.book;
+        Object.assign(item, { book: done.book, where: done.title, status: 'written', undo: { at: ++order, ...done.undo } });
+    });
+}
 export async function editWritten(itemId, added) {
     const item = findItem(itemId);
     if (!item?.undo || item.status !== 'written')
@@ -188,6 +204,15 @@ export async function undoSupplement(itemId) {
         return;
     if (item.keys) {
         await guarded(item, async () => { await swapKeys(item, item.keys.after, item.keys.before); item.status = 'undone'; });
+        return;
+    }
+    if (item.group) {
+        await guarded(item, async () => {
+            await samePersona(item);
+            const { removeGroup } = await import("../wardrobeMore/book.js?v=0.48.0");
+            await removeGroup(item.book, item.undo);
+            item.status = 'undone';
+        });
         return;
     }
     await guarded(item, async () => {

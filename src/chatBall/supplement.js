@@ -1,17 +1,25 @@
-import { sxT } from "../textTable.js?v=0.47.0";
-import { errorText } from "../shared/text.js?v=0.47.0";
-import { sendChat } from "../connection/send.js?v=0.47.0";
-import { currentPersona } from "../host/personas.js?v=0.47.0";
-import { readWorldBook } from "../host/worldInfo.js?v=0.47.0";
-import { storyRange, markStory } from "./story.js?v=0.47.0";
-import { splitChange } from "./changeView.js?v=0.47.0";
-import { cardReference } from "./cardRef.js?v=0.47.0";
+import { sxT } from "../textTable.js?v=0.48.0";
+import { errorText } from "../shared/text.js?v=0.48.0";
+import { sendChat } from "../connection/send.js?v=0.48.0";
+import { currentPersona } from "../host/personas.js?v=0.48.0";
+import { readWorldBook } from "../host/worldInfo.js?v=0.48.0";
+import { storyRange, markStory } from "./story.js?v=0.48.0";
+import { splitChange } from "./changeView.js?v=0.48.0";
+import { cardReference } from "./cardRef.js?v=0.48.0";
+import { TOOLS } from "./toolList.js?v=0.48.0";
+import { HELPERS } from "../personaLibrary/helperList.js?v=0.48.0";
+const HERE = sxT("em5eus0EJJJV230A");
+const BUTTONS = [
+    { name: sxT("WzIMB_f6Kn19XZDceqG"), note: sxT("l33K1pGn4I55Q6lG0J8THlzjtaUaBf9n"), where: HERE },
+    ...TOOLS.map(({ name, note }) => ({ name: (sxT("zyUiYykg87t4uLVzxlG") + String(name)), note, where: HERE })),
+    ...HELPERS.map(({ title, sub }) => ({ name: title, note: sub, where: sxT("5_xJrhfet9zDljFsPcFt0mYoCzyE1ioAbkFZeVIEXLS4RE_BG1ed2R8eLw4IkYw4MLN_t_EP") })),
+];
 const listeners = new Set();
 const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-export const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.47.0"));
+export const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.48.0"));
 export function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -37,7 +45,7 @@ export function findItem(itemId) {
     return logOf(state.personaId).find(entry => entry.id === itemId);
 }
 export function runItems(run) {
-    return run ? logOf(state.personaId).filter(item => item.run === run && (item.edit || item.keys)) : [];
+    return run ? logOf(state.personaId).filter(item => item.run === run && (item.edit || item.keys || item.group)) : [];
 }
 export function pairItems(pair) {
     return pair ? logOf(state.personaId).filter(item => item.pair === pair && item.edit) : [];
@@ -63,7 +71,8 @@ async function readParts(persona) {
     }
     return parts;
 }
-const said = item => (item.who === 'user' ? item.text : [item.text, item.conflict, item.choice, item.edit?.after, item.keys ? (sxT("379OJiFe2kg2E9I_") + String(item.keys.after.join(sxT("4qk")))) : ''].filter(Boolean).join('\n'));
+const said = item => (item.who === 'user' ? item.text : [item.text, item.conflict, item.choice, item.edit?.after, item.keys ? (sxT("379OJiFe2kg2E9I_") + String(item.keys.after.join(sxT("4qk")))) : '',
+    item.group ? (sxT("LTSx-M53dEk4qw") + String(item.where) + sxT("PFu9Hw") + String(item.group.items.join(sxT("sF7")))) : ''].filter(Boolean).join('\n'));
 export function entries(reply, proposal, extra = {}) {
     const now = Date.now();
     if (reply.edits.length <= 1)
@@ -113,7 +122,7 @@ export async function askSupplement(text, { about = '' } = {}) {
     log.push({ id: `u${Date.now()}`, who: 'user', text: words });
     const card = await cardReference([words, ...before.slice(-4).map(item => item.text)].join('\n')).catch(() => null);
     await converse(persona, log, { retry: words }, 4000, (parts, core) => ({
-        request: core.buildSupplementRequest({ parts, user: words, log: before, card }),
+        request: core.buildSupplementRequest({ parts, user: words, log: before, card, tools: BUTTONS }),
         take(raw, proposal) {
             const reply = core.parseSupplementReply(raw, parts.map(part => part.id));
             if (target?.run && reply.edit) {

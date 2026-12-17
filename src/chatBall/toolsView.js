@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.47.0";
-import { h, icon } from "../shared/dom.js?v=0.47.0";
-import { TOOLS, askTool } from "./tools.js?v=0.47.0";
-export function toolsRow(failed) {
-    const chip = h('button', { type: 'button', class: 'sx-as-chip sx-chat-tools', attrs: { 'aria-expanded': 'false', 'aria-label': sxT("3p4R1EbjTXVmQLYVSNQV1e3dy7KRMb-h2jdeeXwy5cJO8Y4ZIvpm7_6Tfk53tJjT") } });
+import { sxT } from "../textTable.js?v=0.48.0";
+import { h, icon } from "../shared/dom.js?v=0.48.0";
+import { TOOLS, askTool } from "./tools.js?v=0.48.0";
+export function toolsRow(failed, onAsk) {
+    const chip = h('button', { type: 'button', class: 'sx-as-chip sx-chat-tools', attrs: { 'aria-expanded': 'false', 'aria-label': (sxT("pKCqFFHDHuIL2I") + String(TOOLS.map(item => item.name).join(sxT("4qk")))) } });
     const grid = h('div', { class: 'sx-chat-toolgrid', hidden: true });
     let open = false;
     const set = value => {
@@ -12,9 +12,12 @@ export function toolsRow(failed) {
         chip.replaceChildren(sxT("si0LfpFHrc7"), icon(open ? 'up' : 'down', 14));
     };
     chip.addEventListener('click', () => set(!open));
-    grid.append(...TOOLS.map(({ tool, name, note }) => {
-        const button = h('button', { type: 'button', class: 'sx-btn sx-chat-tool' }, h('b', { text: name }), h('small', { text: note }));
-        button.addEventListener('click', () => { set(false); askTool(tool).catch(failed); });
+    grid.append(...TOOLS.map(info => {
+        const button = h('button', { type: 'button', class: 'sx-btn sx-chat-tool' }, h('b', { text: info.name }), h('small', { text: info.note }));
+        button.addEventListener('click', () => { set(false); if (info.ask)
+            onAsk(info);
+        else
+            askTool(info.tool).catch(failed); });
         return button;
     }));
     set(false);
@@ -24,7 +27,7 @@ export function toolsRow(failed) {
         paint(busy) { for (const button of grid.querySelectorAll('button'))
             button.disabled = busy; chip.disabled = busy; if (busy && open)
             set(false); },
-        run: tool => askTool(tool).catch(failed),
+        run: (tool, ask) => askTool(tool, ask).catch(failed),
     };
 }
 export const choiceLine = item => (item.choice ? h('p', { class: 'sx-chat-choice', text: item.choice }) : null);

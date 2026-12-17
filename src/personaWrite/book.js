@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.47.0";
-import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.47.0";
-import { loadWorldInfoModule } from "../host/stModules.js?v=0.47.0";
+import { sxT } from "../textTable.js?v=0.48.0";
+import { loadRawWorldBook, saveWorldBook, nextEntryUid, worldBookNames, bookTask } from "../host/worldInfo.js?v=0.48.0";
+import { loadWorldInfoModule } from "../host/stModules.js?v=0.48.0";
 export const MARK = sxT("qfljf8J4Cp4");
 const FALLBACK_ENTRY = Object.freeze({
     key: [], keysecondary: [], comment: '', content: '', constant: false, vectorized: false, selective: true, selectiveLogic: 0,
     addMemo: true, order: 100, position: 0, disable: false, ignoreBudget: false, excludeRecursion: false, preventRecursion: false,
     probability: 100, useProbability: true, depth: 4, group: '', groupOverride: false, groupWeight: 100, role: 0,
 });
-async function entryTemplate() {
+export async function entryTemplate() {
     const module = await loadWorldInfoModule();
     const template = module?.newWorldInfoEntryTemplate;
     return JSON.parse(JSON.stringify(template && typeof template === 'object' ? template : FALLBACK_ENTRY));

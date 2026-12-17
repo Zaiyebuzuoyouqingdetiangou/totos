@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.47.0";
-import { h, icon } from "../shared/dom.js?v=0.47.0";
-import { getContext } from "../host/context.js?v=0.47.0";
-import { listPersonas } from "../host/personas.js?v=0.47.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.47.0";
-import { nativeEnabled, viewBy, setViewBy, tagSizes, tagsOf, currentCardName, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.47.0";
-import { hookFilter, unhookFilter, groupMap, cardMap, groupSizes, activeGroup, setActiveGroup, scopedCard, showingFolders, scopeNow } from "./nativeFilter.js?v=0.47.0";
-import { createScopeSwitch } from "./nativeScope.js?v=0.47.0";
-import { personaSummary } from "./summary.js?v=0.47.0";
-import { startCurrentTop, stopCurrentTop, paintCurrent } from "./nativeCurrent.js?v=0.47.0";
-import { createFolders } from "./nativeFolders.js?v=0.47.0";
-import { createPick } from "./nativePick.js?v=0.47.0";
-import { createNativeSearch } from "../personaSearch/nativeBar.js?v=0.47.0";
+import { sxT } from "../textTable.js?v=0.48.0";
+import { h, icon } from "../shared/dom.js?v=0.48.0";
+import { getContext } from "../host/context.js?v=0.48.0";
+import { listPersonas } from "../host/personas.js?v=0.48.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.48.0";
+import { nativeEnabled, viewBy, setViewBy, tagSizes, tagsOf, currentCardName, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.48.0";
+import { hookFilter, unhookFilter, groupMap, cardMap, groupSizes, activeGroup, setActiveGroup, scopedCard, showingFolders, scopeNow } from "./nativeFilter.js?v=0.48.0";
+import { createScopeSwitch } from "./nativeScope.js?v=0.48.0";
+import { personaSummary } from "./summary.js?v=0.48.0";
+import { startCurrentTop, stopCurrentTop, paintCurrent } from "./nativeCurrent.js?v=0.48.0";
+import { createFolders } from "./nativeFolders.js?v=0.48.0";
+import { createPick } from "./nativePick.js?v=0.48.0";
+import { createNativeSearch } from "../personaSearch/nativeBar.js?v=0.48.0";
 const ROW = ':scope > .avatar-container[data-avatar-id]';
 let block = null;
 let observer = null;
@@ -76,7 +76,7 @@ function setMore(row, persona) {
     button.addEventListener('click', async (event) => {
         event.stopPropagation();
         event.preventDefault();
-        const { openNativeMenu } = await import("./nativeMenu.js?v=0.47.0");
+        const { openNativeMenu } = await import("./nativeMenu.js?v=0.48.0");
         await openNativeMenu(row.getAttribute('data-avatar-id'));
     });
     row.append(button);

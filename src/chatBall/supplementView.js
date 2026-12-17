@@ -1,13 +1,14 @@
-import { sxT } from "../textTable.js?v=0.47.0";
-import { h, icon, revealNewest } from "../shared/dom.js?v=0.47.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.47.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.47.0";
-import { changeView } from "./changeView.js?v=0.47.0";
-import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, dropProposal, proposalDraft, editedChange, editProposal, runItems } from "./supplement.js?v=0.47.0";
-import { writeSupplement, undoSupplement, editWritten, writeRun, undoRun } from "./supplementWrite.js?v=0.47.0";
-import { storyRange } from "./story.js?v=0.47.0";
-import { getContext } from "../host/context.js?v=0.47.0";
-import { toolsRow, choiceLine, keysView } from "./toolsView.js?v=0.47.0";
+import { sxT } from "../textTable.js?v=0.48.0";
+import { h, icon, revealNewest } from "../shared/dom.js?v=0.48.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.48.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.48.0";
+import { changeView } from "./changeView.js?v=0.48.0";
+import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, dropProposal, proposalDraft, editedChange, editProposal, runItems } from "./supplement.js?v=0.48.0";
+import { writeSupplement, undoSupplement, editWritten, writeRun, undoRun } from "./supplementWrite.js?v=0.48.0";
+import { storyRange } from "./story.js?v=0.48.0";
+import { getContext } from "../host/context.js?v=0.48.0";
+import { toolsRow, choiceLine, keysView } from "./toolsView.js?v=0.48.0";
+import { groupCard } from "../wardrobeMore/view.js?v=0.48.0";
 const MAX_TEXT = 1000;
 const row = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const CHAT_EVENTS = ['CHAT_CHANGED', 'MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_DELETED'];
@@ -17,8 +18,27 @@ export function supplementRoom(body, foot) {
     const send = h('button', { type: 'button', class: 'sx-as-send' });
     const story = h('button', { type: 'button', class: 'sx-as-chip', text: sxT("WzIMB_f6Kn19XZDceqG"), disabled: true });
     const storyNote = h('small');
-    const tools = toolsRow(error => failed(error));
-    foot.replaceChildren(tools.grid, h('div', { class: 'sx-as-quick' }, story, tools.chip, storyNote), h('div', { class: 'sx-as-compose' }, input, send));
+    const tools = toolsRow(error => failed(error), info => setAsk(info));
+    const quick = h('div', { class: 'sx-as-quick' }, story, tools.chip, storyNote);
+    const askRow = h('div', { class: 'sx-chat-askbar', hidden: true });
+    foot.replaceChildren(tools.grid, quick, askRow, h('div', { class: 'sx-as-compose' }, input, send));
+    let asking = null;
+    function setAsk(info) {
+        asking = info;
+        askRow.hidden = !info;
+        quick.hidden = !!info;
+        input.placeholder = info ? info.ask.placeholder : sxT("s2FLJPHSs-67uy");
+        input.setAttribute('aria-label', info ? ("" + String(info.name) + sxT("UHx4Mvxss-67uy")) : sxT("1H7HKcpXQWuCXmr_tliKBI"));
+        if (!info) {
+            askRow.replaceChildren();
+            return;
+        }
+        const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("HAz1jzBi") });
+        cancel.addEventListener('click', () => setAsk(null));
+        askRow.replaceChildren(h('b', { text: info.name }), h('small', { text: info.ask.hint }), cancel);
+        if (!input.disabled && !window.matchMedia?.('(pointer: coarse)').matches)
+            input.focus();
+    }
     let alive = true;
     let shown = '';
     let live = null;
@@ -53,7 +73,17 @@ export function supplementRoom(body, foot) {
     }
     function submit() {
         const text = input.value.trim();
-        if (!text || getSupplement().status === 'thinking')
+        if (getSupplement().status === 'thinking')
+            return;
+        if (asking) {
+            const { tool } = asking;
+            input.value = '';
+            fit();
+            setAsk(null);
+            tools.run(tool, text);
+            return;
+        }
+        if (!text)
             return;
         input.value = '';
         fit();
@@ -87,6 +117,8 @@ export function supplementRoom(body, foot) {
     function proposal(item) {
         if (item.keys)
             return keysCard(item);
+        if (item.group)
+            return groupCard(item, () => { shown = ''; paint(); });
         if (editing?.id === item.id && editable(item))
             return editor(item);
         const card = h('div', { class: 'sx-as-card' }, choiceLine(item), changeView(item.edit, item.where || sxT("ei94Dw")));
@@ -137,7 +169,7 @@ export function supplementRoom(body, foot) {
         const working = items.some(one => one.busy);
         const waiting = items.filter(one => one.status === 'proposed');
         if (waiting.length) {
-            const all = h('button', { type: 'button', class: 'sx-btn sx-btn-primary sx-chat-all', text: working ? sxT("WuGOSPAm") : (sxT("sn7Gn-_yNLzJKjG_") + String(waiting.length) + sxT("IhDvkryH")), disabled: working });
+            const all = h('button', { type: 'button', class: 'sx-btn sx-btn-primary sx-chat-all', text: working ? sxT("WuGOSPAm") : (sxT("sn7Gn-_yNLzJKjG_") + String(waiting.length) + " " + String(item.group ? sxT("879") : sxT("qlC")) + sxT("Tz7")), disabled: working });
             all.addEventListener('click', () => writeRun(item.run));
             return all;
         }
@@ -154,12 +186,12 @@ export function supplementRoom(body, foot) {
             const parts = [h('p', { class: 'sx-as-say sx-as-note', text: item.text })];
             if (item.retry || item.retryStory || item.retryTool) {
                 const again = h('button', { type: 'button', class: 'sx-btn', text: sxT("0SOK8gpkwUf"), disabled: busy });
-                again.addEventListener('click', () => (item.retryStory ? record() : item.retryTool ? tools.run(item.retryTool) : ask(item.retry)));
+                again.addEventListener('click', () => (item.retryStory ? record() : item.retryTool ? tools.run(item.retryTool, item.retryAsk) : ask(item.retry)));
                 parts.push(again);
             }
             return row(...parts);
         }
-        const node = row(item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit || item.keys ? proposal(item) : null, item.run ? runButtons(item) : null);
+        const node = row(item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit || item.keys || item.group ? proposal(item) : null, item.run ? runButtons(item) : null);
         if (item.follow)
             node.classList.add('sx-as-follow');
         return node;
