@@ -527,7 +527,8 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-root .sx-tool-num input,
 .sx-root .sx-tidy-head input,
 .sx-root .sx-lib-taginput,
-.sx-root .sx-op-gender {
+.sx-root .sx-op-gender,
+.sx-root .sx-op-how {
   color: var(--sx-text) !important;
   -webkit-text-fill-color: var(--sx-text) !important;
   caret-color: var(--sx-primary);
@@ -539,8 +540,10 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-root .sx-lib-search input,
 .sx-root .sx-row > select { background-color: transparent !important; }
 .sx-root .sx-row > select option,
-.sx-root .sx-op-gender option { background-color: var(--sx-card) !important; color: var(--sx-text) !important; }
-.sx-root .sx-op-gender { background-color: transparent !important; }
+.sx-root .sx-op-gender option,
+.sx-root .sx-op-how option { background-color: var(--sx-card) !important; color: var(--sx-text) !important; }
+.sx-root .sx-op-gender,
+.sx-root .sx-op-how { background-color: transparent !important; }
 .sx-root .sx-field::placeholder,
 .sx-root .sx-lib-search input::placeholder { color: var(--sx-text-3) !important; -webkit-text-fill-color: var(--sx-text-3) !important; opacity: 1 !important; }
 .sx-root .sx-tool-num input,
@@ -762,7 +765,7 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-op-tools > .sx-op-use { margin-left: auto; border: 1px solid var(--sx-primary-soft); color: var(--sx-accent); }
 .sx-op-tools > .sx-op-use:disabled { border-color: transparent; background: transparent; color: var(--sx-text-3); opacity: 1; }
 .sx-op-gender-row { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--sx-text-2); font-size: 13px; white-space: nowrap; }
-.sx-op-gender { min-height: 40px; max-width: 9em; padding: 0 24px 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--sx-text); text-align: right; text-align-last: right; appearance: none; -webkit-appearance: none;
+.sx-op-gender, .sx-op-how { min-height: 40px; max-width: 9em; padding: 0 24px 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--sx-text); text-align: right; text-align-last: right; appearance: none; -webkit-appearance: none;
   background-image: linear-gradient(45deg, transparent 50%, var(--sx-text-3) 50%), linear-gradient(135deg, var(--sx-text-3) 50%, transparent 50%);
   background-position: calc(100% - 12px) 50%, calc(100% - 7px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
 .sx-op-go { display: flex; align-items: center; gap: 10px; }
@@ -780,6 +783,9 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-op-switch-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .sx-op-switch-text small { color: var(--sx-text-3); font-size: 12px; }
 .sx-op-panel .sx-op-text { max-height: 240px; overflow-y: auto; }
+.sx-op-how-row { display: flex; margin: 0 0 4px; }
+.sx-root .sx-op-how { max-width: 14em; text-align: left; text-align-last: left; }
+.sx-op-go > .sx-btn-primary:only-child { margin-left: auto; }
 .sx-head > h2 + .sx-icon-btn, .sx-head > h2 + .sx-ai-btn { margin-left: auto; }
 .sx-ai-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 0 8px; border: 1px solid var(--sx-primary); border-radius: 18px; background: transparent; color: var(--sx-accent-strong); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .sx-ai-btn:hover:not(:disabled) { background: var(--sx-primary-dim); }
@@ -886,6 +892,7 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-gd-done svg { flex: none; margin-top: 3px; color: var(--sx-ok); }
 .sx-gd-col { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .sx-gd-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sx-gd-scene:empty { display: none; }
 .sx-nav { gap: 18px; overflow-x: auto; scrollbar-width: none; }
 .sx-nav::-webkit-scrollbar { display: none; }
 .sx-nav button { flex: none; font-size: 15px; white-space: nowrap; }
@@ -1056,4 +1063,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-root .sx-hist-row { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
 .sx-root .sx-hist-row > * { text-align: left; }
 .sx-hist-detail .sx-as-meta { text-align: left; }
-:root { --sx-style-version: "0.48.0"; }
+:root { --sx-style-version: "0.49.0"; }

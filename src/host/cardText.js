@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.48.0";
-import { getContext, requestHeaders } from "./context.js?v=0.48.0";
-import { characterByAvatar } from "./characters.js?v=0.48.0";
+import { sxT } from "../textTable.js?v=0.49.0";
+import { getContext, requestHeaders } from "./context.js?v=0.49.0";
+import { characterByAvatar } from "./characters.js?v=0.49.0";
 export const CARD_FIELDS = Object.freeze([
     { field: 'description', title: sxT("6S8IgZrb9WU"), input: 'description_textarea' },
     { field: 'personality', title: sxT("zQuTBI"), input: 'personality_textarea' },

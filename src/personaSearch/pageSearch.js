@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.48.0";
-import { h } from "../shared/dom.js?v=0.48.0";
-import { listPersonas } from "../host/personas.js?v=0.48.0";
+import { sxT } from "../textTable.js?v=0.49.0";
+import { h } from "../shared/dom.js?v=0.49.0";
+import { listPersonas } from "../host/personas.js?v=0.49.0";
 export function createPageSearch({ repaint, alive }) {
     let word = '';
     let found = new Map();
@@ -19,7 +19,7 @@ export function createPageSearch({ repaint, alive }) {
             repaint();
             return;
         }
-        const { searchPersonas, searchCard } = await import("./gather.js?v=0.48.0");
+        const { searchPersonas, searchCard } = await import("./gather.js?v=0.49.0");
         const list = await searchPersonas(personas, next);
         const inCard = await searchCard(next).catch(() => null);
         if (mine !== ticket || !alive())
@@ -34,7 +34,7 @@ export function createPageSearch({ repaint, alive }) {
         const look = h('button', { type: 'button', class: 'sx-btn sx-find-card', text: sxT("stTjtw") });
         const query = word;
         look.addEventListener('click', async () => {
-            const { openCardRead } = await import("./cardRead.js?v=0.48.0");
+            const { openCardRead } = await import("./cardRead.js?v=0.49.0");
             await openCardRead({ query, onClose: () => run(listPersonas(), query) });
         });
         return h('section', { class: 'sx-card sx-find-sum' }, h('span', null, (sxT("KP1LiKE3hn4") + String(card.character.name || sxT("WEHjZbW4")) + sxT("pl-5cLX3mEkfzw")), h('b', { text: String(card.count) }), (sxT("IhDvkrg9") + String(word) + sxT("Xqk"))), look);
@@ -60,7 +60,7 @@ export function createPageSearch({ repaint, alive }) {
             const total = items.reduce((sum, item) => sum + item.count, 0);
             const go = items.length ? h('button', { type: 'button', class: 'sx-btn sx-find-all', text: sxT("ceOvu8rw4vv") }) : null;
             go?.addEventListener('click', async () => {
-                const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.48.0");
+                const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.49.0");
                 openReplaceSheet(items, word, {
                     onDone(result) {
                         const query = word;
@@ -72,7 +72,7 @@ export function createPageSearch({ repaint, alive }) {
             return [h('section', { class: 'sx-card sx-find-sum' }, items.length ? h('span', null, sxT("7iFPaSnyMQZoKgYq"), h('b', { text: String(items.length) }), sxT("27fJGGl3JXQzqw"), h('b', { text: String(total) }), (sxT("IhDvkrg9") + String(word) + sxT("Xqk"))) : null, go, done), cardLine];
         },
         async open(id) {
-            const { openSearchRead } = await import("./readSheet.js?v=0.48.0");
+            const { openSearchRead } = await import("./readSheet.js?v=0.49.0");
             const query = word;
             await openSearchRead(id, { query, onClose: () => run(listPersonas(), query) });
         },

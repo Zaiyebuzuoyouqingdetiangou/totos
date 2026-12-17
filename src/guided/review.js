@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.48.0";
-import { h, icon } from "../shared/dom.js?v=0.48.0";
-import { formatCount } from "../shared/text.js?v=0.48.0";
-import { getSettings, saveSettings } from "../settings.js?v=0.48.0";
-import { stopJob } from "../generate/job.js?v=0.48.0";
-import { splitSections, fieldValue, summaryLine } from "../prompt/sections.js?v=0.48.0";
-import { personaById } from "../host/personas.js?v=0.48.0";
-import { personaSummary } from "../personaLibrary/summary.js?v=0.48.0";
-import { openSheet } from "../panel/sheet.js?v=0.48.0";
-import { getGuided, setGuided, resetGuided } from "./state.js?v=0.48.0";
-import { useGuided, rewriteGuided, continueGuided } from "./run.js?v=0.48.0";
-import { button, link, pair, switchRow } from "./parts.js?v=0.48.0";
+import { sxT } from "../textTable.js?v=0.49.0";
+import { h, icon } from "../shared/dom.js?v=0.49.0";
+import { formatCount } from "../shared/text.js?v=0.49.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.49.0";
+import { stopJob } from "../generate/job.js?v=0.49.0";
+import { splitSections, fieldValue, summaryLine } from "../prompt/sections.js?v=0.49.0";
+import { personaById } from "../host/personas.js?v=0.49.0";
+import { personaSummary } from "../personaLibrary/summary.js?v=0.49.0";
+import { openSheet } from "../panel/sheet.js?v=0.49.0";
+import { getGuided, setGuided, resetGuided, sceneGreeting } from "./state.js?v=0.49.0";
+import { useGuided, rewriteGuided, continueGuided } from "./run.js?v=0.49.0";
+import { button, link, pair, switchRow } from "./parts.js?v=0.49.0";
 const EXCERPT = 72;
 export const writtenText = job => (sxT("a_4OSPla") + String(formatCount(String(job.text || '').length)) + sxT("v_cnTw"));
 function excerptOf(text, name, cardName) {
@@ -37,7 +37,7 @@ function switches(kit, keep) {
         paintHint();
     };
     paintHint();
-    const opening = getGuided().last === 'opening' && !keep;
+    const opening = !keep && sceneGreeting(getGuided()) !== null;
     return {
         choice,
         nodes: [
@@ -77,7 +77,7 @@ export function reviewPage(kit) {
     const output = String(job.output || '');
     const partial = job.status === 'stopped' || job.status === 'interrupted';
     const was = snap.last === 'adapt' ? personaById(snap.personaId)?.name || '' : '';
-    const ask = partial ? (sxT("SpPyJsi-dY__KzoA") + String(job.error ? (sxT("T67") + String(job.error) + sxT("Tz7")) : '') + sxT("oNgxiqTcxv70bbUm_K-vhxkpUo_Esn6oX5Ruf0AXbna")) : snap.last === 'opening' ? (sxT("COnBFhg3j9JHO4") + String(snap.scene || sxT("vCBf4mMe6gOItdTi74y")) + sxT("ZTyv1jc9")) : snap.last === 'adapt' ? (sxT("YpXJfARk8t4") + String(was ? (sxT("WihqM-n4hn4") + String(was) + sxT("sUarR6J98t4")) : '')) : snap.last === 'quiz' ? sxT("l2YsktynM9Q6Qr2XhmG") : sxT("MSxJfARk8t4");
+    const ask = partial ? (sxT("SpPyJsi-dY__KzoA") + String(job.error ? (sxT("T67") + String(job.error) + sxT("Tz7")) : '') + sxT("oNgxiqTcxv70bbUm_K-vhxkpUo_Esn6oX5Ruf0AXbna")) : snap.last === 'opening' ? (sxT("COnBFhg3j9JHO4") + String(snap.scene || sxT("vCBf4mMe6gOItdTi74y")) + sxT("ZTyv1jc9")) : snap.last === 'adapt' ? (sxT("0zMjkzBi") + String(snap.scene ? (sxT("PKMJQy") + String(snap.scene) + sxT("NGQSt4")) : '') + sxT("4Kk") + String(was ? (sxT("WihqM-n4hn4") + String(was) + sxT("sUarR6J98t4")) : '')) : snap.last === 'quiz' ? sxT("l2YsktynM9Q6Qr2XhmG") : sxT("MSxJfARk8t4");
     const name = fieldValue(output, sxT("yYS1qI")).split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim() || sxT("76I2E_Fc");
     const { choice, nodes } = switches(kit, false);
     const use = button(sxT("9BsI1ziA"), () => kit.run(() => useGuided(choice), use), true);

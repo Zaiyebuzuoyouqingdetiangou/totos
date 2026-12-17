@@ -1,4 +1,4 @@
-import { avatarSectionOf, parseAvatarPrompt } from "../prompt/core/lib/avatarPrompt.js?v=0.48.0";
+import { avatarSectionOf, parseAvatarPrompt } from "../prompt/core/lib/avatarPrompt.js?v=0.49.0";
 const HAN = /\p{Script=Han}/u;
 export function promptOf(output) {
     const body = avatarSectionOf(output);

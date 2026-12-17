@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.48.0";
-import { sendChat } from "../connection/send.js?v=0.48.0";
-import { errorText } from "../shared/text.js?v=0.48.0";
-import { saveInflight, clearInflight } from "./inflight.js?v=0.48.0";
-import { addHistory } from "../history/store.js?v=0.48.0";
-import { looksLikeNpcBatch, parseNpcs } from "../prompt/core/lib/npcFormat.js?v=0.48.0";
+import { sxT } from "../textTable.js?v=0.49.0";
+import { sendChat } from "../connection/send.js?v=0.49.0";
+import { errorText } from "../shared/text.js?v=0.49.0";
+import { saveInflight, clearInflight } from "./inflight.js?v=0.49.0";
+import { addHistory } from "../history/store.js?v=0.49.0";
+import { looksLikeNpcBatch, parseNpcs } from "../prompt/core/lib/npcFormat.js?v=0.49.0";
 const listeners = new Set();
 let controller = null;
 let lastSaved = 0;
@@ -54,13 +54,13 @@ export function stopRevising() {
     state.revising = false;
     emit();
 }
-export async function startJob(kind, input, { task } = {}) {
+export async function startJob(kind, input, { task, scene } = {}) {
     if (state.status === 'running' || starting)
         throw new Error(sxT("D6SxauvwrSA0ZG4zmRIpkI0yJjT6Y_IcPik6hgU3"));
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("../prompt/request.js?v=0.48.0");
+        const { buildRequest } = await import("../prompt/request.js?v=0.49.0");
         request = buildRequest(kind, input);
     }
     finally {
@@ -84,10 +84,23 @@ export async function startJob(kind, input, { task } = {}) {
         state.greeting = false;
         state.count = 0;
     }
+    if (scene !== undefined && kind !== 'generate')
+        keepScene(scene, input);
     Object.assign(state, { status: 'running', kind, text: '', output: kind === 'continue' ? base : '', error: '', symbol: String(input.symbol || ''), startedAt: Date.now() });
     lastSaved = 0;
     emit();
     run(kind, base, request, controller, task !== undefined);
+}
+function keepScene(scene, input) {
+    if (state.task) {
+        const { opening, ...rest } = state.task;
+        state.task = scene ? { ...rest, opening: { text: scene.text } } : rest;
+    }
+    else if (scene) {
+        state.carry = { symbol: String(input.symbol || ''), ...Object.fromEntries(CARRY_KEYS.map(key => [key, input[key]])), ...(state.carry || {}), opening: { text: scene.text } };
+    }
+    else
+        state.carry = null;
 }
 async function run(kind, base, request, own, fresh) {
     let raw = '';

@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.48.0";
-import { h } from "../shared/dom.js?v=0.48.0";
-import { openSheet } from "../panel/sheet.js?v=0.48.0";
-import { copyText } from "../shared/text.js?v=0.48.0";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.48.0";
+import { sxT } from "../textTable.js?v=0.49.0";
+import { h } from "../shared/dom.js?v=0.49.0";
+import { openSheet } from "../panel/sheet.js?v=0.49.0";
+import { copyText } from "../shared/text.js?v=0.49.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.49.0";
 export function openMoreMenu({ getOutput, startEditing, say, continueWriting }) {
     openSheet(sxT("pks9Ty"), close => {
         const has = !!getOutput().trim();
@@ -19,7 +19,7 @@ export function openMoreMenu({ getOutput, startEditing, say, continueWriting }) 
         return [h('div', { class: 'sx-menu' }, copy, edit, more)];
     });
 }
-export function openRewriteSheet(onConfirm, { placeholder = sxT("-T3gbtkVPJLuBGBB1LmsYX9ZhcS5PwWl44dw3GOde60wqfnfcSqB5AQCZjhVSmJ_OkxJ4YCNCXwnbYouPcqlpdus") } = {}) {
+export function openRewriteSheet(onConfirm, { placeholder = REWRITE_HINT, top = null, canBeEmpty = () => false } = {}) {
     openSheet(sxT("Vg8g4y"), close => {
         const input = h('textarea', {
             class: 'sx-field', rows: 4, maxLength: MAX_INPUT_CHARS,
@@ -29,7 +29,7 @@ export function openRewriteSheet(onConfirm, { placeholder = sxT("-T3gbtkVPJLuBGB
         const note = h('p', { class: 'sx-note', dataset: { kind: 'error' } });
         const confirm = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("ren-fYBg_57") });
         confirm.addEventListener('click', () => {
-            if (!input.value.trim()) {
+            if (!input.value.trim() && !canBeEmpty()) {
                 note.textContent = sxT("23eSSFjChU1VpmKRVrVZO4");
                 input.focus();
                 return;
@@ -37,7 +37,10 @@ export function openRewriteSheet(onConfirm, { placeholder = sxT("-T3gbtkVPJLuBGB
             close();
             onConfirm(input.value.trim());
         });
-        setTimeout(() => input.focus(), 50);
-        return [input, note, confirm];
+        const above = top ? top(input) : null;
+        if (!above)
+            setTimeout(() => input.focus(), 50);
+        return [above, input, note, confirm];
     });
 }
+export const REWRITE_HINT = sxT("-T3gbtkVPJLuBGBB1LmsYX9ZhcS5PwWl44dw3GOde60wqfnfcSqB5AQCZjhVSmJ_OkxJ4YCNCXwnbYouPcqlpdus");

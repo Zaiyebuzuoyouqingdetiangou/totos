@@ -1,5 +1,5 @@
-import { sxT } from "../../../textTable.js?v=0.48.0";
-import { GENDER_MODES } from "./gender.js?v=0.48.0";
+import { sxT } from "../../../textTable.js?v=0.49.0";
+import { GENDER_MODES } from "./gender.js?v=0.49.0";
 export const TASK_LIMITS = Object.freeze({ cardName: 60, extra: 600, slimMin: 300, slimMax: 8000, slimCompact: 3000 });
 export const KEEP_WORLD = sxT("YQkXElwd3mphmweOVlfHEfPhTqXs5ZDl0nlFJfUavjmkGMim74YfUy");
 const clip = (value, max) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -25,20 +25,22 @@ export function buildMoveInstruction({ cardName, keepName = true, keepIdentity =
         lines.push((sxT("O_Suk7UH") + String(more)));
     return lines.join("\n");
 }
-export function buildAdaptInstruction({ cardName = "", sameCard = false, extra = "" } = {}) {
+export function buildAdaptInstruction({ cardName = "", sameCard = false, extra = "", opening = false } = {}) {
     const name = clip(cardName, TASK_LIMITS.cardName);
     const more = clip(extra, TASK_LIMITS.extra);
-    if (!more && (!name || sameCard))
+    if (!more && !opening && (!name || sameCard))
         throw new Error(sxT("C4YC5RIislvGz_BGhmG"));
     const lines = [name ? (sxT("4LtMM7m4hZn8opvj0GtZMwPywFgm0wvMuzgDDId94v28fjP6au530ttrPWWrA4") + String(name) + sxT("HQDI1rc9")) : sxT("Z0rHqsRDXZIlArLvk44GCFjBFE9SgHEbWaQqkZDcB_5D2M0yTqjMzsY5")];
     if (name && sameCard)
-        lines.push(sxT("VYGdcdei_78Al-igLDY-cXm8FXR9O8eRJSP6sGBbFAqLjAfQYFwqJ5VZF174pENWVePuGdqBQkll6OEqceCBQ7fBKN9"));
+        lines.push(opening ? sxT("28KBAHlF0ZmAgcUtt5wZ9PZZKzp_NZ6CgtXtQu0FVU-h7FcqTj38ty9LEl8ZIj12ZK98-gZt8OudNLxKV2nUkYk6qDwS6Rulo0OJlf4QSTCMrn50C1XkCsw6XaqDw0A9xgv") : sxT("VYGdcdei_78Al-igLDY-cXm8FXR9O8eRJSP6sGBbFAqLjAfQYFwqJ5VZF174pENWVePuGdqBQkll6OEqceCBQ7fBKN9"));
     else if (name)
         lines.push(sxT("HYp_rrznmEoxYmKLWdBo9NmCGf-LXcEoK9Y8tkiyR6hlfU8vcGiz57hgfqma1BHtKa5uLS_u9qMU9kQ-Io9T58HNSlCqsK_gpwY0qnjZshJCUCXlYyKG37DiNGQVpVnI40Phk3022hqP0kL8m0-LmuLTvqCbBeMOsk9_nEPGnCkt1vtM9jvvOL_9pn7__-RnRtQOeu1LlSXQbGme9DVrZU0XKz2LkJqpqY9P3SdQy2wGdmwOooVSd31rQwRR9h4kjo9GVZMyGINBSO38UuufFfG60bqUZeKzo9eLEwYdQXpgzvbBYU88a2E7RHBZ6Qqya4fr3guR54NDD0Bw7q3GCO6LBVgAW4U8MsftQ3O-ssnuSQVlLka"));
     lines.push(sxT("xZn8bj4xwpVcZrOhYc1UugVISTQZz2Z7wsHKFFV4lnqSGKpHC84CM2VegLaT_enufzceEbkCiv05q0XXZJ6ehTypI2Ye0KnRSOmlhqbhU64rvQB_5SHxeEotdy0qZpexQLjnMRMy5d4OmjtRe_dHym-k"));
     if (name)
         lines.push(sxT("IQvkWzR7ET3R21gqyZRTKTwJ_1sDjbmqTZBZKT8Z6baniIXL4m4OsozaGF0LPRmb8gzVX-FFI5FKV7_xHac1B01GXEy624ihb7Gsc-aA-M_XQtUuOsX8ePookUnR4X6BipYfBywro73b8MYw"));
-    lines.push(("" + String(KEEP_FACTS) + sxT("aqmIMCLExqy0DUVvN0uwqbYKWV58ObOip2dInQ8LLA3sOcDpsuZ0BmushndtLwiR2FOoGagq_O-PS0ZogB3ehCLg7jsaExZc")));
+    if (opening)
+        lines.push(sxT("QOA08ML990KKB1PqWuoz1VnEw_qS3_OhvzPFjonqrborkWA1zmYBFWOQT4h4q-EbkLMGezKEG3C65N4nf5gpxi1M29nwHud8JWCVNj--TBzI31DKIVGJw-Ca8WuhVcB5NKVm678geCi5Xv0Ho_uGLpyHb-wxz2qzyPPeTL2Ay0jKXLK1Po1BK2n0y-RCqQpLFDSZvtVbZR6VIRdbW04"));
+    lines.push(("" + String(KEEP_FACTS) + sxT("zN1bp8yYUP8GTZ_eJ8a") + String(opening ? sxT("k6yGBZk9M9tdPjSZh7G") : "") + sxT("I9BPNmitLluJfXm0ATDcp4CpTrTQvR1CZNmMuFF1Vbxc_1GN0arD-jHcKMQuWexqpr3SdSZ960IKCI")));
     if (more)
         lines.push((sxT("L_vhLmgQYu7J_6HRxKCTFrEqZ5Wjzy") + String(more)), sxT("LRQ2l8Irb1xsnLzUlcK62ljhNPU2nlK1kzE9QId6MtnOugV9ij3EQNjkX94hlFSPxwECJi0WckmBeuEKy2gX-zkp5Zzlg1oI0WTSjmCfxCXrfQmxeq6iWJm5piseYqhsGMlw0thhZrOQ8EjOnnNyrZ3z5U9gdw3C"));
     return lines.join("\n");

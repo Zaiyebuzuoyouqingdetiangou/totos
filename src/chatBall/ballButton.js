@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.48.0";
+import { sxT } from "../textTable.js?v=0.49.0";
 const DRAG = 6;
 export function buildBallButton({ onDrop, onOpen, onClosed }) {
     const node = document.createElement('button');

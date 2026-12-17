@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.48.0";
-import { getSettings } from "../settings.js?v=0.48.0";
-import { fieldValue } from "../prompt/sections.js?v=0.48.0";
-import { moveModes, slimModes, adaptModes, genderModeFromRecord } from "../prompt/core/lib/personaTasks.js?v=0.48.0";
-import { readCardReferences } from "../reference/otherCard.js?v=0.48.0";
-import { toContext } from "../relationship/store.js?v=0.48.0";
+import { sxT } from "../textTable.js?v=0.49.0";
+import { getSettings } from "../settings.js?v=0.49.0";
+import { fieldValue } from "../prompt/sections.js?v=0.49.0";
+import { moveModes, slimModes, adaptModes, genderModeFromRecord } from "../prompt/core/lib/personaTasks.js?v=0.49.0";
+import { readCardReferences } from "../reference/otherCard.js?v=0.49.0";
+import { toContext } from "../relationship/store.js?v=0.49.0";
 function base(text, modes) {
     const settings = getSettings();
     return {
@@ -23,5 +23,7 @@ export async function taskInput(task, text) {
     const input = base(text, task.kind === 'adapt' ? adaptModes(text) : moveModes(text));
     input.charReferences = reference.sources;
     input.relationshipContext = task.relations === 'none' ? {} : toContext(reference.cardKey, reference.sources);
+    if (task.kind === 'adapt' && task.opening?.text)
+        input.opening = { text: task.opening.text };
     return { input, dropped: reference.dropped };
 }
