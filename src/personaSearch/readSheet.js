@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.49.1";
-import { h, icon } from "../shared/dom.js?v=0.49.1";
-import { openSheet } from "../panel/sheet.js?v=0.49.1";
-import { errorText } from "../shared/text.js?v=0.49.1";
-import { renderReading } from "../result/readingView.js?v=0.49.1";
-import { readPersona } from "../host/personas.js?v=0.49.1";
-import { partsOf } from "./gather.js?v=0.49.1";
-import { hitsIn } from "./find.js?v=0.49.1";
-import { replaceOne, replaceParts } from "./apply.js?v=0.49.1";
-import { doneLine } from "./replaceSheet.js?v=0.49.1";
+import { sxT } from "../textTable.js?v=0.49.2";
+import { h, icon } from "../shared/dom.js?v=0.49.2";
+import { openSheet } from "../panel/sheet.js?v=0.49.2";
+import { errorText } from "../shared/text.js?v=0.49.2";
+import { renderReading } from "../result/readingView.js?v=0.49.2";
+import { readPersona } from "../host/personas.js?v=0.49.2";
+import { partsOf } from "./gather.js?v=0.49.2";
+import { hitsIn } from "./find.js?v=0.49.2";
+import { replaceOne, replaceParts } from "./apply.js?v=0.49.2";
+import { doneLine } from "./replaceSheet.js?v=0.49.2";
 function renderPart(part, word, marks) {
     let nth = 0;
     const lines = part.text.split('\n').map(line => {
@@ -121,7 +121,7 @@ export async function openSearchRead(id, { query = '', onClose } = {}) {
         tail(reload) {
             const button = h('button', { type: 'button', class: 'sx-btn sx-find-hist', text: sxT("9NJLdMJ7xfC") });
             button.addEventListener('click', async () => {
-                const { openHistory } = await import("../personaHistory/sheet.js?v=0.49.1");
+                const { openHistory } = await import("../personaHistory/sheet.js?v=0.49.2");
                 openHistory(persona, { onRestored: () => { reload(); onClose?.(); } });
             });
             return button;

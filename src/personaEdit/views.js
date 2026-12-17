@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.49.1";
-import { h, icon } from "../shared/dom.js?v=0.49.1";
-import { formatCount } from "../shared/text.js?v=0.49.1";
-import { partsOf, replaceBody } from "./parts.js?v=0.49.1";
+import { sxT } from "../textTable.js?v=0.49.2";
+import { h, icon } from "../shared/dom.js?v=0.49.2";
+import { formatCount } from "../shared/text.js?v=0.49.2";
+import { partsOf, replaceBody } from "./parts.js?v=0.49.2";
 const count = text => ("" + String(formatCount(String(text || '').length)) + sxT("v_cnTw"));
 function topOf(textarea, offset) {
     const style = getComputedStyle(textarea);

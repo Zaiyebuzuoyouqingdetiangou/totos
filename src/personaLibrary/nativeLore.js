@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.49.1";
-import { getContext, toast } from "../host/context.js?v=0.49.1";
-import { worldBookNames, refreshWorldList } from "../host/worldInfo.js?v=0.49.1";
-import { loadWorldInfoModule } from "../host/stModules.js?v=0.49.1";
+import { sxT } from "../textTable.js?v=0.49.2";
+import { getContext, toast } from "../host/context.js?v=0.49.2";
+import { worldBookNames, refreshWorldList } from "../host/worldInfo.js?v=0.49.2";
+import { loadWorldInfoModule } from "../host/stModules.js?v=0.49.2";
 const WAITS = [300, 600, 1200];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 function loreName() {
@@ -18,7 +18,7 @@ export async function ensureListed(name = loreName()) {
     if (tried.has(name) && !refreshing)
         return false;
     tried.add(name);
-    refreshing ||= refreshWorldList(name).finally(() => { refreshing = null; });
+    refreshing ||= refreshWorldList(name, { sure: false }).finally(() => { refreshing = null; });
     await refreshing;
     return worldBookNames().includes(name);
 }
@@ -63,7 +63,7 @@ export async function checkLoreOpened() {
             continue;
         if (!relisted && ![...select.options].some(option => option.textContent.trim() === name)) {
             relisted = true;
-            await refreshWorldList(name);
+            await refreshWorldList(name, { sure: false });
         }
         await openBook(name);
     }

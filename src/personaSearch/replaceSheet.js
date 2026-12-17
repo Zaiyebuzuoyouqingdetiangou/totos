@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.49.1";
-import { h } from "../shared/dom.js?v=0.49.1";
-import { openSheet } from "../panel/sheet.js?v=0.49.1";
-import { errorText } from "../shared/text.js?v=0.49.1";
-import { tapTwice } from "../shared/tapTwice.js?v=0.49.1";
-import { readFacts, resolveGroup, UNGROUPED_LABEL } from "../personaLibrary/groups.js?v=0.49.1";
-import { replaceParts, undoReplace } from "./apply.js?v=0.49.1";
+import { sxT } from "../textTable.js?v=0.49.2";
+import { h } from "../shared/dom.js?v=0.49.2";
+import { openSheet } from "../panel/sheet.js?v=0.49.2";
+import { errorText } from "../shared/text.js?v=0.49.2";
+import { tapTwice } from "../shared/tapTwice.js?v=0.49.2";
+import { readFacts, resolveGroup, UNGROUPED_LABEL } from "../personaLibrary/groups.js?v=0.49.2";
+import { replaceParts, undoReplace } from "./apply.js?v=0.49.2";
 export function snippetLine(piece, word) {
     if (!piece)
         return h('span');

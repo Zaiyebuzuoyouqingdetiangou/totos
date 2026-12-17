@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.49.1";
-import { h } from "../shared/dom.js?v=0.49.1";
-import { openSheet } from "../panel/sheet.js?v=0.49.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.49.1";
-import { planCard } from "./save.js?v=0.49.1";
-import { cardForm } from "./cardForm.js?v=0.49.1";
-import { bookForm } from "./bookForm.js?v=0.49.1";
+import { sxT } from "../textTable.js?v=0.49.2";
+import { h } from "../shared/dom.js?v=0.49.2";
+import { openSheet } from "../panel/sheet.js?v=0.49.2";
+import { getSettings, saveSettings } from "../settings.js?v=0.49.2";
+import { planCard } from "./save.js?v=0.49.2";
+import { cardForm } from "./cardForm.js?v=0.49.2";
+import { bookForm } from "./bookForm.js?v=0.49.2";
 const WHERE = Object.freeze([['card', sxT("LTZtfdmWeXFFJI"), sxT("ifNdZTcHXanIz5eoXT9")], ['book', sxT("GwY1_R9gPgODzpikT1w"), sxT("04P1_gwnCgx9XZ2XGuf")]]);
 export function openCardSheet(output, say) {
     const settings = getSettings();

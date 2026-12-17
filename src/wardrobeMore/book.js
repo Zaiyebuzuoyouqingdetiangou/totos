@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.49.1";
-import { loadRawWorldBook, saveWorldBook, nextEntryUid, bookTask, refreshWorldList } from "../host/worldInfo.js?v=0.49.1";
-import { bindCurrentLorebook } from "../host/personas.js?v=0.49.1";
-import { MARK, SECTION_FIELDS, entryTemplate, freeBookName } from "../personaWrite/book.js?v=0.49.1";
+import { sxT } from "../textTable.js?v=0.49.2";
+import { loadRawWorldBook, saveWorldBook, nextEntryUid, bookTask, refreshWorldList } from "../host/worldInfo.js?v=0.49.2";
+import { bindCurrentLorebook } from "../host/personas.js?v=0.49.2";
+import { MARK, SECTION_FIELDS, entryTemplate, freeBookName } from "../personaWrite/book.js?v=0.49.2";
 export const PREFIX = sxT("WUA-WK_Hhh9fzw");
 export const groupContent = (title, items) => (sxT("0hL8qFK3r5syGAc2Z0AtdclR0w-Dx6jB8cZQqbmb") + String(title) + sxT("4FumaI") + String(items.map(item => `- ${item}`).join('\n')));
 const ownTitle = (entry, title) => typeof entry?.comment === 'string' && entry.comment.trim() === `${MARK}${title}`;

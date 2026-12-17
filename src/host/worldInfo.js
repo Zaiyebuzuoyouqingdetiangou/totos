@@ -1,5 +1,6 @@
-import { sxT } from "../textTable.js?v=0.49.1";
-import { getContext } from "./context.js?v=0.49.1";
+import { sxT } from "../textTable.js?v=0.49.2";
+import { getContext } from "./context.js?v=0.49.2";
+import { loadWorldInfoModule } from "./stModules.js?v=0.49.2";
 export function reloadBookPage(name) {
     try {
         getContext()?.reloadWorldInfoEditor?.(name, false);
@@ -76,16 +77,42 @@ export async function saveWorldBook(name, data) {
     await ctx.saveWorldInfo(name, data, true);
     reloadBookPage(name);
 }
-export async function refreshWorldList(name) {
-    const ctx = getContext();
+export async function refreshWorldList(name, { sure = true } = {}) {
     try {
-        await ctx?.updateWorldInfoList?.();
+        await listBook(name, sure);
     }
     catch { }
     try {
-        ctx?.reloadWorldInfoEditor?.(name, false);
+        getContext()?.reloadWorldInfoEditor?.(name, false);
     }
     catch { }
+}
+async function listBook(name, sure) {
+    if (!name)
+        return;
+    const module = await loadWorldInfoModule();
+    const names = module?.world_names;
+    if (!Array.isArray(names))
+        return;
+    if (!names.includes(name)) {
+        const data = await getContext()?.loadWorldInfo?.(name);
+        if (!data || typeof data.entries !== 'object' || data.entries === null)
+            return;
+        if (!sure && !Object.keys(data.entries).length && Object.keys(data).every(key => key === 'entries'))
+            return;
+        names.push(name);
+    }
+    const index = String(names.indexOf(name));
+    const has = select => [...select.options].some(option => option.textContent.trim() === name);
+    const global = document.getElementById('world_info');
+    if (global && !has(global)) {
+        const option = new Option(name, index);
+        option.selected = Array.isArray(module.selected_world_info) && module.selected_world_info.includes(name);
+        global.append(option);
+    }
+    const editor = document.getElementById('world_editor_select');
+    if (editor && !has(editor))
+        editor.append(new Option(name, index));
 }
 export function nextEntryUid(data) {
     const used = Object.keys(data.entries).map(Number).filter(Number.isInteger);
