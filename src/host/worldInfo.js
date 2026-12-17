@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.43.2";
-import { getContext } from "./context.js?v=0.43.2";
+import { sxT } from "../textTable.js?v=0.47.0";
+import { getContext } from "./context.js?v=0.47.0";
 export function reloadBookPage(name) {
     try {
         getContext()?.reloadWorldInfoEditor?.(name, false);
@@ -74,6 +74,7 @@ export async function saveWorldBook(name, data) {
     if (typeof ctx?.saveWorldInfo !== 'function')
         throw new Error(sxT("LJMFB3dCnE_ZTjorZ4LixuFHU7DdehPB7L63JAu1dsUTm4"));
     await ctx.saveWorldInfo(name, data, true);
+    reloadBookPage(name);
 }
 export async function refreshWorldList(name) {
     const ctx = getContext();

@@ -1,17 +1,17 @@
-import { sxT } from "../textTable.js?v=0.43.2";
-import { errorText } from "../shared/text.js?v=0.43.2";
-import { sendChat } from "../connection/send.js?v=0.43.2";
-import { currentPersona } from "../host/personas.js?v=0.43.2";
-import { readWorldBook } from "../host/worldInfo.js?v=0.43.2";
-import { storyRange, markStory } from "./story.js?v=0.43.2";
-import { splitChange } from "./changeView.js?v=0.43.2";
-import { cardReference } from "./cardRef.js?v=0.43.2";
+import { sxT } from "../textTable.js?v=0.47.0";
+import { errorText } from "../shared/text.js?v=0.47.0";
+import { sendChat } from "../connection/send.js?v=0.47.0";
+import { currentPersona } from "../host/personas.js?v=0.47.0";
+import { readWorldBook } from "../host/worldInfo.js?v=0.47.0";
+import { storyRange, markStory } from "./story.js?v=0.47.0";
+import { splitChange } from "./changeView.js?v=0.47.0";
+import { cardReference } from "./cardRef.js?v=0.47.0";
 const listeners = new Set();
 const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-export const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.43.2"));
+export const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.47.0"));
 export function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -32,11 +32,15 @@ function logOf(id) {
         logs.set(id, []);
     return logs.get(id);
 }
+export const personaLog = id => logOf(id);
 export function findItem(itemId) {
     return logOf(state.personaId).find(entry => entry.id === itemId);
 }
 export function runItems(run) {
-    return run ? logOf(state.personaId).filter(item => item.run === run && item.edit) : [];
+    return run ? logOf(state.personaId).filter(item => item.run === run && (item.edit || item.keys)) : [];
+}
+export function pairItems(pair) {
+    return pair ? logOf(state.personaId).filter(item => item.pair === pair && item.edit) : [];
 }
 export const notify = () => emit();
 export async function refreshPersona() {
@@ -54,13 +58,13 @@ async function readParts(persona) {
         const usable = entries.filter(entry => entry.enabled && entry.content.trim());
         const ours = usable.filter(entry => entry.title.startsWith(sxT("qfljf8J4Cp4")));
         for (const entry of [...ours, ...usable.filter(entry => !ours.includes(entry))]) {
-            parts.push({ id: `wb:${entry.uid}`, title: entry.title, text: entry.content });
+            parts.push({ id: `wb:${entry.uid}`, title: entry.title, text: entry.content, keys: entry.keys });
         }
     }
     return parts;
 }
-const said = item => (item.who === 'user' ? item.text : [item.text, item.conflict, item.edit?.after].filter(Boolean).join('\n'));
-function entries(reply, proposal, extra = {}) {
+const said = item => (item.who === 'user' ? item.text : [item.text, item.conflict, item.choice, item.edit?.after, item.keys ? (sxT("379OJiFe2kg2E9I_") + String(item.keys.after.join(sxT("4qk")))) : ''].filter(Boolean).join('\n'));
+export function entries(reply, proposal, extra = {}) {
     const now = Date.now();
     if (reply.edits.length <= 1)
         return [{ id: `x${now}`, who: 'xiaowa', text: reply.say, conflict: reply.conflict, ...(reply.edit ? { ...proposal(reply.edit), ...extra } : {}) }];
@@ -68,7 +72,7 @@ function entries(reply, proposal, extra = {}) {
     return [{ id: `x${now}`, who: 'xiaowa', text: reply.say, conflict: reply.conflict },
         ...reply.edits.map((edit, index) => ({ id: `x${now}-${index}`, who: 'xiaowa', text: '', follow: true, ...extra, run, ...proposal(edit) }))];
 }
-async function converse(persona, log, retry, maxTokens, make) {
+export async function converse(persona, log, retry, maxTokens, make) {
     Object.assign(state, { status: 'thinking', chars: 0 });
     emit();
     const own = controller = new AbortController();

@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.43.2";
-import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.43.2";
-import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.43.2";
-import { rememberGreeting } from "./greetingSwipes.js?v=0.43.2";
+import { sxT } from "../textTable.js?v=0.47.0";
+import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.47.0";
+import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.47.0";
+import { rememberGreeting } from "./greetingSwipes.js?v=0.47.0";
 function powerUser() {
     const power = getContext()?.powerUserSettings;
     return power && typeof power === 'object' ? power : null;
@@ -192,13 +192,13 @@ export async function bindCurrentLorebook(lorebook) {
     if (!saved)
         throw new Error(sxT("7VdcOxiiVpKu8qLBJfssbaaN9XubJzdILJ3phn_bUPGr668cC-hbiBH1Btj3nftvpw273zLdH3NZFRJ0JgEv43v4KN9"));
 }
-export async function createPersona({ name, description, title = '', lorebook = '', onReady = null }) {
+export async function createPersona({ name, description, title = '', lorebook = '', onReady = null, avatarFrom = '' }) {
     const power = powerUser();
     if (!power)
         throw new Error(sxT("WqmR65Vf5-g6XrJGExS9Cs6jWsoF_4"));
     const id = `${Date.now()}-${String(name).replace(/[^a-zA-Z0-9]/g, '') || 'persona'}.png`;
     const module = await loadPersonasModule();
-    await uploadDefaultAvatar(id);
+    await uploadAvatar(id, avatarFrom);
     if (typeof module?.initPersona === 'function') {
         await module.initPersona(id, name, description, title, { lorebook });
     }
@@ -220,10 +220,20 @@ export async function createPersona({ name, description, title = '', lorebook = 
     catch { }
     return id;
 }
-async function uploadDefaultAvatar(id) {
+async function uploadAvatar(id, from = '') {
     const script = await loadScriptModule();
-    const url = script?.default_user_avatar || 'img/user-default.png';
-    const blob = await (await fetch(url)).blob();
+    const fallback = script?.default_user_avatar || 'img/user-default.png';
+    let blob = null;
+    if (from)
+        try {
+            const response = await fetch(personaAvatarUrl(from), { cache: 'no-cache' });
+            if (response.ok)
+                blob = await response.blob();
+        }
+        catch {
+            blob = null;
+        }
+    blob ||= await (await fetch(fallback)).blob();
     const form = new FormData();
     form.append('avatar', new File([blob], 'avatar.png', { type: 'image/png' }));
     form.append('overwrite_name', id);

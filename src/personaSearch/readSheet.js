@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.43.2";
-import { h, icon } from "../shared/dom.js?v=0.43.2";
-import { openSheet } from "../panel/sheet.js?v=0.43.2";
-import { errorText } from "../shared/text.js?v=0.43.2";
-import { renderReading } from "../result/readingView.js?v=0.43.2";
-import { readPersona } from "../host/personas.js?v=0.43.2";
-import { partsOf } from "./gather.js?v=0.43.2";
-import { hitsIn } from "./find.js?v=0.43.2";
-import { replaceOne, replaceParts } from "./apply.js?v=0.43.2";
-import { doneLine } from "./replaceSheet.js?v=0.43.2";
+import { sxT } from "../textTable.js?v=0.47.0";
+import { h, icon } from "../shared/dom.js?v=0.47.0";
+import { openSheet } from "../panel/sheet.js?v=0.47.0";
+import { errorText } from "../shared/text.js?v=0.47.0";
+import { renderReading } from "../result/readingView.js?v=0.47.0";
+import { readPersona } from "../host/personas.js?v=0.47.0";
+import { partsOf } from "./gather.js?v=0.47.0";
+import { hitsIn } from "./find.js?v=0.47.0";
+import { replaceOne, replaceParts } from "./apply.js?v=0.47.0";
+import { doneLine } from "./replaceSheet.js?v=0.47.0";
 function renderPart(part, word, marks) {
     let nth = 0;
     const lines = part.text.split('\n').map(line => {
@@ -25,7 +25,7 @@ function renderPart(part, word, marks) {
     });
     return h('section', { class: 'sx-find-part' }, h('h4', { text: part.title }), lines);
 }
-export function openFindSheet({ title, query = '', load, pretty = null, top = null, onClose, onChanged }) {
+export function openFindSheet({ title, query = '', load, pretty = null, top = null, tail = null, onClose, onChanged }) {
     openSheet(title, () => {
         const find = h('input', { class: 'sx-field', type: 'search', value: query, attrs: { placeholder: sxT("QhaHzY3XtdtPXvW_8aSdYy"), 'aria-label': sxT("QhaHzY3XtdtPXvW_8aSdYy") } });
         const where = h('span', { class: 'sx-find-where', attrs: { 'aria-live': 'polite' } });
@@ -105,7 +105,7 @@ export function openFindSheet({ title, query = '', load, pretty = null, top = nu
         } });
         reload().then(() => { if (marks.length)
             focus(0); });
-        return [h('div', { class: 'sx-find-top' }, ...(top ? top(reload, say) : []), h('div', { class: 'sx-find-bar' }, find, where, up, down), swap, status), body];
+        return [h('div', { class: 'sx-find-top' }, ...(top ? top(reload, say) : []), h('div', { class: 'sx-find-bar' }, find, where, up, down, tail ? tail(reload) : null), swap, status), body];
     }, { onClose });
 }
 export async function openSearchRead(id, { query = '', onClose } = {}) {
@@ -118,5 +118,13 @@ export async function openSearchRead(id, { query = '', onClose } = {}) {
         onClose,
         async load() { persona = await readPersona(id) || persona; return partsOf(persona); },
         pretty: () => (persona.description?.trim() ? renderReading(persona.description) : h('p', { class: 'sx-note', text: sxT("sTAD53VpBX9kUX5S7fKq66egqVf") })),
+        tail(reload) {
+            const button = h('button', { type: 'button', class: 'sx-btn sx-find-hist', text: sxT("9NJLdMJ7xfC") });
+            button.addEventListener('click', async () => {
+                const { openHistory } = await import("../personaHistory/sheet.js?v=0.47.0");
+                openHistory(persona, { onRestored: () => { reload(); onClose?.(); } });
+            });
+            return button;
+        },
     });
 }

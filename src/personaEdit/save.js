@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.43.2";
-import { renamePersona, setPersonaTitle, refreshPersonaList } from "../host/personaAdmin.js?v=0.43.2";
-import { writePersonaDescription } from "../host/personas.js?v=0.43.2";
-import { setSectionBodies } from "../personaWrite/book.js?v=0.43.2";
-import { reloadBookPage } from "../host/worldInfo.js?v=0.43.2";
+import { sxT } from "../textTable.js?v=0.47.0";
+import { renamePersona, setPersonaTitle, refreshPersonaList } from "../host/personaAdmin.js?v=0.47.0";
+import { writePersonaDescription } from "../host/personas.js?v=0.47.0";
+import { setSectionBodies } from "../personaWrite/book.js?v=0.47.0";
+import { snapPersona } from "../personaHistory/store.js?v=0.47.0";
 export function changesOf(before, draft) {
     const changes = [];
     if (draft.name.trim() !== before.name)
@@ -31,11 +31,12 @@ export async function saveEdits(persona, before, draft) {
             throw new Error(("" + String(label) + sxT("FpgUfgOkurU") + String(error?.message || error)));
         }
     };
+    if (changes.includes('description') || moved.length)
+        await snapPersona(persona.id, sxT("4QGjJezpB-f"));
     if (changes.includes('description'))
         await step(sxT("VQOBVw"), () => writePersonaDescription(persona.id, draft.description));
     if (moved.length) {
         await step(sxT("Np__1WtXaXjEUiu5qL3ZEI"), () => setSectionBodies(persona.lorebook, moved));
-        reloadBookPage(persona.lorebook);
     }
     if (changes.includes('title'))
         await step(sxT("rYpLAI"), () => setPersonaTitle(persona.id, draft.title));

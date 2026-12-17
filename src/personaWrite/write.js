@@ -1,19 +1,20 @@
-import { sxT } from "../textTable.js?v=0.43.2";
-import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.43.2";
-import { chatKey } from "../host/greetings.js?v=0.43.2";
-import { refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.43.2";
-import { speakerNames } from "./speakers.js?v=0.43.2";
-import { linkCard } from "../host/personaLinks.js?v=0.43.2";
-import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.43.2";
-import { planWrite, personaName } from "./split.js?v=0.43.2";
-import { renamePersona } from "../host/personaAdmin.js?v=0.43.2";
-import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.43.2";
-import { newBookName, rememberVerse } from "./verse.js?v=0.43.2";
-import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.43.2";
-import { currentCharacter } from "../host/characters.js?v=0.43.2";
-import { getSettings } from "../settings.js?v=0.43.2";
-import { assignGroup } from "../personaLibrary/groups.js?v=0.43.2";
-import { errorText } from "../shared/text.js?v=0.43.2";
+import { sxT } from "../textTable.js?v=0.47.0";
+import { currentPersona, currentPersonaId, personaById, readPersona, writePersonaDescription, createPersona, switchPersona, lockPersonaToChat } from "../host/personas.js?v=0.47.0";
+import { chatKey } from "../host/greetings.js?v=0.47.0";
+import { refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.47.0";
+import { speakerNames } from "./speakers.js?v=0.47.0";
+import { linkCard } from "../host/personaLinks.js?v=0.47.0";
+import { isPanelOpen, watchPanel } from "../panel/panel.js?v=0.47.0";
+import { planWrite, personaName } from "./split.js?v=0.47.0";
+import { renamePersona } from "../host/personaAdmin.js?v=0.47.0";
+import { writeSectionsToBook, freeBookName, setSectionsEnabled, removeSections } from "./book.js?v=0.47.0";
+import { newBookName, rememberVerse } from "./verse.js?v=0.47.0";
+import { addBackup, noteBackup, backupFor, dropBackup } from "./backup.js?v=0.47.0";
+import { currentCharacter } from "../host/characters.js?v=0.47.0";
+import { getSettings } from "../settings.js?v=0.47.0";
+import { assignGroup } from "../personaLibrary/groups.js?v=0.47.0";
+import { errorText } from "../shared/text.js?v=0.47.0";
+import { snapPersona } from "../personaHistory/store.js?v=0.47.0";
 let listTimer = 0;
 export function refreshWorldListLater(bookName) {
     const run = () => {
@@ -38,7 +39,7 @@ export async function writeIntoBook(bookName, write) {
 }
 async function avatarAfter(output, personaId, isNew) {
     try {
-        const { afterWrite } = await import("../avatar/apply.js?v=0.43.2");
+        const { afterWrite } = await import("../avatar/apply.js?v=0.47.0");
         return await afterWrite({ output, personaId, isNew });
     }
     catch {
@@ -86,6 +87,7 @@ export async function writePersona({ output, target, mode, switchTo, card = fals
     const persona = target === 'persona' ? await readPersona(personaId) : await currentPersona();
     if (!persona)
         throw new Error(target === 'persona' ? sxT("meT8KoEDTVDqkXjxUUcGPvO6f63GLZjFqXofVP3Sv_vp_0ED0TndQLY5") : sxT("nuPUfYSAYIB9e_v9YNM7vCYl6Ij2RWu4tObaE370cq318eUYicF6fGKWQqYcOI-shZy-p4"));
+    await snapPersona(persona.id, sxT("MSxqdvOkVTf"), { force: true });
     let book = '';
     if (split) {
         book = persona.lorebook || newBookName({ ...persona, name: persona.name || plan.name }, plan.verse);
@@ -138,6 +140,7 @@ export async function undoWriteOf(personaId) {
     const persona = personaById(personaId);
     if (!backup || !persona)
         throw new Error(sxT("8vXbjyM985K7smX4X_dtxE60qVf"));
+    await snapPersona(personaId, sxT("fnrS-_6gq57"));
     await writePersonaDescription(personaId, backup.description);
     if (backup.retired)
         try {

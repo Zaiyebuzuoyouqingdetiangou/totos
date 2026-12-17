@@ -1,12 +1,13 @@
-import { sxT } from "../textTable.js?v=0.43.2";
-import { errorText } from "../shared/text.js?v=0.43.2";
-import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.43.2";
-import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.43.2";
-import { freshKeys } from "../personaWrite/entryKeys.js?v=0.43.2";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.43.2";
-import { markStory } from "./story.js?v=0.43.2";
-import { splitChange } from "./changeView.js?v=0.43.2";
-import { findItem, runItems, notify, loadCore } from "./supplement.js?v=0.43.2";
+import { sxT } from "../textTable.js?v=0.47.0";
+import { errorText } from "../shared/text.js?v=0.47.0";
+import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.47.0";
+import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.47.0";
+import { freshKeys } from "../personaWrite/entryKeys.js?v=0.47.0";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.47.0";
+import { markStory } from "./story.js?v=0.47.0";
+import { splitChange } from "./changeView.js?v=0.47.0";
+import { findItem, runItems, pairItems, notify, loadCore, personaLog } from "./supplement.js?v=0.47.0";
+import { snapPersona } from "../personaHistory/store.js?v=0.47.0";
 async function readPart(item) {
     if (item.edit.part === 'desc')
         return { text: String((await currentPersona())?.description || '') };
@@ -66,6 +67,7 @@ async function guarded(item, run) {
     item.busy = true;
     item.error = '';
     notify();
+    await snapPersona(item.personaId, item.why || sxT("si0LfKd_t57"));
     try {
         await run();
     }
@@ -77,8 +79,14 @@ async function guarded(item, run) {
 }
 export async function writeSupplement(itemId) {
     const item = findItem(itemId);
-    if (!item?.edit || item.status !== 'proposed')
-        return;
+    if (!(item?.keys || item?.edit) || item.status !== 'proposed')
+        return true;
+    if (!await ownBook(item))
+        return false;
+    if (item.keys) {
+        await writeKeys(item);
+        return true;
+    }
     await guarded(item, async () => {
         await samePersona(item);
         const { applySupplement } = await loadCore();
@@ -93,6 +101,56 @@ export async function writeSupplement(itemId) {
         Object.assign(item, { status: 'written', undo: undoRecord(part.text, next) });
         if (item.story)
             markStory(item.story.chat, item.story.upTo);
+        pairPicked(item, true);
+    });
+    return true;
+}
+async function ownBook(item) {
+    const part = item.keys?.part || item.edit?.part || '';
+    if (part === 'desc' || !item.book)
+        return true;
+    const { checkShared } = await import("../personaCopy/sharedGuard.js?v=0.47.0");
+    const book = await checkShared(item.personaId, item.book);
+    if (!book)
+        return false;
+    if (book !== item.book) {
+        for (const other of personaLog(item.personaId))
+            if (other.book === item.book && other.status === 'proposed')
+                other.book = book;
+        item.book = book;
+        notify();
+    }
+    return true;
+}
+function pairPicked(item, picked) {
+    if (!item.pair)
+        return;
+    for (const other of runPair(item)) {
+        if (picked && other.status === 'proposed')
+            Object.assign(other, { status: 'dropped', byPair: true });
+        else if (!picked && other.byPair && other.status === 'dropped')
+            Object.assign(other, { status: 'proposed', byPair: false });
+    }
+}
+const runPair = item => pairItems(item.pair).filter(other => other !== item);
+const sameKeys = (a, b) => JSON.stringify([...(a || [])]) === JSON.stringify([...(b || [])]);
+async function swapKeys(item, from, to) {
+    await samePersona(item);
+    await bookTask(async () => {
+        const data = await loadRawWorldBook(item.book);
+        const entry = data?.entries?.[item.keys.part.slice(3)];
+        if (!entry)
+            throw new Error(sxT("rl11xEIcFH64qoxS3Drr-GQ_ZkzbK2EEFcz4mLYSoCndJTkG"));
+        if (!sameKeys(entry.key, from))
+            throw new Error(sxT("78RGEij89rObp-o8-bxmeYX8LEhzBihoMWvTwoBEDkZdMzdv7h_qrrJNoDCCag_mmKw"));
+        entry.key = [...to];
+        await saveWorldBook(item.book, data);
+    });
+}
+async function writeKeys(item) {
+    await guarded(item, async () => {
+        await swapKeys(item, item.keys.before, item.keys.after);
+        Object.assign(item, { status: 'written', undo: { at: ++order } });
     });
 }
 export async function editWritten(itemId, added) {
@@ -128,6 +186,10 @@ export async function undoSupplement(itemId) {
     const item = findItem(itemId);
     if (!item?.undo || item.status !== 'written')
         return;
+    if (item.keys) {
+        await guarded(item, async () => { await swapKeys(item, item.keys.after, item.keys.before); item.status = 'undone'; });
+        return;
+    }
     await guarded(item, async () => {
         await samePersona(item);
         await bookTask(async () => {
@@ -138,12 +200,13 @@ export async function undoSupplement(itemId) {
             await writePart(item, part, back);
         });
         item.status = 'undone';
+        pairPicked(item, false);
     });
 }
 export async function writeRun(run) {
     for (const item of runItems(run))
-        if (item.status === 'proposed')
-            await writeSupplement(item.id);
+        if (item.status === 'proposed' && !await writeSupplement(item.id))
+            return;
 }
 export async function undoRun(run) {
     const written = runItems(run).filter(item => item.status === 'written').sort((a, b) => b.undo.at - a.undo.at);

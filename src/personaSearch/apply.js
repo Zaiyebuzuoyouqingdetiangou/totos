@@ -1,9 +1,11 @@
-import { writePersonaDescriptions, readPersona } from "../host/personas.js?v=0.43.2";
-import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.43.2";
-import { freshKeys } from "../personaWrite/entryKeys.js?v=0.43.2";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.43.2";
-import { cardPartText, writeCardParts } from "../host/cardText.js?v=0.43.2";
-import { replaceAll, replaceNth } from "./find.js?v=0.43.2";
+import { sxT } from "../textTable.js?v=0.47.0";
+import { writePersonaDescriptions, readPersona } from "../host/personas.js?v=0.47.0";
+import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.47.0";
+import { freshKeys } from "../personaWrite/entryKeys.js?v=0.47.0";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.47.0";
+import { cardPartText, writeCardParts } from "../host/cardText.js?v=0.47.0";
+import { replaceAll, replaceNth } from "./find.js?v=0.47.0";
+import { snapPersonas } from "../personaHistory/store.js?v=0.47.0";
 async function currentText(part) {
     if (part.kind === 'card')
         return String(await cardPartText(part) ?? '');
@@ -12,7 +14,8 @@ async function currentText(part) {
     const data = await loadRawWorldBook(part.book);
     return String(data?.entries?.[part.uid]?.content ?? '');
 }
-async function writeAll(changes) {
+async function writeAll(changes, why = sxT("Tnss3Qrw4vv")) {
+    await snapPersonas(changes.filter(item => item.part.kind !== 'card' && item.part.personaId).map(item => item.part.personaId), why);
     const written = [];
     const skipped = [];
     const descs = new Map();
@@ -38,14 +41,14 @@ async function writeAll(changes) {
             (await currentText(change.part) === change.before ? fresh : skipped).push(change);
         if (!fresh.length)
             continue;
-        const { ensureBackup } = await import("./cardBackup.js?v=0.43.2");
+        const { ensureBackup } = await import("./cardBackup.js?v=0.47.0");
         await ensureBackup(avatar);
         await writeCardParts(avatar, fresh.map(change => ({ field: change.part.field, index: change.part.index, text: change.after })));
         written.push(...fresh);
     }
     const owners = [...new Set(changes.filter(item => item.part.kind === 'wb' && item.part.avatar).map(item => item.part.avatar))];
     if (owners.length) {
-        const { ensureBackup } = await import("./cardBackup.js?v=0.43.2");
+        const { ensureBackup } = await import("./cardBackup.js?v=0.47.0");
         for (const avatar of owners)
             await ensureBackup(avatar);
     }
@@ -86,7 +89,7 @@ export async function replaceParts(parts, query, to) {
         if (count)
             changes.push({ part, before, after: text, count });
     }
-    const { written, skipped } = await writeAll(changes);
+    const { written, skipped } = await writeAll(changes, (sxT("ETUO9CXzdzG4qw") + String(query) + sxT("Xqk")));
     return { count: written.reduce((sum, change) => sum + change.count, 0), undo: written.map(({ part, before, after }) => ({ part, before: after, after: before })), skipped: skipped.length };
 }
 export async function replaceOne(part, query, to, n) {
@@ -94,10 +97,10 @@ export async function replaceOne(part, query, to, n) {
     const after = replaceNth(before, query, to, n);
     if (after === before)
         return { count: 0, undo: [] };
-    const { written } = await writeAll([{ part, before, after }]);
+    const { written } = await writeAll([{ part, before, after }], (sxT("ETUO9CXzdzG4qw") + String(query) + sxT("Xqk")));
     return { count: written.length, undo: written.map(change => ({ part, before: change.after, after: change.before })) };
 }
 export async function undoReplace(undo) {
-    const { written, skipped } = await writeAll(undo);
+    const { written, skipped } = await writeAll(undo, sxT("fnrS-krw4vv"));
     return { restored: written.length, skipped: skipped.length };
 }

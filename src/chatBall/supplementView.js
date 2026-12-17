@@ -1,12 +1,13 @@
-import { sxT } from "../textTable.js?v=0.43.2";
-import { h, icon, revealNewest } from "../shared/dom.js?v=0.43.2";
-import { formatCount, errorText } from "../shared/text.js?v=0.43.2";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.43.2";
-import { changeView } from "./changeView.js?v=0.43.2";
-import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, dropProposal, proposalDraft, editedChange, editProposal, runItems } from "./supplement.js?v=0.43.2";
-import { writeSupplement, undoSupplement, editWritten, writeRun, undoRun } from "./supplementWrite.js?v=0.43.2";
-import { storyRange } from "./story.js?v=0.43.2";
-import { getContext } from "../host/context.js?v=0.43.2";
+import { sxT } from "../textTable.js?v=0.47.0";
+import { h, icon, revealNewest } from "../shared/dom.js?v=0.47.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.47.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.47.0";
+import { changeView } from "./changeView.js?v=0.47.0";
+import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, dropProposal, proposalDraft, editedChange, editProposal, runItems } from "./supplement.js?v=0.47.0";
+import { writeSupplement, undoSupplement, editWritten, writeRun, undoRun } from "./supplementWrite.js?v=0.47.0";
+import { storyRange } from "./story.js?v=0.47.0";
+import { getContext } from "../host/context.js?v=0.47.0";
+import { toolsRow, choiceLine, keysView } from "./toolsView.js?v=0.47.0";
 const MAX_TEXT = 1000;
 const row = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const CHAT_EVENTS = ['CHAT_CHANGED', 'MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_DELETED'];
@@ -16,7 +17,8 @@ export function supplementRoom(body, foot) {
     const send = h('button', { type: 'button', class: 'sx-as-send' });
     const story = h('button', { type: 'button', class: 'sx-as-chip', text: sxT("WzIMB_f6Kn19XZDceqG"), disabled: true });
     const storyNote = h('small');
-    foot.replaceChildren(h('div', { class: 'sx-as-quick' }, story, storyNote), h('div', { class: 'sx-as-compose' }, input, send));
+    const tools = toolsRow(error => failed(error));
+    foot.replaceChildren(tools.grid, h('div', { class: 'sx-as-quick' }, story, tools.chip, storyNote), h('div', { class: 'sx-as-compose' }, input, send));
     let alive = true;
     let shown = '';
     let live = null;
@@ -83,9 +85,11 @@ export function supplementRoom(body, foot) {
     }
     const editable = item => item.status === 'proposed' || item.status === 'written';
     function proposal(item) {
+        if (item.keys)
+            return keysCard(item);
         if (editing?.id === item.id && editable(item))
             return editor(item);
-        const card = h('div', { class: 'sx-as-card' }, changeView(item.edit, item.where || sxT("ei94Dw")));
+        const card = h('div', { class: 'sx-as-card' }, choiceLine(item), changeView(item.edit, item.where || sxT("ei94Dw")));
         if (item.status === 'proposed') {
             const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: item.busy ? sxT("WuGOSPAm") : sxT("BBKxzdSP"), disabled: !!item.busy });
             write.addEventListener('click', () => writeSupplement(item.id));
@@ -101,6 +105,24 @@ export function supplementRoom(body, foot) {
             const undo = h('button', { type: 'button', class: 'sx-as-link', text: sxT("FkzIq4"), disabled: !!item.busy });
             undo.addEventListener('click', () => undoSupplement(item.id));
             card.append(h('p', { class: 'sx-as-done' }, icon('check', 14), h('span', { text: sxT("MSO5Jfb3pBk") }), own, undo));
+        }
+        else
+            card.append(h('p', { class: 'sx-as-meta', text: item.status === 'undone' ? sxT("a_4fV8dT") : sxT("ooCh0u89D-6FaI") }));
+        if (item.error)
+            card.append(h('p', { class: 'sx-as-say sx-as-note', text: item.error }));
+        return card;
+    }
+    function keysCard(item) {
+        const card = h('div', { class: 'sx-as-card' }, keysView(item));
+        if (item.status === 'proposed') {
+            const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: item.busy ? sxT("WuGOSPAm") : sxT("6timWSup_uk"), disabled: !!item.busy });
+            write.addEventListener('click', () => writeSupplement(item.id));
+            card.append(h('div', { class: 'sx-btn-row' }, write));
+        }
+        else if (item.status === 'written') {
+            const undo = h('button', { type: 'button', class: 'sx-as-link', text: sxT("FkzIq4"), disabled: !!item.busy });
+            undo.addEventListener('click', () => undoSupplement(item.id));
+            card.append(h('p', { class: 'sx-as-done' }, icon('check', 14), h('span', { text: sxT("yEZjkzBi") }), undo));
         }
         else
             card.append(h('p', { class: 'sx-as-meta', text: item.status === 'undone' ? sxT("a_4fV8dT") : sxT("ooCh0u89D-6FaI") }));
@@ -130,14 +152,14 @@ export function supplementRoom(body, foot) {
             return h('div', { class: 'sx-as-me', text: item.text });
         if (item.who === 'note') {
             const parts = [h('p', { class: 'sx-as-say sx-as-note', text: item.text })];
-            if (item.retry || item.retryStory) {
+            if (item.retry || item.retryStory || item.retryTool) {
                 const again = h('button', { type: 'button', class: 'sx-btn', text: sxT("0SOK8gpkwUf"), disabled: busy });
-                again.addEventListener('click', () => (item.retryStory ? record() : ask(item.retry)));
+                again.addEventListener('click', () => (item.retryStory ? record() : item.retryTool ? tools.run(item.retryTool) : ask(item.retry)));
                 parts.push(again);
             }
             return row(...parts);
         }
-        const node = row(item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit ? proposal(item) : null, item.run ? runButtons(item) : null);
+        const node = row(item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit || item.keys ? proposal(item) : null, item.run ? runButtons(item) : null);
         if (item.follow)
             node.classList.add('sx-as-follow');
         return node;
@@ -173,6 +195,7 @@ export function supplementRoom(body, foot) {
         body.replaceChildren(...rows);
         revealNewest(body, newest, nearBottom || busy || painted < 0);
         painted = snap.log.length;
+        tools.paint(busy || !snap.personaId);
         send.dataset.stop = String(busy);
         send.setAttribute('aria-label', busy ? sxT("xZcCBw") : sxT("yHo5yI"));
         send.replaceChildren(icon(busy ? 'stop' : 'up'));
