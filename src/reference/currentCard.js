@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.49.2";
-import { currentCharacter, characterFields, characterBookNames } from "../host/characters.js?v=0.49.2";
-import { readWorldBook } from "../host/worldInfo.js?v=0.49.2";
-import { getContext, inGroupChat } from "../host/context.js?v=0.49.2";
-import { getSettings } from "../settings.js?v=0.49.2";
+import { sxT } from "../textTable.js?v=0.50.0";
+import { currentCharacter, characterFields, characterBookNames } from "../host/characters.js?v=0.50.0";
+import { readWorldBook } from "../host/worldInfo.js?v=0.50.0";
+import { getContext, inGroupChat } from "../host/context.js?v=0.50.0";
+import { getSettings } from "../settings.js?v=0.50.0";
 const MAX_ENTRIES = 1000;
 const KEEP_MS = 20000;
 let kept = null;
@@ -73,6 +73,17 @@ export async function readCurrentReferences() {
             sources.push({ kind: 'worldbook', name: book.name, fileName: book.name, entries: toEntries(book.entries, skipped), warnings: [] });
     }
     return { available: true, reason: '', charName, cardKey: String(character.avatar || charName), books, sources };
+}
+export async function readCurrentBooks() {
+    if (inGroupChat())
+        return { available: false, reason: sxT("AYzJrc2pVIXgdagsFG72yeOdxsmf9acNRhs0e7D5efi20B45IhT2Kuo8XQhlBbUi"), card: null, books: [] };
+    const character = await currentCharacter();
+    if (!character)
+        return { available: false, reason: sxT("sDo7V9qe8DRoeIqwq-w2vdDl"), card: null, books: [] };
+    const fields = characterFields(character);
+    const name = fields.name || sxT("OiHndS257TQ");
+    const text = [fields.description, fields.personality, fields.scenario].map(part => part.trim()).filter(Boolean).join('\n\n').replace(/\{\{char\}\}/gi, name);
+    return { available: true, reason: '', card: { name, avatar: String(character.avatar || name), text }, books: (await loadBooks(character)).map(book => ({ name: book.name, entries: book.entries })) };
 }
 export function skippedEntriesOf(bookName) {
     const map = getSettings().reference.skippedEntries;

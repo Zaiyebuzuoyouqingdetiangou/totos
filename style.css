@@ -224,6 +224,7 @@ textarea.sx-field { resize: none; line-height: 1.6; }
 .sx-pick { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; }
 .sx-pick svg { flex: none; }
 .sx-pick span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sx-pick-tag { flex: none; color: var(--sx-text-2); font-size: 11px; }
 .sx-head-gap { flex: 1 1 auto; }
 .sx-ver-tag { flex: none; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--sx-text-3); font-size: 12px; white-space: nowrap; }
 .sx-ver-tag::before { content: ''; position: absolute; inset: 8px 0; border-radius: 14px; background: var(--sx-raised); z-index: -1; }
@@ -1063,4 +1064,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-root .sx-hist-row { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
 .sx-root .sx-hist-row > * { text-align: left; }
 .sx-hist-detail .sx-as-meta { text-align: left; }
-:root { --sx-style-version: "0.49.2"; }
+:root { --sx-style-version: "0.50.0"; }

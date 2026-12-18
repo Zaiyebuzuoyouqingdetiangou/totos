@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.49.2";
-import { h, icon } from "../shared/dom.js?v=0.49.2";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.49.2";
-import { currentPersona } from "../host/personas.js?v=0.49.2";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.49.2";
-import { personaSummary } from "./summary.js?v=0.49.2";
-import { cardMap } from "./nativeFilter.js?v=0.49.2";
-import { anyLocked, watchLocks, openLockSheet } from "./nativeLocks.js?v=0.49.2";
+import { sxT } from "../textTable.js?v=0.50.0";
+import { h, icon } from "../shared/dom.js?v=0.50.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.50.0";
+import { currentPersona } from "../host/personas.js?v=0.50.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.50.0";
+import { personaSummary } from "./summary.js?v=0.50.0";
+import { cardMap } from "./nativeFilter.js?v=0.50.0";
+import { anyLocked, watchLocks, openLockSheet } from "./nativeLocks.js?v=0.50.0";
 const OPEN_KEY = 'totos_native_current_open_v1';
 let host = null;
 let card = null;
@@ -46,12 +46,12 @@ async function openMore() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openNativeMenu } = await import("./nativeMenu.js?v=0.49.2");
+    const { openNativeMenu } = await import("./nativeMenu.js?v=0.50.0");
     await openNativeMenu(id, { onNative: showNative });
 }
 async function edit() {
     try {
-        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.49.2");
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.50.0");
         await openPersonaEditor({ onNative: showNative });
     }
     catch (error) {
@@ -91,14 +91,14 @@ async function readAll() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openSearchRead } = await import("../personaSearch/readSheet.js?v=0.49.2");
+    const { openSearchRead } = await import("../personaSearch/readSheet.js?v=0.50.0");
     const search = document.getElementById('persona_search_bar');
     await openSearchRead(id, { query: String(search?.value || '').trim(), onClose: () => { if (search?.value.trim())
             search.dispatchEvent(new Event('input', { bubbles: true })); } });
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("../chatBall/window.js?v=0.49.2");
+        const { showChatWindow } = await import("../chatBall/window.js?v=0.50.0");
         await showChatWindow('supplement');
     }
     catch (error) {

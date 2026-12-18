@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.49.2";
+import { sxT } from "../../../textTable.js?v=0.50.0";
 export const AVATAR_TITLE = sxT("VqYU-B5QkvXq-I");
 export const AVATAR_FORMATS = Object.freeze(["nai5-natural", "nai45-tags"]);
 export function normalizeAvatarFormat(value) {
@@ -55,12 +55,17 @@ export function avatarSectionOf(text) {
     return [match[1], match[2]].filter((part) => part && part.trim()).join("\n").trim();
 }
 const SYSTEM = (format) => (sxT("di_UcstlOGtxDElOUqnd7Wku_2XPxn44q02Nb05BkPNMFTjJA47gEBL3yRY9-u1iMgMmNxQo0hFZG3EklaNL_r_ORxHl0wVhmGkTtOyJELYeMyGQTIcwTz6Aq8j85XdrugVYb6Drn0X0r6A1OuSieh4SjNsiBcNEsFcoVq60UAri-InP7H4H9dBdmPFvE2ztqGmb-Lrc5iPE0yHySgw2YhSdRlapxIheK9BprVzbC-XqfeY7Qv-519IYM0IroK2I276X28ZayWA3MQba8mJIeOaMeRnGjgKXc48CXxA_VXwIFfJSc7lHcuP993kzAcoRaoX8qI2e7wvaddaT") + String(avatarRule(format)) + sxT("nVbbMPr95CRKK_CFLYL6jJjJjNHEhzoc2HCRytAAYMIHN7-hAuo-FtXPM2t2EOkGajplLoP0"));
-export function buildAvatarPromptRequest({ persona = {}, format = "nai5-natural" } = {}) {
+const CHAR_SYSTEM = (format) => (sxT("IsspAhwQk8kPKsm5IH6FVc8SeQfibNL2yMkWfI1e3T_3Uc8p-MHwg-SPkuNkIgEecZHYN6ft5sSSbZqMGM1b3lDEkpPUKeTP8aJEKpMvKCfGe5Xwx_ypHDFVgzgdCZsM4o7BuGIeQVnF3CaB_ZO9hS0Wr7g8YBmzV8QQp0RgimKtcpEX7SY4LgkzXsKPPqlU1a8v-LB8-wufHc-jImCtrSbf9fxKFRZnJa7him4AzTfuDUJFy-hltoA9dlhWn9-uQe0oGmdR6ko63DuW7tB5sWiDC15RRLmS1tmC6iJ4R4D3BMgz9Ui4zraghfjug7_wpm_i6tELA2SLDs53j8Cgh3LN38Q0qkpeeGydRPb0aaHir8Hj7RtP4qZSWSno29dCAYr9eQDs5r21SEvGTfbv994Ius8NAQHEi-750dTaP8V5uMTOiTknHRB0QHCj2qyvXtu-ASNQ9TNhagMe") + String(avatarRule(format).replaceAll("{{user}}", "{{char}}")) + sxT("nVbbMPr95CRKK_CFLYL6jJjJjNHEhzoc2HCRytAAYMIHN7-hAuo-FtXPM2t2EOkGajplLoP0"));
+const LORE_SYSTEM = (format) => (sxT("pUEzvlWMpUp__hz5qYglucJug7WdLRefReEXeM5GnHbmGnC8eL_TOvIYOApjQLGTv_fvBjm76iiG5A_0YoquOcEfwHBK_64ZQRf4hR2m8JFFzp9g8IiISBQsPZlSA5hik151qHI1fObk9iItnY5l0cFUzZxGXVR8CAC1KJm17z-OvGXN9naEsn7lQ-OWUmAGbpgWposM0U8eP4sSEO6nxc2FLDiaU1R0XF697LSCLnSmE88PR06qezR5rk797lzzZnQJGFFFyxEyDxKUs85KqOfEhkhlmcIhcKdaNIO8Ovcz9-QcH98G3AaYvdyturdPgkahwOzr4ZjZafPfr7HlayfUvbeYM4nD-nfXhW-xJPl2Eyf8XswDdYLmwU4wahiW2vEFiKj0Otcky1bZixPwPLV7MjGIQH98G1Gy5Kf-7b8NmElOqi1V7yIzOVahE9ULugqjueiV7RbyO3hBsHbocyACa1aginDFuAYUCEZabJYJh7vMq5_NH6ktJIZPZPXFjRumpyRRTusr-V2KbFJmne78y4CDG7uv5yAhLdf0229gTpBARb36CgWRoDpY5wFmiGo75fZl") + String(avatarRule(format).replaceAll("{{user}}", sxT("uXNWE__i"))) + sxT("nVbbMPr95CRKK_CFLYL6jJjJjNHEhzoc2HCRytAAYMIHN7-hAuo-FtXPM2t2EOkGajplLoP0"));
+export function buildAvatarPromptRequest({ persona = {}, format = "nai5-natural", target = "user" } = {}) {
     const text = String(persona?.text || "").trim();
     if (!text)
         throw new Error(sxT("nmwF0Ydh9BmihEnNruwsckKxW7FljFunQVwMs_TYhszyrJ5yd8v"));
     const data = { persona: { name: String(persona?.name || "").trim().slice(0, 60), text: text.slice(0, 20000) } };
-    return { systemPrompt: SYSTEM(normalizeAvatarFormat(format) || "nai5-natural"), userPrompt: JSON.stringify(data), maxOutputTokens: 1600 };
+    if (target === "lore" && !data.persona.name)
+        throw new Error(sxT("S5L3iFeV45JvhPyHuZEJyDyp0XtfXL3uE_SEOXasbna"));
+    const system = target === "char" ? CHAR_SYSTEM : target === "lore" ? LORE_SYSTEM : SYSTEM;
+    return { systemPrompt: system(normalizeAvatarFormat(format) || "nai5-natural"), userPrompt: JSON.stringify(data), maxOutputTokens: 1600 };
 }
 export function parseAvatarPromptReply(raw, format = "nai5-natural") {
     const text = String(raw ?? "").replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").trim();

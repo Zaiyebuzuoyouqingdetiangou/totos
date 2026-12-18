@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.49.2";
-import { sendChat } from "../connection/send.js?v=0.49.2";
-import { errorText } from "../shared/text.js?v=0.49.2";
-import { trackTask } from "../generate/pill.js?v=0.49.2";
-import { getSettings } from "../settings.js?v=0.49.2";
-import { buildAvatarPromptRequest, parseAvatarPromptReply } from "../prompt/core/lib/avatarPrompt.js?v=0.49.2";
-import { drawAvatar } from "./backends.js?v=0.49.2";
-import { readRecord, saveRecord } from "./store.js?v=0.49.2";
+import { sxT } from "../textTable.js?v=0.50.0";
+import { sendChat } from "../connection/send.js?v=0.50.0";
+import { errorText } from "../shared/text.js?v=0.50.0";
+import { trackTask } from "../generate/pill.js?v=0.50.0";
+import { getSettings } from "../settings.js?v=0.50.0";
+import { buildAvatarPromptRequest, parseAvatarPromptReply } from "../prompt/core/lib/avatarPrompt.js?v=0.50.0";
+import { drawAvatar } from "./backends.js?v=0.50.0";
+import { readRecord, saveRecord } from "./store.js?v=0.50.0";
 const state = { status: 'idle', key: '', result: '', error: '' };
 const listeners = new Set();
 let controller = null;
@@ -46,10 +46,10 @@ async function run(key, status, task) {
 export function stopAvatar() {
     controller?.abort();
 }
-export function writeAvatarPrompt({ key, output, name, personaId = '' }) {
+export function writeAvatarPrompt({ key, output, name, personaId = '', target = 'user' }) {
     const format = getSettings().image.format;
     return run(key, 'writing', async (signal) => {
-        const request = buildAvatarPromptRequest({ persona: { name, text: output }, format });
+        const request = buildAvatarPromptRequest({ persona: { name, text: output }, format, target });
         const raw = await sendChat({ system: request.systemPrompt, user: request.userPrompt, maxTokens: request.maxOutputTokens, signal });
         const prompt = parseAvatarPromptReply(raw, format);
         const record = await readRecord(key);

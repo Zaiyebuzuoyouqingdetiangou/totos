@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.49.2";
-import { makeShelf } from "../storage/shelf.js?v=0.49.2";
-import { fieldValue } from "../prompt/sections.js?v=0.49.2";
-import { verseOf } from "../personaWrite/verse.js?v=0.49.2";
-import { getSettings } from "../settings.js?v=0.49.2";
+import { sxT } from "../textTable.js?v=0.50.0";
+import { makeShelf } from "../storage/shelf.js?v=0.50.0";
+import { fieldValue } from "../prompt/sections.js?v=0.50.0";
+import { verseOf } from "../personaWrite/verse.js?v=0.50.0";
+import { getSettings } from "../settings.js?v=0.50.0";
 const records = makeShelf('avatar', 24);
 const olds = makeShelf('avatarold', 40);
 function hash(text) {
@@ -26,6 +26,7 @@ export async function readRecord(key) {
         return blankRecord();
     }
 }
+export const keyForLore = ({ book, uid, card = '' }) => (card ? `c${hash(card)}` : `w${hash(`${book}\n${uid}`)}`);
 export const saveRecord = (key, record) => records.save(key, record, { name: record.name || '', personaId: record.personaId || '' });
 export async function keyForPersona(personaId, resultOutput = '') {
     try {
