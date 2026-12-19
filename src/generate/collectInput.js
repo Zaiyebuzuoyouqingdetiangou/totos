@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.50.2";
-import { getSettings } from "../settings.js?v=0.50.2";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.50.2";
-import { toContext } from "../relationship/store.js?v=0.50.2";
-import { specialPayload } from "../panel/specialWorld.js?v=0.50.2";
-import { worldModeFor } from "../panel/modeOptions.js?v=0.50.2";
-import { panelOpening } from "../opening/panelRow.js?v=0.50.2";
-import { targetOfJob } from "../charCard/target.js?v=0.50.2";
-import { wholeNpcText } from "../prompt/core/lib/npcFormat.js?v=0.50.2";
+import { sxT } from "../textTable.js?v=0.51.0";
+import { getSettings } from "../settings.js?v=0.51.0";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.51.0";
+import { toContext } from "../relationship/store.js?v=0.51.0";
+import { specialPayload } from "../panel/specialWorld.js?v=0.51.0";
+import { worldModeFor } from "../panel/modeOptions.js?v=0.51.0";
+import { panelOpening } from "../opening/panelRow.js?v=0.51.0";
+import { targetOfJob, targetInput, isNpcMode } from "../charCard/target.js?v=0.51.0";
+import { wholeNpcText } from "../prompt/core/lib/npcFormat.js?v=0.51.0";
 export async function collectInput({ forceReference = false } = {}) {
     const settings = getSettings();
     let sources = [];
@@ -20,10 +20,15 @@ export async function collectInput({ forceReference = false } = {}) {
     const opening = sources.length && !forceReference ? await panelOpening() : null;
     return { symbol: String(settings.symbol || '').trim(), ...modes, ...specialPayload(), charReferences: sources, relationshipContext, opening };
 }
+export async function freshInput(options) {
+    const settings = getSettings();
+    const input = { ...(await collectInput(options)), ...targetInput(settings.modes) };
+    return isNpcMode(settings.modes) ? { ...input, symbol: String(settings.npcSymbol || '').trim() } : input;
+}
 export async function nextInput(kind, job) {
     const filler = kind === 'continue' ? sxT("zYtT27jescj4VNrvnaEItw") : '';
     if (job.task) {
-        const { taskInput } = await import("../personaTools/taskInput.js?v=0.50.2");
+        const { taskInput } = await import("../personaTools/taskInput.js?v=0.51.0");
         const { input } = await taskInput(job.task, job.output);
         return { ...input, symbol: filler, previousOutput: job.output };
     }

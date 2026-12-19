@@ -1,14 +1,29 @@
-import { sxT } from "../textTable.js?v=0.50.2";
-import { h, icon, iconButton, replace, revealNewest } from "../shared/dom.js?v=0.50.2";
-import { tapTwice } from "../shared/tapTwice.js?v=0.50.2";
-import { formatCount, errorText } from "../shared/text.js?v=0.50.2";
-import { openSheet } from "../panel/sheet.js?v=0.50.2";
-import { getJob, watchJob } from "../generate/job.js?v=0.50.2";
-import { rabbitRow, renderEntry } from "./messageViews.js?v=0.50.2";
-import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.50.2";
-import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.50.2";
+import { sxT } from "../textTable.js?v=0.51.0";
+import { h, icon, iconButton, replace, revealNewest } from "../shared/dom.js?v=0.51.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.51.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.51.0";
+import { openSheet } from "../panel/sheet.js?v=0.51.0";
+import { getJob, watchJob } from "../generate/job.js?v=0.51.0";
+import { getSettings } from "../settings.js?v=0.51.0";
+import { isCharMode, isNpcMode, watchTarget } from "../charCard/target.js?v=0.51.0";
+import { openTargetPicker, targetShort } from "../charCard/targetPicker.js?v=0.51.0";
+import { rabbitRow, renderEntry } from "./messageViews.js?v=0.51.0";
+import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.51.0";
+import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.51.0";
 const THINKING = { quiz: sxT("yq1QJjZkQBWaHw"), plan: sxT("LncYwwid6neDZ2Lo"), swap: sxT("WuHeDfjv"), chat: sxT("BZqzvI") };
 const MAX_TEXT = 2000;
+const whoNow = () => { const { modes } = getSettings(); return isNpcMode(modes) ? 'npc' : isCharMode(modes) ? 'char' : 'user'; };
+const HINT = { user: sxT("1Hr1vGOXjBYBZkqJlVJP5y"), char: sxT("1Hr1vGOXjBYBZkqJzZsYEI"), npc: sxT("vQd9Bk3Xu7O3gbi-6XIe4jln") };
+function hello(card) {
+    const who = whoNow();
+    if (!card.available)
+        return (sxT("CpIzpuRRBLDwnFrJn-URk_68") + String(card.reason) + sxT("2RwgIeJujao0IVuSAWNiS-Zr") + String(HINT[who]) + sxT("4Kk"));
+    if (who === 'npc')
+        return (sxT("QXOOKjg9") + String(card.charName) + sxT("a6t7xNNTmRFBeuiHCnM8oKq0srjsv_t4FfAbn9yxlwhWgiBdtV3pfgsCCSX9dGkGg4H7iePqazkWT6X0Gz3FLiuh9PnXUXZc"));
+    if (who === 'char')
+        return (sxT("UmgObtjeUeYnD3ZK") + String(card.charName) + sxT("HKwYATVX_H0HuNj2MrMFDKaUeXZJFrY-Gn2iaKFZeOLu4lqvMh_iy2c7qfaYAEpMDomQ9d9_njaeNF-sxHf"));
+    return (sxT("UmgObtjeUeYnD3ZK") + String(card.charName) + sxT("G7Ls427Z_JfABspUz5fB0KYvI590eaUL7n2J2QfOEoMNKW8jygfMCV5-PRQ3mRkGZgvzgTP0"));
+}
 export function renderAssistantPage(api, { docked = false } = {}) {
     const head = h('header', { class: 'sx-head sx-as-head' });
     const body = h('div', { class: 'sx-body sx-as-body' });
@@ -93,7 +108,8 @@ export function renderAssistantPage(api, { docked = false } = {}) {
         toggle.addEventListener('change', () => toggleHandsOff(toggle.checked));
         const { card } = snap;
         const sub = !ready ? '' : card.available ? `${card.charName} · ${card.bookCount ? (sxT("4Y-GgqRkwe4") + String(card.bookCount) + sxT("v_uozw")) : sxT("C1xSB1oP")}` : card.reason;
-        replace(head, docked ? null : iconButton('back', sxT("KDRIq4"), () => api.go('main'), 'sx-back'), h('div', { class: 'sx-as-title' }, docked ? null : h('h2', { text: sxT("PYdvT4") }), h('small', { text: sub })), h('label', { class: 'sx-as-hands' }, h('span', { text: sxT("Y8Yjv4") }), h('span', { class: 'sx-switch' }, toggle, h('span'))), iconButton('more', sxT("QrjHUbrJROZYve5eVZWQmUiwRYnlYSGn"), openMore), docked ? null : iconButton('close', sxT("8YJxKy"), () => api.close()));
+        const target = h('small', { class: 'sx-as-target' }, h('span', { text: targetShort(getSettings().modes) }), h('button', { type: 'button', class: 'sx-as-link', text: sxT("8mm"), on: { click: () => openTargetPicker() } }));
+        replace(head, docked ? null : iconButton('back', sxT("KDRIq4"), () => api.go('main'), 'sx-back'), h('div', { class: 'sx-as-title' }, docked ? null : h('h2', { text: sxT("PYdvT4") }), h('small', { text: sub }), target), h('label', { class: 'sx-as-hands' }, h('span', { text: sxT("Y8Yjv4") }), h('span', { class: 'sx-switch' }, toggle, h('span'))), iconButton('more', sxT("QrjHUbrJROZYve5eVZWQmUiwRYnlYSGn"), openMore), docked ? null : iconButton('close', sxT("8YJxKy"), () => api.close()));
     }
     function paintChat(snap) {
         const { record, card } = snap;
@@ -110,8 +126,7 @@ export function renderAssistantPage(api, { docked = false } = {}) {
         if (!ready)
             rows.length = 0;
         else if (!record.log.length) {
-            rows.push(rabbitRow(h('p', { class: 'sx-as-say', text: card.available
-                    ? (sxT("UmgObtjeUeYnD3ZK") + String(card.charName) + sxT("G7Ls427Z_JfABspUz5fB0KYvI590eaUL7n2J2QfOEoMNKW8jygfMCV5-PRQ3mRkGZgvzgTP0")) : (sxT("CpIzpuRRBLDwnFrJn-URk_68") + String(card.reason) + sxT("-KBwsT7TPk1oAuX_vmA2bpkoYYro4BAvtXtLm9cI_dAnWWkG")) })));
+            rows.push(rabbitRow(h('p', { class: 'sx-as-say', text: hello(card) })));
         }
         live = busy ? h('p', { class: 'sx-as-live', text: liveText(snap), attrs: { role: 'status' } }) : null;
         if (live)
@@ -127,7 +142,7 @@ export function renderAssistantPage(api, { docked = false } = {}) {
         const unsent = !!record.quiz && !record.quiz.submitted && Object.keys(record.quiz.answers).length > 0;
         const working = busy || job.status === 'running';
         const quick = (working ? [[sxT("PhzB4w"), () => api.close()]] : [
-            card.available && ready ? [record.quiz ? sxT("5p7SJDi-XSQv4oLo") : sxT("L_K0YTNP"), event => { if (!unsent || tapTwice(event.currentTarget, sxT("3UHExUoraeIOnA0l7Fm9uv-JftDIcJRQBU4")))
+            card.available && ready && whoNow() !== 'npc' ? [record.quiz ? sxT("5p7SJDi-XSQv4oLo") : sxT("L_K0YTNP"), event => { if (!unsent || tapTwice(event.currentTarget, sxT("3UHExUoraeIOnA0l7Fm9uv-JftDIcJRQBU4")))
                     startQuiz(); }] : null,
             [sxT("eZZObQiyDNthUaBb"), () => send(sxT("eZZObQiyDNthUaBb"))],
             job.output.trim() ? [sxT("ltZObr_72k9ZsS_A"), () => send(sxT("mvk-mzZo-E6wXYhqaRt1Ltq0dU4"))] : null,
@@ -140,6 +155,7 @@ export function renderAssistantPage(api, { docked = false } = {}) {
             ? h('button', { type: 'button', class: 'sx-as-send', dataset: { stop: 'true' }, attrs: { 'aria-label': sxT("xZcCBw"), title: sxT("xZcCBw") }, on: { click: () => stopThinking() } }, icon('stop'))
             : h('button', { type: 'button', class: 'sx-as-send', attrs: { 'aria-label': sxT("yHo5yI"), title: sxT("yHo5yI") }, on: { click: submitDraft } }, icon('up'));
         chips.replaceChildren(...quick);
+        input.placeholder = HINT[whoNow()];
         compose.replaceChildren(input, go);
         meta.textContent = record.requests ? (sxT("vCO68KculACfzw") + String(record.requests) + sxT("z-LrIG0EQvy")) : '';
         if (chips.parentNode !== foot)
@@ -159,7 +175,7 @@ export function renderAssistantPage(api, { docked = false } = {}) {
         const last = record.log[record.log.length - 1];
         const key = [ready, view, quizIndex, writing, snap.status, snap.kind, snap.handsOff, record.log.length, last?.id, record.log.filter(item => item.undone).length,
             record.log.filter(item => item.t === 'ask').map(item => item.state).join(), !!record.quiz?.submitted,
-            record.plan?.id, !!record.quiz, record.requests, getJob().status, snap.card.cardKey, snap.card.available].join('|');
+            record.plan?.id, !!record.quiz, record.requests, getJob().status, snap.card.cardKey, snap.card.available, getSettings().modes.targetMode, getSettings().modes.npcCount].join('|');
         if (key === shown) {
             if (live)
                 live.textContent = liveText(snap);
@@ -217,6 +233,7 @@ export function renderAssistantPage(api, { docked = false } = {}) {
         frame = setTimeout(paint, 120); };
     const unwatch = watchAssistant(schedule);
     const unwatchJob = watchJob(schedule);
+    const unwatchTarget = watchTarget(schedule);
     paint();
     openAssistant().then(() => { ready = true; if (alive) {
         shown = '';
@@ -238,5 +255,5 @@ export function renderAssistantPage(api, { docked = false } = {}) {
         }
     }
     const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, head, body, foot);
-    return { node, quiz, dispose() { alive = false; unwatch(); unwatchJob(); clearTimeout(timer); clearTimeout(frame); } };
+    return { node, quiz, dispose() { alive = false; unwatch(); unwatchJob(); unwatchTarget(); clearTimeout(timer); clearTimeout(frame); } };
 }

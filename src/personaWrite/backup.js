@@ -1,6 +1,6 @@
-import { getSettings, saveSettings } from "../settings.js?v=0.50.2";
-import { readJson, updateJson, report } from "../storage/files.js?v=0.50.2";
-import { once } from "../storage/legacy.js?v=0.50.2";
+import { getSettings, saveSettings } from "../settings.js?v=0.51.0";
+import { readJson, updateJson, report } from "../storage/files.js?v=0.51.0";
+import { once } from "../storage/legacy.js?v=0.51.0";
 const NAME = 'backups';
 const MAX_BACKUPS = 3;
 const MAX_CHARS = 60000;

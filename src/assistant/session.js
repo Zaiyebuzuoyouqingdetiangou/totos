@@ -1,13 +1,14 @@
-import { sxT } from "../textTable.js?v=0.50.2";
-import { sendChat } from "../connection/send.js?v=0.50.2";
-import { errorText } from "../shared/text.js?v=0.50.2";
-import { getSettings } from "../settings.js?v=0.50.2";
-import { quizRequest, swapRequest, chatRequest, formatQuizAnswers } from "../prompt/assistantRequest.js?v=0.50.2";
-import { readCard, settingsForModel, relationsForModel, resultForModel, knownPeople } from "./context.js?v=0.50.2";
-import { loadCard, saveCard, clearCard, blankCard, newId, handsOff, setHandsOff } from "./store.js?v=0.50.2";
-import { createRunner } from "./runner.js?v=0.50.2";
-import { trackHelper } from "../generate/pill.js?v=0.50.2";
-import { prepareQuiz, chosenLevel, dropSkipped, pinLevel } from "./quizRules.js?v=0.50.2";
+import { sxT } from "../textTable.js?v=0.51.0";
+import { sendChat } from "../connection/send.js?v=0.51.0";
+import { errorText } from "../shared/text.js?v=0.51.0";
+import { getSettings } from "../settings.js?v=0.51.0";
+import { quizRequest, swapRequest, chatRequest, formatQuizAnswers } from "../prompt/assistantRequest.js?v=0.51.0";
+import { readCard, settingsForModel, relationsForModel, resultForModel, knownPeople } from "./context.js?v=0.51.0";
+import { loadCard, saveCard, clearCard, blankCard, newId, handsOff, setHandsOff } from "./store.js?v=0.51.0";
+import { createRunner } from "./runner.js?v=0.51.0";
+import { symbolKey } from "../charCard/target.js?v=0.51.0";
+import { trackHelper } from "../generate/pill.js?v=0.51.0";
+import { prepareQuiz, chosenLevel, dropSkipped, pinLevel } from "./quizRules.js?v=0.51.0";
 const NO_CARD = '_none';
 const listeners = new Set();
 let controller = null;
@@ -98,7 +99,7 @@ export async function askQuiz() {
     const { card, record } = state;
     newTurn();
     try {
-        const quiz = await think('quiz', () => quizRequest({ references: card.available ? card.sources : [], settings: settingsForModel(), asked: record.asked }));
+        const quiz = await think('quiz', () => quizRequest({ references: card.available ? card.sources : [], settings: settingsForModel(), asked: record.asked, target: targetNow() }));
         if (!quiz)
             return false;
         if (quiz.digest) {
@@ -128,7 +129,7 @@ export async function swapQuestion(c, q) {
         if (!record.digest)
             throw new Error(sxT("aQQ8UWKeHSjceGmItv7gTXG51iHsvqpF9MLMmJbVUlP6ySfTkd0aGH5c52t8WH-u4VYARVG5KDGKCI"));
         const outline = record.quiz.chapters.map(chapter => ({ title: chapter.title, questions: chapter.questions.map(item => item.text) }));
-        const next = await think('swap', () => swapRequest({ digest: record.digest, settings: settingsForModel(), quiz: outline, replace: old.text }));
+        const next = await think('swap', () => swapRequest({ digest: record.digest, settings: settingsForModel(), quiz: outline, replace: old.text, target: targetNow() }));
         if (!next)
             return '';
         record.quiz.chapters[c].questions[q] = next;
@@ -179,13 +180,15 @@ function logForModel(skipId, fromQuiz = false) {
     }
     return out;
 }
+const targetNow = () => getSettings().modes.targetMode || 'user';
 async function converse(userText, wants, skipId) {
     const { card, record } = state;
     const fresh = record.digest && record.mark === card.mark;
     const material = !card.available ? null : fresh ? { digest: record.digest } : { references: card.sources };
     const reply = await think(wants === 'plan' ? 'plan' : 'chat', () => chatRequest({
-        card: material, settings: settingsForModel(), symbol: getSettings().symbol, relations: relationsForModel(card.cardKey),
+        card: material, settings: settingsForModel(), symbol: getSettings()[symbolKey(getSettings().modes)], relations: relationsForModel(card.cardKey),
         result: resultForModel(), handsOff: handsOff(), log: logForModel(skipId, wants === 'plan'), user: userText, wants,
+        target: targetNow(), count: getSettings().modes.npcCount,
     }, knownPeople(card, record.digest)));
     if (reply?.digest) {
         record.digest = reply.digest;

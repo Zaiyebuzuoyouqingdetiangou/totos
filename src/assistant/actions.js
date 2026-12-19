@@ -1,11 +1,13 @@
-import { sxT } from "../textTable.js?v=0.50.2";
-import { getSettings, saveSettings } from "../settings.js?v=0.50.2";
-import { specialState, specialLabel } from "../panel/specialWorld.js?v=0.50.2";
-import { getRelations, ensureCardRow, addTarget, saveRelations } from "../relationship/store.js?v=0.50.2";
-import { RELATIONS } from "../relationship/options.js?v=0.50.2";
-import { settingLabel, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.50.2";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.50.2";
-const INSIDE = new Set(['symbol', 'modes', 'special', 'relation']);
+import { sxT } from "../textTable.js?v=0.51.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.51.0";
+import { specialState, specialLabel } from "../panel/specialWorld.js?v=0.51.0";
+import { getRelations, ensureCardRow, addTarget, saveRelations } from "../relationship/store.js?v=0.51.0";
+import { RELATIONS } from "../relationship/options.js?v=0.51.0";
+import { settingLabel, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.51.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.51.0";
+import { TARGET_OPTIONS, symbolKey, notifyTarget } from "../charCard/target.js?v=0.51.0";
+import { normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.51.0";
+const INSIDE = new Set(['symbol', 'modes', 'special', 'relation', 'target']);
 const clone = value => JSON.parse(JSON.stringify(value));
 const SIDE_TEXT = new Set(['customWorld', 'customGender', 'customLength']);
 export function isInside(action) {
@@ -16,13 +18,14 @@ export function composeSymbol(action) {
 }
 function applySymbol(action) {
     const settings = getSettings();
-    const before = String(settings.symbol || '');
+    const key = symbolKey(settings.modes);
+    const before = String(settings[key] || '');
     const next = composeSymbol(action);
     if (next === before)
         return null;
-    settings.symbol = next;
+    settings[key] = next;
     const extra = action.notes?.length ? (sxT("HaNdpVla") + String(action.notes.length) + sxT("z-lrMRd_t57")) : '';
-    return { label: (sxT("sJWEhDHOGZx-n7I_") + String(action.text) + String(extra)), undo: { kind: 'symbol', value: before } };
+    return { label: ("" + String(key === 'npcSymbol' ? sxT("svpO8vsBlyMiPqtwq1kF9pz0l70W_4") : sxT("IKzBFxBhW_7qqw")) + sxT("sE7") + String(action.text) + String(extra)), undo: { kind: 'symbol', key, value: before } };
 }
 function applyModes(action, card) {
     const { modes } = getSettings();
@@ -49,6 +52,17 @@ function applyModes(action, card) {
     if (!Object.keys(before).length)
         return null;
     return { label: (sxT("moSjGG7IwBQL2I") + String(said.join(sxT("4qk")) || sxT("C1s4tVQH9DlXS6eXDq7"))), undo: { kind: 'modes', value: before } };
+}
+export const targetLabel = (to, count) => `${new Map(TARGET_OPTIONS).get(to) || to}${to === 'npc' ? (" \u00B7 " + String(normalizeNpcCount(count)) + sxT("v_uaP4")) : ''}`;
+function applyTarget(action) {
+    const { modes } = getSettings();
+    const before = { targetMode: modes.targetMode || 'user', npcCount: modes.npcCount };
+    const count = action.to === 'npc' && action.count ? action.count : modes.npcCount;
+    if (before.targetMode === action.to && normalizeNpcCount(before.npcCount) === normalizeNpcCount(count))
+        return null;
+    modes.targetMode = action.to;
+    modes.npcCount = count;
+    return { label: (sxT("MSOE3V_SUQ7") + String(targetLabel(action.to, count))), undo: { kind: 'modes', value: before } };
 }
 function applySpecial(action, card) {
     const state = specialState();
@@ -108,16 +122,23 @@ export function applyInside(action, card) {
         done = applySpecial(action, card);
     else if (action.do === 'relation')
         done = applyRelation(action, card);
+    else if (action.do === 'target')
+        done = applyTarget(action);
     if (done)
         saveSettings();
+    if (done && action.do === 'target')
+        notifyTarget();
     return done;
 }
 export function undoInside(undo) {
     const settings = getSettings();
     if (undo.kind === 'symbol')
-        settings.symbol = undo.value;
-    else if (undo.kind === 'modes')
+        settings[undo.key || 'symbol'] = undo.value;
+    else if (undo.kind === 'modes') {
         Object.assign(settings.modes, undo.value);
+        if ('targetMode' in undo.value)
+            notifyTarget();
+    }
     else if (undo.kind === 'special')
         settings.special = clone(undo.value);
     else if (undo.kind === 'relation') {
@@ -161,6 +182,9 @@ export function planRows(actions) {
         else if (action.do === 'relation') {
             const label = action.relation === 'custom' ? action.custom : new Map(RELATIONS).get(action.relation);
             rows.push([(sxT("XD4") + String(action.name)), [label, action.notes].filter(Boolean).join(' · ')]);
+        }
+        else if (action.do === 'target') {
+            rows.push([sxT("BBKOKjO8"), targetLabel(action.to, action.count || getSettings().modes.npcCount)]);
         }
     }
     return rows;

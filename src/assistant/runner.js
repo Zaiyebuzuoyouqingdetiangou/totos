@@ -1,13 +1,19 @@
-import { sxT } from "../textTable.js?v=0.50.2";
-import { isInside, applyInside, undoInside } from "./actions.js?v=0.50.2";
-import { handsOff } from "./store.js?v=0.50.2";
-import { getJob, startJob, watchJob } from "../generate/job.js?v=0.50.2";
-import { collectInput, nextInput } from "../generate/collectInput.js?v=0.50.2";
-import { errorText, formatCount } from "../shared/text.js?v=0.50.2";
+import { sxT } from "../textTable.js?v=0.51.0";
+import { isInside, applyInside, undoInside } from "./actions.js?v=0.51.0";
+import { handsOff } from "./store.js?v=0.51.0";
+import { getJob, startJob, watchJob } from "../generate/job.js?v=0.51.0";
+import { freshInput, nextInput } from "../generate/collectInput.js?v=0.51.0";
+import { errorText, formatCount } from "../shared/text.js?v=0.51.0";
+import { getSettings } from "../settings.js?v=0.51.0";
+import { isCharMode, isNpcMode } from "../charCard/target.js?v=0.51.0";
+import { normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.51.0";
 const MAX_SPENDS = 2;
 export function askText(action) {
-    if (action.do === 'generate')
-        return { label: sxT("PEiyot9TsYxhyMiUtuWDOHWa2ydSx8qB8tLQMMEp"), yes: sxT("XtNdv4") };
+    if (action.do === 'generate') {
+        const { modes } = getSettings();
+        const what = isCharMode(modes) ? sxT("COHe8Kl3TXq_Fy") : isNpcMode(modes) ? (sxT("nQX2Exj--N2VRjw-nMMKWy") + String(normalizeNpcCount(modes.npcCount)) + sxT("IhDWEjyH")) : sxT("T8TmWUOkVTf");
+        return { label: (sxT("qzSXE1T1") + String(what) + sxT("voZi10wzHi1JR2b77HBZs4")), yes: sxT("XtNdv4") };
+    }
     if (action.do === 'rewrite')
         return { label: (sxT("ocpOe8gpe96CIT8EMzSmZqRkIFUGgxHiNymlby") + String(action.how)), yes: sxT("Vg8g4y") };
     if (action.do === 'continue')
@@ -22,7 +28,7 @@ export async function startSpend(action) {
     if (action.do !== 'generate' && !base.trim())
         throw new Error(sxT("0qQnoeHwVJRZL90nQUS87D7n-iGJ3vmc3TUA04"));
     if (action.do === 'generate') {
-        await startJob('generate', await collectInput());
+        await startJob('generate', await freshInput());
         return;
     }
     await startJob(action.do, { ...(await nextInput(action.do, job)), ...(action.do === 'rewrite' ? { rewriteInstruction: action.how } : {}) });
@@ -45,8 +51,12 @@ export function createRunner(host) {
         const output = getJob().output;
         if (getJob().status === 'running' || !String(output || '').trim())
             return fail(sxT("eK0zbCxJw1d_DmFANWsuMijuLQ2F_4"));
+        if (getJob().target === 'char')
+            return fail(sxT("gsodi6oW37OOdpSBUDUh3bkGm1KupCB3vN3hIdqXwcbhj4M6nqcGbX_jAJm51oL34z6sC_JfAe9ffmTkSL44BOw3KN9"));
+        if (getJob().target === 'npc')
+            return fail(sxT("6AncygIsdvRzKUwF6Ylxjc7lhc-eCdegUj3fJ78QmWX1yeC0Wsdd2WhyM6v7Ez8HvgB_t2P0"));
         try {
-            const [{ writePersona }, { getSettings }] = await Promise.all([import("../personaWrite/write.js?v=0.50.2"), import("../settings.js?v=0.50.2")]);
+            const [{ writePersona }, { getSettings }] = await Promise.all([import("../personaWrite/write.js?v=0.51.0"), import("../settings.js?v=0.51.0")]);
             const message = await writePersona({ output, target: action.target, mode: action.mode, switchTo: getSettings().write.switchTo !== false });
             host.push({ t: 'done', label: message, undo: action.target === 'current' ? { kind: 'write' } : null });
             return true;
@@ -66,7 +76,8 @@ export function createRunner(host) {
         host.changed();
         const end = await jobFinished();
         if (end.status === 'done') {
-            host.push({ t: 'done', label: ("" + String(action.do === 'generate' ? sxT("aILzJShSn_TNuy") : action.do === 'rewrite' ? sxT("DDwEd4z-pBk") : sxT("xoR10ShSbdNNuy")) + sxT("T67") + String(formatCount(end.output.length)) + sxT("IhVck3yH")), stage: true });
+            const made = end.target === 'char' ? sxT("BftqhehSn_TNuy") : end.target === 'npc' ? sxT("eR9f6ZxCMsIb38QuXP4S_kpq0jknRI") : sxT("aILzJShSn_TNuy");
+            host.push({ t: 'done', label: ("" + String(action.do === 'generate' ? made : action.do === 'rewrite' ? sxT("DDwEd4z-pBk") : sxT("xoR10ShSbdNNuy")) + sxT("T67") + String(formatCount(end.output.length)) + sxT("IhVck3yH")), stage: true });
             return true;
         }
         if (end.status === 'stopped' || end.status === 'idle')
@@ -108,7 +119,7 @@ export function createRunner(host) {
             return;
         try {
             if (entry.undo.kind === 'write') {
-                const { undoLastWrite } = await import("../personaWrite/write.js?v=0.50.2");
+                const { undoLastWrite } = await import("../personaWrite/write.js?v=0.51.0");
                 await undoLastWrite();
             }
             else if (!undoInside(entry.undo))

@@ -1,22 +1,25 @@
-import { sxT } from "../textTable.js?v=0.50.2";
-import { h } from "../shared/dom.js?v=0.50.2";
-import { errorText } from "../shared/text.js?v=0.50.2";
-import { getSettings, saveSettingsLater } from "../settings.js?v=0.50.2";
-import { genderText } from "../panel/modeOptions.js?v=0.50.2";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.50.2";
-import { TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.50.2";
-import { listPersonas, personaById } from "../host/personas.js?v=0.50.2";
-import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.50.2";
-import { listCharacters } from "../host/characters.js?v=0.50.2";
-import { readGreetings } from "../host/greetings.js?v=0.50.2";
-import { greetingPicker } from "../opening/picker.js?v=0.50.2";
-import { personaSummary } from "../personaLibrary/summary.js?v=0.50.2";
-import { resolveGroup, readFacts, tagsOf } from "../personaLibrary/groups.js?v=0.50.2";
-import { getGuided, setGuided } from "./state.js?v=0.50.2";
-import { belongsTo, startSay, startOpeningPath, startAdaptPath, startQuizPath } from "./run.js?v=0.50.2";
-import { option, options, button, link, bigText, switchRow } from "./parts.js?v=0.50.2";
-import { avatarOf, openCardPicker, openGenderPicker } from "./pickers.js?v=0.50.2";
-import { confirmFirst } from "../panel/confirm.js?v=0.50.2";
+import { sxT } from "../textTable.js?v=0.51.0";
+import { h } from "../shared/dom.js?v=0.51.0";
+import { errorText } from "../shared/text.js?v=0.51.0";
+import { getSettings, saveSettingsLater } from "../settings.js?v=0.51.0";
+import { genderText } from "../panel/modeOptions.js?v=0.51.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.51.0";
+import { TASK_LIMITS } from "../prompt/core/lib/personaTasks.js?v=0.51.0";
+import { listPersonas, personaById } from "../host/personas.js?v=0.51.0";
+import { personaAvatarUrl } from "../host/personaAdmin.js?v=0.51.0";
+import { listCharacters } from "../host/characters.js?v=0.51.0";
+import { readGreetings } from "../host/greetings.js?v=0.51.0";
+import { greetingPicker } from "../opening/picker.js?v=0.51.0";
+import { personaSummary } from "../personaLibrary/summary.js?v=0.51.0";
+import { resolveGroup, readFacts, tagsOf } from "../personaLibrary/groups.js?v=0.51.0";
+import { getGuided, setGuided } from "./state.js?v=0.51.0";
+import { belongsTo, startSay, startOpeningPath, startAdaptPath, startQuizPath } from "./run.js?v=0.51.0";
+import { option, options, button, link, bigText, switchRow } from "./parts.js?v=0.51.0";
+import { avatarOf, openCardPicker, openGenderPicker } from "./pickers.js?v=0.51.0";
+import { confirmFirst } from "../panel/confirm.js?v=0.51.0";
+import { isCharMode, isNpcMode, symbolKey } from "../charCard/target.js?v=0.51.0";
+import { openTargetPicker, targetShort } from "../charCard/targetPicker.js?v=0.51.0";
+import { normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.51.0";
 const SEARCH_FROM = 7;
 function confirmQuiz(kit) {
     confirmFirst(sxT("i04eZgFl2k71nWWQ0dv9v-q8"), (sxT("zyUiY57jZtRIzp668aG") + String(kit.card.name) + sxT("BfZIr1PS6GVsSNDBK-FuWAOmB-PJf2_DbSb8OX5l01h4m1oztcpTJPX4LNVKirGSNq57oilY887iZ7YVHbATWMJtjeMdqGG6AOUhEU76Ea9")), () => kit.run(() => startQuizPath(kit.api)));
@@ -30,26 +33,43 @@ export function sourcePage(kit) {
             body: any ? [button(sxT("qpi9njpn45v"), () => openCardPicker(kit.repaint), true)] : [],
         };
     }
-    const gender = genderText(getSettings().modes) || sxT("CgC");
-    const sub = h('div', { class: 'sx-gd-sub' }, h('span', { text: gender }), link(sxT("8mm"), () => openGenderPicker(kit.repaint)), h('i', { text: '·', attrs: { 'aria-hidden': 'true' } }), h('span', { text: sxT("ckZ-aYEdmHBXKmm_") }), link(sxT("yESQEVLY"), () => openCardPicker(kit.repaint)));
+    const { modes } = getSettings();
+    const char = isCharMode(modes);
+    const npc = isNpcMode(modes);
+    const dot = () => h('i', { text: '·', attrs: { 'aria-hidden': 'true' } });
+    const sub = h('div', { class: 'sx-gd-sub' }, h('span', { text: npc ? ("" + String(targetShort(modes)) + sxT("sIe9njE6we4") + String(normalizeNpcCount(modes.npcCount)) + sxT("v_uaP4")) : targetShort(modes) }), link(sxT("8mm"), () => openTargetPicker(kit.repaint)), dot(), ...(npc ? [] : [h('span', { text: genderText(modes) || sxT("CgC") }), link(sxT("8mm"), () => openGenderPicker(kit.repaint)), dot()]), h('span', { text: sxT("ckZ-aYEdmHBXKmm_") }), link(sxT("yESQEVLY"), () => openCardPicker(kit.repaint)));
     const choose = (source, step) => () => {
         const fresh = getGuided().source !== source ? { extra: '', greeting: null, personaId: '' } : {};
         setGuided({ source, step, card: card.avatar, ...fresh });
     };
+    if (npc)
+        return { ask: (sxT("2n028I") + String(card.name) + sxT("1FdUkm3XoLR2EJ1JtP8w8uDl")), body: [sub, options(option(sxT("bCfFDerc"), sxT("FqJUHbXlp3UrgDNv9Uvw0nvDHW47drw4zWEqQ4"), choose('say', 'say')))] };
+    if (char) {
+        return {
+            ask: (sxT("2n028I") + String(card.name) + sxT("ceijivVyRWitPNTCxaXaFcj7IDTyzy")),
+            body: [sub, options(option(sxT("si0LfpTMrcv"), sxT("rBJG6E8-5mZtYWLu3-P1gL9ABkZwuuCcd_R5NI"), () => confirmQuiz(kit)), option(sxT("bCfFDerc"), sxT("zoCGBKxlq1fIv6h8-AaN8AWR6U9"), choose('say', 'say')))],
+        };
+    }
     return {
         ask: (sxT("2n028I") + String(card.name) + sxT("1FFGQ5zXMGrwKO2lgWQDq-q8")),
         body: [sub, options(option(sxT("si0LfpTMrcv"), sxT("36CUkJQ-PWHfItPNdCcnJDncgqG"), () => confirmQuiz(kit)), option(sxT("bCfFDerc"), sxT("2bGsvY6FPoap2aKRm3qE4I"), choose('say', 'say')), option(sxT("M1G1fylUnUEqn4"), sxT("8-af6pMIGtCLqztwJxS50QqAZ79H-I"), choose('opening', 'opening')), option(sxT("AGqLFP6OpF8"), sxT("8-af6_cyGtc7KdbDJyav0ONwVDNLHw"), choose('existing', 'pick')))],
     };
 }
+const SAY_TEXT = {
+    user: { ask: sxT("21Bn5Tfmljjl7bSZCGa"), label: sxT("Iiqq-Si-deYb5ziV"), placeholder: sxT("_ImbsoAM0lNgsPkUZRjxY1M-cpenRohuaH3k2PWOIZ8naJLexXfxlm_0nvD-QlWmdk9Qqd8cNF7ZL56cX7BC0rESY6jJ4x5yWzf") },
+    char: { ask: sxT("vQd9Bk3Xu7O3gbi-n-URk5q8"), label: sxT("1Hr1vGOXjBYBZkqJzZsYEI"), placeholder: sxT("s7hxvJ_KHIhN884cRCpKXckE-P9cTTI5avCu_CytYK6NZiyV7o29vuTIok2OnCm2vZyLH9s1IVy3VSEzZkqEiLC_EpzeOSck7pGfjI") },
+    npc: { ask: sxT("vfK6Bocp1-1lrKHIWEAV6tq0sHw"), label: sxT("21Bn5Tfmljjl7bSZj1w"), placeholder: sxT("69_r0fjF_kEWhm0nakX2krgCV2MIi3Y-23-9YIbQ2ZAQNzqQifrM_K-DHwTmjjvbcRNJa5ktwgT6KBxbxHf") },
+};
 export function sayPage(kit) {
     const settings = getSettings();
+    const key = symbolKey(settings.modes);
+    const text = SAY_TEXT[isNpcMode(settings.modes) ? 'npc' : isCharMode(settings.modes) ? 'char' : 'user'];
     const area = bigText({
-        value: settings.symbol || '', label: sxT("Iiqq-Si-deYb5ziV"), max: MAX_INPUT_CHARS,
-        placeholder: sxT("_ImbsoAM0lNgsPkUZRjxY1M-cpenRohuaH3k2PWOIZ8naJLexXfxlm_0nvD-QlWmdk9Qqd8cNF7ZL56cX7BC0rESY6jJ4x5yWzf"),
-        onInput: value => { settings.symbol = value; saveSettingsLater(); },
+        value: settings[key] || '', label: text.label, max: MAX_INPUT_CHARS, placeholder: text.placeholder,
+        onInput: value => { settings[key] = value; saveSettingsLater(); },
     });
     const go = button(sxT("GutXkv2r"), () => kit.run(() => startSay(area.value), go), true);
-    return { ask: sxT("21Bn5Tfmljjl7bSZCGa"), body: [area], foot: [kit.conn(go)] };
+    return { ask: text.ask, body: [area], foot: [kit.conn(go)] };
 }
 export function openingPage(kit) {
     const host = h('div', { class: 'sx-stack' }, h('p', { class: 'sx-note', text: sxT("LnCZ-Li_2YdckgxR") }));

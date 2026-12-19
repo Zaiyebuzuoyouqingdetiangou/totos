@@ -1,15 +1,16 @@
-import { sxT } from "../textTable.js?v=0.50.2";
-import { h, icon, autoGrow } from "../shared/dom.js?v=0.50.2";
-import { errorText } from "../shared/text.js?v=0.50.2";
-import { getContext } from "../host/context.js?v=0.50.2";
-import { getJob, watchJob } from "../generate/job.js?v=0.50.2";
-import { connectionSummary } from "../connection/payload.js?v=0.50.2";
-import { getSettings } from "../settings.js?v=0.50.2";
-import { getGuided, watchGuided, setGuided, resetGuided, viewOf, stepNumber, claimQuizJob } from "./state.js?v=0.50.2";
-import { cardHere } from "./run.js?v=0.50.2";
-import { progress, ask } from "./parts.js?v=0.50.2";
-import { sourcePage, sayPage, openingPage, pickPage, changePage } from "./steps.js?v=0.50.2";
-import { quizPage, writingPage, failedPage, reviewPage, keepPage, usedPage, writtenText } from "./review.js?v=0.50.2";
+import { sxT } from "../textTable.js?v=0.51.0";
+import { h, icon, autoGrow } from "../shared/dom.js?v=0.51.0";
+import { errorText } from "../shared/text.js?v=0.51.0";
+import { getContext } from "../host/context.js?v=0.51.0";
+import { getJob, watchJob } from "../generate/job.js?v=0.51.0";
+import { connectionSummary } from "../connection/payload.js?v=0.51.0";
+import { getSettings } from "../settings.js?v=0.51.0";
+import { watchTarget, isCharMode, isNpcMode } from "../charCard/target.js?v=0.51.0";
+import { getGuided, watchGuided, setGuided, resetGuided, viewOf, stepNumber, claimQuizJob } from "./state.js?v=0.51.0";
+import { cardHere } from "./run.js?v=0.51.0";
+import { progress, ask } from "./parts.js?v=0.51.0";
+import { sourcePage, sayPage, openingPage, pickPage, changePage } from "./steps.js?v=0.51.0";
+import { quizPage, writingPage, failedPage, reviewPage, keepPage, usedPage, writtenText } from "./review.js?v=0.51.0";
 const PAGES = { source: sourcePage, say: sayPage, opening: openingPage, pick: pickPage, change: changePage, quiz: quizPage, writing: writingPage, failed: failedPage, done: reviewPage, keep: keepPage, used: usedPage };
 const TICKS = { source: 0, say: 1, opening: 1, pick: 1, change: 1, quiz: 1, writing: 2, failed: 2, done: 3, keep: 3, used: 3 };
 const NO_BACK = ['source', 'writing', 'used'];
@@ -86,10 +87,16 @@ export function renderGuided(api, { body, foot, onFoot }) {
             resetGuided();
             return;
         }
+        const { modes } = getSettings();
+        const off = isNpcMode(modes) ? ['opening', 'existing', 'quiz'] : isCharMode(modes) ? ['opening', 'existing'] : [];
+        if (off.includes(snap.source) && ['say', 'opening', 'pick', 'change', 'keep'].includes(view)) {
+            setGuided({ step: 'source', source: '' });
+            return;
+        }
         kit.card = card;
         kit.job = job;
         const finished = view === 'done' || view === 'failed' ? `${job.status}|${job.startedAt}|${String(job.output || '').length}` : '';
-        const key = [view, snap.source, snap.step, snap.personaId, snap.change, snap.used, card?.avatar, card?.name, getSettings().modes.genderMode, finished].join('|');
+        const key = [view, snap.source, snap.step, snap.personaId, snap.change, snap.used, card?.avatar, card?.name, modes.genderMode, modes.targetMode, modes.npcCount, finished].join('|');
         if (!force && key === shown) {
             if (live)
                 live.textContent = writtenText(job);
@@ -106,6 +113,7 @@ export function renderGuided(api, { body, foot, onFoot }) {
         timer = setTimeout(() => paint(), 120); };
     const unwatchGuided = watchGuided(() => paint());
     const unwatchJob = watchJob(schedule);
+    const unwatchTarget = watchTarget(schedule);
     const ctx = getContext();
     const chatType = ctx?.eventTypes?.CHAT_CHANGED;
     if (chatType)
@@ -120,6 +128,7 @@ export function renderGuided(api, { body, foot, onFoot }) {
             clearTimeout(timer);
             unwatchGuided();
             unwatchJob();
+            unwatchTarget();
             if (chatType)
                 try {
                     ctx.eventSource?.removeListener?.(chatType, schedule);

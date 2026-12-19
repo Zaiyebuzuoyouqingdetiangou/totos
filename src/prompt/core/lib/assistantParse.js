@@ -1,7 +1,8 @@
-import { sxT } from "../../../textTable.js?v=0.50.2";
-import { cleanModeChanges } from "./assistantGuide.js?v=0.50.2";
-import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "./worldview.js?v=0.50.2";
-import "../public/relationship-context.js?v=0.50.2";
+import { sxT } from "../../../textTable.js?v=0.51.0";
+import { cleanModeChanges } from "./assistantGuide.js?v=0.51.0";
+import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "./worldview.js?v=0.51.0";
+import { NPC_COUNTS } from "./npcFormat.js?v=0.51.0";
+import "../public/relationship-context.js?v=0.51.0";
 const { relationLabels } = globalThis.SuxiangRelationships;
 const MAX_RAW_CHARS = 80000;
 export const MAX_ACTIONS = 10;
@@ -141,6 +142,13 @@ function cleanAction(value, { people }) {
         if (!relation)
             return null;
         return { do: "relation", name, relation, custom: relation === "custom" ? custom : "", notes: relation === "stranger" ? "" : block(value.notes, 600), known: people.has(name) };
+    }
+    if (kind === "target") {
+        const to = ["user", "char", "npc"].includes(value.to) ? value.to : "";
+        if (!to)
+            return null;
+        const count = NPC_COUNTS.includes(Number(value.count)) ? Number(value.count) : 0;
+        return to === "npc" && count ? { do: "target", to, count } : { do: "target", to };
     }
     if (kind === "generate" || kind === "continue")
         return { do: kind };
