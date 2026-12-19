@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.51.0";
-import { h } from "../shared/dom.js?v=0.51.0";
-import { openSheet } from "../panel/sheet.js?v=0.51.0";
-import { errorText } from "../shared/text.js?v=0.51.0";
-import { duplicatePersona } from "./copy.js?v=0.51.0";
+import { sxT } from "../textTable.js?v=0.51.1";
+import { h } from "../shared/dom.js?v=0.51.1";
+import { openSheet } from "../panel/sheet.js?v=0.51.1";
+import { errorText } from "../shared/text.js?v=0.51.1";
+import { duplicatePersona } from "./copy.js?v=0.51.1";
 export function openCopySheet(persona, { onDone }) {
     const name = persona.name || sxT("1VeBnUOkVTf");
     openSheet((sxT("HBo_Sjg9") + String(name) + sxT("PFuRHw")), close => {

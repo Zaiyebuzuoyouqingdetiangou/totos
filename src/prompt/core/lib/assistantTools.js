@@ -1,6 +1,6 @@
-import { sxT } from "../../../textTable.js?v=0.51.0";
-import { extractJson } from "./assistantParse.js?v=0.51.0";
-import { SUPPLEMENT_LIMITS, CARD_NOTE, PERSONA_WRITE_RULE, cleanCard, cleanEdit, apart } from "./assistantSupplement.js?v=0.51.0";
+import { sxT } from "../../../textTable.js?v=0.51.1";
+import { extractJson } from "./assistantParse.js?v=0.51.1";
+import { SUPPLEMENT_LIMITS, CARD_NOTE, PERSONA_WRITE_RULE, cleanCard, cleanEdit, apart } from "./assistantSupplement.js?v=0.51.1";
 export const TOOL_NAMES = Object.freeze({ conflict: sxT("VEUSSzod"), wardrobe: sxT("6ljkMR6aD5f"), dice: sxT("8kLZWvSfv-f"), keys: sxT("XfYW-5QIWchvlw"), card: sxT("ZSS9nk6F45v"), gap: sxT("OzH2y2WW"), cliche: sxT("OzHckQRc") });
 export const TOOL_LIMITS = Object.freeze({ conflicts: 10, wardrobe: 20, wardrobeGroups: 8, dice: 5, keys: 15, keyCount: 16, keyLength: 20, card: 10, gap: 10, cliche: 15 });
 const ISSUE_TOOLS = Object.freeze({ conflict: { choices: 2, label: [sxT("xkXndVpkHE9"), sxT("xkTe-lpkHE9")] }, card: { choices: 1, label: [sxT("Kf1nS02K")] }, gap: { choices: 1, label: [sxT("60_mP4")] }, cliche: { choices: 1, label: [sxT("C8wVvw")] } });
