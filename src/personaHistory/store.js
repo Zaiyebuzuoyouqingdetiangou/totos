@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.50.0";
-import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.50.0";
-import { loadRawWorldBook, saveWorldBook, bookTask, worldBookNames } from "../host/worldInfo.js?v=0.50.0";
-import { readJsonOr, updateJson } from "../storage/files.js?v=0.50.0";
-import { shortHash } from "../shared/hash.js?v=0.50.0";
+import { sxT } from "../textTable.js?v=0.50.1";
+import { readPersona, writePersonaDescription } from "../host/personas.js?v=0.50.1";
+import { loadRawWorldBook, saveWorldBook, bookTask, worldBookNames } from "../host/worldInfo.js?v=0.50.1";
+import { readJsonOr, updateJson } from "../storage/files.js?v=0.50.1";
+import { shortHash } from "../shared/hash.js?v=0.50.1";
 export const KEEP = 20;
 const QUIET = 30 * 60 * 1000;
 const fileOf = id => `persona-history-${shortHash(id)}`;

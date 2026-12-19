@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.50.0";
-import { h } from "../shared/dom.js?v=0.50.0";
-import { openSheet } from "../panel/sheet.js?v=0.50.0";
-import { errorText } from "../shared/text.js?v=0.50.0";
-import { sharedWith, splitBook } from "./copy.js?v=0.50.0";
+import { sxT } from "../textTable.js?v=0.50.1";
+import { h } from "../shared/dom.js?v=0.50.1";
+import { openSheet } from "../panel/sheet.js?v=0.50.1";
+import { errorText } from "../shared/text.js?v=0.50.1";
+import { sharedWith, splitBook } from "./copy.js?v=0.50.1";
 const together = new Set();
 export async function checkShared(personaId, book) {
     if (!book || together.has(`${personaId}|${book}`))
