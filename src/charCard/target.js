@@ -1,8 +1,9 @@
-import { sxT } from "../textTable.js?v=0.51.1";
+import { sxT } from "../textTable.js?v=0.51.2";
 export const TARGET_LABEL = sxT("BBKOKjO8");
 export const TARGET_OPTIONS = Object.freeze([['user', sxT("FdFLfWyzwIniTfBZg-uWABJ8")], ['char', sxT("GBFzfWIzwIniTIqwq-w2vdJ8")], ['npc', sxT("MS2vfNoVM9VIvh5EEfOdOyq0XYw")]]);
 export const isCharMode = modes => modes?.targetMode === 'char';
 export const isNpcMode = modes => modes?.targetMode === 'npc';
+export const momaLabel = modes => (isCharMode(modes) ? sxT("EY4rfWGzL4G1EiXJbPJ2T_Xk") : sxT("EY4rfMyzwyGVEiXJbPJ2T_Xk"));
 const npcInput = count => ({ target: 'npc', count, greeting: false, opening: null, relationshipContext: {} });
 export function targetInput(modes) {
     if (isNpcMode(modes))

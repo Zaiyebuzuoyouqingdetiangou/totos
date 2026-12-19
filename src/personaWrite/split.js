@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.51.1";
-import { splitSections, fieldValue } from "../prompt/sections.js?v=0.51.1";
-import { sectionKeys } from "./keys.js?v=0.51.1";
-import { VERSE_TITLE, cleanVerse, unfoldVerse } from "./verse.js?v=0.51.1";
-import { AVATAR_TITLE } from "../prompt/core/lib/avatarPrompt.js?v=0.51.1";
-import { WARDROBE_TITLE, carveWardrobe } from "./wardrobe.js?v=0.51.1";
+import { sxT } from "../textTable.js?v=0.51.2";
+import { splitSections, fieldValue } from "../prompt/sections.js?v=0.51.2";
+import { sectionKeys } from "./keys.js?v=0.51.2";
+import { VERSE_TITLE, cleanVerse, unfoldVerse } from "./verse.js?v=0.51.2";
+import { AVATAR_TITLE } from "../prompt/core/lib/avatarPrompt.js?v=0.51.2";
+import { WARDROBE_TITLE, carveWardrobe } from "./wardrobe.js?v=0.51.2";
 export const CORE_TITLES = Object.freeze([sxT("ZNY99OjuNfI"), sxT("4N2v-RKn42y"), sxT("zQuTBI")]);
 const SKIP_TITLES = Object.freeze([sxT("OSjCgpD5UfC"), VERSE_TITLE, AVATAR_TITLE]);
 function withWardrobe(sections) {

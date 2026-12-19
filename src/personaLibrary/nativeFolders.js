@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.51.1";
-import { h, icon } from "../shared/dom.js?v=0.51.1";
-import { refreshPersonaList, personaAvatarUrl } from "../host/personaAdmin.js?v=0.51.1";
-import { compareGroups, viewBy, setViewBy, currentCardName, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.51.1";
-import { activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.51.1";
+import { sxT } from "../textTable.js?v=0.51.2";
+import { h, icon } from "../shared/dom.js?v=0.51.2";
+import { refreshPersonaList, personaAvatarUrl } from "../host/personaAdmin.js?v=0.51.2";
+import { compareGroups, viewBy, setViewBy, currentCardName, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.51.2";
+import { activeGroup, setActiveGroup } from "./nativeFilter.js?v=0.51.2";
 const WORDS = { card: sxT("sGxc4w"), tag: sxT("ezSAmod-") };
 const FACES = 3;
 const noneLabel = () => (viewBy() === 'tag' ? UNTAGGED_LABEL : UNGROUPED_LABEL);

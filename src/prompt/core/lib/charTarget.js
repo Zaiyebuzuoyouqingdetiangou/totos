@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.51.1";
+import { sxT } from "../../../textTable.js?v=0.51.2";
 export const GREETING_TITLE = sxT("GuN2ZWWW");
 export function normalizeTarget(value) {
     return value === "char" ? "char" : "user";
@@ -16,7 +16,7 @@ export function applyTarget(text, target) {
     KEEP.forEach((word, i) => { out = out.replaceAll(word, `\uE100${i}\uE100`); });
     for (const [from, to] of CHAR_SENTENCES)
         out = out.replaceAll(from, to);
-    out = out.replace(new RegExp(sxT("WXfTePo0P8UQb1rR1B-bkZX_yC4aBf9n"), "g"), sxT("KP1LiUOkVTf")).replace(/(?<![A-Za-z{])\s?User(?![A-Za-z}])\s?/g, "{{char}}");
+    out = out.replace(new RegExp(sxT("Hqu6sMmkEYveef-rnn7pGylLbtKg5-qlNHF2LeAh1zulc53bVogOG2wdNBv"), "g"), sxT("KP1LiUOkVTf")).replace(/(?<![A-Za-z{])[^\S\n]?User(?![A-Za-z}])[^\S\n]?/g, "{{char}}");
     return out.replace(/\uE100(\d)\uE100/g, (_, i) => KEEP[Number(i)]);
 }
 const placeOf = (analysisMode) => (analysisMode === "off" ? sxT("TeFalhFubt2WtagY56DdLnSo9NwEbpjq-AC") : sxT("s-uyTgi8qR3vqDgoeILZcBfkmwIF9H5DiZ5MxiHD3LEzfI"));

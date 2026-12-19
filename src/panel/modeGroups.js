@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.51.1";
-import { h, icon } from "../shared/dom.js?v=0.51.1";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.51.1";
-import { MODE_FIELDS, fieldLabel, optionText, worldModeFor, cleanLength, lengthText, genderText, CUSTOM_LENGTH, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "./modeOptions.js?v=0.51.1";
-import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.51.1";
-import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.51.1";
-import { TARGET_LABEL, TARGET_OPTIONS, isCharMode, isNpcMode, notifyTarget } from "../charCard/target.js?v=0.51.1";
-import { NPC_COUNTS, normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.51.1";
+import { sxT } from "../textTable.js?v=0.51.2";
+import { h, icon } from "../shared/dom.js?v=0.51.2";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.51.2";
+import { MODE_FIELDS, fieldLabel, optionText, worldModeFor, cleanLength, lengthText, genderText, CUSTOM_LENGTH, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "./modeOptions.js?v=0.51.2";
+import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.51.2";
+import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.51.2";
+import { TARGET_LABEL, TARGET_OPTIONS, isCharMode, isNpcMode, notifyTarget, momaLabel } from "../charCard/target.js?v=0.51.2";
+import { NPC_COUNTS, normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.51.2";
 function selectRow(field, modes, onChange, { disabledValues = [], shown = modes[field] } = {}) {
     const spec = MODE_FIELDS[field];
     const label = fieldLabel(field, modes);
@@ -74,7 +74,7 @@ export function renderModeGroups({ hasCharacter, onTarget }) {
         }
         personaBody.replaceChildren(targetRow(modes, retarget), ...(isCharMode(modes) ? [switchRow(sxT("Om3zEzjCgBN8k4OyVD_74I"), modes.charGreeting !== false, on => { modes.charGreeting = on; saveSettings(); })] : []), selectRow('genderMode', modes, paint), ...(modes.genderMode === 'custom' ? [h('div', { class: 'sx-row sx-row-block' }, customGender)] : []), renderSpecialWorld({ hasCharacter, onChange: paintMeta }), selectRow('healthMode', modes, paint), ...(modes.healthMode === 'tragic'
             ? [switchRow(sxT("ivwQ6dD_IDRZ3LKW7w09MFt3LQyj9y"), modes.traumaMode === 'on', on => { modes.traumaMode = on ? 'on' : 'off'; saveSettings(); })]
-            : []), ...worldRows(), selectRow('wealthMode', modes, paint), selectRow('villainessMode', modes, paint), switchRow(sxT("EY4rfMyzwyGVEiXJbPJ2T_Xk"), modes.momaMode === 'on', on => { modes.momaMode = on ? 'on' : 'off'; saveSettings(); }));
+            : []), ...worldRows(), selectRow('wealthMode', modes, paint), selectRow('villainessMode', modes, paint), switchRow(momaLabel(modes), modes.momaMode === 'on', on => { modes.momaMode = on ? 'on' : 'off'; saveSettings(); }));
         if (modes.healthMode !== 'tragic')
             modes.traumaMode = 'off';
         outputBody.replaceChildren(selectRow('detailMode', modes, paint), selectRow('outputLengthMode', modes, paint), ...(modes.outputLengthMode === 'custom' ? [h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("1KNb9Wl22_bhhI") }), customLength)] : []), selectRow('adultBodyMode', modes, paint), selectRow('nonHumanMode', modes, paint), selectRow('analysisMode', modes, paint));

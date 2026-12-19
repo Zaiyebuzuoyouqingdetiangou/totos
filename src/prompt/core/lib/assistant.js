@@ -1,11 +1,11 @@
-import { sxT } from "../../../textTable.js?v=0.51.1";
-import { isPromptExtractionAttempt } from "./sanitize.js?v=0.51.1";
-import { settingsGuideText } from "./assistantGuide.js?v=0.51.1";
-import { SPECIAL_WORLDS } from "./worldview.js?v=0.51.1";
-import { PERSONA_WRITE_RULE } from "./assistantSupplement.js?v=0.51.1";
-import { NPC_COUNTS, normalizeNpcCount } from "./npcFormat.js?v=0.51.1";
-import "../public/char-reference.js?v=0.51.1";
-import "../public/relationship-context.js?v=0.51.1";
+import { sxT } from "../../../textTable.js?v=0.51.2";
+import { isPromptExtractionAttempt } from "./sanitize.js?v=0.51.2";
+import { settingsGuideText } from "./assistantGuide.js?v=0.51.2";
+import { SPECIAL_WORLDS } from "./worldview.js?v=0.51.2";
+import { PERSONA_WRITE_RULE } from "./assistantSupplement.js?v=0.51.2";
+import { NPC_COUNTS, normalizeNpcCount } from "./npcFormat.js?v=0.51.2";
+import "../public/char-reference.js?v=0.51.2";
+import "../public/relationship-context.js?v=0.51.2";
 const { normalizeReferences } = globalThis.SuxiangReferences;
 const { relationLabels } = globalThis.SuxiangRelationships;
 export const ASSISTANT_LIMITS = Object.freeze({ message: 2000, result: 12000, log: 24, logItem: 2400, asked: 60 });
@@ -18,7 +18,8 @@ const NPC_NOTE = (sxT("9fGVqRUuWUr2gZeyrojBneE4q4ECCr74WziRgjUgAVYFQojdl4L3HYnfX
 function forTarget(text, target) {
     if (target !== "char")
         return text;
-    return text.replaceAll(sxT("na9C1hqZBCUl7IIcRlcmO4"), sxT("p3v_GBE4E_gGHe0-hIsAmCbKWQoiRp-ge4Gh-oNbanbslXQmFGv")).replace(new RegExp(sxT("3d2FNttOICtSo1S6Xq6QVBnyH6sAWbSTvPyCddBL0otExpJL"), "g"), sxT("1VeBnS257TQ")).replace(/ ?\{\{user\}\} ?/g, sxT("1VeBnS257TQ"));
+    return text.replaceAll(sxT("na9C1hqZBCUl7IIcRlcmO4"), sxT("p3v_GBE4E_gGHe0-hIsAmCbKWQoiRp-ge4Gh-oNbanbslXQmFGv")).replaceAll(sxT("EY4rfMyzwyGVEiXJbPJ2T_Xk"), sxT("EY4rfWGzL4G1EiXJbPJ2T_Xk"))
+        .replace(new RegExp(sxT("3d2FNttOICtSo1S6Xq6QVBnyH6sAWbSTvPyCddBL0otExpJL"), "g"), sxT("1VeBnS257TQ")).replace(/ ?\{\{user\}\} ?/g, sxT("1VeBnS257TQ"));
 }
 const targetNote = (target) => (target === "char" ? CHAR_NOTE : target === "npc" ? NPC_NOTE : "");
 const DIGEST_RULES = (sxT("vylgFxdS7ZoPLW1370v35fC8IDTdCCGcoJ_e_tpvgSJKYAAdppyfyWAsfPAP2Pl-VVIiw-vGtQBneH5lJ1SEiW-eJdc32aQfKPkDpgHLp0Dn7PcyGZIRzhKBx7jB3vlC1SlOl9fgHxAKFZADrnLJtA2_qeFouyN82FUsgg69r8jKmhr41eVGXFeSlj-R-l1dA3TheFls9NRhK9IztSnUeaz4hOK9pjBrw2zuUBseZkkTe5W7ZCWiR1AKgBWTV_TJhtb1RPdRBI4Uh9YZMUxSzvq2tIlJ08D_FfJHsUf3u8BlMBSkGXDEjJamNL3_9ohfvoZJldEXuoaYeh4jReXbeilWMiyaxkUoKlg38Jyb1594o6VmxJJzcVt1ABPq09wPSvQLM2Pa1-ic-8dXONQLseZD-vC6XxwuvX7PVSYpZ7cvMXI0U1SDSFUNM9AclHQXjFV7JorysrvbS1aRDTCybep9MsHth4ZV809LwDabkslZSyUV8jagCctysB2ESF3IsuSRMPeGwurD8RWdn9FgLrgb2hi0UNyRvg8nzCbDUMIta53TZNEhLXKRmvFhCQkYr2-cpvba5KeFmtv-TkQQ-mn83iKCEAgVwgwG9yvQeCf_kGj82BwD7TqbqOU8HiAF0Hd7UXhyZSr2l0JyWSRgpoL6hjQtZxgafmAc6wss35aedBiB4wr-ylZQDutDpjXD7hVHQrbhlqpv2s13Mir-CbraIH2g2mIrU_JEmBQo9QLDzHkJ45cEy7DB3Ih0ZYa0snBW6zmhDuBXwOW8CPuPI-s0tiHnKi4-OhVTtU_1Tn5z5SLo1lLL8Da0RszsppfiB5DDGYZyLCKcJn9CaaYWMQH8BX43T4"));

@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.51.1";
-import { currentCharacter, characterBookNames } from "../host/characters.js?v=0.51.1";
-import { readWorldBook } from "../host/worldInfo.js?v=0.51.1";
+import { sxT } from "../textTable.js?v=0.51.2";
+import { currentCharacter, characterBookNames } from "../host/characters.js?v=0.51.2";
+import { readWorldBook } from "../host/worldInfo.js?v=0.51.2";
 const CJK = /[\u3400-\u9fff]/;
 const STOP = new Set(sxT("fkRendxzlnweKTza2ArOdq6IIfwvypJnbJpOhJYG8-B1kDg14usSF4hPvppVa7waZ4e4Caa_QhH-oAgtGZRhIUdpyqIu2QhrzTpcsaa3_MC").split(''));
 function hintBits(hint) {

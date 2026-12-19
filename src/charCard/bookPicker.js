@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.51.1";
-import { h, icon } from "../shared/dom.js?v=0.51.1";
+import { sxT } from "../textTable.js?v=0.51.2";
+import { h, icon } from "../shared/dom.js?v=0.51.2";
 const FIRST = 12;
 export function bookPicker({ books, selected = '', onChange }) {
     let chosen = selected;

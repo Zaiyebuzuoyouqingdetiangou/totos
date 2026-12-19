@@ -1,15 +1,16 @@
-import { sxT } from "../textTable.js?v=0.51.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.51.1";
-import { specialState, specialLabel } from "../panel/specialWorld.js?v=0.51.1";
-import { getRelations, ensureCardRow, addTarget, saveRelations } from "../relationship/store.js?v=0.51.1";
-import { RELATIONS } from "../relationship/options.js?v=0.51.1";
-import { settingLabel, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.51.1";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.51.1";
-import { TARGET_OPTIONS, symbolKey, notifyTarget } from "../charCard/target.js?v=0.51.1";
-import { normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.51.1";
+import { sxT } from "../textTable.js?v=0.51.2";
+import { getSettings, saveSettings } from "../settings.js?v=0.51.2";
+import { specialState, specialLabel } from "../panel/specialWorld.js?v=0.51.2";
+import { getRelations, ensureCardRow, addTarget, saveRelations } from "../relationship/store.js?v=0.51.2";
+import { RELATIONS } from "../relationship/options.js?v=0.51.2";
+import { settingLabel, settingOptionLabel } from "../prompt/assistantRequest.js?v=0.51.2";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.51.2";
+import { TARGET_OPTIONS, symbolKey, notifyTarget, momaLabel } from "../charCard/target.js?v=0.51.2";
+import { normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.51.2";
 const INSIDE = new Set(['symbol', 'modes', 'special', 'relation', 'target']);
 const clone = value => JSON.parse(JSON.stringify(value));
 const SIDE_TEXT = new Set(['customWorld', 'customGender', 'customLength']);
+const nameOf = (key, modes) => (key === 'momaMode' ? momaLabel(modes) : settingLabel(key));
 export function isInside(action) {
     return INSIDE.has(action?.do);
 }
@@ -47,7 +48,7 @@ function applyModes(action, card) {
         before[key] = modes[key];
         modes[key] = value;
         if (!SIDE_TEXT.has(key))
-            said.push(`${settingLabel(key)}→${key === 'outputLengthMode' && value === 'custom' ? (sxT("FJ0uaI") + String(set.customLength) + sxT("v_cnTw")) : settingOptionLabel(key, value)}`);
+            said.push(`${nameOf(key, modes)}→${key === 'outputLengthMode' && value === 'custom' ? (sxT("FJ0uaI") + String(set.customLength) + sxT("v_cnTw")) : settingOptionLabel(key, value)}`);
     }
     if (!Object.keys(before).length)
         return null;
@@ -160,6 +161,7 @@ export function undoInside(undo) {
 }
 export function planRows(actions) {
     const rows = [];
+    let to = getSettings().modes.targetMode;
     for (const action of actions) {
         if (action.do === 'symbol') {
             rows.push([sxT("aP8"), action.text]);
@@ -173,7 +175,7 @@ export function planRows(actions) {
                 if (key === 'customGender')
                     rows.push([sxT("zQub44"), value]);
                 else if (!SIDE_TEXT.has(key))
-                    rows.push([settingLabel(key), key === 'outputLengthMode' && value === 'custom' ? (sxT("FJ0uaI") + String(action.set.customLength) + sxT("v_cnTw")) : settingOptionLabel(key, value)]);
+                    rows.push([nameOf(key, { targetMode: to }), key === 'outputLengthMode' && value === 'custom' ? (sxT("FJ0uaI") + String(action.set.customLength) + sxT("v_cnTw")) : settingOptionLabel(key, value)]);
             }
         }
         else if (action.do === 'special') {
@@ -184,6 +186,7 @@ export function planRows(actions) {
             rows.push([(sxT("XD4") + String(action.name)), [label, action.notes].filter(Boolean).join(' · ')]);
         }
         else if (action.do === 'target') {
+            to = action.to;
             rows.push([sxT("BBKOKjO8"), targetLabel(action.to, action.count || getSettings().modes.npcCount)]);
         }
     }
