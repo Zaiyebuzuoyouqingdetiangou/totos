@@ -1,16 +1,17 @@
-import { sxT } from "../textTable.js?v=0.52.1";
-import { h, icon } from "../shared/dom.js?v=0.52.1";
-import { openSheet } from "../panel/sheet.js?v=0.52.1";
-import { tapTwice } from "../shared/tapTwice.js?v=0.52.1";
-import { errorText, formatCount } from "../shared/text.js?v=0.52.1";
-import { isLongPersona } from "./summary.js?v=0.52.1";
-import { listPersonas } from "../host/personas.js?v=0.52.1";
-import { countTokens } from "../host/context.js?v=0.52.1";
-import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.52.1";
-import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.52.1";
-import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.52.1";
-import { cardPicker } from "./cardPicker.js?v=0.52.1";
-import { HELPERS } from "./helperList.js?v=0.52.1";
+import { sxT } from "../textTable.js?v=0.53.0";
+import { h, icon } from "../shared/dom.js?v=0.53.0";
+import { openSheet } from "../panel/sheet.js?v=0.53.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.53.0";
+import { errorText, formatCount } from "../shared/text.js?v=0.53.0";
+import { isLongPersona } from "./summary.js?v=0.53.0";
+import { listPersonas } from "../host/personas.js?v=0.53.0";
+import { countTokens } from "../host/context.js?v=0.53.0";
+import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.53.0";
+import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.53.0";
+import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.53.0";
+import { cardPicker } from "./cardPicker.js?v=0.53.0";
+import { HELPERS } from "./helperList.js?v=0.53.0";
+import { renderHero } from "../personaHero/hero.js?v=0.53.0";
 const NO_CARD = sxT("sZ-DF9p945v");
 export function openRowMenu(persona, { inUse, onDone, api, onNative }) {
     const name = persona.name || sxT("WEHjZbW4");
@@ -124,7 +125,9 @@ export function openRowMenu(persona, { inUse, onDone, api, onNative }) {
         });
         const long = isLongPersona(persona);
         const helper = ({ title: text, icon: name, sub, load }, hot = false) => {
-            const button = h('button', { type: 'button', class: `sx-btn sx-help-card${hot ? ' sx-help-hot' : ''}` }, icon(name, 20), h('span', { class: 'sx-help-text' }, h('b', { text }), h('small', { text: sub })), hot ? icon('right', 18) : null);
+            const button = h('button', { type: 'button', class: 'sx-btn sx-help-tile', attrs: { title: sub, 'aria-description': sub } }, h('span', { class: 'sx-help-tile-icon' }, icon(name, 20)), h('b', { text }));
+            if (hot)
+                button.dataset.hot = '';
             button.addEventListener('click', async () => {
                 button.disabled = true;
                 try {
@@ -140,12 +143,11 @@ export function openRowMenu(persona, { inUse, onDone, api, onNative }) {
             return button;
         };
         const slim = HELPERS.find(item => item.title === sxT("zJ7bV4"));
-        const helperCards = HELPERS.filter(item => !long || item !== slim).map(item => helper(item));
-        if (helperCards.length % 2)
-            helperCards.at(-1).classList.add('sx-help-wide');
-        const helpers = h('div', { class: 'sx-lib-help' }, long ? slimCard(helper({ ...slim, sub: sxT("_FvDHu1gs7AcYd2Ic2oTG0azKt7rT6f1jKDzmy") }, true), persona.description) : null, helperCards);
+        const helpers = h('div', { class: 'sx-lib-help sx-help-tiles' }, long ? helper(slim, true) : null, HELPERS.filter(item => !long || item !== slim).map(item => helper(item)));
         return [
+            ...renderHero(persona),
             h('span', { class: 'sx-label', text: sxT("wC4Uf4VKEBcbiI") }), helpers,
+            long ? longNote(persona.description) : null,
             h('label', { class: 'sx-label', htmlFor: 'sx-lib-title', text: sxT("rYpLAI") }), title,
             h('span', { class: 'sx-label', text: sxT("dRwX-Fl5_dJFJI") }), cardButton, cardHost,
             h('span', { class: 'sx-label', text: sxT("rQ54Nw") }), tagHost,
@@ -155,19 +157,18 @@ export function openRowMenu(persona, { inUse, onDone, api, onNative }) {
             onNative ? h('span', { class: 'sx-label', text: sxT("dFej6iXkKC2Qwy") }) : null,
             onNative ? nativeRow(close, onNative) : null,
         ];
-    });
+    }, { className: 'sx-sheet-hero' });
 }
 function nativeRow(close, onNative) {
     const button = h('button', { type: 'button', class: 'sx-btn sx-help-card sx-help-wide sx-lib-native' }, icon('adjust', 20), h('span', { class: 'sx-help-text' }, h('b', { text: sxT("ifNdZPwnTsh9XDOs4ya") }), h('small', { text: sxT("DziAl1vjq-Ps_heI03BiS5OVSMd2NNmiwvk2oRze") })), icon('right', 18));
     button.addEventListener('click', () => { close(); onNative(); });
     return button;
 }
-function slimCard(card, description) {
-    const sub = card.querySelector('small');
+function longNote(description) {
+    const note = h('p', { class: 'sx-note sx-help-long', text: (sxT("s5vDvgla") + String(formatCount(description.trim().length)) + sxT("KT1FLY2K0eoJbhB7kQ_oAQP3FYMoGblMK82m1F1a15yL3xwxsJjeg_TGsWLYA4")) });
     countTokens(description).then(count => {
-        if (sub)
-            sub.textContent = count === null
-                ? (sxT("s5vDvgla") + String(formatCount(description.trim().length)) + sxT("0HlflcTiotsmzJ8zlwrRzGi-nVZF4S2Kbp1qucjd")) : (sxT("HYfi8FRQwe4") + String(formatCount(count)) + sxT("ingKfzBepbmnCHgyhhUsUYHkTXQaQCq4NVNOlmhKjzk"));
+        if (count !== null)
+            note.textContent = (sxT("HYfi8FRQwe4") + String(formatCount(count)) + sxT("dv1uPRJxCpBRM0v4w4KJpmmwn9tFUZvjlYD0eQCWBOMVFNybpZTuJoq1yPID7bUi"));
     });
-    return card;
+    return note;
 }

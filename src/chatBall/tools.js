@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.52.1";
-import { refreshPersona, getSupplement, personaLog, converse, entries, withCut } from "./supplement.js?v=0.52.1";
-import { cardReference } from "./cardRef.js?v=0.52.1";
-import { TOOLS } from "./toolList.js?v=0.52.1";
+import { sxT } from "../textTable.js?v=0.53.0";
+import { refreshPersona, getSupplement, personaLog, converse, entries, withCut } from "./supplement.js?v=0.53.0";
+import { cardReference } from "./cardRef.js?v=0.53.0";
+import { TOOLS } from "./toolList.js?v=0.53.0";
 export { TOOLS };
 let toolsCore = null;
-const loadTools = () => (toolsCore ??= import("../prompt/core/lib/assistantTools.js?v=0.52.1"));
+const loadTools = () => (toolsCore ??= import("../prompt/core/lib/assistantTools.js?v=0.53.0"));
 export async function askTool(tool, ask = '') {
     const info = TOOLS.find(item => item.tool === tool);
     if (!info || getSupplement().status === 'thinking')

@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.52.1";
-import { getContext, requestHeaders } from "../host/context.js?v=0.52.1";
-import { loadPersonasModule } from "../host/stModules.js?v=0.52.1";
-import { personaAvatarUrl } from "../host/personas.js?v=0.52.1";
-import { storeImage } from "./backends.js?v=0.52.1";
-import { oldAvatarOf, keepOldAvatar, forgetOldAvatar } from "./store.js?v=0.52.1";
+import { sxT } from "../textTable.js?v=0.53.0";
+import { getContext, requestHeaders } from "../host/context.js?v=0.53.0";
+import { loadPersonasModule } from "../host/stModules.js?v=0.53.0";
+import { personaAvatarUrl } from "../host/personas.js?v=0.53.0";
+import { storeImage } from "./backends.js?v=0.53.0";
+import { oldAvatarOf, keepOldAvatar, forgetOldAvatar } from "./store.js?v=0.53.0";
 const RATIO = 2 / 3;
 export function cropOf({ width, height }) {
     if (width / height > RATIO) {
@@ -82,10 +82,41 @@ async function refresh(personaId) {
     }
     catch { }
 }
-export async function setPersonaAvatar(personaId, imageUrl, { backup = true } = {}) {
+const MAX_W = 800;
+async function shrink(blob) {
+    if (getContext()?.powerUserSettings?.never_resize_avatars === true)
+        return blob;
+    const image = await picture(blob);
+    const crop = cropOf({ width: image.naturalWidth, height: image.naturalHeight });
+    if (crop.width <= MAX_W)
+        return blob;
+    const canvas = Object.assign(document.createElement('canvas'), { width: MAX_W, height: Math.round(MAX_W / RATIO) });
+    try {
+        canvas.getContext('2d').drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
+        return await new Promise((resolve, reject) => canvas.toBlob(out => (out ? resolve(out) : reject(new Error(sxT("0ONGubVRgrVQgETxyC287mfhGn7neOMi-BGA04")))), 'image/jpeg', 0.92));
+    }
+    finally {
+        canvas.width = 0;
+        canvas.height = 0;
+        image.src = '';
+    }
+}
+export async function setPersonaAvatarFile(personaId, file) {
+    if (!file || (file.type && !/^image\//i.test(file.type)))
+        throw new Error(sxT("7y-4oC0rlNlMXO_td01ThJ5fDNn-daWFftv"));
+    let blob;
+    try {
+        blob = await shrink(file);
+    }
+    catch {
+        throw new Error(sxT("78In166kMbit_UzTy0rxV_-ugqcR0bE6VmMzYaViaE1SV3QP4dJUO6wFi2gGfGjHmKw"));
+    }
+    return setPersonaAvatar(personaId, '', { blob });
+}
+export async function setPersonaAvatar(personaId, imageUrl, { backup = true, blob: given = null } = {}) {
     if (!personaId)
         throw new Error(sxT("1BQpKZwgpz7p4lxTG6vmLtoMqVf"));
-    const blob = await loadBlob(imageUrl);
+    const blob = given || await loadBlob(imageUrl);
     if (backup && !await oldAvatarOf(personaId)) {
         try {
             const old = await dataUrlOf(await loadBlob(personaAvatarUrl(personaId)));
