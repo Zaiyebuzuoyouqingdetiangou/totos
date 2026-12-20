@@ -1,9 +1,11 @@
-import { sxT } from "../textTable.js?v=0.51.2";
-export const ROOM = Object.freeze({ think: 24000, floor: 30000, ceil: 64000, most: 131072 });
-export function outputRoom(need, host = 0) {
+import { sxT } from "../textTable.js?v=0.52.0";
+export const ROOM = Object.freeze({ think: 24000, floor: 64000, ceil: 64000, most: 131072, fallback: 30000 });
+export function outputRoom(need, host = 0, own = 0) {
+    if (Number(own) > 0)
+        return Math.max(need, Math.floor(Number(own)));
     const wanted = Math.min(Math.max(need + ROOM.think, ROOM.floor), Math.max(ROOM.ceil, need));
-    const own = Number(host) > wanted ? Math.min(Math.floor(Number(host)), ROOM.most) : 0;
-    return Math.max(need, own || wanted);
+    const fromHost = Number(host) > wanted ? Math.min(Math.floor(Number(host)), ROOM.most) : 0;
+    return Math.max(need, fromHost || wanted);
 }
 const PATTERNS = [
     /max_(?:completion_)?tokens?[^\n]{0,50}>\s*(\d{3,7})/i,

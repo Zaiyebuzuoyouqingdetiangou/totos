@@ -1,34 +1,44 @@
-import { sxT } from "../../../textTable.js?v=0.51.2";
-import { cleanModeChanges } from "./assistantGuide.js?v=0.51.2";
-import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "./worldview.js?v=0.51.2";
-import { NPC_COUNTS } from "./npcFormat.js?v=0.51.2";
-import "../public/relationship-context.js?v=0.51.2";
+import { sxT } from "../../../textTable.js?v=0.52.0";
+import { cleanModeChanges } from "./assistantGuide.js?v=0.52.0";
+import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "./worldview.js?v=0.52.0";
+import { NPC_COUNTS } from "./npcFormat.js?v=0.52.0";
+import { stripWrapping, objectStarts, objectEnd, parseObject, salvageJson } from "./looseJson.js?v=0.52.0";
+import "../public/relationship-context.js?v=0.52.0";
 const { relationLabels } = globalThis.SuxiangRelationships;
 const MAX_RAW_CHARS = 80000;
 export const MAX_ACTIONS = 10;
 const text = (value, max) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "");
 const block = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+export const CUT_REPLY = sxT("aZZ-O2iS6o_1QMPS7fehqlGjG01cIRHtff1inGURazOLF0_L3aq7gUgWHiEzc4_srfUH6Dl9EiG3TJmVsUozOeuhTPlJU1Zc");
+export const CUT_NOTE = sxT("E_0DNZjeOYo4yW9SLM3CAbl3_i8MzAuekGgSJdNG49XqMZ0DkMJin3Ulx0FBtR0vJ7UtX_ORq-OC5zqRhHQg6PEHJf46X7cPWzf");
+export const CONTINUE_NUDGE = sxT("TEEhVVcE--enkK6ARBdHWNVEX1PDt1MjGYoXJYXQ7F80AZtKSsuHOfdBq494ujHCZvKf9oHYMo0r9uzcPZCBv4TLzoK77i1sjG2leQqIySx-OqNA47jEfj9QnPheLYCPKeBjUxndcHA2Ptcgxl9-Ybh5W8G");
 export function extractJson(raw) {
     if (typeof raw !== "string" || !raw.trim())
         throw new Error(sxT("bDXwK7Yq3F00VrWuoL47fRJj5GSAPVLo"));
     if (raw.length > MAX_RAW_CHARS)
         throw new Error(sxT("0CTiibBaLJnW1FSjd0KlROY1YlSScYKzftv"));
-    const body = raw.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").replace(/```(?:json)?/gi, "");
-    const end = body.lastIndexOf("}");
-    let start = body.indexOf("{");
-    for (let tries = 0; start >= 0 && start < end && tries < 8; tries += 1) {
-        const piece = body.slice(start, end + 1);
-        for (const candidate of [piece, piece.replace(/,\s*([}\]])/g, "$1")]) {
-            try {
-                const data = JSON.parse(candidate);
-                if (data && typeof data === "object" && !Array.isArray(data))
-                    return data;
-            }
-            catch { }
-        }
-        start = body.indexOf("{", start + 1);
+    const body = stripWrapping(raw);
+    for (const start of objectStarts(body).slice(0, 8)) {
+        const end = objectEnd(body, start);
+        if (end < 0)
+            throw Object.assign(new Error(sxT("1qYFwII-_lfY3XWxxVnLI79OffLQHAWMEVEFbbt3XB_ctUznnlBweDo29jiZtljhK25wrkggK2Yw3LeDoUdA5dus")), { cut: true });
+        const data = parseObject(body.slice(start, end + 1));
+        if (data)
+            return data;
     }
     throw new Error(sxT("yzz_goD35pi3kqBk2uUYwcFclhQnlvoSFDyrajiHwBMVfpd0Jn7B3dCYf0h9lydi_ZcymvJP-8JwtDzQRZPrxcqkCrmrc4i20TUMsUDQ"));
+}
+export function readReply(raw) {
+    try {
+        return { data: extractJson(raw), cut: false };
+    }
+    catch { }
+    const salvaged = salvageJson(raw);
+    if (salvaged)
+        return salvaged;
+    if (!objectStarts(stripWrapping(raw)).length)
+        return { prose: String(raw ?? "").replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").trim() };
+    return { data: null, cut: true };
 }
 export function cleanDigest(value) {
     if (!value || typeof value !== "object" || Array.isArray(value))

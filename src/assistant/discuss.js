@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.51.2";
-import { errorText } from "../shared/text.js?v=0.51.2";
-import { sendChat } from "../connection/send.js?v=0.51.2";
-import { getJob } from "../generate/job.js?v=0.51.2";
-import { readCard, settingsForModel } from "./context.js?v=0.51.2";
-import { loadCard, handsOff } from "./store.js?v=0.51.2";
-import { makeShelf } from "../storage/shelf.js?v=0.51.2";
-import { report } from "../storage/files.js?v=0.51.2";
-import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.51.2";
+import { sxT } from "../textTable.js?v=0.52.0";
+import { errorText } from "../shared/text.js?v=0.52.0";
+import { sendWhole, cutSuffix } from "../connection/whole.js?v=0.52.0";
+import { getJob } from "../generate/job.js?v=0.52.0";
+import { readCard, settingsForModel } from "./context.js?v=0.52.0";
+import { loadCard, handsOff } from "./store.js?v=0.52.0";
+import { makeShelf } from "../storage/shelf.js?v=0.52.0";
+import { report } from "../storage/files.js?v=0.52.0";
+import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.52.0";
 const OLD_KEY = 'totos_discuss_v1';
 const MAX_THREADS = 8;
 const MAX_LOG = 40;
@@ -116,23 +116,30 @@ export async function askDiscuss(text, quote = '') {
     log.push({ id: `u${Date.now()}`, who: 'user', text: said, ...(quote ? { quote: String(quote).slice(0, 1200) } : {}) });
     saveThread(key, log);
     emit();
+    let why = '';
+    const because = text => (text.includes(sxT("SpPyJsi-dYEAU6oA")) ? cutSuffix(why) : '');
     try {
         const card = await readCard();
         const digest = card.available ? (await loadCard(card.cardKey)).digest || null : null;
-        const { buildDiscussRequest, parseDiscussReply } = await import("../prompt/core/lib/assistantDiscuss.js?v=0.51.2");
+        const { buildDiscussRequest, parseDiscussReply } = await import("../prompt/core/lib/assistantDiscuss.js?v=0.52.0");
         const request = buildDiscussRequest({ profile, settings: settingsForModel(), digest, log: before, user: said, quote });
-        const raw = await sendChat({
+        const whole = await sendWhole({
             system: request.systemPrompt, user: request.userPrompt, maxTokens: 4000, signal: own.signal,
             onText(textSoFar) { state.chars = textSoFar.length; emit(); },
         });
-        const reply = parseDiscussReply(raw);
+        why = whole.why;
+        const reply = parseDiscussReply(whole.text);
         log.push({ id: `x${Date.now()}`, who: 'xiaowa', text: reply.say, ...(reply.revise ? { revise: reply.revise } : {}) });
+        if (reply.cut)
+            log.push({ id: `n${Date.now()}`, who: 'note', text: (await import("../prompt/core/lib/assistantParse.js?v=0.52.0")).CUT_NOTE + cutSuffix(why), retry: { text: said, quote } });
     }
     catch (error) {
         if (own.signal.aborted)
             log.push({ id: `n${Date.now()}`, who: 'note', text: sxT("pNMkdOK68t4") });
-        else
-            log.push({ id: `n${Date.now()}`, who: 'note', text: errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl")), retry: { text: said, quote } });
+        else {
+            const text = errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl"));
+            log.push({ id: `n${Date.now()}`, who: 'note', text: text + because(text), retry: { text: said, quote } });
+        }
     }
     finally {
         if (controller === own)
@@ -155,7 +162,7 @@ export async function clearDiscuss() {
     return shelf.remove(key);
 }
 export async function reviseWith(how) {
-    const { startSpend } = await import("./runner.js?v=0.51.2");
+    const { startSpend } = await import("./runner.js?v=0.52.0");
     await startSpend({ do: 'rewrite', how });
 }
 export { handsOff };

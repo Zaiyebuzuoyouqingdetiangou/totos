@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.51.2";
-import { errorText } from "../shared/text.js?v=0.51.2";
-import { sendChat } from "../connection/send.js?v=0.51.2";
-import { currentPersona } from "../host/personas.js?v=0.51.2";
-import { readWorldBook } from "../host/worldInfo.js?v=0.51.2";
-import { storyRange, markStory } from "./story.js?v=0.51.2";
-import { splitChange } from "./changeView.js?v=0.51.2";
-import { cardReference } from "./cardRef.js?v=0.51.2";
-import { TOOLS } from "./toolList.js?v=0.51.2";
-import { HELPERS } from "../personaLibrary/helperList.js?v=0.51.2";
+import { sxT } from "../textTable.js?v=0.52.0";
+import { errorText } from "../shared/text.js?v=0.52.0";
+import { sendWhole, cutSuffix } from "../connection/whole.js?v=0.52.0";
+import { currentPersona } from "../host/personas.js?v=0.52.0";
+import { readWorldBook } from "../host/worldInfo.js?v=0.52.0";
+import { storyRange, markStory } from "./story.js?v=0.52.0";
+import { splitChange } from "./changeView.js?v=0.52.0";
+import { cardReference } from "./cardRef.js?v=0.52.0";
+import { TOOLS } from "./toolList.js?v=0.52.0";
+import { HELPERS } from "../personaLibrary/helperList.js?v=0.52.0";
 const HERE = sxT("em5eus0EJJJV230A");
 const BUTTONS = [
     { name: sxT("WzIMB_f6Kn19XZDceqG"), note: sxT("l33K1pGn4I55Q6lG0J8THlzjtaUaBf9n"), where: HERE },
@@ -19,7 +19,7 @@ const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-export const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.51.2"));
+export const loadCore = () => (core ??= import("../prompt/core/lib/assistantSupplement.js?v=0.52.0"));
 export function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -81,22 +81,31 @@ export function entries(reply, proposal, extra = {}) {
     return [{ id: `x${now}`, who: 'xiaowa', text: reply.say, conflict: reply.conflict },
         ...reply.edits.map((edit, index) => ({ id: `x${now}-${index}`, who: 'xiaowa', text: '', follow: true, ...extra, run, ...proposal(edit) }))];
 }
+export const withCut = (reply, items) => Object.assign(items, { cut: !!reply?.cut });
 export async function converse(persona, log, retry, maxTokens, make) {
     Object.assign(state, { status: 'thinking', chars: 0 });
     emit();
     const own = controller = new AbortController();
+    let why = '';
+    const because = text => (text.includes(sxT("SpPyJsi-dYEAU6oA")) ? cutSuffix(why) : '');
     try {
         const parts = await readParts(persona);
         const { request, take } = await make(parts, await loadCore());
-        const raw = await sendChat({
+        const reply = await sendWhole({
             system: request.systemPrompt, user: request.userPrompt, maxTokens, signal: own.signal,
             onText(textSoFar) { state.chars = textSoFar.length; emit(); },
         });
+        const raw = reply.text;
+        why = reply.why;
         const proposal = edit => ({ edit, where: parts.find(part => part.id === edit.part).title, book: persona.lorebook || '', personaId: persona.id, status: 'proposed' });
-        log.push(...take(raw, proposal));
+        const items = take(raw, proposal);
+        log.push(...items);
+        if (items.cut)
+            log.push({ id: `n${Date.now()}`, who: 'note', text: (await import("../prompt/core/lib/assistantParse.js?v=0.52.0")).CUT_NOTE + cutSuffix(why), ...retry });
     }
     catch (error) {
-        log.push({ id: `n${Date.now()}`, who: 'note', text: own.signal.aborted ? sxT("pNMkdOK68t4") : errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl")), ...(own.signal.aborted ? {} : retry) });
+        const said = errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl"));
+        log.push({ id: `n${Date.now()}`, who: 'note', text: own.signal.aborted ? sxT("pNMkdOK68t4") : said + because(said), ...(own.signal.aborted ? {} : retry) });
     }
     finally {
         if (controller === own)
@@ -126,9 +135,9 @@ export async function askSupplement(text, { about = '' } = {}) {
         take(raw, proposal) {
             const reply = core.parseSupplementReply(raw, parts.map(part => part.id));
             if (target?.run && reply.edit) {
-                return [{ id: `x${Date.now()}`, who: 'xiaowa', text: reply.say, ...proposal(reply.edit), run: target.run, ...(target.story ? { story: target.story } : {}) }];
+                return withCut(reply, [{ id: `x${Date.now()}`, who: 'xiaowa', text: reply.say, ...proposal(reply.edit), run: target.run, ...(target.story ? { story: target.story } : {}) }]);
             }
-            return entries(reply, proposal);
+            return withCut(reply, entries(reply, proposal));
         },
     }));
     return true;
@@ -154,9 +163,9 @@ export async function askStory() {
             const reply = core.parseSupplementReply(raw, parts.map(part => part.id), { story: true });
             const now = Date.now();
             const story = { chat: range.chat, upTo: range.total, run: `s${now}` };
-            if (!reply.edits.length)
+            if (!reply.edits.length && !reply.cut)
                 markStory(story.chat, story.upTo);
-            return [{ id: `x${now}`, who: 'xiaowa', text: reply.say }, ...reply.edits.map((edit, index) => ({ id: `x${now}-${index}`, who: 'xiaowa', text: '', follow: true, story, run: story.run, ...proposal(edit) }))];
+            return withCut(reply, [{ id: `x${now}`, who: 'xiaowa', text: reply.say }, ...reply.edits.map((edit, index) => ({ id: `x${now}-${index}`, who: 'xiaowa', text: '', follow: true, story, run: story.run, ...proposal(edit) }))]);
         },
     }));
     return true;

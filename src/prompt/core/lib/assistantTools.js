@@ -1,6 +1,6 @@
-import { sxT } from "../../../textTable.js?v=0.51.2";
-import { extractJson } from "./assistantParse.js?v=0.51.2";
-import { SUPPLEMENT_LIMITS, CARD_NOTE, PERSONA_WRITE_RULE, cleanCard, cleanEdit, apart } from "./assistantSupplement.js?v=0.51.2";
+import { sxT } from "../../../textTable.js?v=0.52.0";
+import { readReply, CUT_REPLY } from "./assistantParse.js?v=0.52.0";
+import { SUPPLEMENT_LIMITS, CARD_NOTE, PERSONA_WRITE_RULE, cleanCard, cleanEdit, apart } from "./assistantSupplement.js?v=0.52.0";
 export const TOOL_NAMES = Object.freeze({ conflict: sxT("VEUSSzod"), wardrobe: sxT("6ljkMR6aD5f"), dice: sxT("8kLZWvSfv-f"), keys: sxT("XfYW-5QIWchvlw"), card: sxT("ZSS9nk6F45v"), gap: sxT("OzH2y2WW"), cliche: sxT("OzHckQRc") });
 export const TOOL_LIMITS = Object.freeze({ conflicts: 10, wardrobe: 20, wardrobeGroups: 8, dice: 5, keys: 15, keyCount: 16, keyLength: 20, card: 10, gap: 10, cliche: 15 });
 const ISSUE_TOOLS = Object.freeze({ conflict: { choices: 2, label: [sxT("xkXndVpkHE9"), sxT("xkTe-lpkHE9")] }, card: { choices: 1, label: [sxT("Kf1nS02K")] }, gap: { choices: 1, label: [sxT("60_mP4")] }, cliche: { choices: 1, label: [sxT("C8wVvw")] } });
@@ -74,20 +74,22 @@ export function parseToolReply(tool, raw, partIds = []) {
     const source = String(raw ?? "").trim();
     if (!source)
         throw new Error(sxT("rC6DJLLguexXX8byd0KlROY1YlSScYKzftv"));
-    let data = null;
-    try {
-        data = extractJson(source);
-    }
-    catch {
-        data = null;
-    }
-    const empty = { edits: [], conflicts: [], keys: [], groups: [] };
-    if (!data || typeof data !== "object" || Array.isArray(data)) {
-        const plain = source.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").trim();
-        if (!plain)
+    const got = readReply(source);
+    if ("prose" in got) {
+        if (!got.prose)
             throw new Error(sxT("rC6DJLLguexXX8byd0KlROY1YlSScYKzftv"));
-        return { say: plain.slice(0, 4000), ...empty };
+        return { say: got.prose.slice(0, 4000), edits: [], conflicts: [], keys: [], groups: [], cut: false };
     }
+    if (!got.data)
+        throw new Error(CUT_REPLY);
+    const reply = readTool(tool, got.data, partIds);
+    const nothing = ![reply.edits, reply.conflicts, reply.keys, reply.groups].some(list => list.length);
+    if (got.cut && nothing && !String(got.data.say ?? "").trim())
+        throw new Error(CUT_REPLY);
+    return { ...reply, cut: got.cut };
+}
+function readTool(tool, data, partIds) {
+    const empty = { edits: [], conflicts: [], keys: [], groups: [] };
     const say = clip(String(data.say ?? "").trim(), 4000);
     const issue = ISSUE_TOOLS[tool];
     if (issue) {

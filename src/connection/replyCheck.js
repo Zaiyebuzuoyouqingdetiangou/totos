@@ -1,9 +1,17 @@
-import { sxT } from "../textTable.js?v=0.51.2";
-import { errorText } from "../shared/text.js?v=0.51.2";
-import { loadScriptModule, loadReasoningModule } from "../host/stModules.js?v=0.51.2";
+import { sxT } from "../textTable.js?v=0.52.0";
+import { errorText } from "../shared/text.js?v=0.52.0";
+import { loadScriptModule, loadReasoningModule } from "../host/stModules.js?v=0.52.0";
 const BLOCK = /content_filter|safety|prohibited|blocklist|spii|recitation|refusal|blocked|moderation|flagged/i;
 const LENGTH = /^(?:length|max_tokens|max_output_tokens)$/i;
 const THOUGHT = /^(?:reasoning|reasoning_text|analysis|thinking|thought|redacted_thinking)$/i;
+export function finishKind(finish) {
+    const text = String(finish || '');
+    if (BLOCK.test(text))
+        return 'blocked';
+    if (LENGTH.test(text))
+        return 'length';
+    return '';
+}
 function partsText(value) {
     if (typeof value === 'string')
         return value;
@@ -101,11 +109,14 @@ const KNOWN = [
     [new RegExp(sxT("tvDClLpwvPYF4bf4gHBfF9V4vf_AtbYUCvbo05eukvB-Jqn_rswUxbMlGFYV2c0xyhVhzJ5J-fxXfSMjedDpL0H5IpyE8qlqI88bE2PV_sOi7qBKkirRfpkBPCKH4YeK1PvifdCCUELm0Vjdbp85Qq35GZ-nIHNATnHDr3mjD5tdI9qyd8o1SNF5T_nFat7KcXSnU5jsUlGnbWref9dzJWzOVE0fqH0YUMlB2NSpQCKoyGb8"), "i"), sxT("Z8401nV1fk5YmJby2lUdh-Z_70paq6nE0TxqwRkxKovAMI_c9RZfUy")],
     [/unexpected token|is not valid json|unexpected end of json|json\.parse/i, sxT("IkJlIxXgYb-l5sCQtYTN_4NBq8SMsIlVzAvjKEClFaklrSbqYTlO7dXIg8efuqVmbots-6vV8tlK37MTTF-qozFtwtHxGy9y0C8GumU2Ynv7kT68")],
 ];
-export function explainError(error) {
+export const PARAM_KNOWN = Object.freeze([
+    [/reasoning_effort|unrecognized request argument|unknown (?:parameter|field|argument)|extra (?:inputs?|fields?) (?:are )?not permitted|unsupported parameter/i, sxT("yTkGLwaUoQNZJuHmjaUiaVIqNFxhoL4n8QiDP-Bx39EjiG4iLHYMR0fJakO28Ty19I9ODc_N3YOrDakNiKCidYEQ5dZfq05TOhepZ-cMFQtJDWoHbGVRYtrBT9SIH5Ww-hTP4-fXSQa")],
+]);
+export function explainError(error, more = []) {
     const original = errorText(error, '');
     if (!original || (new RegExp(sxT("fmf1GRNHtoJOzw"), "").test(original) && !/[A-Za-z]{4}/.test(original)))
         return error;
-    const hit = KNOWN.find(([pattern]) => pattern.test(original));
+    const hit = [...more, ...KNOWN].find(([pattern]) => pattern.test(original));
     if (!hit)
         return error;
     const next = new Error(("" + String(hit[1]) + sxT("PIGZdeBEurU") + String(original.slice(0, 300)) + sxT("Tz7")));

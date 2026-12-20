@@ -1,6 +1,6 @@
-import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.51.2";
+import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.52.0";
 export const SETTINGS_KEY = 'totos';
-export { VERSION } from "./version.js?v=0.51.2";
+export { VERSION } from "./version.js?v=0.52.0";
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     customGender: '',
@@ -22,7 +22,8 @@ export const DEFAULT_MODES = Object.freeze({
     analysisMode: 'on',
 });
 const DEFAULTS = Object.freeze({
-    connection: { source: 'current', profileId: '', model: '', manualUrl: '', manualKey: '', manualModel: '', stream: true, antiAuditMode: 'tool_a' },
+    connection: { source: 'current', profileId: '', model: '', manualUrl: '', manualKey: '', manualModel: '', stream: true, antiAuditMode: 'tool_a',
+        params: { effort: '', maxOutput: 0, temperature: '', excluded: [], extra: '' } },
     modes: DEFAULT_MODES,
     special: { on: false, type: 'abo', roles: {}, traits: {}, source: 'common', rulesText: '' },
     assistant: { handsOff: false },

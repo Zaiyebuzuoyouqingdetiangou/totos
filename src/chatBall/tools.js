@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.51.2";
-import { refreshPersona, getSupplement, personaLog, converse, entries } from "./supplement.js?v=0.51.2";
-import { cardReference } from "./cardRef.js?v=0.51.2";
-import { TOOLS } from "./toolList.js?v=0.51.2";
+import { sxT } from "../textTable.js?v=0.52.0";
+import { refreshPersona, getSupplement, personaLog, converse, entries, withCut } from "./supplement.js?v=0.52.0";
+import { cardReference } from "./cardRef.js?v=0.52.0";
+import { TOOLS } from "./toolList.js?v=0.52.0";
 export { TOOLS };
 let toolsCore = null;
-const loadTools = () => (toolsCore ??= import("../prompt/core/lib/assistantTools.js?v=0.51.2"));
+const loadTools = () => (toolsCore ??= import("../prompt/core/lib/assistantTools.js?v=0.52.0"));
 export async function askTool(tool, ask = '') {
     const info = TOOLS.find(item => item.tool === tool);
     if (!info || getSupplement().status === 'thinking')
@@ -28,12 +28,12 @@ export async function askTool(tool, ask = '') {
                 const reply = core.parseToolReply(tool, raw, parts.map(part => part.id));
                 const tagged = edit => ({ ...proposal(edit), why });
                 if (tool === 'wardrobe')
-                    return groupItems(reply, persona, why, parts);
+                    return withCut(reply, groupItems(reply, persona, why, parts));
                 if (reply.conflicts.length)
-                    return conflictItems(reply, tagged);
+                    return withCut(reply, conflictItems(reply, tagged));
                 if (tool === 'keys')
-                    return keyItems(reply, parts, persona).map(item => (item.keys ? { ...item, why } : item));
-                return entries({ ...reply, edit: reply.edits[0] || null, conflict: '' }, tagged);
+                    return withCut(reply, keyItems(reply, parts, persona).map(item => (item.keys ? { ...item, why } : item)));
+                return withCut(reply, entries({ ...reply, edit: reply.edits[0] || null, conflict: '' }, tagged));
             },
         };
     });

@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.51.2";
+import { sxT } from "../textTable.js?v=0.52.0";
 export function oldLocal(key) {
     try {
         const raw = globalThis.localStorage?.getItem(key);

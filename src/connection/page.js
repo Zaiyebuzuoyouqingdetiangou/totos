@@ -1,10 +1,11 @@
-import { sxT } from "../textTable.js?v=0.51.2";
-import { h, iconButton } from "../shared/dom.js?v=0.51.2";
-import { getSettings, saveSettings } from "../settings.js?v=0.51.2";
-import { listProfiles, currentConnectionInfo, cleanUrl, cleanKey } from "./payload.js?v=0.51.2";
-import { fetchModels, testConnection } from "./models.js?v=0.51.2";
-import { errorText } from "../shared/text.js?v=0.51.2";
-import { normalizeAntiAuditMode } from "./toolWrap.js?v=0.51.2";
+import { sxT } from "../textTable.js?v=0.52.0";
+import { h, iconButton } from "../shared/dom.js?v=0.52.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.52.0";
+import { listProfiles, currentConnectionInfo, cleanUrl, cleanKey } from "./payload.js?v=0.52.0";
+import { fetchModels, testConnection } from "./models.js?v=0.52.0";
+import { errorText } from "../shared/text.js?v=0.52.0";
+import { normalizeAntiAuditMode } from "./toolWrap.js?v=0.52.0";
+import { renderParams } from "./paramsView.js?v=0.52.0";
 const ANTI_AUDIT_NOTES = {
     tool_a: sxT("LN7WrUvVG2pdFuHmmQ4cDlY1YyRqcpiooanrBwAmp4rnUdg33FsSUMRs0EGXaPq6wrCySo_NMpELDx55g-5-ucQSiVOheGBMjlfOyDcjyHBWSTb958lnQQ3D39RjM9z3QLagPigFSQa"),
     tool_b: sxT("aUYVaz4-uYUqIYYovuPzts58y5DcMJzxZ_GPdkig-L8owOzAkeZAreZSe36ZGlk5fbstpWXPN_GjKObIFMrcUWEe93C2femSMjK3cwmGsn6a-BE-TL6hIZZb0mb-JM_UV3aQav_c"),
@@ -113,6 +114,7 @@ export function renderConnectionPage(api) {
             h('span', { class: 'sx-label', text: sxT("pAwS8s13rwja2FHRVAE5efncw0L0zy") }),
             antiAudit,
             antiAuditNote,
+            ...renderParams(),
         ];
     }
     function paint() {
