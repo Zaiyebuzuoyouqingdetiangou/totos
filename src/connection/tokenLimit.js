@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.52.0";
+import { sxT } from "../textTable.js?v=0.52.1";
 export const ROOM = Object.freeze({ think: 24000, floor: 64000, ceil: 64000, most: 131072, fallback: 30000 });
 export function outputRoom(need, host = 0, own = 0) {
     if (Number(own) > 0)
