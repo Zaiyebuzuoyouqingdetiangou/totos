@@ -1,6 +1,6 @@
-import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.55.0";
+import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.56.0";
 export const SETTINGS_KEY = 'totos';
-export { VERSION } from "./version.js?v=0.55.0";
+export { VERSION } from "./version.js?v=0.56.0";
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     customGender: '',

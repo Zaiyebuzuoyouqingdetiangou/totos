@@ -1116,4 +1116,17 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-looks-card .sx-chat-where { margin: 0; }
 .sx-looks-card .sx-chat-diff { margin: 0; }
 .sx-looks .sx-as-done { padding-left: 0; border-left: 0; }
-:root { --sx-style-version: "0.55.0"; }
+.sx-pack-head { display: flex; gap: 14px; align-items: flex-start; }
+.sx-pack-head > div { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sx-pack-list { display: flex; flex-direction: column; background: var(--sx-raised); }
+.sx-lib-pack { align-self: center; min-height: 44px; margin-bottom: -10px; padding: 0 16px; border: 0; background: transparent; color: var(--sx-accent); font-size: 13px; }
+.sx-pack-list:empty { display: none; }
+.sx-pack-list .sx-check:first-child { border-top: 0; }
+.sx-pack-list .sx-check small { flex: none; color: var(--sx-text-3); font-size: 12px; }
+.sx-pack-name { font-family: var(--sx-serif); font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.sx-pack-sub { margin-top: -4px; color: var(--sx-text-3); font-size: 12px; }
+.sx-pack-letter { display: grid; place-items: center; background: var(--sx-primary-soft); color: var(--sx-accent-strong); font-family: var(--sx-serif); font-size: 32px; }
+.sx-lib-filter { display: flex; align-items: flex-start; gap: 8px; }
+.sx-lib-filter > .sx-lib-chips { flex: 1 1 auto; min-width: 0; }
+.sx-lib-filter > .sx-as-link { flex: none; min-height: 36px; margin: 0; }
+:root { --sx-style-version: "0.56.0"; }

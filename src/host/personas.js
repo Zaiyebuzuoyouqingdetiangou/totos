@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.55.0";
-import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.55.0";
-import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.55.0";
-import { rememberGreeting } from "./greetingSwipes.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
+import { getContext, requestHeaders, saveHostSettings, saveHostSettingsNow } from "./context.js?v=0.56.0";
+import { loadPersonasModule, loadScriptModule } from "./stModules.js?v=0.56.0";
+import { rememberGreeting } from "./greetingSwipes.js?v=0.56.0";
 function powerUser() {
     const power = getContext()?.powerUserSettings;
     return power && typeof power === 'object' ? power : null;
@@ -31,6 +31,7 @@ function describe(id, power) {
         title: String(descriptor.title || ''),
         lorebook: String(descriptor.lorebook || ''),
         connections: Array.isArray(descriptor.connections) ? descriptor.connections : [],
+        place: { position: Number(descriptor.position) || 0, depth: Number(descriptor.depth ?? 2), role: Number(descriptor.role) || 0 },
     };
 }
 export async function currentPersona() {
@@ -192,21 +193,23 @@ export async function bindCurrentLorebook(lorebook) {
     if (!saved)
         throw new Error(sxT("7VdcOxiiVpKu8qLBJfssbaaN9XubJzdILJ3phn_bUPGr668cC-hbiBH1Btj3nftvpw273zLdH3NZFRJ0JgEv43v4KN9"));
 }
-export async function createPersona({ name, description, title = '', lorebook = '', onReady = null, avatarFrom = '' }) {
+export async function createPersona({ name, description, title = '', lorebook = '', onReady = null, avatarFrom = '', avatar = null, place = null }) {
     const power = powerUser();
     if (!power)
         throw new Error(sxT("WqmR65Vf5-g6XrJGExS9Cs6jWsoF_4"));
     const id = `${Date.now()}-${String(name).replace(/[^a-zA-Z0-9]/g, '') || 'persona'}.png`;
     const module = await loadPersonasModule();
-    await uploadAvatar(id, avatarFrom);
+    await uploadAvatar(id, avatarFrom, avatar);
     if (typeof module?.initPersona === 'function') {
-        await module.initPersona(id, name, description, title, { lorebook });
+        await module.initPersona(id, name, description, title, { lorebook, ...place });
+        if (place && power.persona_descriptions?.[id])
+            Object.assign(power.persona_descriptions[id], place);
     }
     else {
         power.personas ||= {};
         power.persona_descriptions ||= {};
         power.personas[id] = name;
-        power.persona_descriptions[id] = { description, position: 0, depth: 2, role: 0, lorebook, title };
+        power.persona_descriptions[id] = { description, position: 0, depth: 2, role: 0, ...place, lorebook, title };
         saveHostSettings();
     }
     try {
@@ -220,11 +223,11 @@ export async function createPersona({ name, description, title = '', lorebook = 
     catch { }
     return id;
 }
-async function uploadAvatar(id, from = '') {
+async function uploadAvatar(id, from = '', given = null) {
     const script = await loadScriptModule();
     const fallback = script?.default_user_avatar || 'img/user-default.png';
-    let blob = null;
-    if (from)
+    let blob = given;
+    if (from && !blob)
         try {
             const response = await fetch(personaAvatarUrl(from), { cache: 'no-cache' });
             if (response.ok)
@@ -235,7 +238,7 @@ async function uploadAvatar(id, from = '') {
         }
     blob ||= await (await fetch(fallback)).blob();
     const form = new FormData();
-    form.append('avatar', new File([blob], 'avatar.png', { type: 'image/png' }));
+    form.append('avatar', new File([blob], 'avatar.png', { type: given?.type || 'image/png' }));
     form.append('overwrite_name', id);
     const headers = { ...requestHeaders() };
     for (const key of Object.keys(headers))

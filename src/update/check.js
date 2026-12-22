@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.55.0";
-import { requestHeaders } from "../host/context.js?v=0.55.0";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.55.0";
-import { VERSION } from "../settings.js?v=0.55.0";
-import { CACHE_KEY, SEEN_KEY } from "./state.js?v=0.55.0";
-import { compareVersions } from "./versionCompare.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
+import { requestHeaders } from "../host/context.js?v=0.56.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.56.0";
+import { VERSION } from "../settings.js?v=0.56.0";
+import { CACHE_KEY, SEEN_KEY } from "./state.js?v=0.56.0";
+import { compareVersions } from "./versionCompare.js?v=0.56.0";
 const REUSE_MS = 6 * 60 * 60 * 1000;
 export function ownFolder(moduleUrl = import.meta.url) {
     const match = new URL(moduleUrl).pathname.match(/\/third-party\/([^/]+)\/(?:src\/(?:[^/]+\/)*)?[^/]+\.js$/);

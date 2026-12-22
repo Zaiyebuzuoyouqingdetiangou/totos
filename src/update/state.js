@@ -1,6 +1,6 @@
-import { readUi, writeUi } from "../storage/uiState.js?v=0.55.0";
-import { VERSION } from "../settings.js?v=0.55.0";
-import { compareVersions } from "./versionCompare.js?v=0.55.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.56.0";
+import { VERSION } from "../settings.js?v=0.56.0";
+import { compareVersions } from "./versionCompare.js?v=0.56.0";
 export const CACHE_KEY = 'totos_update_v1';
 export const SEEN_KEY = 'totos_seen_version_v1';
 export function pinnedAt() {

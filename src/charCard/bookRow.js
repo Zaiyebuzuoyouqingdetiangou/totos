@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.55.0";
-import { h, icon } from "../shared/dom.js?v=0.55.0";
-import { listBooks, namesInBook } from "./bookSave.js?v=0.55.0";
-import { bookPicker } from "./bookPicker.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
+import { h, icon } from "../shared/dom.js?v=0.56.0";
+import { listBooks, namesInBook } from "./bookSave.js?v=0.56.0";
+import { bookPicker } from "./bookPicker.js?v=0.56.0";
 export function bookRow({ onChange }) {
     let books = null;
     let book = '';

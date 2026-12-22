@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.55.0";
-import { readPersona, createPersona, writePersonaDescription, listPersonas, currentPersona } from "../host/personas.js?v=0.55.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.55.0";
-import { loadRawWorldBook, saveWorldBook, worldBookNames } from "../host/worldInfo.js?v=0.55.0";
-import { refreshWorldListLater } from "../personaWrite/write.js?v=0.55.0";
-import { readFacts, resolveGroup, assignGroup } from "../personaLibrary/groups.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
+import { readPersona, createPersona, writePersonaDescription, listPersonas, currentPersona } from "../host/personas.js?v=0.56.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.56.0";
+import { loadRawWorldBook, saveWorldBook, worldBookNames } from "../host/worldInfo.js?v=0.56.0";
+import { refreshWorldListLater } from "../personaWrite/write.js?v=0.56.0";
+import { readFacts, resolveGroup, assignGroup } from "../personaLibrary/groups.js?v=0.56.0";
 const made = new Set();
 function freeCopyName(book) {
     const taken = new Set([...worldBookNames(), ...made]);
@@ -25,6 +25,16 @@ export async function copyBook(book) {
     refreshWorldListLater(name);
     return name;
 }
+export async function saveNewBook(book, data) {
+    const taken = new Set([...worldBookNames(), ...made]);
+    let name = book;
+    for (let n = 2; taken.has(name); n += 1)
+        name = ("" + String(book) + sxT("T67") + String(n) + sxT("Tz7"));
+    await saveWorldBook(name, data);
+    made.add(name);
+    refreshWorldListLater(name);
+    return name;
+}
 export async function sharedWith(personaId, book) {
     if (!book)
         return [];
@@ -42,6 +52,22 @@ export async function splitBook(personaId, book) {
     await writePersonaDescription(personaId, persona.description, { lorebook: name });
     return name;
 }
+async function ownStatus(from, to, book) {
+    try {
+        const { recordOf, readLooks } = await import("../statusBar/store.js?v=0.56.0");
+        const record = recordOf(from);
+        const saved = record ? await readLooks(book) : null;
+        if (!saved)
+            return;
+        const { installStatus, setStatusOn } = await import("../statusBar/install.js?v=0.56.0");
+        await installStatus({ personaId: to, plan: saved.plan, looks: saved.looks, look: record.look, tod: record.tod });
+        if (!record.on)
+            await setStatusOn(to, false);
+    }
+    catch (error) {
+        console.warn(sxT("spVJc3-qBFh3maLwWvyw0nUNGZUsg0yEHB9PpI"), error);
+    }
+}
 export async function duplicatePersona(id) {
     const persona = await readPersona(id);
     if (!persona)
@@ -49,8 +75,10 @@ export async function duplicatePersona(id) {
     const book = persona.lorebook ? await copyBook(persona.lorebook) : '';
     const group = resolveGroup(persona, readFacts());
     const title = persona.title ? ("" + String(persona.title) + sxT("27d7Zq_HFufIaI")) : sxT("cYLozw");
-    const newId = await createPersona({ name: persona.name, description: persona.description, title, lorebook: book, avatarFrom: id, onReady: fresh => { if (group)
+    const newId = await createPersona({ name: persona.name, description: persona.description, title, lorebook: book, avatarFrom: id, place: persona.place, onReady: fresh => { if (group)
             assignGroup(fresh, group); } });
+    if (book)
+        await ownStatus(id, newId, book);
     try {
         await refreshPersonaList(newId);
     }

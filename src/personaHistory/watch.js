@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
 let watching = false;
 export function watchNativeEdits() {
     if (watching)
@@ -22,10 +22,10 @@ export function watchNativeEdits() {
 }
 async function snapLater(ids, why) {
     try {
-        const list = (await ids(await import("../host/personas.js?v=0.55.0"))).filter(Boolean);
+        const list = (await ids(await import("../host/personas.js?v=0.56.0"))).filter(Boolean);
         if (!list.length)
             return;
-        const { snapPersonas } = await import("./store.js?v=0.55.0");
+        const { snapPersonas } = await import("./store.js?v=0.56.0");
         await snapPersonas(list, why);
     }
     catch { }

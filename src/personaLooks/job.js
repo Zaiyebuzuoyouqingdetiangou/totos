@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.55.0";
-import { errorText } from "../shared/text.js?v=0.55.0";
-import { sendWhole } from "../connection/whole.js?v=0.55.0";
-import { readPersona } from "../host/personas.js?v=0.55.0";
-import { personaParts } from "../host/personaParts.js?v=0.55.0";
-import { trackTask } from "../generate/pill.js?v=0.55.0";
-import { avatarPicture } from "./picture.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
+import { errorText } from "../shared/text.js?v=0.56.0";
+import { sendWhole } from "../connection/whole.js?v=0.56.0";
+import { readPersona } from "../host/personas.js?v=0.56.0";
+import { personaParts } from "../host/personaParts.js?v=0.56.0";
+import { trackTask } from "../generate/pill.js?v=0.56.0";
+import { avatarDataUrl } from "../host/avatarImage.js?v=0.56.0";
 const job = { status: 'idle', personaId: '', name: '', book: '', chars: 0, reply: null, titles: {}, error: '', written: 0, skipped: 0, undo: null };
 const listeners = new Set();
 let controller = null;
@@ -31,7 +31,7 @@ export async function startLooks(personaId) {
     const own = controller = new AbortController();
     set({ status: 'running', personaId, name: persona.name || sxT("WEHjZbW4"), book: persona.lorebook || '', chars: 0, reply: null, titles: {}, error: '', written: 0, skipped: 0, undo: null });
     try {
-        const [parts, image, core] = await Promise.all([personaParts(persona), avatarPicture(personaId), import("../prompt/core/lib/avatarLooks.js?v=0.55.0")]);
+        const [parts, image, core] = await Promise.all([personaParts(persona), avatarDataUrl(personaId), import("../prompt/core/lib/avatarLooks.js?v=0.56.0")]);
         const request = core.buildLooksRequest({ parts });
         const { text } = await sendWhole({
             system: request.systemPrompt, user: request.userPrompt, image, maxTokens: 6000, signal: own.signal,
@@ -54,12 +54,12 @@ export async function writeLooks(edits) {
     const { personaId } = job;
     let { book } = job;
     if (edits.some(edit => edit.part !== 'desc')) {
-        const { checkShared } = await import("../personaCopy/sharedGuard.js?v=0.55.0");
+        const { checkShared } = await import("../personaCopy/sharedGuard.js?v=0.56.0");
         book = await checkShared(personaId, book);
         if (!book)
             return;
     }
-    const [{ applyChanges, currentText }, { applySupplement }] = await Promise.all([import("../personaSearch/apply.js?v=0.55.0"), import("../prompt/core/lib/assistantSupplement.js?v=0.55.0")]);
+    const [{ applyChanges, currentText }, { applySupplement }] = await Promise.all([import("../personaSearch/apply.js?v=0.56.0"), import("../prompt/core/lib/assistantSupplement.js?v=0.56.0")]);
     const changes = [];
     let missed = 0;
     for (const id of new Set(edits.map(edit => edit.part))) {
@@ -86,7 +86,7 @@ export async function writeLooks(edits) {
 export async function undoLooks() {
     if (!job.undo)
         return;
-    const { applyChanges } = await import("../personaSearch/apply.js?v=0.55.0");
+    const { applyChanges } = await import("../personaSearch/apply.js?v=0.56.0");
     const { skipped } = await applyChanges(job.undo, sxT("0hafZozUeAaDj1jNUDrj_4"));
     if (skipped.length)
         throw new Error(sxT("gswQ-_dPGkvFhbdxajfP3uWJ1zdp09_LA8PrjleQPCFgF32DDBV38HlIArYMkXgVb4VsGfEzqN2km3u0gaDosf9kKN9"));

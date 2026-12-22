@@ -19,6 +19,11 @@ export function loadReasoningModule() {
     reasoningModule ??= import("../../../../../reasoning.js").catch(() => null);
     return reasoningModule;
 }
+let utilsModule;
+export function loadUtilsModule() {
+    utilsModule ??= import("../../../../../utils.js").catch(() => null);
+    return utilsModule;
+}
 export function loadScriptModule() {
     scriptModule ??= import("../../../../../../script.js").catch(() => null);
     return scriptModule;

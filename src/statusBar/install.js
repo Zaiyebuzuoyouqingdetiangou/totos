@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.55.0";
-import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.55.0";
-import { loadRegexModule } from "../host/stModules.js?v=0.55.0";
-import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription, personaAvatarUrl } from "../host/personas.js?v=0.55.0";
-import { writeMarkedEntries } from "../personaWrite/book.js?v=0.55.0";
-import { writeIntoBook } from "../personaWrite/write.js?v=0.55.0";
-import { newBookName } from "../personaWrite/verse.js?v=0.55.0";
-import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.55.0";
-import { findRegexString } from "./regex.js?v=0.55.0";
-import { assembleLook, pageCss } from "./template.js?v=0.55.0";
-import { writeJson, removeJson } from "../storage/files.js?v=0.55.0";
-import { MARK, RULE_TITLE, LOOKS_TITLE, SCRIPT_COUNT, RULE_VERSION, LAYOUT, MOTION, isOldInstall, styleFile, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.55.0";
-import { startStatusBars, foldOlder, applyStyle, dropStyle } from "./start.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
+import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.56.0";
+import { loadRegexModule } from "../host/stModules.js?v=0.56.0";
+import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription, personaAvatarUrl } from "../host/personas.js?v=0.56.0";
+import { writeMarkedEntries } from "../personaWrite/book.js?v=0.56.0";
+import { writeIntoBook } from "../personaWrite/write.js?v=0.56.0";
+import { newBookName } from "../personaWrite/verse.js?v=0.56.0";
+import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.56.0";
+import { findRegexString } from "./regex.js?v=0.56.0";
+import { assembleLook, pageCss } from "./template.js?v=0.56.0";
+import { writeJson, removeJson } from "../storage/files.js?v=0.56.0";
+import { MARK, RULE_TITLE, LOOKS_TITLE, SCRIPT_COUNT, RULE_VERSION, LAYOUT, MOTION, isOldInstall, styleFile, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.56.0";
+import { startStatusBars, foldOlder, applyStyle, dropStyle } from "./start.js?v=0.56.0";
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-sx`);
 async function readScripts() {
     const engine = await loadRegexModule();
@@ -79,7 +79,7 @@ export function rerenderChat(code) {
     });
     foldOlder();
 }
-export async function installStatus({ personaId, plan, looks, look = 0 }) {
+export async function installStatus({ personaId, plan, looks, look = 0, tod = 'story' }) {
     const persona = await readPersona(personaId);
     if (!persona)
         throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
@@ -87,7 +87,7 @@ export async function installStatus({ personaId, plan, looks, look = 0 }) {
         throw new Error(sxT("HBKpM5yH2HIDvTDuGqhPktyuGjnsVtfZ1N_SMlU3"));
     const had = recordOf(personaId);
     const book = persona.lorebook || had?.book || newBookName(persona);
-    const record = { code: codeFor(personaId), name: persona.name || '', book, look: looks[look] ? look : looks.findIndex(Boolean), tod: had?.tod || 'story', on: true, scripts: had?.scripts || [], rule: RULE_VERSION, layout: LAYOUT, motion: MOTION };
+    const record = { code: codeFor(personaId), name: persona.name || '', book, look: looks[look] ? look : looks.findIndex(Boolean), tod: had?.tod || tod, on: true, scripts: had?.scripts || [], rule: RULE_VERSION, layout: LAYOUT, motion: MOTION };
     const saved = { plan, looks };
     await putEntries(book, record, saved);
     if (had?.book && had.book !== book)

@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.55.0";
-import { renamePersona, setPersonaTitle, refreshPersonaList } from "../host/personaAdmin.js?v=0.55.0";
-import { writePersonaDescription } from "../host/personas.js?v=0.55.0";
-import { setSectionBodies } from "../personaWrite/book.js?v=0.55.0";
-import { snapPersona } from "../personaHistory/store.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
+import { renamePersona, setPersonaTitle, refreshPersonaList } from "../host/personaAdmin.js?v=0.56.0";
+import { writePersonaDescription } from "../host/personas.js?v=0.56.0";
+import { setSectionBodies } from "../personaWrite/book.js?v=0.56.0";
+import { snapPersona } from "../personaHistory/store.js?v=0.56.0";
 export function changesOf(before, draft) {
     const changes = [];
     if (draft.name.trim() !== before.name)

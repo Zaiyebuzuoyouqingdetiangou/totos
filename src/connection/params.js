@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
 export const EFFORTS = Object.freeze([
     ['', sxT("yIlIFzkmcGm9A347muNqJqxj7gOYhK3wdjy")], ['none', sxT("4vcqHsl6eRKZ3LauhVqm_VIwW4cN24")], ['minimal', sxT("jry5pDd05kEhb13Rj_-gkSH_9UXA6qdW")], ['low', sxT("6RyQ6bKSzKvvuhlzsgG")],
     ['medium', sxT("ZBYUfrTVnHNzc5dLZpVgr3UGi7f")], ['high', sxT("pa-od5vz-N2ORDm-IMWO64")], ['xhigh', sxT("wvf7NfuVvhY4c_iLkpVgr9mGhaf")], ['max', sxT("Ahhbk0wzNS1JRD9-RXWq64")],

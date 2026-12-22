@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.55.0";
-import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.55.0";
-import { listPersonas, currentPersonaId, switchPersona } from "../host/personas.js?v=0.55.0";
-import { personaAvatarUrl, refreshPersonaList } from "../host/personaAdmin.js?v=0.55.0";
-import { currentCharacter } from "../host/characters.js?v=0.55.0";
-import { buildGroups, buildTagGroups, readFacts, resolveGroup, tagsOf, viewBy, setViewBy, isCollapsed, toggleCollapsed, nativeEnabled, setNativeEnabled, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.55.0";
-import { personaSummary, isLongPersona } from "./summary.js?v=0.55.0";
-import { openRowMenu } from "./rowMenu.js?v=0.55.0";
-import { createPageSearch } from "../personaSearch/pageSearch.js?v=0.55.0";
-import { errorText } from "../shared/text.js?v=0.55.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.55.0";
-import { renderNav } from "../panel/nav.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
+import { h, icon, iconButton, replace } from "../shared/dom.js?v=0.56.0";
+import { listPersonas, currentPersonaId, switchPersona } from "../host/personas.js?v=0.56.0";
+import { personaAvatarUrl, refreshPersonaList } from "../host/personaAdmin.js?v=0.56.0";
+import { currentCharacter } from "../host/characters.js?v=0.56.0";
+import { buildGroups, buildTagGroups, readFacts, resolveGroup, tagsOf, viewBy, setViewBy, isCollapsed, toggleCollapsed, nativeEnabled, setNativeEnabled, UNGROUPED, UNGROUPED_LABEL, UNTAGGED_LABEL } from "./groups.js?v=0.56.0";
+import { personaSummary, isLongPersona } from "./summary.js?v=0.56.0";
+import { openRowMenu } from "./rowMenu.js?v=0.56.0";
+import { createPageSearch } from "../personaSearch/pageSearch.js?v=0.56.0";
+import { errorText } from "../shared/text.js?v=0.56.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.56.0";
+import { renderNav } from "../panel/nav.js?v=0.56.0";
 const MODES = [['card', sxT("sGxc4w")], ['tag', sxT("ezSAmod-")]];
 const FILTERS = {
     card: [['all', sxT("uZJLyI")], ['card', sxT("dKO_-dmWeXFFJI")], ['none', UNGROUPED_LABEL], ['blank', sxT("iJVXt4")]],
@@ -86,7 +86,7 @@ export function renderLibraryPage(api) {
         const more = iconButton('more', ("" + String(persona.name || sxT("WEHjZbW4")) + sxT("Mllh_-aTInPBGURWYaHNfAf4Pv8y1wNDc84l2sE-z6zG1i1rvTdTezfVbD2ZvJaTJ0u6ocet")), () => openRowMenu(persona, { inUse, api, onDone }));
         const long = isLongPersona(persona) ? h('button', {
             type: 'button', class: 'sx-lib-long', text: sxT("lYcqKy"), attrs: { 'aria-label': ("" + String(persona.name || sxT("WEHjZbW4")) + sxT("P6sES1d89rz4EyOyympo_I")) },
-            on: { click: async () => { const { openSlimSheet } = await import("../personaTools/slimSheet.js?v=0.55.0"); if (state.alive)
+            on: { click: async () => { const { openSlimSheet } = await import("../personaTools/slimSheet.js?v=0.56.0"); if (state.alive)
                     openSlimSheet(persona, { api, onDone }); } },
         }) : null;
         return h('div', { class: 'sx-lib-row' }, open, long, more);
@@ -111,7 +111,7 @@ export function renderLibraryPage(api) {
         const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy"), on: { click: () => setPicking(false) } });
         const go = h('button', { type: 'button', class: 'sx-btn sx-btn-danger', text: chosen.length ? (sxT("Iu5fYVla") + String(chosen.length) + sxT("v_uaP4")) : sxT("vZliK4"), disabled: !chosen.length });
         go.addEventListener('click', async () => {
-            const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.55.0");
+            const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.56.0");
             if (state.alive)
                 confirmBulkDelete(chosen, { onDone(message) { if (!state.alive)
                         return; setPicking(false); say(message); } });
@@ -142,7 +142,7 @@ export function renderLibraryPage(api) {
             });
             return button;
         };
-        return h('div', { class: 'sx-card sx-lib-now', attrs: { role: 'region', 'aria-label': sxT("7i-G8aSa6nn8DdKN") } }, h('div', { class: 'sx-lib-now-top' }, image, h('div', { class: 'sx-lib-now-text' }, h('small', { text: sxT("yFiIZgDR") }), h('span', { class: 'sx-lib-now-name' }, h('b', { text: name }), persona.title ? h('small', { text: persona.title }) : null), h('span', { class: 'sx-lib-sub', text: persona.summary || sxT("vvooIXhvr6HUdI") })), iconButton('more', (sxT("W24hdKculfU4qw") + String(name) + sxT("C5-NNxWyNxUeMPGLxF21crOhR8xSTFDADm7LCGJwfjKkzgy38dy")), () => openRowMenu(persona, { inUse: true, api, onDone }))), h('div', { class: 'sx-lib-help' }, card(sxT("tZpK4I"), 'portrait', sxT("ohl4u7i_UE24EjWA"), async () => (await import("../avatar/sheet.js?v=0.55.0")).openAvatarSheet), card(sxT("rU_tDbeU"), 'layout', sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), async () => (await import("../statusBar/sheet.js?v=0.55.0")).openStatusSheet)));
+        return h('div', { class: 'sx-card sx-lib-now', attrs: { role: 'region', 'aria-label': sxT("7i-G8aSa6nn8DdKN") } }, h('div', { class: 'sx-lib-now-top' }, image, h('div', { class: 'sx-lib-now-text' }, h('small', { text: sxT("yFiIZgDR") }), h('span', { class: 'sx-lib-now-name' }, h('b', { text: name }), persona.title ? h('small', { text: persona.title }) : null), h('span', { class: 'sx-lib-sub', text: persona.summary || sxT("vvooIXhvr6HUdI") })), iconButton('more', (sxT("W24hdKculfU4qw") + String(name) + sxT("C5-NNxWyNxUeMPGLxF21crOhR8xSTFDADm7LCGJwfjKkzgy38dy")), () => openRowMenu(persona, { inUse: true, api, onDone }))), h('div', { class: 'sx-lib-help' }, card(sxT("tZpK4I"), 'portrait', sxT("ohl4u7i_UE24EjWA"), async () => (await import("../avatar/sheet.js?v=0.56.0")).openAvatarSheet), card(sxT("rU_tDbeU"), 'layout', sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), async () => (await import("../statusBar/sheet.js?v=0.56.0")).openStatusSheet)));
     }
     function paint() {
         const facts = readFacts();
@@ -221,7 +221,7 @@ export function renderLibraryPage(api) {
     const native = h('input', { type: 'checkbox', checked: nativeEnabled(), attrs: { 'aria-label': sxT("91jiNLAqAAKuEBfBjzzl0Oj44K9") } });
     native.addEventListener('change', async () => {
         setNativeEnabled(native.checked);
-        const { startNative, stopNative } = await import("./native.js?v=0.55.0");
+        const { startNative, stopNative } = await import("./native.js?v=0.56.0");
         await (native.checked ? startNative() : stopNative());
         if (state.alive)
             say(native.checked ? sxT("ReHVvC5wUfPrVTPpkibwhAoL_tQGBgLo") : sxT("ReHVvC5wUfPrVTPpxYhHIUSg8JBJPPLo"));
@@ -231,6 +231,25 @@ export function renderLibraryPage(api) {
     const multi = h('button', { type: 'button', class: 'sx-ai-btn sx-lib-multi', attrs: { 'aria-label': sxT("10tkBrrJFFmsXHwy3Na1Hljj5GZJ_bcy") } }, icon('check', 18), sxT("ThSVyI"));
     multi.addEventListener('click', () => setPicking(true));
     const tools = h('div', { class: 'sx-lib-tools' });
+    const file = h('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: true, attrs: { 'aria-label': sxT("uI8f6_cy5ynuKeEP2yiIFi0h8LtJRI") } });
+    file.addEventListener('change', async () => {
+        const picked = file.files?.[0];
+        file.value = '';
+        if (!picked)
+            return;
+        say('');
+        try {
+            await (await import("../personaPack/importSheet.js?v=0.56.0")).openPackFile(picked, { onDone(message) { if (state.alive) {
+                    say(message);
+                    paint();
+                } } });
+        }
+        catch (error) {
+            if (state.alive)
+                say(errorText(error), 'error');
+        }
+    });
+    const unpack = h('button', { type: 'button', class: 'sx-as-link', text: sxT("ZZ1h4y"), attrs: { 'aria-label': sxT("AZq4kmte_j9q3EuNU4XnYj7f") }, on: { click: () => file.click() } });
     paint();
     const ready = Promise.all([currentPersonaId(), currentCharacter()]).then(([id, card]) => {
         if (!state.alive)
@@ -242,7 +261,7 @@ export function renderLibraryPage(api) {
     const tidy = h('button', { type: 'button', class: 'sx-ai-btn' }, rabbitFace(22), sxT("si0LfynxJzw"));
     async function openTidy() {
         await ready.catch(() => { });
-        const { openTidySheet } = await import("./tidySheet.js?v=0.55.0");
+        const { openTidySheet } = await import("./tidySheet.js?v=0.56.0");
         if (!state.alive)
             return;
         openTidySheet({ currentId: state.currentId, onDone(message, undo) { if (state.alive) {
@@ -253,7 +272,7 @@ export function renderLibraryPage(api) {
     tidy.addEventListener('click', openTidy);
     api.openTidy = openTidy;
     const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, renderNav(api, 'library').nodes, tools, h('div', { class: 'sx-body' }, note, list, nativeRow, bar));
-    tools.append(h('div', { class: 'sx-lib-toprow' }, h('label', { class: 'sx-lib-search' }, icon('search', 18), search), multi, tidy), modes, chips);
+    tools.append(h('div', { class: 'sx-lib-toprow' }, h('label', { class: 'sx-lib-search' }, icon('search', 18), search), multi, tidy), modes, h('div', { class: 'sx-lib-filter' }, chips, unpack, file));
     return { node, dispose() { state.alive = false; clearTimeout(timer); if (api.openTidy === openTidy)
             delete api.openTidy; } };
 }

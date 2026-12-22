@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.55.0";
-import { h, icon } from "../shared/dom.js?v=0.55.0";
-import { writeSupplement, undoSupplement } from "../chatBall/supplementWrite.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
+import { h, icon } from "../shared/dom.js?v=0.56.0";
+import { writeSupplement, undoSupplement } from "../chatBall/supplementWrite.js?v=0.56.0";
 const editing = new Set();
 const lines = text => String(text || '').split('\n').map(line => line.replace(/^\s*[-*•]\s*/, '').trim()).filter(Boolean);
 export function groupCard(item, refresh) {

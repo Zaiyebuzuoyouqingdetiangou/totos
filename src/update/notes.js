@@ -1,5 +1,10 @@
-import { sxT } from "../textTable.js?v=0.55.0";
+import { sxT } from "../textTable.js?v=0.56.0";
 export const NOTES = Object.freeze([
+    { version: '0.56.0', date: '2026-12-23', items: [
+            sxT("1MKGwoZdcg_v7zdBJYICTnqYTRF9Vukihzf3ooZZ-2l1vTyUooCeSB9KPqt-UWZYHy4u6FFiMjvSYLpHehqB9QKxlrI7J-ffhz_lz3dlstSnq1L85aOst1TpCYINVUj26xx4UPJvdnHFwoy4ukrh1zZoE1HI4dlVYGAfK4"),
+            sxT("Npx-LEbxTvJzT6zwf0YM3ftOBUzyltDeQSFksCR_maYa83yYck5-BI01W7BRzwnZRJ_N9Z9mhtvYN1IaufycRgTPlUyau3855G9K88k2_EbSO2ycxI02VZGaWlRDSNysJ_dvNZYjlK9xQ0RdMqJaX0HDEG-RnMfoGh3Xdr8ACMbDb1g9HbrRsW-Zm8ob1XtVZLXTFCwUQYXnoA0bcGaU__7ks_fyxPsfiqFTaw"),
+            sxT("sQ3WVYz64q2pPD3XV63NiGtbuQUeOXNoHmOILiuDUonI0TxGWMa3iUlmnZNl9_TafIihwm6BK5IhaWUCr_Qi70LukFgZJYTHXsXqE7MGtVjWhcm1dt-In3FchQ9Kdl-UnKU_7f2WG599f4KN90RWpMdN2lAUQnbF_vbEA52HrcxlSgS0ihC"),
+        ] },
     { version: '0.55.0', date: '2026-12-23', items: [
             sxT("VeAzru-tqms-4axwCuFo7_EFX-BQq56TRfo5ep7wX6OSd1MrSY-Xf9fAexavCpVMJgUp5WB6kPZpdYBKyAgf6a1zxe1iv5rZKJXDO5AMnVQep7pyi_ogfRmb2CFygAkoVy5doZILKT1A4jCXwGMqhbawBHp3uOiPci0rjDFs6Nh5s5ijLnHDv3BOTh4ywGa5p5pMm-hkvmJmz29gDJH79fiKo49JjOf85pGcrYnBvud5eiBH8sM5WxG2V9nNLLglnvoFHO1zWXXe3b29n66C2fBwkyoDenCaJcBisN8zVhdSEp6iT74HHKU-bMvRcI"),
             sxT("5hyBKD5KEM5Shc6HWzYt3M010ApdqI9-SzYrWKQZnw8WlXLZtWU4v5ybwBb-QrCFosMVg-NNAV3q_4263VPWsJVWOBfK2IbMxO9ACOGEsv0uZ0KCG_c6fekzlsapgvUwSbC-HBv-UgxsV-fWCHR2OIZW_H_h8u2OEo4HZMbZE4V_DL2QVtG2tCNRiU_TO8lyuU_eKefqgglnA5_8hM8r5viKwTO3VAmwmpPoLFnRxAy8MqZLgihgREJs9LWWK993-uVnlOdNu2MA0ASbQZqoqcDG7oW4961PQcEdTjo9VlwtvfE4sI66CQlu8R4RcI"),
