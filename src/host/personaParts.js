@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { readWorldBook } from "./worldInfo.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { readWorldBook } from "./worldInfo.js?v=0.58.1";
 export async function personaParts(persona) {
     const parts = [];
     if (String(persona.description || '').trim())

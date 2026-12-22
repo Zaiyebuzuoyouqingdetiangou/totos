@@ -1,13 +1,16 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { h, icon, replace } from "../shared/dom.js?v=0.58.0";
-import { getSettings, saveSettings } from "../settings.js?v=0.58.0";
-import { readCurrentReferences } from "./currentCard.js?v=0.58.0";
-import { renderOpeningRow } from "../opening/panelRow.js?v=0.58.0";
-import { renderPlayRow } from "../playAs/panelRow.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { h, icon, replace } from "../shared/dom.js?v=0.58.1";
+import { getSettings, saveSettings } from "../settings.js?v=0.58.1";
+import { readCurrentReferences } from "./currentCard.js?v=0.58.1";
+import { renderOpeningRow } from "../opening/panelRow.js?v=0.58.1";
+import { renderPlayRow } from "../playAs/panelRow.js?v=0.58.1";
+import { isCharMode, isNpcMode } from "../charCard/target.js?v=0.58.1";
 export function renderReferenceCard(onLoaded) {
     const settings = getSettings();
     const card = h('div', { class: 'sx-card' });
     let alive = true;
+    const mine = h('div', { style: { display: 'contents' } });
+    const retarget = () => { mine.hidden = isCharMode(settings.modes) || isNpcMode(settings.modes); };
     async function paint() {
         const info = await readCurrentReferences();
         if (!alive)
@@ -36,19 +39,20 @@ export function renderReferenceCard(onLoaded) {
             });
             const pick = h('button', { type: 'button', class: 'sx-check-more', disabled: !book.used || !book.count, attrs: { 'aria-label': ("" + String(book.name) + sxT("Qeypr0H1vaV9XZdeIyy")) } }, h('span', { text: book.usedCount === book.count ? ("" + String(book.count) + sxT("v_cczw")) : ("" + String(book.usedCount) + " / " + String(book.count) + sxT("v_cczw")) }), icon('right', 14));
             pick.addEventListener('click', async () => {
-                const { openEntryPicker } = await import("./entryPicker.js?v=0.58.0");
+                const { openEntryPicker } = await import("./entryPicker.js?v=0.58.1");
                 openEntryPicker(book, paint);
             });
             return h('div', { class: 'sx-check' }, h('label', null, box, h('span', { text: book.name })), pick);
         }));
         if (on) {
             const row = await renderOpeningRow(paint);
-            if (alive && row)
-                card.append(row);
-            if (alive && info.books.some(book => book.count))
-                card.append(renderPlayRow(paint));
+            if (!alive)
+                return;
+            replace(mine, [row, info.books.some(book => book.count) ? renderPlayRow(paint) : null]);
+            retarget();
+            card.append(mine);
         }
     }
     paint();
-    return { node: card, dispose() { alive = false; } };
+    return { node: card, retarget, dispose() { alive = false; } };
 }

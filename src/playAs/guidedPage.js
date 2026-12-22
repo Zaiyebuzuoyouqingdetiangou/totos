@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { getGuided, setGuided } from "../guided/state.js?v=0.58.0";
-import { bigText, button } from "../guided/parts.js?v=0.58.0";
-import { startPlayPath } from "../guided/run.js?v=0.58.0";
-import { whoPicker } from "./pick.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { getGuided, setGuided } from "../guided/state.js?v=0.58.1";
+import { bigText, button } from "../guided/parts.js?v=0.58.1";
+import { startPlayPath } from "../guided/run.js?v=0.58.1";
+import { whoPicker } from "./pick.js?v=0.58.1";
 export function playPage(kit) {
     const snap = getGuided();
     const extra = bigText({ value: snap.extra, label: sxT("vvx4MYkWs-67uy"), rows: 2, max: 2000, placeholder: sxT("wRh9Vei83--uSx7OAjRWusxzjE-ZPByRwauzKkCV1tQfUu5ocbA8t2L_iCWTvkjMoiyD9Z3ImdDO6Jk5VOb2QTTQ-Ho4vy"), onInput: value => setGuided({ extra: value }) });

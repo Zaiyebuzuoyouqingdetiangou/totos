@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { h, icon } from "../shared/dom.js?v=0.58.0";
-import { TOOLS, askTool } from "./tools.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { h, icon } from "../shared/dom.js?v=0.58.1";
+import { TOOLS, askTool } from "./tools.js?v=0.58.1";
 export function toolsRow(failed, onAsk) {
     const chip = h('button', { type: 'button', class: 'sx-as-chip sx-chat-tools', attrs: { 'aria-expanded': 'false', 'aria-label': (sxT("pKCqFFHDHuIL2I") + String(TOOLS.map(item => item.name).join(sxT("4qk")))) } });
     const grid = h('div', { class: 'sx-chat-toolgrid', hidden: true });

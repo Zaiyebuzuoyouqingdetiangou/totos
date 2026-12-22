@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { fieldValue } from "../prompt/sections.js?v=0.58.0";
-import { currentPersona, readPersona } from "../host/personas.js?v=0.58.0";
-import { currentCharacter } from "../host/characters.js?v=0.58.0";
-import { statusTextOf, shapeToSend } from "./shape.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { fieldValue } from "../prompt/sections.js?v=0.58.1";
+import { currentPersona, readPersona } from "../host/personas.js?v=0.58.1";
+import { currentCharacter } from "../host/characters.js?v=0.58.1";
+import { statusTextOf, shapeToSend } from "./shape.js?v=0.58.1";
 export async function worldText() {
     const card = await currentCharacter();
     return card ? [card.name, card.description, card.scenario].filter(Boolean).join('\n') : '';
 }
 async function personaSource(persona) {
-    const { readWholePersona } = await import("../personaTools/whole.js?v=0.58.0");
+    const { readWholePersona } = await import("../personaTools/whole.js?v=0.58.1");
     return { kind: 'persona', id: persona.id, name: persona.name || '', text: (await readWholePersona(persona)).text };
 }
 export async function newSource({ chosen, text, typed, shape }) {

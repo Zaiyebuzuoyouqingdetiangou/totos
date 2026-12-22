@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { h, replace } from "../shared/dom.js?v=0.58.0";
-import { errorText } from "../shared/text.js?v=0.58.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.58.0";
-import { getContext, toast } from "../host/context.js?v=0.58.0";
-import { currentCardAvatar, currentCharacter } from "../host/characters.js?v=0.58.0";
-import { currentCardSource } from "./source.js?v=0.58.0";
-import { getCardBar, watchCardBar, startCardBar, redrawCardBar, reviseCardBar, stopCardBar, adoptCardBar } from "./job.js?v=0.58.0";
-import { installedBar, ownsMvu, readCardLook } from "./store.js?v=0.58.0";
-import { cardFindSource, cardSample } from "./block.js?v=0.58.0";
-import { assembleCard, fillCard } from "./look.js?v=0.58.0";
-import { sxNav } from "../statusBar/start.js?v=0.58.0";
-import { frameCss } from "../statusBar/preview.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { h, replace } from "../shared/dom.js?v=0.58.1";
+import { errorText } from "../shared/text.js?v=0.58.1";
+import { tapTwice } from "../shared/tapTwice.js?v=0.58.1";
+import { getContext, toast } from "../host/context.js?v=0.58.1";
+import { currentCardAvatar, currentCharacter } from "../host/characters.js?v=0.58.1";
+import { currentCardSource } from "./source.js?v=0.58.1";
+import { getCardBar, watchCardBar, startCardBar, redrawCardBar, reviseCardBar, stopCardBar, adoptCardBar } from "./job.js?v=0.58.1";
+import { installedBar, ownsMvu, readCardLook } from "./store.js?v=0.58.1";
+import { cardFindSource, cardSample } from "./block.js?v=0.58.1";
+import { assembleCard, fillCard } from "./look.js?v=0.58.1";
+import { sxNav } from "../statusBar/start.js?v=0.58.1";
+import { frameCss } from "../statusBar/preview.js?v=0.58.1";
 const CODE = 'look';
 function preview({ plan, draw, avatar, night, onTod }) {
     const host = h('div', { class: 'sx-st-preview' });
@@ -76,14 +76,14 @@ export function renderCardBar({ onLeave } = {}) {
         }
     };
     const begin = run(async () => {
-        const { cardBlocked } = await import("./install.js?v=0.58.0");
+        const { cardBlocked } = await import("./install.js?v=0.58.1");
         const blocked = cardBlocked();
         if (blocked)
             throw new Error(blocked);
         await startCardBar({ source: await fresh(), wish: wish.value });
     });
     async function openRedo() {
-        const { openRedoSheet } = await import("../statusBar/redoSheet.js?v=0.58.0");
+        const { openRedoSheet } = await import("../statusBar/redoSheet.js?v=0.58.1");
         if (!alive)
             return;
         const job = getCardBar();
@@ -116,7 +116,7 @@ export function renderCardBar({ onLeave } = {}) {
         remove.addEventListener('click', () => {
             if (!tapTwice(remove, sxT("FwNOqufmzgRfRWL-pq9")))
                 return;
-            run(async () => { await (await import("./install.js?v=0.58.0")).removeCardBar(looked); looked = null; say(sxT("GkqacWoTnk8A_0wS-C-_YYww7mC0Oh6id5QMPLhU5zqXIvT23suVOBNYM0D91LuJMRi2ivXpLflxBWVC8_RbLjBXHgGr51Zc"), 'ok'); })();
+            run(async () => { await (await import("./install.js?v=0.58.1")).removeCardBar(looked); looked = null; say(sxT("GkqacWoTnk8A_0wS-C-_YYww7mC0Oh6id5QMPLhU5zqXIvT23suVOBNYM0D91LuJMRi2ivXpLflxBWVC8_RbLjBXHgGr51Zc"), 'ok'); })();
         });
         const again = mine || job.status === 'running' ? null : h('button', { type: 'button', class: 'sx-btn', text: sxT("MiQSJyBsbk_WkDd9") });
         again?.addEventListener('click', run(async () => {
@@ -153,7 +153,7 @@ export function renderCardBar({ onLeave } = {}) {
                 put.disabled = true;
                 put.textContent = sxT("WunzvlAm");
                 await run(async () => {
-                    const { installCardBar } = await import("./install.js?v=0.58.0");
+                    const { installCardBar } = await import("./install.js?v=0.58.1");
                     const { text, left } = await installCardBar({ avatar: job.source.avatar, name: job.source.name, plan: job.plan, draw: job.draw, leave: onLeave });
                     if (left)
                         toast('success', text);

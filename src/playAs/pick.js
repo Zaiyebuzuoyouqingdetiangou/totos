@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { h, icon } from "../shared/dom.js?v=0.58.0";
-import { errorText } from "../shared/text.js?v=0.58.0";
-import { loreCandidates, loreText, pickLorePerson } from "../avatar/lore.js?v=0.58.0";
-import { guessGender, fitsToPlay } from "./person.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { h, icon } from "../shared/dom.js?v=0.58.1";
+import { errorText } from "../shared/text.js?v=0.58.1";
+import { loreCandidates, loreText, pickLorePerson } from "../avatar/lore.js?v=0.58.1";
+import { guessGender, fitsToPlay } from "./person.js?v=0.58.1";
 const NOT_FIT = sxT("9K8L6a_ch6woc7YSuIZQK0Ag7GvSzSJ4XCvEC_1Wbna");
 const inside = who => (who.name && who.name !== who.title ? who.name : '');
 const SEX = { female: sxT("CgC"), male: sxT("z3f") };

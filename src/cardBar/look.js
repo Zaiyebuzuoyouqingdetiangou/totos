@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { elementRange } from "../prompt/core/lib/statusBarClean.js?v=0.58.0";
-import { prefixOf, scopeHtml, lookCss, wrapLook, cssForPage } from "../statusBar/template.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { elementRange } from "../prompt/core/lib/statusBarClean.js?v=0.58.1";
+import { prefixOf, scopeHtml, lookCss, wrapLook, cssForPage } from "../statusBar/template.js?v=0.58.1";
 const MORE_CSS = '.P-sxbox [data-sxeach][data-e=""]{display:none!important}.P-sxbox .P-sx-row{margin:2px 0}.P-sxbox .P-sx-list{margin:6px 0}';
 const css = (draw, code) => `${lookCss(draw, prefixOf(code))}${MORE_CSS.replace(/\.P-/g, `.${prefixOf(code)}-`)}`;
 function repeatRows(html, list, l) {

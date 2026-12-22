@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { getContext } from "../host/context.js?v=0.58.0";
-import { loadRegexModule, loadScriptModule } from "../host/stModules.js?v=0.58.0";
-import { currentCharacter, currentCardAvatar, openCharacter } from "../host/characters.js?v=0.58.0";
-import { loadRawWorldBook, refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.58.0";
-import { tavernHelper, canAddScripts } from "../host/tavernHelper.js?v=0.58.0";
-import { writeMarkedEntries } from "../personaWrite/book.js?v=0.58.0";
-import { cardInitText, cardRulesText, cardValuesText, cardStart } from "../prompt/core/lib/cardBar.js?v=0.58.0";
-import { cardFindSource } from "./block.js?v=0.58.0";
-import { assembleCard, cardPageCss } from "./look.js?v=0.58.0";
-import { cardScript, cardScriptData } from "./script.js?v=0.58.0";
-import { CARD_MARK, CARD_TITLES, REGEX_MARK, BAR_SCRIPT, MVU_SCRIPT, isBarRegex, isBarScript, ownsMvu, cardCode, installedBar } from "./store.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { getContext } from "../host/context.js?v=0.58.1";
+import { loadRegexModule, loadScriptModule } from "../host/stModules.js?v=0.58.1";
+import { currentCharacter, currentCardAvatar, openCharacter } from "../host/characters.js?v=0.58.1";
+import { loadRawWorldBook, refreshWorldList, worldBookNames } from "../host/worldInfo.js?v=0.58.1";
+import { tavernHelper, canAddScripts } from "../host/tavernHelper.js?v=0.58.1";
+import { writeMarkedEntries } from "../personaWrite/book.js?v=0.58.1";
+import { cardInitText, cardRulesText, cardValuesText, cardStart } from "../prompt/core/lib/cardBar.js?v=0.58.1";
+import { cardFindSource } from "./block.js?v=0.58.1";
+import { assembleCard, cardPageCss } from "./look.js?v=0.58.1";
+import { cardScript, cardScriptData } from "./script.js?v=0.58.1";
+import { CARD_MARK, CARD_TITLES, REGEX_MARK, BAR_SCRIPT, MVU_SCRIPT, isBarRegex, isBarScript, ownsMvu, cardCode, installedBar } from "./store.js?v=0.58.1";
 const MVU_IMPORT = "import 'https://testingcf.jsdelivr.net/gh/MagicalAstrogy/MagVarUpdate/artifact/bundle.js';";
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-cb`);
 const ALWAYS = Object.freeze({ constant: true, position: 4, depth: 1, role: 0, excludeRecursion: true, preventRecursion: true });
@@ -23,9 +23,11 @@ export function cardBlocked() {
 async function bookFor(character, name) {
     const book = String(character.data?.extensions?.world || '').trim();
     if (book) {
-        if (!await loadRawWorldBook(book))
+        const data = await loadRawWorldBook(book);
+        if (!data)
             throw new Error((sxT("s0wrZoRuklxLIUolB4vjY_Bl") + String(book) + sxT("RXVzSpqdl0ClxhcAfBeLmyaq6MgLBMjmt6-6HtJPWicc_yAzkSj29-wr9ov9cGyufj9ZLJx9grkKCI")));
-        return { book, made: false };
+        const tagged = Object.values(data.entries || {}).some(entry => !String(entry?.comment || '').startsWith(CARD_MARK) && /\[mvu_(?:update|plot)\]/i.test(String(entry?.comment || '')));
+        return { book, made: false, tagged };
     }
     if (character.data?.character_book?.entries?.length)
         throw new Error(sxT("fjEsW16JVEjOD1lXOkXaZJl9bKAYqKkBgej8BH02DbaIWOltkfzwNENvmq6Kjqmbhs6BsDp7i-pbOYKKHtOnricZp6bmg5kTZVUTN603VPXZXcvfpDXDJWJOzFHYV1QeJq39f3xJ33cjMxYw"));
@@ -34,7 +36,7 @@ async function bookFor(character, name) {
     let fresh = base;
     for (let n = 2; names.includes(fresh); n += 1)
         fresh = `${base} ${n}`;
-    return { book: fresh, made: true };
+    return { book: fresh, made: true, tagged: false };
 }
 async function bind(book) {
     const ctx = getContext();
@@ -93,12 +95,14 @@ export async function installCardBar({ avatar, name, plan, draw, leave }) {
         throw new Error(sxT("7IyB-UXCxk7hR2uherx63SGMBkSrHa44HB9A04"));
     const character = await currentCharacter();
     const { engine, list } = await scoped();
-    const { book, made } = await bookFor(character, name);
+    const { book, made, tagged } = await bookFor(character, name);
     const code = cardCode(character);
+    const own = ownsMvu();
+    const rules = own && !tagged ? CARD_TITLES.plain : CARD_TITLES.rules;
     await writeMarkedEntries(book, CARD_MARK, [
         { title: CARD_TITLES.init, content: cardInitText(plan), keys: [], fields: { constant: true, disable: true, order: 910, excludeRecursion: true, preventRecursion: true } },
         { title: CARD_TITLES.values, content: cardValuesText(plan), keys: [], fields: { ...ALWAYS, order: 911 } },
-        { title: CARD_TITLES.rules, content: cardRulesText(plan), keys: [], fields: { ...ALWAYS, order: 912 } },
+        { title: rules, content: cardRulesText(plan), keys: [], fields: { ...ALWAYS, order: 912 } },
         { title: CARD_TITLES.looks, content: JSON.stringify({ v: 1, code, plan, draw }), keys: [], fields: { constant: false, disable: true, order: 913, excludeRecursion: true, preventRecursion: true } },
     ]);
     if (made)
@@ -110,7 +114,7 @@ export async function installCardBar({ avatar, name, plan, draw, leave }) {
         engine.allowScopedScripts?.(character);
     const regexOff = !allowed && others.length > 0;
     const button = { enabled: true, buttons: [] };
-    const mvu = ownsMvu() ? [] : [{ type: 'script', enabled: true, name: MVU_SCRIPT, id: uuid(), content: MVU_IMPORT, info: sxT("Lg6N5aKshP0tS4SOfzio5ZFcf5_dhvqBMYjJCr2nXW_L7mu3xqpltDY5"), button, data: {} }];
+    const mvu = own ? [] : [{ type: 'script', enabled: true, name: MVU_SCRIPT, id: uuid(), content: MVU_IMPORT, info: sxT("Lg6N5aKshP0tS4SOfzio5ZFcf5_dhvqBMYjJCr2nXW_L7mu3xqpltDY5"), button, data: {} }];
     const data = cardScriptData({ code, plan, css: cardPageCss(draw, code), init: `${CARD_MARK}${CARD_TITLES.init}`, start: cardStart(plan) });
     const bar = { type: 'script', enabled: true, name: BAR_SCRIPT, id: uuid(), content: cardScript(data, plan.looks[0].name), info: sxT("FlOT6uGua8twfeIh4YOFMb598zfZOgwAqE62k0galCOFW4QsMXBgCWNEbf_YA4"), button, data: {} };
     await tavernHelper().updateScriptTreesWith(trees => [...trees.filter(script => !isBarScript(script)), ...mvu, bar], { type: 'character' });

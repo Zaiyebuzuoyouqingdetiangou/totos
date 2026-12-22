@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { getSettings } from "../settings.js?v=0.58.0";
-import { loadRawWorldBook } from "../host/worldInfo.js?v=0.58.0";
-import { cardScripts, isMvuScript } from "../host/tavernHelper.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { getSettings } from "../settings.js?v=0.58.1";
+import { loadRawWorldBook } from "../host/worldInfo.js?v=0.58.1";
+import { cardScripts, isMvuScript } from "../host/tavernHelper.js?v=0.58.1";
 export const CARD_MARK = sxT("K4fIUYAw5k_WDPw_VZIz3lLv5STRPsio");
-export const CARD_TITLES = Object.freeze({ init: sxT("Zu1ZNNqO9Utoo1B6sq6tVztyVkSxjicmFT_dNUFni5EllWlg"), values: sxT("LXIhdZ-64dHXn4"), rules: sxT("aCcziPUzb7ifuwVW9a-ONQfQFxIJ2Re4asLUdZL030_yiy"), looks: sxT("qhpUDy") });
+export const CARD_TITLES = Object.freeze({ init: sxT("Zu1ZNNqO9Utoo1B6sq6tVztyVkSxjicmFT_dNUFni5EllWlg"), values: sxT("LXIhdZ-64dHXn4"), rules: sxT("aCcziPUzb7ifuwVW9a-ONQfQFxIJ2Re4asLUdZL030_yiy"), plain: sxT("vqMUcxPY9-uU-I"), looks: sxT("qhpUDy") });
 export const REGEX_MARK = sxT("qfljf8J4Cp4");
 export const BAR_SCRIPT = sxT("NszpYOvvqWALTEdF8RQ");
 export const MVU_SCRIPT = sxT("bpfoApPYepXo2RSx4AoGUCZS4QzqlK3wdjy");

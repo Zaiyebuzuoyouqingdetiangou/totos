@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { cleanName } from "../relationship/people.js?v=0.58.0";
-import { genderModeFromRecord } from "../prompt/core/lib/personaTasks.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { cleanName } from "../relationship/people.js?v=0.58.1";
+import { genderModeFromRecord } from "../prompt/core/lib/personaTasks.js?v=0.58.1";
 function partOf(text, name) {
     if (!name)
         return text;

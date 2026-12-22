@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
 export const TOOLS = Object.freeze([
     { tool: 'all', name: sxT("rHdrInFOZ-f"), note: sxT("wPbsyQ-BHuRZsoAfpYdrPT0FxmNdB3ht") },
     { tool: 'conflict', name: sxT("VEUSSzod"), note: sxT("MAZopYxbvzb9TiZqv-R966qp8Ty") },

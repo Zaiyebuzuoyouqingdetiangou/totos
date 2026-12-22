@@ -1,8 +1,8 @@
-import { sxT } from "../../../textTable.js?v=0.58.0";
-import { isPromptExtractionAttempt } from "./sanitize.js?v=0.58.0";
-import { cleanStatusCss, cleanStatusHtml, elementRange } from "./statusBarClean.js?v=0.58.0";
-import { STATUS_SIZES, STATUS_CAPS, PAGE_CAP, PAGE_CSS_CAP, STATUS_TEX_WORDS, STATUS_WIDTH_RULE, STATUS_TAP_RULE, STATUS_HTML_RULES, STATUS_DRAW_MAX_TOKENS, pick, rejected } from "./statusBarDraw.js?v=0.58.0";
-import { CARD_BAR_LIMITS } from "./cardBar.js?v=0.58.0";
+import { sxT } from "../../../textTable.js?v=0.58.1";
+import { isPromptExtractionAttempt } from "./sanitize.js?v=0.58.1";
+import { cleanStatusCss, cleanStatusHtml, elementRange } from "./statusBarClean.js?v=0.58.1";
+import { STATUS_SIZES, STATUS_CAPS, PAGE_CAP, PAGE_CSS_CAP, STATUS_TEX_WORDS, STATUS_WIDTH_RULE, STATUS_TAP_RULE, STATUS_HTML_RULES, STATUS_DRAW_MAX_TOKENS, pick, rejected } from "./statusBarDraw.js?v=0.58.1";
+import { CARD_BAR_LIMITS } from "./cardBar.js?v=0.58.1";
 export const CARD_ROW_SIZE = 600;
 export function cardCaps(plan) {
     const count = (plan?.pages || []).length;

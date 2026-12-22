@@ -1,8 +1,8 @@
-import { h } from "../shared/dom.js?v=0.58.0";
-import { assembleLook } from "./template.js?v=0.58.0";
-import { applyStatus } from "./render.js?v=0.58.0";
-import { sampleBlock } from "./sample.js?v=0.58.0";
-import { sxNav } from "./start.js?v=0.58.0";
+import { h } from "../shared/dom.js?v=0.58.1";
+import { assembleLook } from "./template.js?v=0.58.1";
+import { applyStatus } from "./render.js?v=0.58.1";
+import { sampleBlock } from "./sample.js?v=0.58.1";
+import { sxNav } from "./start.js?v=0.58.1";
 export function frameCss() {
     const room = document.querySelector('#chat .mes .mes_text')?.clientWidth || 0;
     return `:host{display:block}.msg{font:14px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:2px 0;margin:0 auto${room > 200 ? `;max-width:${Math.round(room)}px` : ''}}`;

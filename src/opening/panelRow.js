@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { h } from "../shared/dom.js?v=0.58.0";
-import { getSettings, saveSettings, DEFAULT_MODES } from "../settings.js?v=0.58.0";
-import { readGreetings } from "../host/greetings.js?v=0.58.0";
-import { greetingPicker } from "./picker.js?v=0.58.0";
-import { pickerTools } from "./tools.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { h } from "../shared/dom.js?v=0.58.1";
+import { getSettings, saveSettings, DEFAULT_MODES } from "../settings.js?v=0.58.1";
+import { readGreetings } from "../host/greetings.js?v=0.58.1";
+import { greetingPicker } from "./picker.js?v=0.58.1";
+import { pickerTools } from "./tools.js?v=0.58.1";
 export const FOLLOW_FIELDS = Object.freeze(['wealthMode', 'healthMode', 'nonHumanMode']);
 export function setOpening(on, { index = null, char = '', chatAt = null } = {}) {
     const settings = getSettings();
@@ -17,7 +17,7 @@ export function setOpening(on, { index = null, char = '', chatAt = null } = {}) 
     if (!on && opening.on) {
         for (const key of FOLLOW_FIELDS)
             if (modes[key] === 'scene')
-                modes[key] = opening.saved?.[key] || DEFAULT_MODES[key];
+                modes[key] = modeBefore(key);
         opening.saved = null;
     }
     opening.on = !!on;
@@ -25,6 +25,10 @@ export function setOpening(on, { index = null, char = '', chatAt = null } = {}) 
         Object.assign(opening, { index, char, chatAt });
     saveSettings();
 }
+export function dropScene(input) {
+    return input.opening ? input : { ...input, ...Object.fromEntries(FOLLOW_FIELDS.filter(key => input[key] === 'scene').map(key => [key, modeBefore(key)])) };
+}
+export const modeBefore = key => getSettings().opening.saved?.[key] || DEFAULT_MODES[key];
 export async function turnOpeningOn(index) {
     const info = await readGreetings();
     const settings = getSettings();

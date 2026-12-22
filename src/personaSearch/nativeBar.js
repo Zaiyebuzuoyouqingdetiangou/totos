@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.58.0";
-import { h } from "../shared/dom.js?v=0.58.0";
-import { listPersonas } from "../host/personas.js?v=0.58.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
+import { h } from "../shared/dom.js?v=0.58.1";
+import { listPersonas } from "../host/personas.js?v=0.58.1";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.58.1";
 export function createNativeSearch(block, { cardScope, mount }) {
     const input = document.getElementById('persona_search_bar');
     const bar = h('div', { class: 'sx-native sx-native-find', hidden: true, attrs: { role: 'region', 'aria-label': sxT("6JkMMYNgcfw") } });
@@ -41,7 +41,7 @@ export function createNativeSearch(block, { cardScope, mount }) {
         const go = items.length ? h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("ceOvu8rw4vv") }) : null;
         go?.addEventListener('click', async () => {
             const query = word;
-            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.58.0");
+            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.58.1");
             openReplaceSheet(items, query, {
                 only: cardScope(),
                 async onDone(result) {
@@ -62,7 +62,7 @@ export function createNativeSearch(block, { cardScope, mount }) {
         const query = word;
         const look = h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("stTjtw") });
         look.addEventListener('click', async () => {
-            const { openCardRead } = await import("./cardRead.js?v=0.58.0");
+            const { openCardRead } = await import("./cardRead.js?v=0.58.1");
             await openCardRead({ query, onClose: run });
         });
         return h('span', { class: 'sx-native-findcard' }, h('span', null, (sxT("KP1LiKE3hn4") + String(card.character.name || sxT("WEHjZbW4")) + sxT("pl-5cLX3mEkfzw")), h('b', { text: String(card.count) }), (sxT("IhDvkrg9") + String(query) + sxT("Xqk"))), look);
@@ -78,7 +78,7 @@ export function createNativeSearch(block, { cardScope, mount }) {
             card = null;
         }
         else {
-            const { searchPersonas, searchCard } = await import("./gather.js?v=0.58.0");
+            const { searchPersonas, searchCard } = await import("./gather.js?v=0.58.1");
             const list = await searchPersonas(listPersonas(), next);
             const inCard = await searchCard(next).catch(() => null);
             if (mine !== ticket)

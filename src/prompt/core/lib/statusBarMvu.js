@@ -1,6 +1,6 @@
-import { sxT } from "../../../textTable.js?v=0.58.0";
-import { statusKeep, statusPages } from "./statusBar.js?v=0.58.0";
-import { cardLabel, cardValue } from "./cardBar.js?v=0.58.0";
+import { sxT } from "../../../textTable.js?v=0.58.1";
+import { statusKeep, statusPages } from "./statusBar.js?v=0.58.1";
+import { cardLabel, cardValue } from "./cardBar.js?v=0.58.1";
 export const statusMvuRoot = name => ("" + String(cardLabel(name, 10) || sxT("77y")) + sxT("tCf_2jom"));
 const noteKey = item => { const key = cardLabel(item.note, 8); return key && key !== sxT("Alk") ? key : sxT("pD2yz4"); };
 const partKeys = page => page.parts.map((part, i) => cardLabel(part, 12) || (sxT("Yba") + String(i + 1) + sxT("F7a"))).map((key, i, all) => (all.indexOf(key) === i ? key : `${key}${i + 1}`));

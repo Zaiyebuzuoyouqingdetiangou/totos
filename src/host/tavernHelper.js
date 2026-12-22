@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.58.0";
+import { sxT } from "../textTable.js?v=0.58.1";
 export function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
