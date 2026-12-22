@@ -1,7 +1,12 @@
-import { readUi, writeUi } from "../storage/uiState.js?v=0.54.0";
-import { VERSION } from "../settings.js?v=0.54.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.55.0";
+import { VERSION } from "../settings.js?v=0.55.0";
+import { compareVersions } from "./versionCompare.js?v=0.55.0";
 export const CACHE_KEY = 'totos_update_v1';
 export const SEEN_KEY = 'totos_seen_version_v1';
+export function pinnedAt() {
+    const pinned = readUi('pinned');
+    return pinned?.at === VERSION ? pinned : null;
+}
 export function versionState() {
     const check = readUi('update', CACHE_KEY);
     let seen = readUi('seen', SEEN_KEY);
@@ -9,5 +14,5 @@ export function versionState() {
         writeUi('seen', VERSION);
         seen = VERSION;
     }
-    return { available: check?.version === VERSION && !!check.available, updated: seen !== VERSION };
+    return { available: check?.version === VERSION && !!check.available, updated: compareVersions(VERSION, seen) > 0 };
 }

@@ -1,8 +1,9 @@
-import { sxT } from "../textTable.js?v=0.54.0";
-import { requestHeaders } from "../host/context.js?v=0.54.0";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.54.0";
-import { VERSION } from "../settings.js?v=0.54.0";
-import { CACHE_KEY, SEEN_KEY } from "./state.js?v=0.54.0";
+import { sxT } from "../textTable.js?v=0.55.0";
+import { requestHeaders } from "../host/context.js?v=0.55.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.55.0";
+import { VERSION } from "../settings.js?v=0.55.0";
+import { CACHE_KEY, SEEN_KEY } from "./state.js?v=0.55.0";
+import { compareVersions } from "./versionCompare.js?v=0.55.0";
 const REUSE_MS = 6 * 60 * 60 * 1000;
 export function ownFolder(moduleUrl = import.meta.url) {
     const match = new URL(moduleUrl).pathname.match(/\/third-party\/([^/]+)\/(?:src\/(?:[^/]+\/)*)?[^/]+\.js$/);
@@ -11,7 +12,7 @@ export function ownFolder(moduleUrl = import.meta.url) {
         throw new Error(sxT("vsm-H0JZI83pO1qepmZSBsWIks_VO2h80PZcEZLit_OUU0u110QdDbkgRm-tFf4-2NvAv2LfaDQ"));
     return folder;
 }
-async function ask(url, body, ms, label) {
+export async function ask(url, body, ms, label) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), ms);
     try {
@@ -27,7 +28,7 @@ async function ask(url, body, ms, label) {
         clearTimeout(timer);
     }
 }
-async function installed() {
+export async function installed() {
     const folder = ownFolder();
     const response = await ask('/api/extensions/discover', null, 15000, sxT("WafLJw_XnZXjKMnt"));
     if (!response.ok)
@@ -84,9 +85,9 @@ export function updatedFrom() {
         writeUi('seen', VERSION);
         return '';
     }
-    return seen === VERSION ? '' : String(seen);
+    return compareVersions(VERSION, seen) > 0 ? String(seen) : '';
 }
 export function markSeen() {
     writeUi('seen', VERSION);
 }
-export { compareVersions } from "./versionCompare.js?v=0.54.0";
+export { compareVersions };

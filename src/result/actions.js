@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.54.0";
-import { h } from "../shared/dom.js?v=0.54.0";
-import { openSheet } from "../panel/sheet.js?v=0.54.0";
-import { copyText } from "../shared/text.js?v=0.54.0";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.54.0";
+import { sxT } from "../textTable.js?v=0.55.0";
+import { h } from "../shared/dom.js?v=0.55.0";
+import { openSheet } from "../panel/sheet.js?v=0.55.0";
+import { copyText } from "../shared/text.js?v=0.55.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.55.0";
 export function openMoreMenu({ getOutput, startEditing, say, continueWriting }) {
     openSheet(sxT("pks9Ty"), close => {
         const has = !!getOutput().trim();
@@ -19,11 +19,11 @@ export function openMoreMenu({ getOutput, startEditing, say, continueWriting }) 
         return [h('div', { class: 'sx-menu' }, copy, edit, more)];
     });
 }
-export function openRewriteSheet(onConfirm, { placeholder = REWRITE_HINT, top = null, canBeEmpty = () => false } = {}) {
+export function openRewriteSheet(onConfirm, { placeholder = REWRITE_HINT, top = null, canBeEmpty = () => false, value = '', rows = 4 } = {}) {
     openSheet(sxT("Vg8g4y"), close => {
         const input = h('textarea', {
-            class: 'sx-field', rows: 4, maxLength: MAX_INPUT_CHARS,
-            placeholder,
+            class: 'sx-field', rows, maxLength: MAX_INPUT_CHARS,
+            placeholder, value,
             attrs: { 'aria-label': sxT("rlgwMA_5Qvy") },
         });
         const note = h('p', { class: 'sx-note', dataset: { kind: 'error' } });
@@ -38,7 +38,7 @@ export function openRewriteSheet(onConfirm, { placeholder = REWRITE_HINT, top = 
             onConfirm(input.value.trim());
         });
         const above = top ? top(input) : null;
-        if (!above)
+        if (!above && !value)
             setTimeout(() => input.focus(), 50);
         return [above, input, note, confirm];
     });

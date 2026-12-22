@@ -1098,4 +1098,22 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-hero-hint { margin: 6px 0 0; color: var(--sx-text-2); font-size: 12px; }
 .sx-root .sx-hero-link { min-height: 0; margin: -10px 0; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .sx-hero-status:empty { display: none; }
-:root { --sx-style-version: "0.54.0"; }
+.sx-clash { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--sx-primary); border-radius: var(--sx-radius); background: var(--sx-card); }
+.sx-clash-title { margin: 0; color: var(--sx-accent-strong); font-family: var(--sx-serif); font-size: 15px; font-weight: 600; }
+.sx-clash ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.sx-clash li { color: var(--sx-text-2); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.sx-clash li b { color: var(--sx-text); font-weight: 600; }
+.sx-gd-clash:empty { display: none; }
+.sx-gd-clash .sx-clash { margin: 0; }
+.sx-looks { display: flex; flex-direction: column; gap: 12px; }
+.sx-looks-head { display: flex; gap: 14px; align-items: flex-start; }
+.sx-looks-head > div { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.sx-looks-pic { flex: none; width: 82px; height: 123px; border-radius: 12px; background: var(--sx-raised); object-fit: cover; }
+.sx-looks-say { margin: 0; color: var(--sx-text-2); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.sx-looks-say:first-child { color: var(--sx-text); }
+.sx-looks-card { display: flex; flex-direction: column; gap: 6px; padding: 4px 12px 12px; border: 1px solid var(--sx-border); border-radius: var(--sx-radius); background: var(--sx-raised); }
+.sx-looks-card .sx-check { min-height: 44px; padding: 0; border-top: 0; }
+.sx-looks-card .sx-chat-where { margin: 0; }
+.sx-looks-card .sx-chat-diff { margin: 0; }
+.sx-looks .sx-as-done { padding-left: 0; border-left: 0; }
+:root { --sx-style-version: "0.55.0"; }

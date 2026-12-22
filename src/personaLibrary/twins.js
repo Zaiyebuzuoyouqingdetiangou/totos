@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.54.0";
+import { sxT } from "../textTable.js?v=0.55.0";
 const GRAM = 4;
 const KEEP = 160;
 const ALIKE = 0.8;
@@ -40,6 +40,10 @@ export function alike(a, b) {
         }
     }
     return seen ? both / seen : 0;
+}
+export function likeness(a, b) {
+    const [first, second] = [a, b].map(text => print(squeeze(String(text || '').slice(0, MAX_CHARS * 2)).slice(0, MAX_CHARS)));
+    return alike(first, second);
 }
 const lineOf = raw => raw.replace(/^[\s#>*\-•·+]+/, '').replace(/\*\*|__/g, '').replace(new RegExp(sxT("xcLmDLUsAS4"), "g"), '').trim();
 const linesOf = text => String(text || '').split('\n').map(lineOf).filter(Boolean);

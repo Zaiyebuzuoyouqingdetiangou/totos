@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.54.0";
-import { h, icon, replace } from "../shared/dom.js?v=0.54.0";
-import { openSheet } from "../panel/sheet.js?v=0.54.0";
-import { readCurrentBooks } from "../reference/currentCard.js?v=0.54.0";
-import { cleanName, looksLikePerson } from "../relationship/people.js?v=0.54.0";
+import { sxT } from "../textTable.js?v=0.55.0";
+import { h, icon, replace } from "../shared/dom.js?v=0.55.0";
+import { openSheet } from "../panel/sheet.js?v=0.55.0";
+import { readCurrentBooks } from "../reference/currentCard.js?v=0.55.0";
+import { cleanName, looksLikePerson } from "../relationship/people.js?v=0.55.0";
 export async function loreCandidates() {
     const info = await readCurrentBooks();
     if (!info.available)

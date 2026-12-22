@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.54.0";
-import { getContext } from "../host/context.js?v=0.54.0";
-import { getSettings } from "../settings.js?v=0.54.0";
-import { errorText } from "../shared/text.js?v=0.54.0";
-import { backendPayload, listProfiles, currentConnectionInfo, cleanUrl } from "./payload.js?v=0.54.0";
-import { ROOM, outputRoom, outputLimitFromError, wantsMoreRoom, limitTrouble } from "./tokenLimit.js?v=0.54.0";
-import { readRaw, emptyError, explainError, PARAM_KNOWN } from "./replyCheck.js?v=0.54.0";
-import { normalizeAntiAuditMode, isToolAntiAuditMode, applyToolWrapToRequest, isToolsUnsupportedError } from "./toolWrap.js?v=0.54.0";
-import { readParams, paramFields, paramsInUse } from "./params.js?v=0.54.0";
+import { sxT } from "../textTable.js?v=0.55.0";
+import { getContext } from "../host/context.js?v=0.55.0";
+import { getSettings } from "../settings.js?v=0.55.0";
+import { errorText } from "../shared/text.js?v=0.55.0";
+import { backendPayload, listProfiles, currentConnectionInfo, cleanUrl } from "./payload.js?v=0.55.0";
+import { ROOM, outputRoom, outputLimitFromError, wantsMoreRoom, limitTrouble } from "./tokenLimit.js?v=0.55.0";
+import { readRaw, emptyError, explainError, PARAM_KNOWN, IMAGE_KNOWN } from "./replyCheck.js?v=0.55.0";
+import { normalizeAntiAuditMode, isToolAntiAuditMode, applyToolWrapToRequest, isToolsUnsupportedError } from "./toolWrap.js?v=0.55.0";
+import { readParams, paramFields, paramsInUse } from "./params.js?v=0.55.0";
 const learned = new Map();
 const SMALL = 6000;
 let plainNext = '';
@@ -24,25 +24,26 @@ const sourceOf = connection => (connection.source === 'manual' ? 'custom' : conn
 export async function sendChat(options) {
     return (await sendReply(options)).text;
 }
-export async function sendReply({ system, user, maxTokens, signal, onText, exact = false, history = [] }) {
+export async function sendReply({ system, user, maxTokens, signal, onText, exact = false, history = [], image = '' }) {
     const ctx = getContext();
     if (!ctx?.ChatCompletionService?.processRequest) {
         throw new Error(sxT("XZDwx5q6Yu40DkxvTvrUYM2JVLe-If63PdSg8mMkgdvIkKKH0gB-bajYqiUAxYNrkmwiBLeA2ra4iZWVhUbph3bA8Lj_y1Zc"));
     }
     const { connection } = getSettings();
     const params = exact ? null : readParams(connection.params);
-    const explain = error => explainError(error, paramsInUse(params) ? PARAM_KNOWN : []);
+    const explain = error => explainError(error, [...(image ? IMAGE_KNOWN : []), ...(paramsInUse(params) ? PARAM_KNOWN : [])]);
     const mark = markOf(String(system || ''));
     const small = maxTokens <= SMALL;
     const plain = connection.stream === false || (small && plainNext === mark);
     if (plainNext === mark)
         plainNext = '';
-    const messages = [{ role: 'system', content: system }, { role: 'user', content: user }, ...history];
+    const content = image ? [{ type: 'text', text: user }, { type: 'image_url', image_url: { url: image } }] : user;
+    const messages = [{ role: 'system', content: system }, { role: 'user', content }, ...history];
     const key = connectionKey(connection);
     let wrote = false;
     const seen = text => { wrote = true; onText?.(text); };
     const antiAuditMode = normalizeAntiAuditMode(connection.antiAuditMode);
-    let useToolWrap = !exact && connection.source !== 'profile' && isToolAntiAuditMode(antiAuditMode);
+    let useToolWrap = !exact && !image && connection.source !== 'profile' && isToolAntiAuditMode(antiAuditMode);
     const once = async (limit) => {
         if (connection.source === 'profile') {
             const result = await sendThroughProfile(ctx, connection, messages, limit, !plain, signal, profileParams(ctx, connection, params));

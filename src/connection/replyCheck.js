@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.54.0";
-import { errorText } from "../shared/text.js?v=0.54.0";
-import { loadScriptModule, loadReasoningModule } from "../host/stModules.js?v=0.54.0";
+import { sxT } from "../textTable.js?v=0.55.0";
+import { errorText } from "../shared/text.js?v=0.55.0";
+import { loadScriptModule, loadReasoningModule } from "../host/stModules.js?v=0.55.0";
 const BLOCK = /content_filter|safety|prohibited|blocklist|spii|recitation|refusal|blocked|moderation|flagged/i;
 const LENGTH = /^(?:length|max_tokens|max_output_tokens)$/i;
 const THOUGHT = /^(?:reasoning|reasoning_text|analysis|thinking|thought|redacted_thinking)$/i;
@@ -111,6 +111,9 @@ const KNOWN = [
 ];
 export const PARAM_KNOWN = Object.freeze([
     [/reasoning_effort|unrecognized request argument|unknown (?:parameter|field|argument)|extra (?:inputs?|fields?) (?:are )?not permitted|unsupported parameter/i, sxT("yTkGLwaUoQNZJuHmjaUiaVIqNFxhoL4n8QiDP-Bx39EjiG4iLHYMR0fJakO28Ty19I9ODc_N3YOrDakNiKCidYEQ5dZfq05TOhepZ-cMFQtJDWoHbGVRYtrBT9SIH5Ww-hTP4-fXSQa")],
+]);
+export const IMAGE_KNOWN = Object.freeze([
+    [/unknown variant|image_url|image input|input image|image content|multi-?modal|does(?: not|n't) support (?:images?|vision)|(?:images?|vision)[^\n]{0,40}not (?:supported|enabled|allowed|available)|invalid content type|content\.type|content (?:must|should) be (?:a )?string/i, sxT("gRL5rKrnPnOUQ1fU8nON7xYkB7KU4ANexeFbanT3yaw3k4oVxDeflA4SwRL4PVubpTS_p_ORX6sFIUjm3Lxq8bpAKE0KzK9hWzf")],
 ]);
 export function explainError(error, more = []) {
     const original = errorText(error, '');
