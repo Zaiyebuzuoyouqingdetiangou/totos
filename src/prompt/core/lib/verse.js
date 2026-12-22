@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.56.0";
+import { sxT } from "../../../textTable.js?v=0.57.0";
 export function normalizeVerse(value) {
     return value === true;
 }

@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { h } from "../shared/dom.js?v=0.56.0";
-import { saveSettings } from "../settings.js?v=0.56.0";
-import { NPC_COUNTS, NPC_COUNT_RANGE, normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { h } from "../shared/dom.js?v=0.57.0";
+import { saveSettings } from "../settings.js?v=0.57.0";
+import { NPC_COUNTS, NPC_COUNT_RANGE, normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.57.0";
 export const isSolo = modes => normalizeNpcCount(modes?.npcCount) === 1;
 export function countPicker(modes, onChange, { unit = '', small = false, label = sxT("UZiaP4") } = {}) {
     const { min, max } = NPC_COUNT_RANGE;

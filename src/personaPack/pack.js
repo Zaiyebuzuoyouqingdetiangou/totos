@@ -1,11 +1,12 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { readPersona, personaById } from "../host/personas.js?v=0.56.0";
-import { loadRawWorldBook } from "../host/worldInfo.js?v=0.56.0";
-import { avatarDataUrl } from "../host/avatarImage.js?v=0.56.0";
-import { loadUtilsModule } from "../host/stModules.js?v=0.56.0";
-import { VERSION } from "../version.js?v=0.56.0";
-import { MARK, recordOf, readLooks } from "../statusBar/store.js?v=0.56.0";
-import { KIND, FORMAT, safeName } from "./format.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { readPersona, personaById } from "../host/personas.js?v=0.57.0";
+import { loadRawWorldBook } from "../host/worldInfo.js?v=0.57.0";
+import { avatarDataUrl } from "../host/avatarImage.js?v=0.57.0";
+import { loadUtilsModule } from "../host/stModules.js?v=0.57.0";
+import { VERSION } from "../version.js?v=0.57.0";
+import { MARK, recordOf, readLooks } from "../statusBar/store.js?v=0.57.0";
+import { linkOf } from "../playAs/link.js?v=0.57.0";
+import { KIND, FORMAT, safeName } from "./format.js?v=0.57.0";
 const KEEP_UNDER = 1200 * 1024;
 const isStatus = entry => String(entry?.comment || '').startsWith(MARK);
 async function rawBook(name) {
@@ -42,6 +43,9 @@ export async function makePack(personaId, { avatar = true, book = true, status =
     const bar = status ? await statusOf(personaId) : null;
     if (bar)
         item.status = { plan: bar.plan, draw: bar.draw, tod: bar.tod };
+    const play = linkOf(personaId);
+    if (play)
+        item.play = { book: play.book, title: play.title, name: play.name };
     return JSON.stringify({ kind: KIND, v: FORMAT, from: VERSION, personas: [item] });
 }
 export const packFileName = name => (sxT("dOAY0Gl3JXQRzw") + String(safeName(name, sxT("WEHjZbW4"))) + ".json");

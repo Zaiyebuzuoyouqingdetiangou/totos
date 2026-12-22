@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { errorText } from "../shared/text.js?v=0.56.0";
-import { sendWhole, cutSuffix } from "../connection/whole.js?v=0.56.0";
-import { getJob } from "../generate/job.js?v=0.56.0";
-import { readCard, settingsForModel } from "./context.js?v=0.56.0";
-import { loadCard, handsOff } from "./store.js?v=0.56.0";
-import { makeShelf } from "../storage/shelf.js?v=0.56.0";
-import { report } from "../storage/files.js?v=0.56.0";
-import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { errorText } from "../shared/text.js?v=0.57.0";
+import { sendWhole, cutSuffix } from "../connection/whole.js?v=0.57.0";
+import { getJob } from "../generate/job.js?v=0.57.0";
+import { readCard, settingsForModel } from "./context.js?v=0.57.0";
+import { loadCard, handsOff } from "./store.js?v=0.57.0";
+import { makeShelf } from "../storage/shelf.js?v=0.57.0";
+import { report } from "../storage/files.js?v=0.57.0";
+import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.57.0";
 const OLD_KEY = 'totos_discuss_v1';
 const MAX_THREADS = 8;
 const MAX_LOG = 40;
@@ -121,7 +121,7 @@ export async function askDiscuss(text, quote = '') {
     try {
         const card = await readCard();
         const digest = card.available ? (await loadCard(card.cardKey)).digest || null : null;
-        const { buildDiscussRequest, parseDiscussReply } = await import("../prompt/core/lib/assistantDiscuss.js?v=0.56.0");
+        const { buildDiscussRequest, parseDiscussReply } = await import("../prompt/core/lib/assistantDiscuss.js?v=0.57.0");
         const request = buildDiscussRequest({ profile, settings: settingsForModel(), digest, log: before, user: said, quote });
         const whole = await sendWhole({
             system: request.systemPrompt, user: request.userPrompt, maxTokens: 4000, signal: own.signal,
@@ -131,7 +131,7 @@ export async function askDiscuss(text, quote = '') {
         const reply = parseDiscussReply(whole.text);
         log.push({ id: `x${Date.now()}`, who: 'xiaowa', text: reply.say, ...(reply.revise ? { revise: reply.revise } : {}) });
         if (reply.cut)
-            log.push({ id: `n${Date.now()}`, who: 'note', text: (await import("../prompt/core/lib/assistantParse.js?v=0.56.0")).CUT_NOTE + cutSuffix(why), retry: { text: said, quote } });
+            log.push({ id: `n${Date.now()}`, who: 'note', text: (await import("../prompt/core/lib/assistantParse.js?v=0.57.0")).CUT_NOTE + cutSuffix(why), retry: { text: said, quote } });
     }
     catch (error) {
         if (own.signal.aborted)
@@ -162,7 +162,7 @@ export async function clearDiscuss() {
     return shelf.remove(key);
 }
 export async function reviseWith(how) {
-    const { startSpend } = await import("./runner.js?v=0.56.0");
+    const { startSpend } = await import("./runner.js?v=0.57.0");
     await startSpend({ do: 'rewrite', how });
 }
 export { handsOff };

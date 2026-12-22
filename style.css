@@ -805,6 +805,15 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-op-how-row { display: flex; margin: 0 0 4px; }
 .sx-root .sx-op-how { max-width: 14em; text-align: left; text-align-last: left; }
 .sx-op-go > .sx-btn-primary:only-child { margin-left: auto; }
+.sx-play { gap: 8px; }
+.sx-play-pick > span { flex: 1 1 auto; display: flex; align-items: baseline; gap: 8px; }
+.sx-play-pick b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.sx-play-pick small { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sx-text-3); font-size: 12px; }
+.sx-play-name { display: flex; align-items: center; gap: 12px; }
+.sx-play-name > span { flex: none; color: var(--sx-text-2); font-size: 13px; }
+.sx-play-name > input { flex: 1 1 auto; min-width: 0; }
+.sx-play-said { margin: 0; color: var(--sx-text-2); font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+.sx-play-note { margin-top: -6px; }
 .sx-head > h2 + .sx-icon-btn, .sx-head > h2 + .sx-ai-btn { margin-left: auto; }
 .sx-ai-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 0 8px; border: 1px solid var(--sx-primary); border-radius: 18px; background: transparent; color: var(--sx-accent-strong); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .sx-ai-btn:hover:not(:disabled) { background: var(--sx-primary-dim); }
@@ -912,6 +921,7 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-gd-col { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .sx-gd-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sx-gd-scene:empty { display: none; }
+.sx-gd-option:nth-child(5):last-child { grid-column: 1 / -1; }
 .sx-nav { gap: 18px; overflow-x: auto; scrollbar-width: none; }
 .sx-nav::-webkit-scrollbar { display: none; }
 .sx-nav button { flex: none; font-size: 15px; white-space: nowrap; }
@@ -1129,4 +1139,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-lib-filter { display: flex; align-items: flex-start; gap: 8px; }
 .sx-lib-filter > .sx-lib-chips { flex: 1 1 auto; min-width: 0; }
 .sx-lib-filter > .sx-as-link { flex: none; min-height: 36px; margin: 0; }
-:root { --sx-style-version: "0.56.0"; }
+:root { --sx-style-version: "0.57.0"; }

@@ -1,20 +1,21 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { h, icon, iconButton, appendAll, autoGrow } from "../shared/dom.js?v=0.56.0";
-import { countActive } from "../relationship/store.js?v=0.56.0";
-import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.56.0";
-import { versionState } from "../update/state.js?v=0.56.0";
-import { renderReferenceCard } from "../reference/card.js?v=0.56.0";
-import { renderModeGroups } from "./modeGroups.js?v=0.56.0";
-import { collectInput } from "../generate/collectInput.js?v=0.56.0";
-import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.56.0";
-import { connectionSummary } from "../connection/payload.js?v=0.56.0";
-import { currentPersona } from "../host/personas.js?v=0.56.0";
-import { errorText } from "../shared/text.js?v=0.56.0";
-import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.56.0";
-import { readUi, writeUi } from "../storage/uiState.js?v=0.56.0";
-import { homeMode, modeSwitch } from "../guided/home.js?v=0.56.0";
-import { renderNav } from "./nav.js?v=0.56.0";
-import { targetInput, isNpcMode, isCharMode, watchTarget } from "../charCard/target.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { h, icon, iconButton, appendAll, autoGrow } from "../shared/dom.js?v=0.57.0";
+import { countActive } from "../relationship/store.js?v=0.57.0";
+import { getSettings, saveSettingsLater, VERSION } from "../settings.js?v=0.57.0";
+import { versionState } from "../update/state.js?v=0.57.0";
+import { renderReferenceCard } from "../reference/card.js?v=0.57.0";
+import { renderModeGroups } from "./modeGroups.js?v=0.57.0";
+import { collectInput } from "../generate/collectInput.js?v=0.57.0";
+import { getJob, startJob, stopJob, stopRevising, watchJob, loadOutput } from "../generate/job.js?v=0.57.0";
+import { connectionSummary } from "../connection/payload.js?v=0.57.0";
+import { currentPersona } from "../host/personas.js?v=0.57.0";
+import { errorText } from "../shared/text.js?v=0.57.0";
+import { MAX_INPUT_CHARS } from "../prompt/limits.js?v=0.57.0";
+import { readUi, writeUi } from "../storage/uiState.js?v=0.57.0";
+import { homeMode, modeSwitch } from "../guided/home.js?v=0.57.0";
+import { renderNav } from "./nav.js?v=0.57.0";
+import { targetInput, isNpcMode, isCharMode, watchTarget } from "../charCard/target.js?v=0.57.0";
+import { playOn } from "../playAs/panelRow.js?v=0.57.0";
 const BANNER_KEY = 'totos_update_banner_v1';
 export function renderMainPage(api) {
     const settings = getSettings();
@@ -65,7 +66,7 @@ export function renderMainPage(api) {
             note.textContent = sxT("LPX5DoEDTVjKBvSdcXgHZ9eyfsWVLFpF5YV0ZqDH18SgVvgBnyVVQsY5");
             return;
         }
-        const { readWholePersona } = await import("../personaTools/whole.js?v=0.56.0");
+        const { readWholePersona } = await import("../personaTools/whole.js?v=0.57.0");
         const whole = await readWholePersona(persona);
         if (!loadOutput(whole.text, { revise: true })) {
             note.textContent = sxT("D6SxauvwrSA0ZG4zmRIpkI0yJjT6Y_IcPik6hgU3");
@@ -83,7 +84,7 @@ export function renderMainPage(api) {
     }
     const nav = renderNav(api, 'main', { onVersion: paintVersion });
     const openUpdates = async () => {
-        const { openUpdateSheet } = await import("../update/sheet.js?v=0.56.0");
+        const { openUpdateSheet } = await import("../update/sheet.js?v=0.57.0");
         openUpdateSheet(paintVersion);
     };
     const go = h('button', { type: 'button', class: 'sx-as-link', text: sxT("sdpUV_LK") });
@@ -92,7 +93,7 @@ export function renderMainPage(api) {
     paintVersion();
     const checkTimer = setTimeout(async () => {
         try {
-            const { checkUpdate } = await import("../update/check.js?v=0.56.0");
+            const { checkUpdate } = await import("../update/check.js?v=0.57.0");
             await checkUpdate();
             paintVersion();
         }
@@ -111,12 +112,12 @@ export function renderMainPage(api) {
     const byOpening = () => settings.opening.on && settings.reference.enabled && settings.modes.targetMode !== 'char' && !npc();
     function paintMode(job) {
         const many = npc() && !job.revising;
-        const mode = `${job.revising}|${byOpening()}|${many}|${forOthers()}`;
+        const mode = `${job.revising}|${byOpening()}|${playOn(settings)}|${many}|${forOthers()}`;
         if (shownMode === mode)
             return;
         shownMode = mode;
         label.textContent = job.revising ? sxT("pJLeWxJkLUa") : many ? sxT("21Bn5Tfmljjl7bSZj1w") : sxT("aP8");
-        symbol.placeholder = job.revising ? sxT("Is4ymG5PiYgyyF_Klw0I_yomtfKaEnNGKhNvS-DQwB7Tkfe8RRZgXz05") : many ? sxT("yxb2XMOo4ZzPFFCif_ODAwgksYh4Phh7w6aUu8sI8VWyxHvh2qlyW9_0DyqtkXqxhLMaDeq_YUs4LfHUp0vICPEHJfqPXxlY-HQ") : byOpening() ? sxT("tjxfVTOIP8LuoMqyHnhhbWGF5xZq0aaNmMS2xWeaLJYVw2jtRZlnT2nUNDhBL63nbbQ") : sxT("AQZHCxmK0mkDNJlSFsSy9d8Tm2p8KePh6GBtYvVTKzfr3-Wi");
+        symbol.placeholder = job.revising ? sxT("Is4ymG5PiYgyyF_Klw0I_yomtfKaEnNGKhNvS-DQwB7Tkfe8RRZgXz05") : many ? sxT("yxb2XMOo4ZzPFFCif_ODAwgksYh4Phh7w6aUu8sI8VWyxHvh2qlyW9_0DyqtkXqxhLMaDeq_YUs4LfHUp0vICPEHJfqPXxlY-HQ") : playOn(settings) ? sxT("TVEcxhm4-e1UAS48hG_Zk_7i9fJB0uUB2At8kR29R-2jfZCxMXvCfeDmsECzuI") : byOpening() ? sxT("tjxfVTOIP8LuoMqyHnhhbWGF5xZq0aaNmMS2xWeaLJYVw2jtRZlnT2nUNDhBL63nbbQ") : sxT("AQZHCxmK0mkDNJlSFsSy9d8Tm2p8KePh6GBtYvVTKzfr3-Wi");
         symbol.value = settings[draftKey()] || '';
         autoGrow(symbol);
         loadExisting.textContent = job.revising ? sxT("vt5YVftX9rvV2xqD_9VnrI") : sxT("K3G9Sq6omcpX2he9Ir547w");
@@ -141,14 +142,14 @@ export function renderMainPage(api) {
         leaveRevising();
         const job = getJob();
         const many = npc() && !job.revising;
-        if (!symbol.value.trim() && !many && (job.revising || !byOpening())) {
+        if (!symbol.value.trim() && !many && (job.revising || !(byOpening() || playOn(settings)))) {
             note.textContent = job.revising ? sxT("23eSSFjChU1VpmKRVrVZO4") : sxT("zsqFkEqCv7OkdEZntopuauDl");
             symbol.focus();
             return;
         }
         action.disabled = true;
         try {
-            const input = await collectInput();
+            const input = await collectInput({ play: !job.revising });
             if (job.revising)
                 await startJob('rewrite', { ...input, symbol: '', previousOutput: job.output, rewriteInstruction: symbol.value.trim() });
             else
@@ -202,7 +203,7 @@ export function renderMainPage(api) {
         if (!step || guided)
             return;
         const mine = ++loading;
-        const { renderGuided } = await import("../guided/view.js?v=0.56.0");
+        const { renderGuided } = await import("../guided/view.js?v=0.57.0");
         if (mine !== loading || !alive)
             return;
         guided = renderGuided(api, { body: stepBody, foot: stepFoot, onFoot: used => { stepFootUsed = used; paintFooter(); } });

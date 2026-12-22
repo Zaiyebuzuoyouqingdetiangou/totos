@@ -1,7 +1,7 @@
-import { getJob } from "../generate/job.js?v=0.56.0";
+import { getJob } from "../generate/job.js?v=0.57.0";
 const listeners = new Set();
 const blank = () => ({
-    step: 'source', source: '', greeting: null, scene: '', extra: '', personaId: '', change: 'adapt', adaptScene: false,
+    step: 'source', source: '', who: null, greeting: null, scene: '', extra: '', personaId: '', change: 'adapt', adaptScene: false,
     card: '', last: '', startedAt: 0, quizSince: 0, used: '', usedSay: '', madeId: '', madeOf: '',
 });
 let state = blank();
@@ -60,7 +60,7 @@ export function viewOf(snap = state, job = getJob()) {
 export function stepNumber(view) {
     if (view === 'source')
         return 1;
-    if (['say', 'opening', 'pick', 'change', 'quiz'].includes(view))
+    if (['say', 'opening', 'play', 'pick', 'change', 'quiz'].includes(view))
         return 2;
     return 3;
 }

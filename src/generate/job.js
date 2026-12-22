@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { sendChat } from "../connection/send.js?v=0.56.0";
-import { errorText } from "../shared/text.js?v=0.56.0";
-import { saveInflight, clearInflight } from "./inflight.js?v=0.56.0";
-import { addHistory } from "../history/store.js?v=0.56.0";
-import { looksLikeNpcBatch, parseNpcs } from "../prompt/core/lib/npcFormat.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { sendChat } from "../connection/send.js?v=0.57.0";
+import { errorText } from "../shared/text.js?v=0.57.0";
+import { saveInflight, clearInflight } from "./inflight.js?v=0.57.0";
+import { addHistory } from "../history/store.js?v=0.57.0";
+import { looksLikeNpcBatch, parseNpcs } from "../prompt/core/lib/npcFormat.js?v=0.57.0";
 const listeners = new Set();
 let controller = null;
 let lastSaved = 0;
@@ -60,7 +60,7 @@ export async function startJob(kind, input, { task, scene } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("../prompt/request.js?v=0.56.0");
+        const { buildRequest } = await import("../prompt/request.js?v=0.57.0");
         request = buildRequest(kind, input);
     }
     finally {
@@ -70,7 +70,7 @@ export async function startJob(kind, input, { task, scene } = {}) {
     controller = new AbortController();
     if (kind === 'generate') {
         state.revising = false;
-        state.carry = input.opening ? { opening: input.opening, symbol: String(input.symbol || ''), ...Object.fromEntries(CARRY_KEYS.map(key => [key, input[key]])) } : null;
+        state.carry = input.opening || input.playAs ? { ...(input.opening ? { opening: input.opening } : {}), ...(input.playAs ? { playAs: input.playAs } : {}), symbol: String(input.symbol || ''), ...Object.fromEntries(CARRY_KEYS.map(key => [key, input[key]])) } : null;
         state.task = null;
         state.target = ['char', 'npc'].includes(input.target) ? input.target : 'user';
         state.greeting = state.target === 'char' && input.greeting === true;
@@ -99,8 +99,10 @@ function keepScene(scene, input) {
     else if (scene) {
         state.carry = { symbol: String(input.symbol || ''), ...Object.fromEntries(CARRY_KEYS.map(key => [key, input[key]])), ...(state.carry || {}), opening: { text: scene.text } };
     }
-    else
-        state.carry = null;
+    else {
+        const { opening, ...rest } = state.carry || {};
+        state.carry = rest.playAs ? rest : null;
+    }
 }
 async function run(kind, base, request, own, fresh) {
     let raw = '';

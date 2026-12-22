@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { h, icon, replace } from "../shared/dom.js?v=0.56.0";
-import { openSheet } from "../panel/sheet.js?v=0.56.0";
-import { readCurrentBooks } from "../reference/currentCard.js?v=0.56.0";
-import { cleanName, looksLikePerson } from "../relationship/people.js?v=0.56.0";
-export async function loreCandidates() {
+import { sxT } from "../textTable.js?v=0.57.0";
+import { h, icon, replace } from "../shared/dom.js?v=0.57.0";
+import { openSheet } from "../panel/sheet.js?v=0.57.0";
+import { readCurrentBooks } from "../reference/currentCard.js?v=0.57.0";
+import { cleanName, looksLikePerson } from "../relationship/people.js?v=0.57.0";
+export async function loreCandidates(keep = () => true) {
     const info = await readCurrentBooks();
     if (!info.available)
         return { available: false, reason: info.reason, list: [] };
@@ -12,7 +12,7 @@ export async function loreCandidates() {
         const seen = new Set();
         for (const entry of book.entries) {
             const name = cleanName(entry.title);
-            if (entry.enabled === false || !name || seen.has(name) || !String(entry.content || '').trim())
+            if (entry.enabled === false || !name || seen.has(name) || !String(entry.content || '').trim() || !keep(entry.content))
                 continue;
             seen.add(name);
             list.push({ name, book: book.name, uid: String(entry.uid), likely: looksLikePerson(entry) });

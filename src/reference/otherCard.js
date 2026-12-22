@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { characterByAvatar, characterFields, characterBookNames } from "../host/characters.js?v=0.56.0";
-import { readWorldBook } from "../host/worldInfo.js?v=0.56.0";
-import { getSettings } from "../settings.js?v=0.56.0";
-import { skippedEntriesOf } from "./currentCard.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { characterByAvatar, characterFields, characterBookNames } from "../host/characters.js?v=0.57.0";
+import { readWorldBook } from "../host/worldInfo.js?v=0.57.0";
+import { getSettings } from "../settings.js?v=0.57.0";
+import { skippedEntriesOf } from "./currentCard.js?v=0.57.0";
 const BUDGET = 96000;
 const MAX_ENTRIES = 1000;
 const MAX_BOOKS = 5;
 const sizeOf = entry => entry.title.length + entry.content.length + entry.keys.join('').length + 80;
-export async function readCardReferences(avatar, { chat = false, budget = BUDGET } = {}) {
+export async function readCardReferences(avatar, { chat = false, budget = BUDGET, about = '' } = {}) {
     const character = await characterByAvatar(avatar);
     if (!character)
         return null;
@@ -24,7 +24,8 @@ export async function readCardReferences(avatar, { chat = false, budget = BUDGET
         const live = ((await readWorldBook(name)) || []).slice(0, MAX_ENTRIES)
             .filter(entry => entry.enabled && entry.content.trim() && !skipped.has(String(entry.uid)));
         const kept = new Set();
-        for (const entry of [...live.filter(item => item.constant), ...live.filter(item => !item.constant)]) {
+        const rank = item => (about && (item.title.includes(about) || item.content.includes(about)) ? 0 : item.constant ? 1 : 2);
+        for (const entry of [0, 1, 2].flatMap(level => live.filter(item => rank(item) === level))) {
             const size = sizeOf(entry);
             if (size > room) {
                 dropped += 1;

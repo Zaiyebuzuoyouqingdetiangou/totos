@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { cleanStatusCss, cleanStatusHtml } from "../prompt/core/lib/statusBarClean.js?v=0.56.0";
-import { parseStatusPlan } from "../prompt/core/lib/statusBar.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { cleanStatusCss, cleanStatusHtml } from "../prompt/core/lib/statusBarClean.js?v=0.57.0";
+import { parseStatusPlan } from "../prompt/core/lib/statusBar.js?v=0.57.0";
 export const KIND = 'suxiang-persona';
 export const FORMAT = 1;
 export const MAX_BYTES = 30 * 1024 * 1024;
@@ -59,6 +59,7 @@ function cleanPersona(raw) {
         avatar: /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(raw.avatar || '') ? raw.avatar : '',
         book,
         status: cleanStatus(raw.status),
+        play: plainObject(raw.play) && oneLine(raw.play.book, 200) && oneLine(raw.play.title, 60) ? { book: oneLine(raw.play.book, 200), title: oneLine(raw.play.title, 60), name: oneLine(raw.play.name, 60) || oneLine(raw.play.title, 60) } : null,
         code: [description, ...Object.values(book?.data.entries || {}).map(entry => entry.content)].some(part => part.includes('<%')),
     };
 }

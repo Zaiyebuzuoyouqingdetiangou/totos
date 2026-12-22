@@ -1,16 +1,17 @@
-import { sxT } from "../../../textTable.js?v=0.56.0";
-import { buildSystemPrompt } from "../prompt.js?v=0.56.0";
-import { cleanCustomLength } from "./length.js?v=0.56.0";
-import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.56.0";
-import { settleSelfName } from "./selfName.js?v=0.56.0";
-import { normalizeGenderMode, cleanCustomGender, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.56.0";
-import { normalizeTarget, applyTarget, buildTargetPrompt, targetUserLine, settleTargetSelf } from "./charTarget.js?v=0.56.0";
-import { normalizeSpecialWorld, buildSpecialWorldPrompt, specialWorldUserLine } from "./worldview.js?v=0.56.0";
-import { normalizeOpening, withoutGreetings, resolveSceneModes, buildOpeningPrompts, OPENING_SYMBOL } from "./opening.js?v=0.56.0";
-import { normalizeVerse, buildVersePrompt, verseUserLine } from "./verse.js?v=0.56.0";
-import { normalizeAvatarFormat, buildAvatarPromptSection, avatarUserLine } from "./avatarPrompt.js?v=0.56.0";
-import "../public/char-reference.js?v=0.56.0";
-import "../public/relationship-context.js?v=0.56.0";
+import { sxT } from "../../../textTable.js?v=0.57.0";
+import { buildSystemPrompt } from "../prompt.js?v=0.57.0";
+import { cleanCustomLength } from "./length.js?v=0.57.0";
+import { isPromptExtractionAttempt, cleanGeneratedContent } from "./sanitize.js?v=0.57.0";
+import { settleSelfName } from "./selfName.js?v=0.57.0";
+import { normalizeGenderMode, cleanCustomGender, applyGender, buildGenderPrompt, genderUserLine } from "./gender.js?v=0.57.0";
+import { normalizeTarget, applyTarget, buildTargetPrompt, targetUserLine, settleTargetSelf } from "./charTarget.js?v=0.57.0";
+import { normalizeSpecialWorld, buildSpecialWorldPrompt, specialWorldUserLine } from "./worldview.js?v=0.57.0";
+import { normalizeOpening, withoutGreetings, resolveSceneModes, buildOpeningPrompts, OPENING_SYMBOL } from "./opening.js?v=0.57.0";
+import { normalizePlayAs, withoutSelfRelation, buildPlayPrompts, playUserLine, PLAY_SYMBOL } from "./playAs.js?v=0.57.0";
+import { normalizeVerse, buildVersePrompt, verseUserLine } from "./verse.js?v=0.57.0";
+import { normalizeAvatarFormat, buildAvatarPromptSection, avatarUserLine } from "./avatarPrompt.js?v=0.57.0";
+import "../public/char-reference.js?v=0.57.0";
+import "../public/relationship-context.js?v=0.57.0";
 const { normalizeRelationshipContext, buildRelationshipPrompts } = globalThis.SuxiangRelationships;
 const { normalizeReferences, buildReferencePrompts } = globalThis.SuxiangReferences;
 const PLAYER = sxT("rRaz0fRF894");
@@ -228,7 +229,9 @@ export function normalizeModes({ healthMode, traumaMode, worldMode, customWorld,
 }
 const MODE_KEYS = ["healthMode", "traumaMode", "worldMode", "customWorld", "wealthMode", "momaMode", "villainessMode", "detailMode", "adultBodyMode", "nonHumanMode", "analysisMode", "outputLengthMode", "customLength"];
 export function buildPersonaRequest(kind, input = {}) {
-    const { relationshipContext = {}, previousOutput, rewriteInstruction } = input;
+    const { previousOutput, rewriteInstruction } = input;
+    const play = normalizePlayAs(input.playAs);
+    const relationshipContext = withoutSelfRelation(input.relationshipContext ?? {}, play);
     const opening = normalizeOpening(input.opening);
     const charReferences = opening ? withoutGreetings(input.charReferences || []) : (input.charReferences || []);
     if (kind === "continue" && (!previousOutput || !String(previousOutput).trim())) {
@@ -265,6 +268,8 @@ export function buildPersonaRequest(kind, input = {}) {
     const noSymbol = !String(symbol ?? "").trim();
     if (noSymbol && opening)
         symbol = OPENING_SYMBOL;
+    if (noSymbol && play)
+        symbol = PLAY_SYMBOL;
     if (!symbol)
         throw new Error(sxT("5a1GBJeTOqc1zjNf5L-9CACGjjGCRCADZhkDu1nAg7mTm4"));
     if (isPromptExtractionAttempt(symbol)) {
@@ -300,7 +305,8 @@ export function buildPersonaRequest(kind, input = {}) {
         throw new Error(sxT("C3mkkQzD_8zHAezxC4mADxT255T-Ig3AT-dmqsSnLBEQXjS33qEv1sY5"));
     }
     modes.specialWorld = specialWorld;
-    const openingPrompts = buildOpeningPrompts(opening, { kind, noSymbol });
+    const openingPrompts = buildOpeningPrompts(opening, { kind, noSymbol: noSymbol && !play });
+    const playPrompts = buildPlayPrompts(play, { kind, noSymbol, opening: !!opening });
     modes.opening = !!opening;
     const verse = normalizeVerse(input.verse);
     const avatar = normalizeAvatarFormat(input.avatar);
@@ -308,7 +314,7 @@ export function buildPersonaRequest(kind, input = {}) {
         modes.target = target;
         modes.greeting = greeting;
     }
-    const systemPrompt = applyTarget(applyGender(buildSystemPrompt({ ...modes, operationMode }) + referencePrompts.system + relationshipPrompts.system + openingPrompts.system, genderMode)
+    const systemPrompt = applyTarget(applyGender(buildSystemPrompt({ ...modes, operationMode }) + referencePrompts.system + relationshipPrompts.system + openingPrompts.system + playPrompts.system, genderMode)
         + buildGenderPrompt(genderMode, customGender)
         + buildSpecialWorldPrompt(specialWorld)
         + buildVersePrompt(verse, modes.analysisMode)
@@ -316,7 +322,7 @@ export function buildPersonaRequest(kind, input = {}) {
         + buildTargetPrompt(target, { greeting, analysisMode: modes.analysisMode });
     return {
         systemPrompt,
-        userPrompt: targetUserLine(target, { greeting, kind, analysisMode: modes.analysisMode }) + genderUserLine(genderMode, customGender) + specialWorldUserLine(specialWorld) + verseUserLine(verse, kind, modes.analysisMode) + avatarUserLine(avatar, kind, modes.analysisMode) + applyTarget(applyGender(taskPrompt, genderMode), target).replaceAll(PLAYER, "{{user}}") + referencePrompts.user + relationshipPrompts.user + openingPrompts.user,
+        userPrompt: playUserLine(play) + targetUserLine(target, { greeting, kind, analysisMode: modes.analysisMode }) + genderUserLine(genderMode, customGender) + specialWorldUserLine(specialWorld) + verseUserLine(verse, kind, modes.analysisMode) + avatarUserLine(avatar, kind, modes.analysisMode) + applyTarget(applyGender(taskPrompt, genderMode), target).replaceAll(PLAYER, "{{user}}") + referencePrompts.user + relationshipPrompts.user + openingPrompts.user + playPrompts.user,
         maxOutputTokens: getMaxOutputTokens(modes.outputLengthMode, modes.customLength),
         symbol,
         modes,

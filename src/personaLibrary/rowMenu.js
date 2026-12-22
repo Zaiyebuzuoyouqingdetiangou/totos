@@ -1,17 +1,19 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { h, icon } from "../shared/dom.js?v=0.56.0";
-import { openSheet } from "../panel/sheet.js?v=0.56.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.56.0";
-import { errorText, formatCount } from "../shared/text.js?v=0.56.0";
-import { isLongPersona } from "./summary.js?v=0.56.0";
-import { listPersonas } from "../host/personas.js?v=0.56.0";
-import { countTokens } from "../host/context.js?v=0.56.0";
-import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.56.0";
-import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.56.0";
-import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.56.0";
-import { cardPicker } from "./cardPicker.js?v=0.56.0";
-import { HELPERS } from "./helperList.js?v=0.56.0";
-import { renderHero } from "../personaHero/hero.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { h, icon } from "../shared/dom.js?v=0.57.0";
+import { openSheet } from "../panel/sheet.js?v=0.57.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.57.0";
+import { errorText, formatCount } from "../shared/text.js?v=0.57.0";
+import { isLongPersona } from "./summary.js?v=0.57.0";
+import { listPersonas } from "../host/personas.js?v=0.57.0";
+import { countTokens } from "../host/context.js?v=0.57.0";
+import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.57.0";
+import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.57.0";
+import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.57.0";
+import { cardPicker } from "./cardPicker.js?v=0.57.0";
+import { HELPERS } from "./helperList.js?v=0.57.0";
+import { renderHero } from "../personaHero/hero.js?v=0.57.0";
+import { linkOf, setLink } from "../playAs/link.js?v=0.57.0";
+import { switchRow } from "../guided/parts.js?v=0.57.0";
 const NO_CARD = sxT("sZ-DF9p945v");
 export function openRowMenu(persona, { inUse, onDone, api, onNative }) {
     const name = persona.name || sxT("WEHjZbW4");
@@ -148,6 +150,7 @@ export function openRowMenu(persona, { inUse, onDone, api, onNative }) {
             ...renderHero(persona, { onRead: () => readAll(persona, note) }),
             h('span', { class: 'sx-label', text: sxT("wC4Uf4VKEBcbiI") }), helpers,
             long ? longNote(persona.description) : null,
+            ...playRow(persona.id),
             h('label', { class: 'sx-label', htmlFor: 'sx-lib-title', text: sxT("rYpLAI") }), title,
             h('span', { class: 'sx-label', text: sxT("dRwX-Fl5_dJFJI") }), cardButton, cardHost,
             h('span', { class: 'sx-label', text: sxT("rQ54Nw") }), tagHost,
@@ -160,9 +163,16 @@ export function openRowMenu(persona, { inUse, onDone, api, onNative }) {
         ];
     }, { className: 'sx-sheet-hero' });
 }
+function playRow(id) {
+    const link = linkOf(id);
+    if (!link)
+        return [];
+    return [switchRow((sxT("6SJGuB6ghn4") + String(link.name) + sxT("pldV0gcSj5c6JI")), link.hide, hide => setLink(id, { ...link, hide })),
+        h('p', { class: 'sx-note sx-play-note', text: (sxT("L_zfx9Z3NqSFUvFBwkUvFbF3I70M_4") + String(link.book) + sxT("3SghYZp4M1eUS8BIbPV0a8cjfCmMfX0IFoKBgFxQdxwb5IvTyhhGViWKc2nOgy3wFgmD9Z3IVZ10FUWjaUV6sNDJjaJLIw")) })];
+}
 async function readAll(persona, note) {
     try {
-        (await import("../personaSearch/readSheet.js?v=0.56.0")).openSearchRead(persona.id);
+        (await import("../personaSearch/readSheet.js?v=0.57.0")).openSearchRead(persona.id);
     }
     catch (error) {
         note.textContent = errorText(error);
@@ -170,7 +180,7 @@ async function readAll(persona, note) {
 }
 async function pack(persona, note) {
     try {
-        (await import("../personaPack/packSheet.js?v=0.56.0")).openPackSheet(persona);
+        (await import("../personaPack/packSheet.js?v=0.57.0")).openPackSheet(persona);
     }
     catch (error) {
         note.textContent = errorText(error);

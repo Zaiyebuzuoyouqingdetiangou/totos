@@ -1,6 +1,6 @@
-import { sxT } from "../../../textTable.js?v=0.56.0";
-import { readReply, CUT_REPLY } from "./assistantParse.js?v=0.56.0";
-import { SUPPLEMENT_LIMITS, CARD_NOTE, PERSONA_WRITE_RULE, cleanCard, cleanEdit, apart } from "./assistantSupplement.js?v=0.56.0";
+import { sxT } from "../../../textTable.js?v=0.57.0";
+import { readReply, CUT_REPLY } from "./assistantParse.js?v=0.57.0";
+import { SUPPLEMENT_LIMITS, CARD_NOTE, PERSONA_WRITE_RULE, cleanCard, cleanEdit, apart } from "./assistantSupplement.js?v=0.57.0";
 export const TOOL_NAMES = Object.freeze({ all: sxT("rHdrInFOZ-f"), conflict: sxT("VEUSSzod"), wardrobe: sxT("6ljkMR6aD5f"), dice: sxT("8kLZWvSfv-f"), keys: sxT("XfYW-5QIWchvlw"), card: sxT("ZSS9nk6F45v"), gap: sxT("OzH2y2WW"), cliche: sxT("OzHckQRc") });
 export const TOOL_LIMITS = Object.freeze({ conflicts: 10, wardrobe: 20, wardrobeGroups: 8, dice: 5, keys: 15, keyCount: 16, keyLength: 20, card: 10, gap: 10, cliche: 15 });
 export const ALL_LIMITS = Object.freeze({ conflict: 6, card: 6, gap: 6, cliche: 8, keys: 8 });

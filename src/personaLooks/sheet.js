@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { h, icon } from "../shared/dom.js?v=0.56.0";
-import { openSheet } from "../panel/sheet.js?v=0.56.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.56.0";
-import { errorText, formatCount } from "../shared/text.js?v=0.56.0";
-import { personaAvatarUrl } from "../host/personas.js?v=0.56.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.56.0";
-import { changeView } from "../chatBall/changeView.js?v=0.56.0";
-import { getLooks, watchLooks, startLooks, stopLooks, clearLooks, writeLooks, undoLooks } from "./job.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { h, icon } from "../shared/dom.js?v=0.57.0";
+import { openSheet } from "../panel/sheet.js?v=0.57.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.57.0";
+import { errorText, formatCount } from "../shared/text.js?v=0.57.0";
+import { personaAvatarUrl } from "../host/personas.js?v=0.57.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.57.0";
+import { changeView } from "../chatBall/changeView.js?v=0.57.0";
+import { getLooks, watchLooks, startLooks, stopLooks, clearLooks, writeLooks, undoLooks } from "./job.js?v=0.57.0";
 export function openLooksSheet(persona, { onDone } = {}) {
     const now = getLooks();
     if (now.personaId !== persona.id && now.status !== 'running')

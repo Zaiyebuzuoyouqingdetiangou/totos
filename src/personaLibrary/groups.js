@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { getSettings, saveSettings } from "../settings.js?v=0.56.0";
-import { getContext } from "../host/context.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.57.0";
+import { getContext } from "../host/context.js?v=0.57.0";
 export const UNGROUPED = '';
 export const UNGROUPED_LABEL = sxT("FpgDF9p945v");
 export const UNTAGGED_LABEL = sxT("Fp0FMg3uPzf");
@@ -181,10 +181,12 @@ export function applyMany({ cards = [], tags = [] }) {
 }
 export function forgetPersona(id) {
     const lib = library();
-    if (!(id in lib.groups) && !(id in lib.tags))
+    const { playAs } = getSettings();
+    if (!(id in lib.groups) && !(id in lib.tags) && !(id in playAs))
         return;
     delete lib.groups[id];
     delete lib.tags[id];
+    delete playAs[id];
     saveSettings();
 }
 export function viewBy() {

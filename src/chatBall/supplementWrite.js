@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { errorText } from "../shared/text.js?v=0.56.0";
-import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.56.0";
-import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.56.0";
-import { freshKeys } from "../personaWrite/entryKeys.js?v=0.56.0";
-import { speakerNames } from "../personaWrite/speakers.js?v=0.56.0";
-import { markStory } from "./story.js?v=0.56.0";
-import { splitChange } from "./changeView.js?v=0.56.0";
-import { findItem, runItems, pairItems, notify, loadCore, personaLog } from "./supplement.js?v=0.56.0";
-import { snapPersona } from "../personaHistory/store.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { errorText } from "../shared/text.js?v=0.57.0";
+import { currentPersona, writeCurrentDescription } from "../host/personas.js?v=0.57.0";
+import { loadRawWorldBook, saveWorldBook, bookTask } from "../host/worldInfo.js?v=0.57.0";
+import { freshKeys } from "../personaWrite/entryKeys.js?v=0.57.0";
+import { speakerNames } from "../personaWrite/speakers.js?v=0.57.0";
+import { markStory } from "./story.js?v=0.57.0";
+import { splitChange } from "./changeView.js?v=0.57.0";
+import { findItem, runItems, pairItems, notify, loadCore, personaLog } from "./supplement.js?v=0.57.0";
+import { snapPersona } from "../personaHistory/store.js?v=0.57.0";
 async function readPart(item) {
     if (item.edit.part === 'desc')
         return { text: String((await currentPersona())?.description || '') };
@@ -113,7 +113,7 @@ async function ownBook(item) {
     const part = item.keys?.part || item.edit?.part || '';
     if (part === 'desc' || !item.book)
         return true;
-    const { checkShared } = await import("../personaCopy/sharedGuard.js?v=0.56.0");
+    const { checkShared } = await import("../personaCopy/sharedGuard.js?v=0.57.0");
     const book = await checkShared(item.personaId, item.book);
     if (!book)
         return false;
@@ -160,7 +160,7 @@ async function writeKeys(item) {
 async function writeGroup(item) {
     await guarded(item, async () => {
         await samePersona(item);
-        const { addGroup } = await import("../wardrobeMore/book.js?v=0.56.0");
+        const { addGroup } = await import("../wardrobeMore/book.js?v=0.57.0");
         const done = await addGroup({ book: item.book, personaName: item.personaName, group: item.group });
         if (done.book !== item.book)
             for (const other of personaLog(item.personaId))
@@ -209,7 +209,7 @@ export async function undoSupplement(itemId) {
     if (item.group) {
         await guarded(item, async () => {
             await samePersona(item);
-            const { removeGroup } = await import("../wardrobeMore/book.js?v=0.56.0");
+            const { removeGroup } = await import("../wardrobeMore/book.js?v=0.57.0");
             await removeGroup(item.book, item.undo);
             item.status = 'undone';
         });

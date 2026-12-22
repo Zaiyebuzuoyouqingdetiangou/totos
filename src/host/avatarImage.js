@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.56.0";
-import { personaAvatarUrl } from "./personas.js?v=0.56.0";
+import { sxT } from "../textTable.js?v=0.57.0";
+import { personaAvatarUrl } from "./personas.js?v=0.57.0";
 const dataUrlOf = blob => new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ''));
