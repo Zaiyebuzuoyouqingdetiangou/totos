@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { sendReply } from "./send.js?v=0.57.0";
-import { finishKind } from "./replyCheck.js?v=0.57.0";
-import { replyCut, joinReply } from "../prompt/core/lib/looseJson.js?v=0.57.0";
-import { CONTINUE_NUDGE } from "../prompt/core/lib/assistantParse.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { sendReply } from "./send.js?v=0.58.0";
+import { finishKind } from "./replyCheck.js?v=0.58.0";
+import { replyCut, joinReply } from "../prompt/core/lib/looseJson.js?v=0.58.0";
+import { CONTINUE_NUDGE } from "../prompt/core/lib/assistantParse.js?v=0.58.0";
 const ROUNDS = 2;
 export async function sendWhole(options) {
     const { signal, onText } = options;

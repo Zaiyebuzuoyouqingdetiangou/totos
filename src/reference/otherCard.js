@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { characterByAvatar, characterFields, characterBookNames } from "../host/characters.js?v=0.57.0";
-import { readWorldBook } from "../host/worldInfo.js?v=0.57.0";
-import { getSettings } from "../settings.js?v=0.57.0";
-import { skippedEntriesOf } from "./currentCard.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { characterByAvatar, characterFields, characterBookNames } from "../host/characters.js?v=0.58.0";
+import { readWorldBook, isMachineEntry } from "../host/worldInfo.js?v=0.58.0";
+import { getSettings } from "../settings.js?v=0.58.0";
+import { skippedEntriesOf } from "./currentCard.js?v=0.58.0";
 const BUDGET = 96000;
 const MAX_ENTRIES = 1000;
 const MAX_BOOKS = 5;
@@ -22,7 +22,7 @@ export async function readCardReferences(avatar, { chat = false, budget = BUDGET
             continue;
         const skipped = new Set(skippedEntriesOf(name));
         const live = ((await readWorldBook(name)) || []).slice(0, MAX_ENTRIES)
-            .filter(entry => entry.enabled && entry.content.trim() && !skipped.has(String(entry.uid)));
+            .filter(entry => entry.enabled && entry.content.trim() && !skipped.has(String(entry.uid)) && !isMachineEntry(entry.title));
         const kept = new Set();
         const rank = item => (about && (item.title.includes(about) || item.content.includes(about)) ? 0 : item.constant ? 1 : 2);
         for (const entry of [0, 1, 2].flatMap(level => live.filter(item => rank(item) === level))) {

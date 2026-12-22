@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { getContext } from "./context.js?v=0.57.0";
-import { loadWorldInfoModule } from "./stModules.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { getContext } from "./context.js?v=0.58.0";
+import { loadWorldInfoModule } from "./stModules.js?v=0.58.0";
 export function reloadBookPage(name) {
     try {
         getContext()?.reloadWorldInfoEditor?.(name, false);
@@ -16,6 +16,7 @@ export function worldBookNames() {
         return [];
     }
 }
+export const isMachineEntry = title => new RegExp(sxT("1yshrCj2epykT6VWUq9ehtFROjaILn-VQ-vnPQeIJ7LsijLVy1N4293MKW0MSdycyY-WqZ1turQ"), "").test(String(title || ''));
 export async function readWorldBook(name) {
     const ctx = getContext();
     if (!name || typeof ctx?.loadWorldInfo !== 'function')

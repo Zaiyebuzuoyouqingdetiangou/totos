@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { h } from "../shared/dom.js?v=0.57.0";
-import { openSheet } from "./sheet.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { h } from "../shared/dom.js?v=0.58.0";
+import { openSheet } from "./sheet.js?v=0.58.0";
 export function confirmFirst(title, note, onYes) {
     openSheet(title, close => {
         const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy") });

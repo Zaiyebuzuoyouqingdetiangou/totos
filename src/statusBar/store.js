@@ -1,9 +1,10 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { getSettings, saveSettingsNow } from "../settings.js?v=0.57.0";
-import { loadRawWorldBook } from "../host/worldInfo.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { getSettings, saveSettingsNow } from "../settings.js?v=0.58.0";
+import { loadRawWorldBook } from "../host/worldInfo.js?v=0.58.0";
 export const MARK = sxT("YusMkZKZNSKAEwbAS3XGO4");
 export const RULE_TITLE = sxT("jDSg44");
 export const LOOKS_TITLE = sxT("qhpUDy");
+export const MVU_TITLES = Object.freeze([sxT("LXIhdZ-64dHXn4"), sxT("aCcziPUzb7ifuwVW9a-ONQfQFxIJ2Re4asLUdZL030_yiy")]);
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
 export const SCRIPT_COUNT = 3;
 export const LAYOUT = 3;

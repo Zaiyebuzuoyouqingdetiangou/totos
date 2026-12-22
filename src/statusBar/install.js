@@ -1,16 +1,17 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.57.0";
-import { loadRegexModule } from "../host/stModules.js?v=0.57.0";
-import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription, personaAvatarUrl } from "../host/personas.js?v=0.57.0";
-import { writeMarkedEntries } from "../personaWrite/book.js?v=0.57.0";
-import { writeIntoBook } from "../personaWrite/write.js?v=0.57.0";
-import { newBookName } from "../personaWrite/verse.js?v=0.57.0";
-import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.57.0";
-import { findRegexString } from "./regex.js?v=0.57.0";
-import { assembleLook, pageCss } from "./template.js?v=0.57.0";
-import { writeJson, removeJson } from "../storage/files.js?v=0.57.0";
-import { MARK, RULE_TITLE, LOOKS_TITLE, SCRIPT_COUNT, RULE_VERSION, LAYOUT, MOTION, isOldInstall, styleFile, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.57.0";
-import { startStatusBars, foldOlder, applyStyle, dropStyle } from "./start.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { getContext, saveHostSettingsNow } from "../host/context.js?v=0.58.0";
+import { loadRegexModule } from "../host/stModules.js?v=0.58.0";
+import { readPersona, currentPersonaId, bindCurrentLorebook, writePersonaDescription, personaAvatarUrl } from "../host/personas.js?v=0.58.0";
+import { writeMarkedEntries } from "../personaWrite/book.js?v=0.58.0";
+import { writeIntoBook } from "../personaWrite/write.js?v=0.58.0";
+import { newBookName } from "../personaWrite/verse.js?v=0.58.0";
+import { statusRuleText } from "../prompt/core/lib/statusBar.js?v=0.58.0";
+import { statusMvuRoot, statusMvuRules, statusMvuValues } from "../prompt/core/lib/statusBarMvu.js?v=0.58.0";
+import { findRegexString } from "./regex.js?v=0.58.0";
+import { assembleLook, pageCss } from "./template.js?v=0.58.0";
+import { writeJson, removeJson } from "../storage/files.js?v=0.58.0";
+import { MARK, RULE_TITLE, LOOKS_TITLE, MVU_TITLES, SCRIPT_COUNT, RULE_VERSION, LAYOUT, MOTION, isOldInstall, styleFile, recordOf, saveRecord, dropRecord, codeFor, readLooks, statusRecords } from "./store.js?v=0.58.0";
+import { startStatusBars, foldOlder, applyStyle, dropStyle } from "./start.js?v=0.58.0";
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-sx`);
 async function readScripts() {
     const engine = await loadRegexModule();
@@ -61,9 +62,13 @@ async function putStyle(record, saved) {
     applyStyle(record.code, css, stamp);
     return stamp;
 }
+const ALWAYS = Object.freeze({ constant: true, position: 4, depth: 1, role: 0, excludeRecursion: true, preventRecursion: true });
 async function putEntries(book, record, saved) {
+    const root = record.root || statusMvuRoot(record.name);
+    const mvu = record.store === 'mvu' ? [statusMvuValues(root), saved && statusMvuRules(saved.plan, root)].map((content, i) => ({ title: MVU_TITLES[i], content, keys: [], fields: { ...ALWAYS, disable: true, order: 902 + i } })) : [];
     await writeIntoBook(book, () => writeMarkedEntries(book, MARK, saved ? [
-        { title: RULE_TITLE, content: statusRuleText(saved.plan, record.code), keys: [], fields: { constant: true, disable: !record.on, position: 4, depth: 1, role: 0, order: 900, excludeRecursion: true, preventRecursion: true } },
+        { title: RULE_TITLE, content: statusRuleText(saved.plan, record.code), keys: [], fields: { ...ALWAYS, disable: !record.on, order: 900 } },
+        ...mvu,
         { title: LOOKS_TITLE, content: JSON.stringify({ v: 1, code: record.code, plan: saved.plan, looks: saved.looks }), keys: [], fields: { constant: false, disable: true, order: 901, excludeRecursion: true, preventRecursion: true } },
     ] : []));
 }
@@ -79,7 +84,7 @@ export function rerenderChat(code) {
     });
     foldOlder();
 }
-export async function installStatus({ personaId, plan, looks, look = 0, tod = 'story' }) {
+export async function installStatus({ personaId, plan, looks, look = 0, tod = 'story', store }) {
     const persona = await readPersona(personaId);
     if (!persona)
         throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
@@ -88,6 +93,8 @@ export async function installStatus({ personaId, plan, looks, look = 0, tod = 's
     const had = recordOf(personaId);
     const book = persona.lorebook || had?.book || newBookName(persona);
     const record = { code: codeFor(personaId), name: persona.name || '', book, look: looks[look] ? look : looks.findIndex(Boolean), tod: had?.tod || tod, on: true, scripts: had?.scripts || [], rule: RULE_VERSION, layout: LAYOUT, motion: MOTION };
+    if ((store || had?.store) === 'mvu')
+        Object.assign(record, { store: 'mvu', root: had?.root || statusMvuRoot(persona.name) });
     const saved = { plan, looks };
     await putEntries(book, record, saved);
     if (had?.book && had.book !== book)
@@ -103,7 +110,8 @@ export async function installStatus({ personaId, plan, looks, look = 0, tod = 's
     await saveRecord(personaId, record);
     startStatusBars();
     rerenderChat(record.code);
-    return (sxT("pNRR8bJRhn4") + String(persona.name || sxT("1VeBnUOkVTf")) + sxT("zLvWB5sr4bmfXY2X8aG") + String(book) + sxT("MQOzbYX4hHbiajF-5mTuSNXWPLBkHgTRoepjsP94Z9yybvhT5uxIw90AZBTY15kBxrtd54Vd7ptTLwexF0xEwnY4imipZacDAc5bDTMLTx_Uag8xBUwD_ZeYdNy29rhNQCKPs4"));
+    const how = record.store === 'mvu' ? sxT("n_eRKbDo--dpQlGA6rpZ1iMSTvZzTNJs_j_RziHIVm993e9qF1-3UDgGnEXRxKIUjYW9HVLYIfP9rmsByKOs8J1t3OXpFqsOJeFfWi1dVw6UAA-MeUWaVkN_-VabRDPrcUzPs4") : sxT("DksWcsnAC_HBTh1WZKgcq2KRcabnlfPl06IGskdCZTxStbid1ej3Q54qjb2vWqowYg1vACLoaDQ");
+    return (sxT("pNRR8bJRhn4") + String(persona.name || sxT("1VeBnUOkVTf")) + sxT("zLvWB5sr4bmfXY2X8aG") + String(book) + sxT("_WCAWUreQcV4DNo3EA0TjJOcAfkB46XsE2NGYt2yRGaPZMCPq0cgZcUP3rI") + String(how));
 }
 async function update(personaId, change, { rerender = true } = {}) {
     const record = recordOf(personaId);
@@ -115,7 +123,7 @@ async function update(personaId, change, { rerender = true } = {}) {
     const next = { ...record, ...change };
     if ('look' in change && !saved.looks[next.look])
         throw new Error(sxT("prZ2E83mOTz8S1Ei0sPZO4"));
-    if ('on' in change || 'rule' in change)
+    if ('on' in change || 'rule' in change || 'store' in change)
         await putEntries(record.book, next, saved);
     next.scripts = await putScripts(next, saved, personaAvatarUrl(personaId));
     if ('look' in change || 'layout' in change || 'motion' in change || !next.style)
@@ -127,6 +135,11 @@ async function update(personaId, change, { rerender = true } = {}) {
 }
 export const switchLook = (personaId, look) => update(personaId, { look });
 export const setTod = (personaId, tod, { quiet = false } = {}) => update(personaId, { tod: ['story', 'day', 'night'].includes(tod) ? tod : 'story' }, { rerender: !quiet });
+export async function setStatusStore(personaId, store) {
+    const record = recordOf(personaId);
+    await update(personaId, store === 'mvu' ? { store: 'mvu', root: record?.root || statusMvuRoot(record?.name) } : { store: 'text' }, { rerender: false });
+    startStatusBars();
+}
 export const setStatusOn = (personaId, on) => update(personaId, { on: !!on });
 export async function removeStatus(personaId) {
     const record = recordOf(personaId);

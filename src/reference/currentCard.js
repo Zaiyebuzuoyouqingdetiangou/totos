@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { currentCharacter, characterFields, characterBookNames } from "../host/characters.js?v=0.57.0";
-import { readWorldBook } from "../host/worldInfo.js?v=0.57.0";
-import { getContext, inGroupChat } from "../host/context.js?v=0.57.0";
-import { getSettings } from "../settings.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { currentCharacter, characterFields, characterBookNames } from "../host/characters.js?v=0.58.0";
+import { readWorldBook, isMachineEntry } from "../host/worldInfo.js?v=0.58.0";
+import { getContext, inGroupChat } from "../host/context.js?v=0.58.0";
+import { getSettings } from "../settings.js?v=0.58.0";
 const MAX_ENTRIES = 1000;
 const KEEP_MS = 20000;
 let kept = null;
@@ -31,7 +31,7 @@ async function loadBooks(character) {
         return kept.books;
     const books = [];
     for (const { name, origin } of names) {
-        const entries = await readWorldBook(name);
+        const entries = (await readWorldBook(name))?.filter(entry => !isMachineEntry(entry.title));
         if (entries)
             books.push({ name, origin, entries: entries.slice(0, MAX_ENTRIES) });
     }

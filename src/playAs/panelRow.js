@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { h } from "../shared/dom.js?v=0.57.0";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.57.0";
-import { currentCardAvatar } from "../host/characters.js?v=0.57.0";
-import { isCharMode, isNpcMode } from "../charCard/target.js?v=0.57.0";
-import { whoPicker } from "./pick.js?v=0.57.0";
-import { playFields } from "./source.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { h } from "../shared/dom.js?v=0.58.0";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.58.0";
+import { currentCardAvatar } from "../host/characters.js?v=0.58.0";
+import { isCharMode, isNpcMode } from "../charCard/target.js?v=0.58.0";
+import { whoPicker } from "./pick.js?v=0.58.0";
+import { playFields } from "./source.js?v=0.58.0";
 export const playOn = (settings = getSettings()) => settings.play.on && settings.reference.enabled && !isCharMode(settings.modes) && !isNpcMode(settings.modes);
 const whoHere = settings => (settings.play.char && settings.play.char === currentCardAvatar() ? settings.play.who : null);
 export const panelPlay = () => playFields(whoHere(getSettings()));

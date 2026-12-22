@@ -260,3 +260,24 @@ export function cleanStatusHtml(text) {
         html += `</${stack.pop()}>`;
     return { html: html.replace(/\s*[\r\n]+\s*/g, " ").replace(/[ \t]{2,}/g, " ").trim(), css };
 }
+export function elementRange(html, attr, value, from = 0) {
+    const open = new RegExp(`<([a-zA-Z][\\w:-]*)(?:\\s[^<>]*?)?\\s${attr}="${String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^<>]*?>`, "g");
+    open.lastIndex = from;
+    const found = open.exec(html);
+    if (!found)
+        return null;
+    if (found[0].endsWith("/>") || VOID.has(found[1].toLowerCase()))
+        return [found.index, found.index + found[0].length];
+    const tags = /<(\/?)([a-zA-Z][\w:-]*)[^<>]*?(\/?)>/g;
+    tags.lastIndex = found.index;
+    let depth = 0;
+    for (let next; (next = tags.exec(html));) {
+        const [whole, closing, tag, self] = next;
+        if (self || VOID.has(tag.toLowerCase()))
+            continue;
+        depth += closing ? -1 : 1;
+        if (!depth)
+            return [found.index, next.index + whole.length];
+    }
+    return [found.index, html.length];
+}

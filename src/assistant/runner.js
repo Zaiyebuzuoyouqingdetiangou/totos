@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { isInside, applyInside, undoInside } from "./actions.js?v=0.57.0";
-import { handsOff } from "./store.js?v=0.57.0";
-import { getJob, startJob, watchJob } from "../generate/job.js?v=0.57.0";
-import { freshInput, nextInput } from "../generate/collectInput.js?v=0.57.0";
-import { errorText, formatCount } from "../shared/text.js?v=0.57.0";
-import { getSettings } from "../settings.js?v=0.57.0";
-import { isCharMode, isNpcMode } from "../charCard/target.js?v=0.57.0";
-import { normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.57.0";
-import { isSolo } from "../npcBatch/count.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { isInside, applyInside, undoInside } from "./actions.js?v=0.58.0";
+import { handsOff } from "./store.js?v=0.58.0";
+import { getJob, startJob, watchJob } from "../generate/job.js?v=0.58.0";
+import { freshInput, nextInput } from "../generate/collectInput.js?v=0.58.0";
+import { errorText, formatCount } from "../shared/text.js?v=0.58.0";
+import { getSettings } from "../settings.js?v=0.58.0";
+import { isCharMode, isNpcMode } from "../charCard/target.js?v=0.58.0";
+import { normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.58.0";
+import { isSolo } from "../npcBatch/count.js?v=0.58.0";
 const MAX_SPENDS = 2;
 export function askText(action) {
     if (action.do === 'generate') {
@@ -57,7 +57,7 @@ export function createRunner(host) {
         if (getJob().target === 'npc')
             return fail(sxT("eW1e45zBEcxHMM4ejrAzAQ8uGgcCITmxbzfPzYkHj8YXf8go42yyWXWi3DSYA4"));
         try {
-            const [{ writePersona }, { getSettings }] = await Promise.all([import("../personaWrite/write.js?v=0.57.0"), import("../settings.js?v=0.57.0")]);
+            const [{ writePersona }, { getSettings }] = await Promise.all([import("../personaWrite/write.js?v=0.58.0"), import("../settings.js?v=0.58.0")]);
             const message = await writePersona({ output, target: action.target, mode: action.mode, switchTo: getSettings().write.switchTo !== false });
             host.push({ t: 'done', label: message, undo: action.target === 'current' ? { kind: 'write' } : null });
             return true;
@@ -120,7 +120,7 @@ export function createRunner(host) {
             return;
         try {
             if (entry.undo.kind === 'write') {
-                const { undoLastWrite } = await import("../personaWrite/write.js?v=0.57.0");
+                const { undoLastWrite } = await import("../personaWrite/write.js?v=0.58.0");
                 await undoLastWrite();
             }
             else if (!undoInside(entry.undo))

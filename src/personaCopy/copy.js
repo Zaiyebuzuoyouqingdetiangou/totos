@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { readPersona, createPersona, writePersonaDescription, listPersonas, currentPersona } from "../host/personas.js?v=0.57.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.57.0";
-import { loadRawWorldBook, saveWorldBook, worldBookNames } from "../host/worldInfo.js?v=0.57.0";
-import { refreshWorldListLater } from "../personaWrite/write.js?v=0.57.0";
-import { readFacts, resolveGroup, assignGroup } from "../personaLibrary/groups.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { readPersona, createPersona, writePersonaDescription, listPersonas, currentPersona } from "../host/personas.js?v=0.58.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.58.0";
+import { loadRawWorldBook, saveWorldBook, worldBookNames } from "../host/worldInfo.js?v=0.58.0";
+import { refreshWorldListLater } from "../personaWrite/write.js?v=0.58.0";
+import { readFacts, resolveGroup, assignGroup } from "../personaLibrary/groups.js?v=0.58.0";
 const made = new Set();
 function freeCopyName(book) {
     const taken = new Set([...worldBookNames(), ...made]);
@@ -54,13 +54,13 @@ export async function splitBook(personaId, book) {
 }
 async function ownStatus(from, to, book) {
     try {
-        const { recordOf, readLooks } = await import("../statusBar/store.js?v=0.57.0");
+        const { recordOf, readLooks } = await import("../statusBar/store.js?v=0.58.0");
         const record = recordOf(from);
         const saved = record ? await readLooks(book) : null;
         if (!saved)
             return;
-        const { installStatus, setStatusOn } = await import("../statusBar/install.js?v=0.57.0");
-        await installStatus({ personaId: to, plan: saved.plan, looks: saved.looks, look: record.look, tod: record.tod });
+        const { installStatus, setStatusOn } = await import("../statusBar/install.js?v=0.58.0");
+        await installStatus({ personaId: to, plan: saved.plan, looks: saved.looks, look: record.look, tod: record.tod, store: record.store });
         if (!record.on)
             await setStatusOn(to, false);
     }
@@ -79,7 +79,7 @@ export async function duplicatePersona(id) {
             assignGroup(fresh, group); } });
     if (book)
         await ownStatus(id, newId, book);
-    const { linkOf, setLink } = await import("../playAs/link.js?v=0.57.0");
+    const { linkOf, setLink } = await import("../playAs/link.js?v=0.58.0");
     if (linkOf(id))
         await setLink(newId, linkOf(id));
     try {

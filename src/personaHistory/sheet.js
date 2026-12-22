@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { h } from "../shared/dom.js?v=0.57.0";
-import { openSheet } from "../panel/sheet.js?v=0.57.0";
-import { errorText } from "../shared/text.js?v=0.57.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.57.0";
-import { listVersions, changedParts, restoreVersion, KEEP } from "./store.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { h } from "../shared/dom.js?v=0.58.0";
+import { openSheet } from "../panel/sheet.js?v=0.58.0";
+import { errorText } from "../shared/text.js?v=0.58.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.58.0";
+import { listVersions, changedParts, restoreVersion, KEEP } from "./store.js?v=0.58.0";
 const two = n => String(n).padStart(2, '0');
 function when(at) {
     const date = new Date(at);

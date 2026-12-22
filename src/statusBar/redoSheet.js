@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { h } from "../shared/dom.js?v=0.57.0";
-import { openSheet, radioGroup } from "../panel/sheet.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { h } from "../shared/dom.js?v=0.58.0";
+import { openSheet, radioGroup } from "../panel/sheet.js?v=0.58.0";
 const WAYS = Object.freeze([
-    { value: 'revise', title: sxT("yq1e8VcJmACja4"), sub: sxT("UBSIClGkYSoCnsejerO_-K46ynXEca9gLxim1w"), label: sxT("pJL6MtOWHM7"), placeholder: sxT("uOZ6jOdhqrqKOO3UGzA10manZjla0rdxZ9NL23QVtI6-SD-BNdwG0s5sbRtHQ-IEOr_8OiuI"), button: sxT("C8OEJ3OkLUa") },
+    { value: 'revise', title: sxT("yq1e8VcJmACja4"), sub: sxT("UBSIClGkYSoCnsejerO_-K46ynXEca9gLxim1w"), label: sxT("pJL6MtOWHM7"), placeholder: sxT("Ps2Y21AOS9lDzZOTvsqchMXzRS8OGlUxeKs76Tea2e1Vw5R3dQ7vTUejNaGFLVB2bbQ"), button: sxT("C8OEJ3OkLUa") },
     { value: 'page', title: sxT("4RM_cwxuD-6pHw"), sub: sxT("9uC5CA7HHpAPlDiR7wrMznT-gnzsVq4HuGF5ojjN"), label: sxT("s2d2Jc539-CZlw"), placeholder: sxT("tjxfVTOIZk2sRujktbErVZYQMX-qWrvSpo2MCeSf5kDUpVZk8pshs93UUjupxUN16VG"), button: sxT("t6GQ0u89D-6pHw") },
     { value: 'redraw', title: sxT("6tiBnmbXFUy"), sub: sxT("Uq8vaY5psr5Qg5NOeroTFu-KhmSp9589ioUFEy"), label: sxT("WDD2fA_5Qvy"), placeholder: sxT("LhEVJfvc8pv9upPD_mkRQ5fbMtp7Z2AvjwKFOw1snUM28pO0"), button: sxT("hTykVsSR") },
     { value: 'restart', title: sxT("tIaPFcQSiFKLJw"), sub: sxT("CoCC5e5pRkYDt3yc6IjXRpnzEWf"), label: sxT("WDD2fA_5Qvy"), placeholder: sxT("nCHJ6cWcCAz97RQBEOgihJQlqTlGVyBiAFS-i-lXcAQ"), button: sxT("hTykV4_7") },

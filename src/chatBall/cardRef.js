@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { currentCharacter, characterBookNames } from "../host/characters.js?v=0.57.0";
-import { readWorldBook } from "../host/worldInfo.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { currentCharacter, characterBookNames } from "../host/characters.js?v=0.58.0";
+import { readWorldBook, isMachineEntry } from "../host/worldInfo.js?v=0.58.0";
 const CJK = /[\u3400-\u9fff]/;
 const STOP = new Set(sxT("fkRendxzlnweKTza2ArOdq6IIfwvypJnbJpOhJYG8-B1kDg14usSF4hPvppVa7waZ4e4Caa_QhH-oAgtGZRhIUdpyqIu2QhrzTpcsaa3_MC").split(''));
 function hintBits(hint) {
@@ -42,7 +42,7 @@ export async function cardReference(hint) {
     const pool = [];
     for (const { name } of await characterBookNames(character, { chat: false })) {
         for (const entry of await readWorldBook(name) || []) {
-            if (entry.enabled && entry.content.trim())
+            if (entry.enabled && entry.content.trim() && !isMachineEntry(entry.title))
                 pool.push({ entry, order: pool.length, points: score(entry, bits) });
         }
     }

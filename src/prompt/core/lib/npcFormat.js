@@ -1,4 +1,4 @@
-import { sxT } from "../../../textTable.js?v=0.57.0";
+import { sxT } from "../../../textTable.js?v=0.58.0";
 export const NPC_COUNTS = Object.freeze([3, 5, 8]);
 export const NPC_DEFAULT_COUNT = 5;
 export const NPC_COUNT_RANGE = Object.freeze({ min: 1, max: 20 });

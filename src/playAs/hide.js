@@ -1,5 +1,5 @@
-import { linkOf } from "./link.js?v=0.57.0";
-import { isAbout } from "./person.js?v=0.57.0";
+import { linkOf } from "./link.js?v=0.58.0";
+import { isAbout } from "./person.js?v=0.58.0";
 export function hideOwn(lore, personaId) {
     const link = linkOf(personaId);
     if (!link?.hide)

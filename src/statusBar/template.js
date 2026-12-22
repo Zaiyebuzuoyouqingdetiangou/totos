@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { parseCss, stringifyCss, cleanStatusCss } from "../prompt/core/lib/statusBarClean.js?v=0.57.0";
-import { MAX_ITEMS } from "./regex.js?v=0.57.0";
-import { textureValue } from "./texture.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { parseCss, stringifyCss, cleanStatusCss } from "../prompt/core/lib/statusBarClean.js?v=0.58.0";
+import { MAX_ITEMS } from "./regex.js?v=0.58.0";
+import { textureValue } from "./texture.js?v=0.58.0";
 const SLOT_GROUPS = Object.freeze({
     [sxT("p8Nr44")]: 'when', [sxT("GpoLqw")]: 'now', [sxT("FJ99Tw")]: 'promise', [sxT("8e8")]: 'wear', [sxT("yMbwS9BP")]: 'wearx', [sxT("dsgFPw")]: 'body', [sxT("LQb2yy")]: 'hold',
     [sxT("VH8")]: 'eat', [sxT("x07")]: 'stay', [sxT("xi8")]: 'go', [sxT("Zxbxz-BN")]: 'gox', [sxT("ig_AaI")]: 'u1', [sxT("hDDbS8eEhv8")]: 'u1x', [sxT("ig_vaI")]: 'u2', [sxT("hDDLS8eEhv8")]: 'u2x',
@@ -131,7 +131,7 @@ const textInContent = value => asText(value).replace(/\\([0-9a-fA-F]{2,6})\s?(?!
     EMOJI_LIKE.lastIndex = 0;
     return EMOJI_LIKE.test(char) ? `\\${hex}\\FE0E ` : whole;
 });
-const scopeHtml = (html, P) => textInHtml(String(html || ''))
+export const scopeHtml = (html, P) => textInHtml(String(html || ''))
     .replace(/\$/g, '&#36;')
     .replace(/\bclass="([^"]*)"/g, (_, names) => `class="${names.split(/\s+/).filter(Boolean).map(name => `${P}-${name}`).join(' ')}"`);
 const fillSlots = html => html.replace(/\[\[([^\]]{1,8})\]\]/g, (whole, slot) => {
@@ -155,12 +155,16 @@ export function assembleLook(draw, { code, look = 0, open = true, tod = 'story',
     const strip = fillSlots(scopeHtml(draw.strip, P));
     const night = tod === 'day' ? '' : tod === 'night' ? sxT("PlC") : '$<night>';
     const dots = names.length < 2 ? '' : names.map((_, k) => `<i class="${P}-dot${k === look ? ` ${P}-on` : ''}" data-sxlook="${k}" title="${attr(names[k] ? (sxT("yES8Djg9") + String(names[k]) + sxT("Xqk")) : '')}"></i>`).join('');
-    return `\n\n<div class="${P}-sxbox" data-sxcode="${attr(code)}">${style ? `<style>${css}</style>` : ''}`
+    return wrapLook({ P, code, css: style ? css : '', night, open, strip, full, dots });
+}
+export function wrapLook({ P, attr: codeAttr = 'data-sxcode', code, css = '', night, open, strip, full, dots = '' }) {
+    return `\n\n<div class="${P}-sxbox" ${codeAttr}="${attr(code)}">${css ? `<style>${css}</style>` : ''}`
         + `<details class="${P}-sx" data-night="${night}"${open ? ' open' : ''}><summary class="${P}-sum"><span class="${P}-strip">${strip}</span><span class="${P}-arrow"></span></summary>`
         + ("<div class=\"" + String(P) + "-sx-full\">" + String(full) + "<span class=\"" + String(P) + "-dots\">" + String(dots) + "</span><i class=\"" + String(P) + sxT("LlNW2HKdoODHw2H6DCJDhoU8ZbbxQW6ae3q6uiZJjRlqht3su74Xned0mLQNyI0nK3BetxU9nMwas2fndO8YF-9QZI1VqooMqJ71haPtA6Xq_sMqOqOprKHV7UmQ9i3TFmiI9q49K5guzMOuoVkf3SeyggoUxr2omfV9E4"));
 }
-const lookCss = (draw, P) => WRAP_CSS.replace(/\.P-/g, `.${P}-`) + scopeCss(cleanStatusCss(String(draw.css || '').replace(/\$/g, '')), P);
-export function pageCss(draw, code) {
+export const lookCss = (draw, P) => WRAP_CSS.replace(/\.P-/g, `.${P}-`) + scopeCss(cleanStatusCss(String(draw.css || '').replace(/\$/g, '')), P);
+export const pageCss = (draw, code) => cssForPage(lookCss(draw, prefixOf(code)), code);
+export function cssForPage(css, code) {
     const P = prefixOf(code);
     const walk = list => list.map(node => {
         if (node.at === 'keyframes')
@@ -170,5 +174,5 @@ export function pageCss(draw, code) {
         const selector = splitSelectors(node.selector).map(part => `.mes_text ${part.split(`.${P}-`).join(`.custom-${P}-`)}`).join(',');
         return { ...node, selector };
     });
-    return stringifyCss(walk(parseCss(lookCss(draw, P))));
+    return stringifyCss(walk(parseCss(css)));
 }

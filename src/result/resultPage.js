@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { h, iconButton } from "../shared/dom.js?v=0.57.0";
-import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.57.0";
-import { nextInput } from "../generate/collectInput.js?v=0.57.0";
-import { renderReading } from "./readingView.js?v=0.57.0";
-import { fieldValue } from "../prompt/sections.js?v=0.57.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.57.0";
-import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.57.0";
-import { renderNav } from "../panel/nav.js?v=0.57.0";
-import { renderNpcList } from "../npcBatch/view.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { h, iconButton } from "../shared/dom.js?v=0.58.0";
+import { getJob, watchJob, startJob, stopJob, loadOutput } from "../generate/job.js?v=0.58.0";
+import { nextInput } from "../generate/collectInput.js?v=0.58.0";
+import { renderReading } from "./readingView.js?v=0.58.0";
+import { fieldValue } from "../prompt/sections.js?v=0.58.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.58.0";
+import { openMoreMenu, openRewriteSheet } from "./actions.js?v=0.58.0";
+import { renderNav } from "../panel/nav.js?v=0.58.0";
+import { renderNpcList } from "../npcBatch/view.js?v=0.58.0";
 const STATUS_TEXT = {
     stopped: sxT("Sv88hSiIc127TeNevdbQgngyTeRgcCOxftv"),
     interrupted: sxT("-7_cFxrAaZatO596b9MeACi8MpnPL_VCoCpKT89V0W8ctbej10tGVYaFUb2vWv4-GbsZQI28aDQ"),
@@ -37,7 +37,7 @@ export function renderResultPage(api) {
                 await startJob(kind, input);
                 return;
             }
-            const { withScene } = await import("./rewriteScene.js?v=0.57.0");
+            const { withScene } = await import("./rewriteScene.js?v=0.58.0");
             await startJob(kind, await withScene(input, scene), { scene: scene ? { text: scene.text } : null });
         }
         catch (error) {
@@ -77,7 +77,7 @@ export function renderResultPage(api) {
                 return;
             }
             try {
-                const { openRewrite } = await import("./rewriteScene.js?v=0.57.0");
+                const { openRewrite } = await import("./rewriteScene.js?v=0.58.0");
                 await openRewrite((instruction, scene) => run('rewrite', { rewriteInstruction: instruction }, scene));
             }
             catch (error) {
@@ -88,14 +88,14 @@ export function renderResultPage(api) {
         const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: npc ? (sxT("Sp7hdlT--n07D3G_") + String(npcPicked) + sxT("IhDWEjyH")) : char ? sxT("_uh5zXT1") : sxT("MSxqdvOkVTf"), disabled: !has || (npc && !npcPicked) });
         write.addEventListener('click', async () => {
             if (npc) {
-                (await import("../npcBatch/sheet.js?v=0.57.0")).openNpcSheet(npcList?.chosen() || [], say);
+                (await import("../npcBatch/sheet.js?v=0.58.0")).openNpcSheet(npcList?.chosen() || [], say);
                 return;
             }
             if (char) {
-                (await import("../charCard/sheet.js?v=0.57.0")).openCardSheet(getJob().output, say);
+                (await import("../charCard/sheet.js?v=0.58.0")).openCardSheet(getJob().output, say);
                 return;
             }
-            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.57.0");
+            const { openWriteSheet } = await import("../personaWrite/sheet.js?v=0.58.0");
             openWriteSheet(getJob().output, say, getJob().task);
         });
         foot.replaceChildren(h('div', { class: 'sx-row-btns' }, next, rewrite, write));
@@ -141,7 +141,7 @@ export function renderResultPage(api) {
     }
     async function showClash(job) {
         try {
-            const { clashCard } = await import("../personaClash/card.js?v=0.57.0");
+            const { clashCard } = await import("../personaClash/card.js?v=0.58.0");
             const card = clashCard(job, instruction => run('rewrite', { rewriteInstruction: instruction }));
             if (card && !editing && shownOutput === job.output && !body.querySelector('.sx-clash'))
                 body.prepend(card);
@@ -238,7 +238,7 @@ export function renderResultPage(api) {
         avatarPane.hidden = key !== 'avatar';
         if (key === 'behavior') {
             if (!behavior) {
-                const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.57.0");
+                const { renderBehaviorTab } = await import("../behaviorBook/view.js?v=0.58.0");
                 if (behavior)
                     return;
                 behavior = renderBehaviorTab({ getProfile: () => getJob().output });
@@ -248,17 +248,17 @@ export function renderResultPage(api) {
         }
         else if (key === 'status') {
             if (!statusTab) {
-                const { renderStatusTab } = await import("../statusBar/view.js?v=0.57.0");
+                const { renderStatusTab } = await import("../statusBar/tab.js?v=0.58.0");
                 if (statusTab)
                     return;
-                statusTab = renderStatusTab({ getProfile: () => getJob().output });
-                statusPane.replaceChildren(statusTab.status, statusTab.body, statusTab.foot);
+                statusTab = renderStatusTab({ getProfile: () => getJob().output, onLeave: () => api.close() });
+                statusPane.replaceChildren(...statusTab.nodes);
             }
             statusTab.repaint();
         }
         else if (key === 'avatar') {
             if (!avatarTab) {
-                const { renderAvatarTab } = await import("../avatar/view.js?v=0.57.0");
+                const { renderAvatarTab } = await import("../avatar/view.js?v=0.58.0");
                 if (avatarTab)
                     return;
                 avatarTab = renderAvatarTab({ getProfile: () => getJob().output, getTarget: () => getJob().target });
@@ -269,7 +269,8 @@ export function renderResultPage(api) {
     }
     api.statusFor = async (persona) => { await showTab('status'); statusTab?.setPersona(persona); };
     api.avatarFor = async (persona) => { await showTab('avatar'); avatarTab?.setPersona(persona); };
-    api.showResultTab = key => showTab(key);
+    api.showResultTab = async (key) => { await showTab(key === 'cardbar' ? 'status' : key); if (key === 'cardbar')
+        await statusTab?.show('card'); };
     const openMore = () => openMoreMenu({ getOutput: () => getJob().output, startEditing, say, continueWriting: () => run('continue') });
     const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('div', { class: 'sx-contents sx-only-narrow' }, renderNav(api, 'stage').nodes), h('header', { class: 'sx-head sx-only-wide' }, title, iconButton('more', sxT("QrjHUbrJO6JzqbbOetw8hvYBLSAd4_Z1"), openMore), iconButton('close', sxT("8YJxKy"), () => api.close())), h('div', { class: 'sx-tabs', attrs: { role: 'tablist' } }, tabs.map(tab => tab.button), iconButton('more', sxT("QrjHUbrJO6JzqbbOetw8hvYBLSAd4_Z1"), openMore, 'sx-only-narrow sx-tabs-end')), personaPane, behaviorPane, statusPane, avatarPane, askPick);
     paint(getJob());

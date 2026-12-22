@@ -1,6 +1,6 @@
-import { sxT } from "../../../textTable.js?v=0.57.0";
-import { readReply, CUT_REPLY } from "./assistantParse.js?v=0.57.0";
-import { SUPPLEMENT_LIMITS, cleanEdit, apart } from "./assistantSupplement.js?v=0.57.0";
+import { sxT } from "../../../textTable.js?v=0.58.0";
+import { readReply, CUT_REPLY } from "./assistantParse.js?v=0.58.0";
+import { SUPPLEMENT_LIMITS, cleanEdit, apart } from "./assistantSupplement.js?v=0.58.0";
 export const LOOKS_EDITS = 10;
 export const LOOKS_BLOCKED = Object.freeze({
     photo: sxT("78In1uJ_LhdhyGz6yPC8aGbT9Ou0F1Ue3WDRPaWpCpYvkm329H6nQM6hFl_yiQjHmKw"),

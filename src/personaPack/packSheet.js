@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { h } from "../shared/dom.js?v=0.57.0";
-import { openSheet } from "../panel/sheet.js?v=0.57.0";
-import { errorText } from "../shared/text.js?v=0.57.0";
-import { personaAvatarUrl } from "../host/personas.js?v=0.57.0";
-import { packParts, makePack, packFileName, savePack } from "./pack.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { h } from "../shared/dom.js?v=0.58.0";
+import { openSheet } from "../panel/sheet.js?v=0.58.0";
+import { errorText } from "../shared/text.js?v=0.58.0";
+import { personaAvatarUrl } from "../host/personas.js?v=0.58.0";
+import { packParts, makePack, packFileName, savePack } from "./pack.js?v=0.58.0";
 export function openPackSheet(persona) {
     const name = persona.name || sxT("WEHjZbW4");
     openSheet((sxT("UF_zS3g9") + String(name) + sxT("Xqk")), () => {

@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.57.0";
-import { readCardReferences } from "../reference/otherCard.js?v=0.57.0";
-import { toContext } from "../relationship/store.js?v=0.57.0";
-import { currentCardAvatar } from "../host/characters.js?v=0.57.0";
-import { playInput } from "./pick.js?v=0.57.0";
+import { sxT } from "../textTable.js?v=0.58.0";
+import { readCardReferences } from "../reference/otherCard.js?v=0.58.0";
+import { toContext } from "../relationship/store.js?v=0.58.0";
+import { currentCardAvatar } from "../host/characters.js?v=0.58.0";
+import { playInput } from "./pick.js?v=0.58.0";
 export async function playCard(playAs, { tell = false } = {}) {
     const read = await readCardReferences(playAs.card, { chat: playAs.card === currentCardAvatar(), about: playAs.name });
     if (!read)
