@@ -1,11 +1,12 @@
-import { sxT } from "../textTable.js?v=0.53.0";
-import { h, icon } from "../shared/dom.js?v=0.53.0";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.53.0";
-import { MODE_FIELDS, fieldLabel, optionText, worldModeFor, cleanLength, lengthText, genderText, CUSTOM_LENGTH, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "./modeOptions.js?v=0.53.0";
-import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.53.0";
-import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.53.0";
-import { TARGET_LABEL, TARGET_OPTIONS, isCharMode, isNpcMode, notifyTarget, momaLabel } from "../charCard/target.js?v=0.53.0";
-import { NPC_COUNTS, normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.53.0";
+import { sxT } from "../textTable.js?v=0.54.0";
+import { h, icon } from "../shared/dom.js?v=0.54.0";
+import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.54.0";
+import { MODE_FIELDS, fieldLabel, optionText, worldModeFor, cleanLength, lengthText, genderText, CUSTOM_LENGTH, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "./modeOptions.js?v=0.54.0";
+import { renderSpecialWorld, specialLabel } from "./specialWorld.js?v=0.54.0";
+import { FOLLOW_FIELDS } from "../opening/panelRow.js?v=0.54.0";
+import { TARGET_LABEL, TARGET_OPTIONS, isCharMode, isNpcMode, notifyTarget, momaLabel } from "../charCard/target.js?v=0.54.0";
+import { normalizeNpcCount } from "../prompt/core/lib/npcFormat.js?v=0.54.0";
+import { countPicker } from "../npcBatch/count.js?v=0.54.0";
 function selectRow(field, modes, onChange, { disabledValues = [], shown = modes[field] } = {}) {
     const spec = MODE_FIELDS[field];
     const label = fieldLabel(field, modes);
@@ -21,10 +22,9 @@ function targetRow(modes, onChange) {
     select.addEventListener('change', () => { modes.targetMode = select.value; saveSettings(); onChange(); notifyTarget('main'); });
     return h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: TARGET_LABEL }), select);
 }
-function countRow(modes, onChange) {
-    const buttons = NPC_COUNTS.map(count => h('button', { type: 'button', text: String(count), attrs: { 'aria-pressed': String(normalizeNpcCount(modes.npcCount) === count) } }));
-    buttons.forEach((button, index) => button.addEventListener('click', () => { modes.npcCount = NPC_COUNTS[index]; saveSettings(); onChange(); notifyTarget('main'); }));
-    return h('div', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("UZiaP4") }), h('div', { class: 'sx-seg sx-seg-small', attrs: { role: 'group', 'aria-label': sxT("UZiaP4") } }, buttons));
+function countRows(modes, onChange) {
+    const { seg, own } = countPicker(modes, () => { onChange(); notifyTarget('main'); }, { small: true });
+    return [h('div', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("UZiaP4") }), seg), own];
 }
 function switchRow(label, checked, onToggle) {
     const input = h('input', { type: 'checkbox', checked, attrs: { 'aria-label': label } });
@@ -68,7 +68,7 @@ export function renderModeGroups({ hasCharacter, onTarget }) {
     function paint() {
         output.details.hidden = isNpcMode(modes);
         if (isNpcMode(modes)) {
-            personaBody.replaceChildren(targetRow(modes, retarget), countRow(modes, paint), ...worldRows());
+            personaBody.replaceChildren(targetRow(modes, retarget), ...countRows(modes, paintMeta), ...worldRows());
             paintMeta();
             return;
         }

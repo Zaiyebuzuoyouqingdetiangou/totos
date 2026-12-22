@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.53.0";
-import { h, icon } from "../shared/dom.js?v=0.53.0";
-import { getSettings, saveSettings } from "../settings.js?v=0.53.0";
-import { EFFORTS, EXCLUDABLE, COMMON_EXCLUDED, DEFAULT_PARAMS, readParams, readExtra, effortClash } from "./params.js?v=0.53.0";
+import { sxT } from "../textTable.js?v=0.54.0";
+import { h, icon } from "../shared/dom.js?v=0.54.0";
+import { getSettings, saveSettings } from "../settings.js?v=0.54.0";
+import { EFFORTS, EXCLUDABLE, COMMON_EXCLUDED, DEFAULT_PARAMS, readParams, readExtra, effortClash } from "./params.js?v=0.54.0";
 export function renderParams() {
     const { connection } = getSettings();
     const params = connection.params = { ...DEFAULT_PARAMS, ...(connection.params || {}) };

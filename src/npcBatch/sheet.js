@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.53.0";
-import { h } from "../shared/dom.js?v=0.53.0";
-import { openSheet } from "../panel/sheet.js?v=0.53.0";
-import { bookRow } from "../charCard/bookRow.js?v=0.53.0";
-import { saveNpcs, npcItems } from "./save.js?v=0.53.0";
-import { errorText } from "../shared/text.js?v=0.53.0";
+import { sxT } from "../textTable.js?v=0.54.0";
+import { h } from "../shared/dom.js?v=0.54.0";
+import { openSheet } from "../panel/sheet.js?v=0.54.0";
+import { bookRow } from "../charCard/bookRow.js?v=0.54.0";
+import { saveNpcs, npcItems } from "./save.js?v=0.54.0";
+import { errorText } from "../shared/text.js?v=0.54.0";
 export function openNpcSheet(npcs, say) {
     openSheet(sxT("COHG82g33fKeuy"), close => {
         const names = npcItems(npcs).map(item => item.title);
@@ -43,7 +43,7 @@ export function openNpcSheet(npcs, say) {
         });
         return [
             h('span', { class: 'sx-label', text: sxT("4RUcW2g33fKeuy") }), ...row.nodes,
-            h('span', { class: 'sx-label', text: sxT("1Vn7drOkDBk") }), people, had,
+            h('span', { class: 'sx-label', text: sxT("Um3JJZjdohE0kdWA") }), people, had,
             h('p', { class: 'sx-note', text: sxT("WazcUfNKdJglQkvF3Aje7rvfltoxAmtkdMq_copeVblwDWR3ZB9eebuR9oAGGwmPXgNH07U3TDGKCI") }),
             note, confirm,
         ];

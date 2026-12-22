@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.53.0";
-import { readPersona, createPersona, writePersonaDescription, listPersonas, currentPersona } from "../host/personas.js?v=0.53.0";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.53.0";
-import { loadRawWorldBook, saveWorldBook, worldBookNames } from "../host/worldInfo.js?v=0.53.0";
-import { refreshWorldListLater } from "../personaWrite/write.js?v=0.53.0";
-import { readFacts, resolveGroup, assignGroup } from "../personaLibrary/groups.js?v=0.53.0";
+import { sxT } from "../textTable.js?v=0.54.0";
+import { readPersona, createPersona, writePersonaDescription, listPersonas, currentPersona } from "../host/personas.js?v=0.54.0";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.54.0";
+import { loadRawWorldBook, saveWorldBook, worldBookNames } from "../host/worldInfo.js?v=0.54.0";
+import { refreshWorldListLater } from "../personaWrite/write.js?v=0.54.0";
+import { readFacts, resolveGroup, assignGroup } from "../personaLibrary/groups.js?v=0.54.0";
 const made = new Set();
 function freeCopyName(book) {
     const taken = new Set([...worldBookNames(), ...made]);

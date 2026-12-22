@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.53.0";
-import { refreshPersona, getSupplement, personaLog, converse, entries, withCut } from "./supplement.js?v=0.53.0";
-import { cardReference } from "./cardRef.js?v=0.53.0";
-import { TOOLS } from "./toolList.js?v=0.53.0";
+import { sxT } from "../textTable.js?v=0.54.0";
+import { refreshPersona, getSupplement, personaLog, converse, entries, withCut } from "./supplement.js?v=0.54.0";
+import { cardReference } from "./cardRef.js?v=0.54.0";
+import { TOOLS } from "./toolList.js?v=0.54.0";
 export { TOOLS };
 let toolsCore = null;
-const loadTools = () => (toolsCore ??= import("../prompt/core/lib/assistantTools.js?v=0.53.0"));
+const loadTools = () => (toolsCore ??= import("../prompt/core/lib/assistantTools.js?v=0.54.0"));
 export async function askTool(tool, ask = '') {
     const info = TOOLS.find(item => item.tool === tool);
     if (!info || getSupplement().status === 'thinking')
@@ -22,11 +22,14 @@ export async function askTool(tool, ask = '') {
     const why = (sxT("pKCqFFHDHuWZzw") + String(info.name));
     await converse(persona, log, { retryTool: tool, retryAsk: words }, 8000, async (parts) => {
         const core = await loadTools();
+        const request = core.buildToolRequest(tool, { parts, card, ask: words });
         return {
-            request: core.buildToolRequest(tool, { parts, card, ask: words }),
+            request,
             take(raw, proposal) {
                 const reply = core.parseToolReply(tool, raw, parts.map(part => part.id));
                 const tagged = edit => ({ ...proposal(edit), why });
+                if (tool === 'all')
+                    return withCut(reply, allItems(reply, tagged, keyCards(reply, parts, persona).map(item => ({ ...item, why })), request.skipped));
                 if (tool === 'wardrobe')
                     return withCut(reply, groupItems(reply, persona, why, parts));
                 if (reply.conflicts.length)
@@ -39,29 +42,42 @@ export async function askTool(tool, ask = '') {
     });
     return true;
 }
-function conflictItems(reply, proposal) {
+const lead = text => ({ id: `x${Date.now()}`, who: 'xiaowa', text });
+function issueCards(conflicts, proposal, run) {
     const now = Date.now();
-    const out = [{ id: `x${now}`, who: 'xiaowa', text: reply.say }];
-    const single = reply.conflicts.every(clash => clash.choices.length === 1);
-    const run = single && reply.conflicts.length > 1 ? `r${now}` : undefined;
-    reply.conflicts.forEach((clash, index) => {
+    return conflicts.flatMap((clash, index) => {
         const pair = clash.choices.length > 1 ? `p${now}-${index}` : undefined;
-        out.push({ id: `x${now}-c${index}`, who: 'xiaowa', text: clash.what, follow: true });
-        clash.choices.forEach((choice, at) => out.push({ id: `x${now}-c${index}-${at}`, who: 'xiaowa', text: '', follow: true, choice: choice.label, pair, run, ...proposal(choice.edit) }));
+        const id = `x${now}-c${clash.kind || ''}${index}`;
+        return [{ id, who: 'xiaowa', text: clash.what, follow: true },
+            ...clash.choices.map((choice, at) => ({ id: `${id}-${at}`, who: 'xiaowa', text: '', follow: true, choice: choice.label, pair, run: pair ? undefined : run, ...proposal(choice.edit) }))];
     });
-    return out;
 }
-function keyItems(reply, parts, persona) {
+function conflictItems(reply, proposal) {
+    return [lead(reply.say), ...issueCards(reply.conflicts, proposal, reply.conflicts.length > 1 ? `r${Date.now()}` : undefined)];
+}
+function keyCards(reply, parts, persona, run) {
     const now = Date.now();
-    const run = `k${now}`;
-    const out = [{ id: `x${now}`, who: 'xiaowa', text: reply.say }];
-    reply.keys.forEach((item, index) => {
+    return reply.keys.map((item, index) => {
         const part = parts.find(one => one.id === item.part);
-        out.push({ id: `x${now}-${index}`, who: 'xiaowa', text: '', follow: true, run: reply.keys.length > 1 ? run : undefined,
+        return { id: `x${now}-k${index}`, who: 'xiaowa', text: '', follow: true, run,
             keys: { part: item.part, before: part?.keys || [], after: item.keys, why: item.why },
-            where: part?.title || sxT("F5A71XBi"), book: persona.lorebook || '', personaId: persona.id, status: 'proposed' });
+            where: part?.title || sxT("F5A71XBi"), book: persona.lorebook || '', personaId: persona.id, status: 'proposed' };
     });
-    return out;
+}
+const keyItems = (reply, parts, persona) => [lead(reply.say), ...keyCards(reply, parts, persona, reply.keys.length > 1 ? `k${Date.now()}` : undefined)];
+const ALL_HEADS = { conflict: sxT("LSue-ojajvC"), card: sxT("F4cS5tgk69TJQFuXJ1w"), gap: sxT("gYjHSgOcgJKIjnzy1DrEUw"), cliche: sxT("OYpMDw") };
+const skipWhy = name => (name === TOOLS.find(item => item.tool === 'card').name ? sxT("8vqkBKV0p6gQNzwLX_FCgjWeJqI") : sxT("IRDL59GLK0jDzpikT1w"));
+function allItems(reply, proposal, keys, skipped = []) {
+    const now = Date.now();
+    const run = `a${now}`;
+    const missed = skipped.map(name => (sxT("XOk") + String(name) + sxT("PFuDHw") + String(skipWhy(name)) + sxT("Tz7"))).join(sxT("4qk"));
+    const head = (name, count) => ({ id: `h${now}-${name}`, who: 'xiaowa', text: '', head: ("" + String(name) + " \u00B7 " + String(count) + sxT("v_uSTy")), follow: true });
+    const parts = Object.entries(ALL_HEADS).flatMap(([kind, name]) => {
+        const list = reply.conflicts.filter(item => item.kind === kind);
+        return list.length ? [head(name, list.length), ...issueCards(list, proposal, run)] : [];
+    });
+    return [lead(reply.say + (missed ? (sxT("uv4JdauNak4PUmI_") + String(missed) + sxT("4Kk")) : '')), ...parts,
+        ...(keys.length ? [head(sxT("O1OJSnRc"), keys.length), ...keys.map(item => ({ ...item, run }))] : [])];
 }
 function groupItems(reply, persona, why, parts) {
     const now = Date.now();

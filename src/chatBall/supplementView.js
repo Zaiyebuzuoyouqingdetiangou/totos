@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.53.0";
-import { h, icon, revealNewest } from "../shared/dom.js?v=0.53.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.53.0";
-import { rabbitFace } from "../assistant/rabbit.js?v=0.53.0";
-import { changeView } from "./changeView.js?v=0.53.0";
-import { getSupplement, watchSupplement, askSupplement, askStory, stopSupplement, refreshPersona, dropProposal, proposalDraft, editedChange, editProposal, runItems } from "./supplement.js?v=0.53.0";
-import { writeSupplement, undoSupplement, editWritten, writeRun, undoRun } from "./supplementWrite.js?v=0.53.0";
-import { storyRange } from "./story.js?v=0.53.0";
-import { getContext } from "../host/context.js?v=0.53.0";
-import { toolsRow, choiceLine, keysView } from "./toolsView.js?v=0.53.0";
-import { groupCard } from "../wardrobeMore/view.js?v=0.53.0";
+import { sxT } from "../textTable.js?v=0.54.0";
+import { h, icon, revealNewest } from "../shared/dom.js?v=0.54.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.54.0";
+import { rabbitFace } from "../assistant/rabbit.js?v=0.54.0";
+import { changeView } from "./changeView.js?v=0.54.0";
+import { getSupplement, watchSupplement, askSupplement, askStory, nextStory, stopSupplement, refreshPersona, dropProposal, proposalDraft, editedChange, editProposal, runItems } from "./supplement.js?v=0.54.0";
+import { writeSupplement, undoSupplement, editWritten, writeRun, undoRun } from "./supplementWrite.js?v=0.54.0";
+import { storyRange } from "./story.js?v=0.54.0";
+import { getContext } from "../host/context.js?v=0.54.0";
+import { toolsRow, choiceLine, keysView } from "./toolsView.js?v=0.54.0";
+import { groupCard } from "../wardrobeMore/view.js?v=0.54.0";
 const MAX_TEXT = 1000;
 const row = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const CHAT_EVENTS = ['CHAT_CHANGED', 'MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_DELETED'];
@@ -69,7 +69,7 @@ export function supplementRoom(body, foot) {
             return;
         const snap = getSupplement();
         story.disabled = !range?.count || !snap.personaId || snap.status === 'thinking';
-        storyNote.textContent = !range?.total ? '' : range.count ? (sxT("h5B9ygla") + String(range.from) + sxT("P6sxVPOcYz5OmTw-aMMJ64") + String(range.count) + sxT("v_cczw")) : sxT("mS1ta6i76nerKnuR");
+        storyNote.textContent = !range?.total ? '' : !range.count ? sxT("mS1ta6i76nerKnuR") : range.rest ? (sxT("Ap2uaI") + String(range.from) + sxT("lE7") + String(range.to) + sxT("ki2EjUuVvhY4cpXTSwnL0ozAtaf") + String(range.rest) + sxT("v_cczw")) : (sxT("h5B9ygla") + String(range.from) + sxT("P6sxVPOcYz5OmTw-aMMJ64") + String(range.count) + sxT("v_cczw"));
     }
     function submit() {
         const text = input.value.trim();
@@ -179,6 +179,15 @@ export function supplementRoom(body, foot) {
         back.addEventListener('click', () => undoRun(item.run));
         return back;
     }
+    function moreStory(item, busy) {
+        const { log } = getSupplement();
+        if (!item.story?.more || log[log.length - 1] !== item)
+            return null;
+        const wrote = !item.edit || runItems(item.run).some(one => one.status === 'written');
+        const next = h('button', { type: 'button', class: 'sx-btn sx-chat-all', text: wrote ? sxT("xoR10Z5mjBVV-I") : sxT("sTznD_HpzMgfIX-j2_GBooOU5f4"), disabled: busy || !!item.busy });
+        next.addEventListener('click', () => { next.disabled = true; nextStory(item.story).catch(failed); });
+        return next;
+    }
     function entry(item, busy) {
         if (item.who === 'user')
             return h('div', { class: 'sx-as-me', text: item.text });
@@ -191,7 +200,7 @@ export function supplementRoom(body, foot) {
             }
             return row(...parts);
         }
-        const node = row(item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit || item.keys || item.group ? proposal(item) : null, item.run ? runButtons(item) : null);
+        const node = row(item.head ? h('p', { class: 'sx-chat-topic', text: item.head }) : null, item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit || item.keys || item.group ? proposal(item) : null, item.run ? runButtons(item) : null, moreStory(item, busy));
         if (item.follow)
             node.classList.add('sx-as-follow');
         return node;

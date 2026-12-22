@@ -741,6 +741,7 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-root .sx-chat-tool > * { text-align: left; }
 .sx-chat-tool b { font-size: 15px; }
 .sx-chat-tool small { color: var(--sx-text-3); font-size: 12px; line-height: 1.4; }
+.sx-chat-topic { margin: 10px 0 2px; padding-top: 10px; border-top: 1px solid var(--sx-border); color: var(--sx-text); font-family: var(--sx-serif); font-size: 16px; font-weight: 600; }
 .sx-chat-choice { margin: 0 0 6px; color: var(--sx-accent-strong); font-size: 14px; font-weight: 600; }
 .sx-chat-keybox { display: grid; gap: 6px; padding: 8px 10px; border-radius: 8px; background: var(--sx-raised); font-size: 14px; line-height: 1.6; }
 .sx-chat-keybox > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
@@ -1097,4 +1098,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-hero-hint { margin: 6px 0 0; color: var(--sx-text-2); font-size: 12px; }
 .sx-root .sx-hero-link { min-height: 0; margin: -10px 0; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .sx-hero-status:empty { display: none; }
-:root { --sx-style-version: "0.53.0"; }
+:root { --sx-style-version: "0.54.0"; }

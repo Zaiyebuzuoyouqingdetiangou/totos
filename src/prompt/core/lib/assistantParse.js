@@ -1,9 +1,9 @@
-import { sxT } from "../../../textTable.js?v=0.53.0";
-import { cleanModeChanges } from "./assistantGuide.js?v=0.53.0";
-import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "./worldview.js?v=0.53.0";
-import { NPC_COUNTS } from "./npcFormat.js?v=0.53.0";
-import { stripWrapping, objectStarts, objectEnd, parseObject, salvageJson } from "./looseJson.js?v=0.53.0";
-import "../public/relationship-context.js?v=0.53.0";
+import { sxT } from "../../../textTable.js?v=0.54.0";
+import { cleanModeChanges } from "./assistantGuide.js?v=0.54.0";
+import { SPECIAL_WORLDS, SPECIAL_RULE_SOURCES, MAX_TRAIT_CHARS, MAX_RULES_CHARS } from "./worldview.js?v=0.54.0";
+import { NPC_COUNT_RANGE } from "./npcFormat.js?v=0.54.0";
+import { stripWrapping, objectStarts, objectEnd, parseObject, salvageJson } from "./looseJson.js?v=0.54.0";
+import "../public/relationship-context.js?v=0.54.0";
 const { relationLabels } = globalThis.SuxiangRelationships;
 const MAX_RAW_CHARS = 80000;
 export const MAX_ACTIONS = 10;
@@ -157,7 +157,8 @@ function cleanAction(value, { people }) {
         const to = ["user", "char", "npc"].includes(value.to) ? value.to : "";
         if (!to)
             return null;
-        const count = NPC_COUNTS.includes(Number(value.count)) ? Number(value.count) : 0;
+        const wanted = Number(value.count);
+        const count = Number.isInteger(wanted) && wanted >= NPC_COUNT_RANGE.min && wanted <= NPC_COUNT_RANGE.max ? wanted : 0;
         return to === "npc" && count ? { do: "target", to, count } : { do: "target", to };
     }
     if (kind === "generate" || kind === "continue")

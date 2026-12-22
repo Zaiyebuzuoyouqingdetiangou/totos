@@ -1,8 +1,12 @@
-import { sxT } from "../../../textTable.js?v=0.53.0";
+import { sxT } from "../../../textTable.js?v=0.54.0";
 export const NPC_COUNTS = Object.freeze([3, 5, 8]);
 export const NPC_DEFAULT_COUNT = 5;
+export const NPC_COUNT_RANGE = Object.freeze({ min: 1, max: 20 });
 export function normalizeNpcCount(value) {
-    return NPC_COUNTS.includes(Number(value)) ? Number(value) : NPC_DEFAULT_COUNT;
+    const count = Math.floor(Number(value));
+    if (!Number.isFinite(count) || count < NPC_COUNT_RANGE.min)
+        return NPC_DEFAULT_COUNT;
+    return Math.min(count, NPC_COUNT_RANGE.max);
 }
 export const NPC_FIELDS = Object.freeze([sxT("ZNY99JEpXC4"), sxT("aP8"), sxT("4N2v-RKn42y"), sxT("zQuTBI"), sxT("E2DdtdamvPzC7hWocOI"), sxT("TJORWbEChcU"), sxT("P1z_4_amnbD0QnL67Tv"), sxT("3SlkiTnn2NQ9SFqX"), sxT("qnchcr3nV6k"), sxT("tsAHSx7DQi4")]);
 export const NPC_HIDDEN_FIELD = sxT("aP8");

@@ -1,5 +1,6 @@
-import { sxT } from "../textTable.js?v=0.53.0";
+import { sxT } from "../textTable.js?v=0.54.0";
 export const TOOLS = Object.freeze([
+    { tool: 'all', name: sxT("rHdrInFOZ-f"), note: sxT("wPbsyQ-BHuRZsoAfpYdrPT0FxmNdB3ht") },
     { tool: 'conflict', name: sxT("VEUSSzod"), note: sxT("MAZopYxbvzb9TiZqv-R966qp8Ty") },
     { tool: 'wardrobe', name: sxT("6ljkMR6aD5f"), note: sxT("uOztL7EC6nqw2WRWYyea8nz6yGG_OsJYdBm"), ask: { hint: sxT("MifHdUshJWRhfbzKrUVRdoZVWcnljWSO4rgs7ov9Kb3qsKQvwzk"), placeholder: sxT("VeyWvOA226XiQrTlJxDms4nJSVJp0aiyfsRhl1_yOZImM4") } },
     { tool: 'dice', name: sxT("8kLZWvSfv-f"), note: sxT("3k0K5szXAjiaWjqhHwI1Y-Z7") },

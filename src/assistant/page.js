@@ -1,25 +1,25 @@
-import { sxT } from "../textTable.js?v=0.53.0";
-import { h, icon, iconButton, replace, revealNewest } from "../shared/dom.js?v=0.53.0";
-import { tapTwice } from "../shared/tapTwice.js?v=0.53.0";
-import { formatCount, errorText } from "../shared/text.js?v=0.53.0";
-import { openSheet } from "../panel/sheet.js?v=0.53.0";
-import { getJob, watchJob } from "../generate/job.js?v=0.53.0";
-import { getSettings } from "../settings.js?v=0.53.0";
-import { isCharMode, isNpcMode, watchTarget } from "../charCard/target.js?v=0.53.0";
-import { openTargetPicker, targetShort } from "../charCard/targetPicker.js?v=0.53.0";
-import { rabbitRow, renderEntry } from "./messageViews.js?v=0.53.0";
-import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.53.0";
-import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.53.0";
+import { sxT } from "../textTable.js?v=0.54.0";
+import { h, icon, iconButton, replace, revealNewest } from "../shared/dom.js?v=0.54.0";
+import { tapTwice } from "../shared/tapTwice.js?v=0.54.0";
+import { formatCount, errorText } from "../shared/text.js?v=0.54.0";
+import { openSheet } from "../panel/sheet.js?v=0.54.0";
+import { getJob, watchJob } from "../generate/job.js?v=0.54.0";
+import { getSettings } from "../settings.js?v=0.54.0";
+import { isCharMode, isNpcMode, watchTarget } from "../charCard/target.js?v=0.54.0";
+import { openTargetPicker, targetShort } from "../charCard/targetPicker.js?v=0.54.0";
+import { rabbitRow, renderEntry } from "./messageViews.js?v=0.54.0";
+import { paintQuiz, paintPlan, paintWaiting, flatQuestions } from "./quizView.js?v=0.54.0";
+import { getAssistant, watchAssistant, openAssistant, askQuiz, submitQuiz, sendMessage, retryLast, acceptPlan, answerAsk, undoEntry, stopThinking, toggleHandsOff, clearChat, rereadCard } from "./session.js?v=0.54.0";
 const THINKING = { quiz: sxT("yq1QJjZkQBWaHw"), plan: sxT("LncYwwid6neDZ2Lo"), swap: sxT("WuHeDfjv"), chat: sxT("BZqzvI") };
 const MAX_TEXT = 2000;
 const whoNow = () => { const { modes } = getSettings(); return isNpcMode(modes) ? 'npc' : isCharMode(modes) ? 'char' : 'user'; };
-const HINT = { user: sxT("1Hr1vGOXjBYBZkqJlVJP5y"), char: sxT("1Hr1vGOXjBYBZkqJzZsYEI"), npc: sxT("vQd9Bk3Xu7O3gbi-6XIe4jln") };
+const HINT = { user: sxT("1Hr1vGOXjBYBZkqJlVJP5y"), char: sxT("1Hr1vGOXjBYBZkqJzZsYEI"), npc: sxT("21Bn5Tfmljjl7bSZj1w") };
 function hello(card) {
     const who = whoNow();
     if (!card.available)
         return (sxT("CpIzpuRRBLDwnFrJn-URk_68") + String(card.reason) + sxT("2RwgIeJujao0IVuSAWNiS-Zr") + String(HINT[who]) + sxT("4Kk"));
     if (who === 'npc')
-        return (sxT("QXOOKjg9") + String(card.charName) + sxT("a6t7xNNTmRFBeuiHCnM8oKq0srjsv_t4FfAbn9yxlwhWgiBdtV3pfgsCCSX9dGkGg4H7iePqazkWT6X0Gz3FLiuh9PnXUXZc"));
+        return (sxT("QXOOKjg9") + String(card.charName) + sxT("T4bN8lXaTvj1B6X4oMZlx-dJ0CPRuOEp7Y6shrLbfvFIMzxyi6oUhVkzAJmkDzeazKT6unJ68tnfgPF0jLXjNLv5KN9"));
     if (who === 'char')
         return (sxT("UmgObtjeUeYnD3ZK") + String(card.charName) + sxT("HKwYATVX_H0HuNj2MrMFDKaUeXZJFrY-Gn2iaKFZeOLu4lqvMh_iy2c7qfaYAEpMDomQ9d9_njaeNF-sxHf"));
     return (sxT("UmgObtjeUeYnD3ZK") + String(card.charName) + sxT("G7Ls427Z_JfABspUz5fB0KYvI590eaUL7n2J2QfOEoMNKW8jygfMCV5-PRQ3mRkGZgvzgTP0"));

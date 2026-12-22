@@ -1,8 +1,10 @@
-import { sxT } from "../../../textTable.js?v=0.53.0";
-import { readReply, CUT_REPLY } from "./assistantParse.js?v=0.53.0";
-import { SUPPLEMENT_LIMITS, CARD_NOTE, PERSONA_WRITE_RULE, cleanCard, cleanEdit, apart } from "./assistantSupplement.js?v=0.53.0";
-export const TOOL_NAMES = Object.freeze({ conflict: sxT("VEUSSzod"), wardrobe: sxT("6ljkMR6aD5f"), dice: sxT("8kLZWvSfv-f"), keys: sxT("XfYW-5QIWchvlw"), card: sxT("ZSS9nk6F45v"), gap: sxT("OzH2y2WW"), cliche: sxT("OzHckQRc") });
+import { sxT } from "../../../textTable.js?v=0.54.0";
+import { readReply, CUT_REPLY } from "./assistantParse.js?v=0.54.0";
+import { SUPPLEMENT_LIMITS, CARD_NOTE, PERSONA_WRITE_RULE, cleanCard, cleanEdit, apart } from "./assistantSupplement.js?v=0.54.0";
+export const TOOL_NAMES = Object.freeze({ all: sxT("rHdrInFOZ-f"), conflict: sxT("VEUSSzod"), wardrobe: sxT("6ljkMR6aD5f"), dice: sxT("8kLZWvSfv-f"), keys: sxT("XfYW-5QIWchvlw"), card: sxT("ZSS9nk6F45v"), gap: sxT("OzH2y2WW"), cliche: sxT("OzHckQRc") });
 export const TOOL_LIMITS = Object.freeze({ conflicts: 10, wardrobe: 20, wardrobeGroups: 8, dice: 5, keys: 15, keyCount: 16, keyLength: 20, card: 10, gap: 10, cliche: 15 });
+export const ALL_LIMITS = Object.freeze({ conflict: 6, card: 6, gap: 6, cliche: 8, keys: 8 });
+export const ALL_KINDS = Object.freeze(["conflict", "card", "gap", "cliche"]);
 const ISSUE_TOOLS = Object.freeze({ conflict: { choices: 2, label: [sxT("xkXndVpkHE9"), sxT("xkTe-lpkHE9")] }, card: { choices: 1, label: [sxT("Kf1nS02K")] }, gap: { choices: 1, label: [sxT("60_mP4")] }, cliche: { choices: 1, label: [sxT("C8wVvw")] } });
 const HEAD = sxT("JewVAS2o3LHXsyhJkXnNOeRqlTDqwuoJAlZaFfKMLiSjSmlbp8Yu6TG6ViarOpQ5eeicrFbTBxTIWyjP5w7Z9YLttfJXF_Y6s5cZf82vfbi-O9E82dzVWFYunxGgQjwglWoWm3gJyNBBvEdbTNZz0kWB6WsHevPO-vTQP123lsP45k742_0QEuuVgxNH3sgwdaxPjeslw3EBU5xe6qyRxSkBolMxM4Lt9x2ASTS-YMZ7x30t26nJqswvWYWnBxVspxn6anSRM34g6JoomhYt49-USivt0jhZeOkQ4NJt1JKBugfVWwSuE2uP_Qdc93ijUDcf65XTifc5auwFOuv5Qw");
 const EDIT_RULE = (sxT("nQ4nzApXQW6EUORR0HPMWy") + String(PERSONA_WRITE_RULE) + sxT("0j_gnwsOWqTQGT1rqWpcOnG1lB_pxDxGMu77dkm7opa6GPP_rzvWhrB8OYKrZf3BsoJK3TWD0SIX2sSQtSuDPu51IWc9aoRVWj-_DXh3HlFKLmFvY33Qfm4mcVnVQgH-8sQrFe2rcV_KEm_dDFep3jiGajzY9DrX4pXL1PPm4kZ93CC0Phimf3eRcS5oGaf0x3eZucWnC1A0-UOQt7yD0AS2iRYTkWe_ZhCLQyrHemp6I_mf1Ag95QmpFexc3V7Ws_v0za1D9yUC8k6VugIqXLwH077sfAFdXRwJJ-E19gobX6MEyLgaJOof5JEx3GKq8Z_MTlLvFIXUKhrZLYoNnBjsJ9-qN49y-gCV2kU_kiDEP7Ljg-GIw7hakTnxN3Z5HEUzN9IMVICsfW9ZTzcY4Egnn1rE-s_vSRmYWkMwnnTUlLqsAev"));
@@ -16,14 +18,26 @@ const PROMPTS = {
     gap: ("" + String(HEAD) + sxT("QFXdNTtxcMv4vUENUpeBIAEp43aoQxvmfQmf-XhVoNJMMH9oxRGNn1egUTnI8kdx7zDjGmgN5HULcmSKAdAV4TqlYtmsRRJUysP2HNlSueiEcNoawZJCkMKFXeXFsQRU6Yhgp9T0teCymzgCp3izDjmYdiTUbY-YMotwTQ-4L7y6hPnRVG0egI5JoyVglcAxx0eu_LND9WRVeGpfEPQPa8B6xWwlq9REOw2uEH3xn_NNKyASFv7KepzhJKgrvyPX3SXweqaW6kheRsf_QTMxOU4JXNbyAOCT4r2iM1TW8cH_iUrQe1TFT-8XGx0ZHU4cmHimbH2bVesniXbVrr4_h6EASitp2pcFPvdfENITHqIcIOb-u4o_DaseDo2v6V6lt-Oa-3pqKmpxTs-TXMAZVmZDBPIP9enImni1zfczd2syIAM2SzltnYI_eUkrmdVnX5B7s8ogBJQ_e-EN3bQT9WJqumBxxrwTk5V_VY43-Vj0Q93gr6i2ambanr5kIlHrJKQumWqmBDQOWVYtMkTKdf0VZsMCQx30ck7ztqLAiVd-9W3gU7MVM5mfMPzETBDW56SlgYBooob4FL41E55MMOwfSAuqy76KfEK3OFq4YuAxDJTDErFYr-dxnQZlAFky9I43b640ZtQw9umOxyJW0s5U_Qyxu4JV2A5wXYwdI9lQ5gEnMTane1s5VUhm0sygjgKLJ-fDUKmtwnlZ7vhTJI78LVeuraCual1ZxMTcm1-Fm3LOV5pc-cf58p2ATi1uLsTsLx8oDV-Vq_HIj838L4D2TipCIJLCmW8ksjoOtcaqh4eh9CgyCE-UKOxayV1Tj80kj96SOntxsCEbU08F8w") + String(EDIT_RULE) + sxT("Oa37zAJpKNsLgBiB63s8nCOmbG-Ra15A85w-qZf_LQGLPZdkvmSu1_0FGkSSLyz_KnkZEOknlxC6oeTHit7Beu_D") + String(ISSUE_FMT)),
     cliche: ("" + String(HEAD) + sxT("eyOwak_Imx0Ov_xCny-7jB_8M2iyClMsRy16lT4L9VQOEKgcFORJiQ8WZ51jF_COWJEkA_kxUgU-Ss9hPjAURicOZgh3AhnXnOqj0lgcq6tOD34IzaVXcYWbT_L5zN_mA8CiQFTtk69jScNfNpAvjSJtDhwAxhbdLXn7oTB81DSajnGfGXkUfP53TU-XHEeX6w5-4t-XC-3faVgEaL608t049cIhuoprCXWGoYcx6WvjxeSGVmk4pcEIqE5B5AmIzNUa3LuKYDnWi5drfIapi_6-J2Fj5RJLoPldHezy0JnYr1z4pbbKOypswbNBgrptfKNgtHGEGQmyAQTtulBiBl5Y0JrJgbYTmbewMoFwbzNTQIsDRUh9Y_r9u8jZPn-h8KaPCNU9AjWl8YXhx3QYnAIMKosXTYCA3GV_6KDcTmFvzkreS08yO3P90QMcn0pFHC0U-JonH5akzvTgUcypwlAfvZFOm8tHQ1UVkfKfF-g_mDXyOYYqfqFB3MzVmd3iYgfWalcQ_bMZ9hO5zlwMl7_wJZuPADR5y8ZJms0TwFEn2Mzs1CFkw1Pxffr4wVmiQAA3Jrh92o-9Ri7PizoqgXh-onXmHljrGqOfE0NzOdvfzFg2dzsTrKcB-dZ2WDRR21oh3TfEU0J5ShDul5Z_ey") + String(EDIT_RULE) + sxT("Oa37zAJpKNsLgBiB63s8nCOmbG-Ra15A85w-qZf_LQGLPZdkvmSu1_0FUZiSLyz_KnkZEOknlxC6oeTHit7Beu_D") + String(ISSUE_FMT)),
 };
+const ALL_CHECKS = {
+    conflict: (sxT("bt5V-bTja99iC1T-LpnzxhVCcReQhI9mL1FWOwGAcsI4ABAjL_6KIqHrKEhXXjR_uh3IK3KsHTtjX--5FahJe-sxSwMxrCwuFQ1SQNT0pKeRUMkXKmDg8gQetEWMP3YWmNjQAFp75PMJL2-m94Q_g8Jz7_cc1QJyMBDA9ResCuaiSoMLLqfWqmPg-ly6sWDJbANmJxuD-8i3asKcBlFHOXS4JNmloQXiQmqk0BSNqB2e3tWvb61UcW8druYcAOFJJ5qxqqe7u38Q1xR-RxWTQ-2enmHFV_pRZQbqhEpPHYoZvs5qVHfl0mDuj6_Rr6LXsQ4WRC_sG7wlUDFEdrCK19nQhHPnhKQInASVL8JspA2XtQ68uroMeWM2TgmJXcXewfdJTbfprJgnT2IrMfY6uuMq8wAmGpY2UbxOqbKvU4g3M9m4z35FoayQh_GxF4_IdhsxKGALXujF85ykFKw_nO7Fi-YvyEgGxUgDQb7Byu8_NULu6ztzxOOecWw0mBc-tNT689aO8F0O7MyylSnkRy") + String(ALL_LIMITS.conflict) + sxT("IhDvkrc9")),
+    card: (sxT("EhqetMJIlOWQRL3Cl6weo5ln7F38IE3xnHeAibzDtQDTSsprEGTPK57V4mUUjlTaU_icVchcGJME-mAJTEVO6CnKAjY88obD3hGJ5fkpWydxwv41rzXs3UaEcstYQLsboTQM9zo6veyqhIW1-3Q8AC-XtACnEvTaLlA0JNM8sunpbBmIkTHedovLe8KyyQpZLe3LaBcVsQdC_m-z1rf1_Tx4xO6XsLL0mWDud9c-gzDgTqlzMQpZCru07lMP9MrJ7SeS1RLJkgE29r40JwtbgRQbU55y1MEFe22ItrGZvDpYdw4eeGF-G7SDI_ifwNxKNNHYQcUXkU9XoLaUC6K4a9BXBFs_IaPnshNmUL1JP2QuDqR7hV137mohtwBhmmdbyzbbgrfIsNHOgNXmqkQKTbBYfqGyIJv9") + String(ALL_LIMITS.card) + sxT("IhDvkrc9")),
+    gap: (sxT("t-G-mrVL6EtA_-n8wKqZrBdqi1T_UB9xz_uyOQqkXKrXGh9eGxQWBSNRWFOjZP0upGhWGmETwm1_5i5lDiN2lL0rMzlffC_7AVy58wUrWcDIsBNKVM8ECr4gqeu8vzSwwQsUwQk2xYlbjTmnhL9hZ0ytd8SmGcdjYRGkHFn5Hs75d8xeAszB1Oheq_hDwKdK76b8YHy7YCY1aiegvac5X-d7A4Cuy9T8yPzzUEicMBAgVe2ZUX5L0X_NkttXvdF3S0Mx5UeWQXBtLjfJIFQBYuL4ttzGqxKg0b4_5Ei6MH0UmxM0E_JHEbwWfOlNeM1eRssesdoDFnc1xUWVn3Ho-1OzG3208fLtkrGcJQwZfcVPM-V0bmCarT-3IqVFRg3Epx4TdfBFrvRVCRM36iivW4") + String(ALL_LIMITS.gap) + sxT("IhDvkrc9")),
+    cliche: (sxT("EFfQxofjdSvCo079q0HxR11WtD4bchjdMb_vzvBg3vxStXI1dYNL3JMbzYD3sSVtu-Ouo9R4aNPm8G4N1vnjZn99vBxnuBz_uqv64KuZBzglUx-GzRDZbuBWur2jyV5O0VecaKoI1Gqm3hRaVxj9kkDDU_CQPJhnTk9h3LmFjT0wTChoPEcINXuwA9cQm6Z8rg9pW5CJBjbGbMNO7Yv1SUPa6fE8AIRw3u67-xDp-8sPW2mWNgpqbM1rM1qH98A7ra6iV0AG1TCnZIzQwOeNq27YAhhTVmbtyfvSqA5cD1kmNi-owX7vckRWXkfe8kS5i30zyqMjrsLh3TNoPNReOppY70-Gh-9rhjMQpUSErKxcqfZZuha") + String(ALL_LIMITS.cliche) + sxT("IhDvkrc9")),
+    keys: (sxT("W2Z1LU7kyEhVx8isgVa9QATJITpGJYo2jxk9fI1eD2UP8qzAWPo1MJWPGze7codDlnkgdQrUdLSTbknMWfvYR7srkpPQKIzLGXQlaKzLwEGF388AYB12Vs80mnusAcHF-en5Ro23YUFVU-zf3AfKvOlCO2vdupQEDYmpSJCOsYvevhVXw5pQTZz_EOHnP4lUOC5fFbdz-V0qniiHdXqMSvKCDJmP1Buc7YkNJb760y5OtwR3Z-bZtFIPM7hJZp9IjwhTJ9u18wpWUa0gP8G4sbbtmhXMkf0HNu-aBEny2bGyBQN1cftTQpFPSlKcYxp3FOhJNfQM2rI8WUWtTuF2BJfHYnHMiwhM2hKPdA2xIDtS7gH60n-oZhXx5sUZEgg_L_q7pMTB8216EBImNw7JaDGIERfkne59Sez524PWdwiLROeOHHUQgMVGNfQCgiyM1G3GXnHqlCSwBjYe") + String(ALL_LIMITS.keys) + sxT("IhVnV3c9")),
+};
+const ALL_WORDS = { 1: sxT("4L4"), 2: sxT("tL4"), 3: sxT("Ts4"), 4: sxT("DgI"), 5: sxT("3L4") };
+function allPrompt({ card, keys }) {
+    const checks = ["conflict", card ? "card" : "", "gap", "cliche", keys ? "keys" : ""].filter(Boolean);
+    return ("" + String(HEAD) + sxT("XGjoBD2HoMki0LYi2trRzb10Gwj2RWu4pSoltT93iRQeRTgCGqVH41Ng6B71f8cxxHKAwy") + String(ALL_WORDS[checks.length]) + sxT("78DDkdZ5cjOxK7yda7pEMvTHKSsCMc74d5Namf5E9lnyrhOpJIhu4yguMkGAtzMria4COzl7hnlg3-YtTeaYuEcnwuoGIQ4RDKWWx2pSViXxL2EG") + String(checks.map((name, index) => `${index + 1}. ${ALL_CHECKS[name]}`).join("\n")) + sxT("pn-wVRQFipbO4EHq3_ns6cvaWtlIvvgSi732S4Gu0oqUbH4XPW4ufUt839V5S7h_tGsLM8rWEc-gsbF9vFxdausWxFLbfeJKEUgjbkyNtpz00nrdUrWk2vRA31fFyqVyDb83FeJocLeCVv2_9Et6S8XhFqlJucS1fm_viKvZpDzM2PhvtKEWcjqo7_hlkZzbgfcBFtgi2mu23fr2Ce7nZXgsWSRnvS3bfQKwVg6EPzhUbV4_zdRqWJCu7oh_az4GFpNrMZcFF8fIILP2n9a") + String(EDIT_RULE) + sxT("DCb1zbuatA3Mv0u4paDVgK7fJXEA6KhEJmi9n6g2P20JTShTA3lM-nRAkM4xjt7r2aJpYqCI5kI99NfXJfEamKQCEPOdzIZov_CEE0TpUr5SOpDBqar4w85TylLRORsoP4WCStX_FmbLwaslivtl2F6jVjE98sWdBEkKPj6XILZPLSHwAjVoaP4NpI4dYLdJV_Prglp67qgf-RWx") + String(checks.filter(name => name !== "keys").join("|")) + sxT("wofa0pbfZjBTDwbJO1rwmK52B8uU6TGnziiLHhfZq-YA_mm8mtst_ScpwbVFTFHZkZFkunF160AZIjrFSKrvPbLQnkeZzx97_6_SeSjPvrlPIQhpXH149WrsSkwj9EuMLqJixJcE2FAV7-JWm6QnK5bsQCRHyI") + String(keys ? sxT("--aMQWPfECoHdTJHsibNEWkcqD2qhr5mrxzopiMyjKkwKXjhrkU3nGZUKqcenCuR9_cR3aqmRnMWhRM1iR2bppnFIgtXjhIVCgRrv1RHxka7aBlypdwu25bD99cMz-dDcLUKPw8-f5I3_NFBZlV40RxQ") : "") + "}");
+}
 const clip = (value, max) => String(value ?? "").slice(0, max);
 export function buildToolRequest(tool, { parts, card = null, ask = "" }) {
-    if (!PROMPTS[tool])
+    if (!PROMPTS[tool] && tool !== "all")
         throw new Error(sxT("0xUR7MYjAbDrtNDChmG"));
     const list = (Array.isArray(parts) ? parts : [])
         .filter(part => part && typeof part.id === "string" && typeof part.text === "string" && part.text.trim())
         .slice(0, SUPPLEMENT_LIMITS.parts)
-        .map(part => ({ id: part.id, title: clip(part.title, 80), text: part.text, ...(tool === "keys" && part.id !== "desc" ? { keys: (Array.isArray(part.keys) ? part.keys : []).map(key => clip(key, 60)) } : {}) }));
+        .map(part => ({ id: part.id, title: clip(part.title, 80), text: part.text, ...((tool === "keys" || tool === "all") && part.id !== "desc" ? { keys: (Array.isArray(part.keys) ? part.keys : []).map(key => clip(key, 60)) } : {}) }));
     if (!list.length)
         throw new Error(sxT("s0wA5AzXMGsNu-D5XI1lr_Dl"));
     if (tool === "keys" && !list.some(part => part.id !== "desc"))
@@ -34,7 +48,10 @@ export function buildToolRequest(tool, { parts, card = null, ask = "" }) {
     const ref = cleanCard(card);
     if (tool === "card" && !ref)
         throw new Error(sxT("nr3VdSerti8YhF34Z9Io9ph9XBOvpcDwp3u0Fn_bBvfceemLC-8a8MFSAJm-KDi3mI7m-S6IoJIK3zsVjgcqPCfhKN9"));
-    return { systemPrompt: ref ? PROMPTS[tool] + CARD_NOTE : PROMPTS[tool], userPrompt: JSON.stringify({ parts: list, ...(ref ? { card: ref } : {}), user: tool === "wardrobe" && String(ask ?? "").trim() ? clip(String(ask).trim(), 1000) : TOOL_NAMES[tool] }) };
+    const books = list.some(part => part.id !== "desc");
+    const prompt = tool === "all" ? allPrompt({ card: !!ref, keys: books }) : PROMPTS[tool];
+    const skipped = tool === "all" ? [ref ? "" : TOOL_NAMES.card, books ? "" : TOOL_NAMES.keys].filter(Boolean) : [];
+    return { ...(tool === "all" ? { skipped } : {}), systemPrompt: ref ? prompt + CARD_NOTE : prompt, userPrompt: JSON.stringify({ parts: list, ...(ref ? { card: ref } : {}), user: tool === "wardrobe" && String(ask ?? "").trim() ? clip(String(ask).trim(), 1000) : TOOL_NAMES[tool] }) };
 }
 function cleanKeys(item, partIds) {
     const part = String(item?.part ?? "");
@@ -88,17 +105,48 @@ export function parseToolReply(tool, raw, partIds = []) {
         throw new Error(CUT_REPLY);
     return { ...reply, cut: got.cut };
 }
+function cleanIssue(item, issue, partIds) {
+    const choices = (Array.isArray(item?.choices) ? item.choices : [])
+        .map(choice => ({ label: clip(String(choice?.label ?? "").trim(), 40), edit: cleanEdit(choice?.edit, partIds) }))
+        .filter(choice => choice.edit);
+    return { what: clip(String(item?.what ?? "").trim(), 400), choices: choices.slice(0, issue.choices).map((choice, index) => ({ ...choice, label: choice.label || issue.label[index] })) };
+}
+function readKeys(data, partIds) {
+    const keys = [];
+    for (const item of Array.isArray(data.keys) ? data.keys : []) {
+        const clean = cleanKeys(item, partIds);
+        if (clean && !keys.some(other => other.part === clean.part))
+            keys.push(clean);
+    }
+    return keys;
+}
+const touches = (a, b) => a.part === b.part && (a.before.includes(b.before) || b.before.includes(a.before));
+function readAll(data, say, partIds) {
+    const found = { conflict: [], card: [], gap: [], cliche: [] };
+    const taken = [];
+    for (const item of Array.isArray(data.conflicts) ? data.conflicts : []) {
+        const kind = Object.hasOwn(found, item?.kind) ? item.kind : "";
+        if (!kind || found[kind].length >= ALL_LIMITS[kind])
+            continue;
+        const clean = cleanIssue(item, ISSUE_TOOLS[kind], partIds);
+        if (!clean.choices.length || clean.choices.some(choice => taken.some(edit => touches(edit, choice.edit))))
+            continue;
+        found[kind].push({ kind, ...clean });
+        taken.push(...clean.choices.map(choice => choice.edit));
+    }
+    const conflicts = ALL_KINDS.flatMap(kind => found[kind]);
+    const keys = readKeys(data, partIds).slice(0, ALL_LIMITS.keys);
+    const total = conflicts.length + keys.length;
+    return { say: say || (total ? (sxT("S4bT-6HvQBIfzw") + String(total) + sxT("IhDvkrc9")) : sxT("Nida1kyn1frVeAazyQ0pfatVKSae4gLo")), edits: [], conflicts, keys, groups: [] };
+}
 function readTool(tool, data, partIds) {
     const empty = { edits: [], conflicts: [], keys: [], groups: [] };
     const say = clip(String(data.say ?? "").trim(), 4000);
+    if (tool === "all")
+        return readAll(data, say, partIds);
     const issue = ISSUE_TOOLS[tool];
     if (issue) {
-        const conflicts = (Array.isArray(data.conflicts) ? data.conflicts : []).map(item => {
-            const choices = (Array.isArray(item?.choices) ? item.choices : [])
-                .map(choice => ({ label: clip(String(choice?.label ?? "").trim(), 40), edit: cleanEdit(choice?.edit, partIds) }))
-                .filter(choice => choice.edit);
-            return { what: clip(String(item?.what ?? "").trim(), 400), choices: choices.slice(0, issue.choices).map((choice, index) => ({ ...choice, label: choice.label || issue.label[index] })) };
-        }).filter(item => item.choices.length);
+        const conflicts = (Array.isArray(data.conflicts) ? data.conflicts : []).map(item => cleanIssue(item, issue, partIds)).filter(item => item.choices.length);
         const kept = [];
         for (const item of conflicts) {
             const edit = item.choices[0].edit;
@@ -112,12 +160,7 @@ function readTool(tool, data, partIds) {
         return { say: say || (list.length ? found : none), ...empty, conflicts: list };
     }
     if (tool === "keys") {
-        const keys = [];
-        for (const item of Array.isArray(data.keys) ? data.keys : []) {
-            const clean = cleanKeys(item, partIds);
-            if (clean && !keys.some(other => other.part === clean.part))
-                keys.push(clean);
-        }
+        const keys = readKeys(data, partIds);
         return { say: say || (keys.length ? (sxT("sGTuaI") + String(keys.length) + sxT("ki2EjDAq8XfKYrv6JvpHLqzzqVf")) : sxT("3O5EiI4jacRREeEPwkUlFxE3VDNF_4")), ...empty, keys: keys.slice(0, TOOL_LIMITS.keys) };
     }
     if (tool === "wardrobe") {
