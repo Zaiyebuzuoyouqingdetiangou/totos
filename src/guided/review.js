@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { h, icon } from "../shared/dom.js?v=0.58.1";
-import { formatCount } from "../shared/text.js?v=0.58.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.58.1";
-import { stopJob } from "../generate/job.js?v=0.58.1";
-import { splitSections, fieldValue, summaryLine } from "../prompt/sections.js?v=0.58.1";
-import { personaById } from "../host/personas.js?v=0.58.1";
-import { personaSummary } from "../personaLibrary/summary.js?v=0.58.1";
-import { openSheet } from "../panel/sheet.js?v=0.58.1";
-import { getGuided, setGuided, resetGuided, sceneGreeting } from "./state.js?v=0.58.1";
-import { useGuided, rewriteGuided, continueGuided, swapGuided } from "./run.js?v=0.58.1";
-import { button, link, pair, switchRow } from "./parts.js?v=0.58.1";
-import { parseNpcs } from "../prompt/core/lib/npcFormat.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { h, icon } from "../shared/dom.js?v=0.58.2";
+import { formatCount } from "../shared/text.js?v=0.58.2";
+import { getSettings, saveSettings } from "../settings.js?v=0.58.2";
+import { stopJob } from "../generate/job.js?v=0.58.2";
+import { splitSections, fieldValue, summaryLine } from "../prompt/sections.js?v=0.58.2";
+import { personaById } from "../host/personas.js?v=0.58.2";
+import { personaSummary } from "../personaLibrary/summary.js?v=0.58.2";
+import { openSheet } from "../panel/sheet.js?v=0.58.2";
+import { getGuided, setGuided, resetGuided, sceneGreeting } from "./state.js?v=0.58.2";
+import { useGuided, rewriteGuided, continueGuided, swapGuided } from "./run.js?v=0.58.2";
+import { button, link, pair, switchRow } from "./parts.js?v=0.58.2";
+import { parseNpcs } from "../prompt/core/lib/npcFormat.js?v=0.58.2";
 const EXCERPT = 72;
 export const writtenText = job => (sxT("a_4OSPla") + String(formatCount(String(job.text || '').length)) + sxT("v_cnTw"));
 function excerptOf(text, name, cardName) {
@@ -80,7 +80,7 @@ function savePage(kit, ask, again) {
     if (job.target === 'npc') {
         const people = parseNpcs(output).filter(npc => npc.complete && npc.name);
         const names = parseNpcs(output).map(npc => npc.name).filter(Boolean);
-        const save = button((sxT("Sp7hdlT--n07D3G_") + String(people.length) + sxT("IhDWEjyH")), async () => (await import("../npcBatch/sheet.js?v=0.58.1")).openNpcSheet(people, savedTo), true);
+        const save = button((sxT("Sp7hdlT--n07D3G_") + String(people.length) + sxT("IhDWEjyH")), async () => (await import("../npcBatch/sheet.js?v=0.58.2")).openNpcSheet(people, savedTo), true);
         save.disabled = !people.length;
         return {
             ask,
@@ -89,7 +89,7 @@ function savePage(kit, ask, again) {
         };
     }
     const name = fieldValue(output, sxT("yYS1qI")).split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim() || sxT("76RivT6L");
-    const save = button(sxT("_uh5zXT1"), async () => (await import("../charCard/sheet.js?v=0.58.1")).openCardSheet(output, savedTo), true);
+    const save = button(sxT("_uh5zXT1"), async () => (await import("../charCard/sheet.js?v=0.58.2")).openCardSheet(output, savedTo), true);
     return {
         ask,
         body: [summaryCard(name, summaryLine(output), excerptOf(output, name, kit.card?.name), () => kit.api.showStage(), true)],
@@ -112,7 +112,7 @@ export function reviewPage(kit) {
     const { choice, nodes } = switches(kit, false);
     const use = button(sxT("9BsI1ziA"), () => kit.run(() => useGuided(choice), use), true);
     const clash = h('div', { class: 'sx-gd-clash' });
-    import("../personaClash/card.js?v=0.58.1").then(({ clashCard }) => { const card = clashCard(job, instruction => kit.run(() => swapGuided(instruction))); if (card)
+    import("../personaClash/card.js?v=0.58.2").then(({ clashCard }) => { const card = clashCard(job, instruction => kit.run(() => swapGuided(instruction))); if (card)
         clash.replaceChildren(card); }).catch(() => { });
     return {
         ask,

@@ -1,17 +1,17 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { getJob, startJob } from "../generate/job.js?v=0.58.1";
-import { collectInput, freshInput, nextInput } from "../generate/collectInput.js?v=0.58.1";
-import { getSettings, saveSettings } from "../settings.js?v=0.58.1";
-import { getGuided, setGuided, isOurs, sceneGreeting } from "./state.js?v=0.58.1";
-import { CARD_SYMBOL } from "../prompt/core/lib/personaTasks.js?v=0.58.1";
-import { readGreetings, isFreshChat } from "../host/greetings.js?v=0.58.1";
-import { getContext } from "../host/context.js?v=0.58.1";
-import { currentCardAvatar } from "../host/characters.js?v=0.58.1";
-import { personaById } from "../host/personas.js?v=0.58.1";
-import { linkedCards } from "../host/personaLinks.js?v=0.58.1";
-import { resolveGroup, readFacts } from "../personaLibrary/groups.js?v=0.58.1";
-import { targetInput, targetOfJob, symbolKey, isNpcMode } from "../charCard/target.js?v=0.58.1";
-import { wholeNpcText } from "../prompt/core/lib/npcFormat.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { getJob, startJob } from "../generate/job.js?v=0.58.2";
+import { collectInput, freshInput, nextInput } from "../generate/collectInput.js?v=0.58.2";
+import { getSettings, saveSettings } from "../settings.js?v=0.58.2";
+import { getGuided, setGuided, isOurs, sceneGreeting } from "./state.js?v=0.58.2";
+import { CARD_SYMBOL } from "../prompt/core/lib/personaTasks.js?v=0.58.2";
+import { readGreetings, isFreshChat } from "../host/greetings.js?v=0.58.2";
+import { getContext } from "../host/context.js?v=0.58.2";
+import { currentCardAvatar } from "../host/characters.js?v=0.58.2";
+import { personaById } from "../host/personas.js?v=0.58.2";
+import { linkedCards } from "../host/personaLinks.js?v=0.58.2";
+import { resolveGroup, readFacts } from "../personaLibrary/groups.js?v=0.58.2";
+import { targetInput, targetOfJob, symbolKey, isNpcMode } from "../charCard/target.js?v=0.58.2";
+import { wholeNpcText } from "../prompt/core/lib/npcFormat.js?v=0.58.2";
 const SCENE = 'scene';
 const NO_CARD = sxT("wVSiVvunvDE3tM2I6w79ypqKhRkeWZEbw9FejGIrxB_xkk3-4MJJ2LY5");
 export function cardHere() {
@@ -30,7 +30,7 @@ async function begin(last, run) {
     const card = cardHere();
     if (!card)
         throw new Error(NO_CARD);
-    const { connectionSummary } = await import("../connection/payload.js?v=0.58.1");
+    const { connectionSummary } = await import("../connection/payload.js?v=0.58.2");
     if (!connectionSummary().ready)
         throw new Error(sxT("oDDNZPvd87Z4ExEzLzuhkiAynE7nsgEwDdYfjEmb6nIX9FruPxAfUy"));
     await run(card);
@@ -72,7 +72,7 @@ export async function startOpeningPath(index, extra = '') {
 export async function startPlayPath(who, extra = '') {
     setGuided({ who, extra: String(extra || '') });
     await begin('play', async () => {
-        const { playFields } = await import("../playAs/source.js?v=0.58.1");
+        const { playFields } = await import("../playAs/source.js?v=0.58.2");
         const play = await playFields(who);
         const input = await collectInput({ forceReference: true });
         await startJob('generate', { ...input, ...play, symbol: String(extra || '').trim(), opening: null });
@@ -86,7 +86,7 @@ export async function startAdaptPath(extra = '') {
     const picked = snap.adaptScene ? await pickedGreeting(snap.greeting) : null;
     setGuided({ extra: String(extra || ''), scene: picked?.scene || '' });
     await begin('adapt', async (card) => {
-        const { startAdapt } = await import("../personaTools/adapt.js?v=0.58.1");
+        const { startAdapt } = await import("../personaTools/adapt.js?v=0.58.2");
         const { dropped } = await startAdapt({ persona, card, sameCard: belongsTo(persona, card), extra, opening: picked ? { text: picked.greeting.raw } : null });
         if (dropped)
             globalThis.toastr?.info?.((sxT("XOk") + String(card.name) + sxT("1tK8K-Pp2fusvhxAE4WTSozAtaf") + String(dropped) + sxT("afTRaCuzjYYGD3XK")), sxT("wHEst4"));
@@ -130,7 +130,7 @@ export async function rewriteGuided() {
     return begin('quiz', async () => { await startJob('generate', await freshInput()); });
 }
 async function linkLine(id, card, who) {
-    const { linkCard } = await import("../host/personaLinks.js?v=0.58.1");
+    const { linkCard } = await import("../host/personaLinks.js?v=0.58.2");
     const { taken } = await linkCard(id, card.avatar);
     const from = [...new Set(taken.map(item => item.from).filter(Boolean))];
     return (sxT("UZde-isZhn4") + String(card.name) + sxT("c5TNF9_kssjNKgem") + String(who) + String(from.length ? (sxT("uMEcJwBsYsBWkEiV") + String(from.map(item => (sxT("XOk") + String(item) + sxT("Xqk"))).join('')) + sxT("dpT9F-RkijU")) : ''));
@@ -166,7 +166,7 @@ export async function useGuided({ link, newChat }) {
         else {
             if (!isOurs(job) || !String(job.output || '').trim() || job.status === 'running')
                 throw new Error(sxT("sDo7V9qeebf-Hri-1MMFSdDl"));
-            const { writePersona } = await import("../personaWrite/write.js?v=0.58.1");
+            const { writePersona } = await import("../personaWrite/write.js?v=0.58.2");
             const made = {};
             lines.push((await writePersona({ output: job.output, target: 'new', mode: settings.write.mode, switchTo: false, group: card.name, made })).replace(new RegExp(sxT("76uiaI"), ""), ''));
             ({ id, name } = made);
@@ -176,12 +176,12 @@ export async function useGuided({ link, newChat }) {
             lines.push(await linkLine(id, card, sxT("Iga")));
     }
     if (newChat) {
-        const { startNewChat } = await import("../host/chatGreeting.js?v=0.58.1");
+        const { startNewChat } = await import("../host/chatGreeting.js?v=0.58.2");
         await startNewChat();
     }
     const fresh = newChat || isFreshChat();
     if (keep || link || newChat) {
-        const { switchPersona, lockPersonaToChat } = await import("../host/personas.js?v=0.58.1");
+        const { switchPersona, lockPersonaToChat } = await import("../host/personas.js?v=0.58.2");
         const switched = await switchPersona(id);
         const locked = switched && newChat && !link ? await lockPersonaToChat() : false;
         if (!switched)
@@ -192,7 +192,7 @@ export async function useGuided({ link, newChat }) {
             lines.push(keep && !link ? (sxT("56-l5MkkHA2e5ZcAScSu6NK0Tlf") + String(name) + sxT("Xqk")) : sxT("56-l5MkkHA2e5ZcAjzAf6oq0Iya"));
         const scene = keep ? null : sceneGreeting(snap);
         if (switched && scene !== null && fresh) {
-            const { switchGreeting } = await import("../host/greetings.js?v=0.58.1");
+            const { switchGreeting } = await import("../host/greetings.js?v=0.58.2");
             try {
                 if (await switchGreeting(scene))
                     lines.push((sxT("Cn5S8OdlDn30kgDg") + String(snap.scene || sxT("k6dV0nyZD-6FaI"))));

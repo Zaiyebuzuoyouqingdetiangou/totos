@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { h } from "../shared/dom.js?v=0.58.1";
-import { getSettings } from "../settings.js?v=0.58.1";
-import { listPersonas } from "../host/personas.js?v=0.58.1";
-import { openRewriteSheet } from "../result/actions.js?v=0.58.1";
-import { findClashes, swapRequest } from "./clash.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { h } from "../shared/dom.js?v=0.58.2";
+import { getSettings } from "../settings.js?v=0.58.2";
+import { listPersonas } from "../host/personas.js?v=0.58.2";
+import { openRewriteSheet } from "../result/actions.js?v=0.58.2";
+import { findClashes, swapRequest } from "./clash.js?v=0.58.2";
 const MAX_POINTS = 4;
 let ignored = '';
 const worth = job => getSettings().clash?.on !== false && job.status !== 'running' && job.target === 'user' && job.startedAt > 0

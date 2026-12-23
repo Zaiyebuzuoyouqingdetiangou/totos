@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { getSettings } from "../settings.js?v=0.58.1";
-import { loadRawWorldBook } from "../host/worldInfo.js?v=0.58.1";
-import { cardScripts, isMvuScript } from "../host/tavernHelper.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { getSettings } from "../settings.js?v=0.58.2";
+import { loadRawWorldBook } from "../host/worldInfo.js?v=0.58.2";
+import { cardScripts, isMvuScript } from "../host/tavernHelper.js?v=0.58.2";
 export const CARD_MARK = sxT("K4fIUYAw5k_WDPw_VZIz3lLv5STRPsio");
 export const CARD_TITLES = Object.freeze({ init: sxT("Zu1ZNNqO9Utoo1B6sq6tVztyVkSxjicmFT_dNUFni5EllWlg"), values: sxT("LXIhdZ-64dHXn4"), rules: sxT("aCcziPUzb7ifuwVW9a-ONQfQFxIJ2Re4asLUdZL030_yiy"), plain: sxT("vqMUcxPY9-uU-I"), looks: sxT("qhpUDy") });
 export const REGEX_MARK = sxT("qfljf8J4Cp4");
@@ -31,14 +31,30 @@ export function cardCode(character) {
             return code;
     }
 }
+const isPlain = value => !!value && typeof value === 'object' && !Array.isArray(value);
+const LOOK_MAX = 60000;
+export async function recheckCardLook(saved) {
+    if (!isPlain(saved?.plan) || !isPlain(saved?.draw))
+        return null;
+    try {
+        const [{ parseCardPlan }, { cleanStatusCss, cleanStatusHtml }] = await Promise.all([import("../prompt/core/lib/cardBar.js?v=0.58.2"), import("../prompt/core/lib/statusBarClean.js?v=0.58.2")]);
+        const lists = (Array.isArray(saved.plan.lists) ? saved.plan.lists : []).map(list => ({ ...list, start: Object.entries(isPlain(list?.start) ? list.start : {}).map(([name, fields]) => ({ ...(isPlain(fields) ? fields : {}), [sxT("XPG")]: name })) }));
+        const plan = parseCardPlan(JSON.stringify({ ...saved.plan, lists, look: saved.plan.looks?.[0], looks: undefined }));
+        const text = value => (typeof value === 'string' ? value.slice(0, LOOK_MAX) : '');
+        const draw = { css: cleanStatusCss(text(saved.draw.css)), full: cleanStatusHtml(text(saved.draw.full)).html, strip: cleanStatusHtml(text(saved.draw.strip)).html };
+        return draw.css && draw.full ? { plan, draw } : null;
+    }
+    catch {
+        return null;
+    }
+}
 export async function readCardLook(book) {
     if (!book)
         return null;
     try {
         const data = await loadRawWorldBook(book);
         const entry = Object.values(data?.entries || {}).find(item => item?.comment === `${CARD_MARK}${CARD_TITLES.looks}`);
-        const saved = entry ? JSON.parse(entry.content) : null;
-        return saved?.plan?.vars?.length && saved.plan.looks?.[0] && saved.draw?.full ? { plan: saved.plan, draw: saved.draw } : null;
+        return entry ? await recheckCardLook(JSON.parse(entry.content)) : null;
     }
     catch {
         return null;

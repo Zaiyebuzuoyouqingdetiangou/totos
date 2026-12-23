@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { getContext } from "../host/context.js?v=0.58.1";
-import { currentPersonaId } from "../host/personas.js?v=0.58.1";
-import { mvuRunning, tavernHelper, messageVariables, lastStatFloor } from "../host/tavernHelper.js?v=0.58.1";
-import { statusMvuRoot, statusMvuStart, statusMvuFrom, statusMvuBlock, tidyStatusMvu } from "../prompt/core/lib/statusBarMvu.js?v=0.58.1";
-import { MARK, RULE_TITLE, MVU_TITLES, recordOf, readLooks } from "./store.js?v=0.58.1";
-import { findStatus } from "./regex.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { getContext } from "../host/context.js?v=0.58.2";
+import { currentPersonaId } from "../host/personas.js?v=0.58.2";
+import { mvuRunning, tavernHelper, messageVariables, lastStatFloor } from "../host/tavernHelper.js?v=0.58.2";
+import { statusMvuRoot, statusMvuStart, statusMvuFrom, statusMvuBlock, tidyStatusMvu } from "../prompt/core/lib/statusBarMvu.js?v=0.58.2";
+import { MARK, RULE_TITLE, MVU_TITLES, recordOf, readLooks } from "./store.js?v=0.58.2";
+import { findStatus } from "./regex.js?v=0.58.2";
 let kept = { key: '', plan: null };
 async function planOf(record) {
     const key = `${record.code}|${record.style}|${record.book}`;

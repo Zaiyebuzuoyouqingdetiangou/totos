@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { cardStart, cardValue, cardVarValue } from "../prompt/core/lib/cardBar.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { cardStart, cardValue, cardVarValue } from "../prompt/core/lib/cardBar.js?v=0.58.2";
 const isBox = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const isNight = value => new RegExp(sxT("xcLkfTOwAS4"), "").test(String(value ?? ''));
 export function tidyCard(plan, now, before) {

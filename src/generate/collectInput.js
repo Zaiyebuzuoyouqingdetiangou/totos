@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { getSettings } from "../settings.js?v=0.58.1";
-import { readCurrentReferences } from "../reference/currentCard.js?v=0.58.1";
-import { toContext } from "../relationship/store.js?v=0.58.1";
-import { specialPayload } from "../panel/specialWorld.js?v=0.58.1";
-import { worldModeFor } from "../panel/modeOptions.js?v=0.58.1";
-import { panelOpening, dropScene } from "../opening/panelRow.js?v=0.58.1";
-import { playOn } from "../playAs/panelRow.js?v=0.58.1";
-import { targetOfJob, targetInput, isNpcMode } from "../charCard/target.js?v=0.58.1";
-import { wholeNpcText } from "../prompt/core/lib/npcFormat.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { getSettings } from "../settings.js?v=0.58.2";
+import { readCurrentReferences } from "../reference/currentCard.js?v=0.58.2";
+import { toContext } from "../relationship/store.js?v=0.58.2";
+import { specialPayload } from "../panel/specialWorld.js?v=0.58.2";
+import { worldModeFor } from "../panel/modeOptions.js?v=0.58.2";
+import { panelOpening, dropScene } from "../opening/panelRow.js?v=0.58.2";
+import { playOn } from "../playAs/panelRow.js?v=0.58.2";
+import { targetOfJob, targetInput, isNpcMode } from "../charCard/target.js?v=0.58.2";
+import { wholeNpcText } from "../prompt/core/lib/npcFormat.js?v=0.58.2";
 export async function collectInput({ forceReference = false, play = true } = {}) {
     const settings = getSettings();
     let sources = [];
@@ -21,7 +21,7 @@ export async function collectInput({ forceReference = false, play = true } = {})
     const opening = sources.length && !forceReference ? await panelOpening() : null;
     const input = { symbol: String(settings.symbol || '').trim(), ...modes, ...specialPayload(), charReferences: sources, relationshipContext, opening };
     if (play && !forceReference && sources.length && playOn(settings))
-        Object.assign(input, await (await import("../playAs/panelRow.js?v=0.58.1")).panelPlay());
+        Object.assign(input, await (await import("../playAs/panelRow.js?v=0.58.2")).panelPlay());
     return dropScene(input);
 }
 export async function freshInput(options) {
@@ -32,13 +32,13 @@ export async function freshInput(options) {
 export async function nextInput(kind, job) {
     const filler = kind === 'continue' ? sxT("zYtT27jescj4VNrvnaEItw") : '';
     if (job.task) {
-        const { taskInput } = await import("../personaTools/taskInput.js?v=0.58.1");
+        const { taskInput } = await import("../personaTools/taskInput.js?v=0.58.2");
         const { input } = await taskInput(job.task, job.output);
         return { ...input, symbol: filler, previousOutput: job.output };
     }
     const input = await collectInput({ forceReference: !!job.carry, play: false });
     if (job.carry?.playAs)
-        Object.assign(input, await (await import("../playAs/source.js?v=0.58.1")).playCard(job.carry.playAs));
+        Object.assign(input, await (await import("../playAs/source.js?v=0.58.2")).playCard(job.carry.playAs));
     const symbol = job.revising ? filler : job.carry ? job.carry.symbol : (job.symbol || input.symbol);
     const next = { ...input, ...(job.carry || { opening: null, playAs: null }), ...targetOfJob(job), symbol, previousOutput: job.output };
     if (job.target === 'npc')

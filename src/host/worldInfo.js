@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { getContext } from "./context.js?v=0.58.1";
-import { loadWorldInfoModule } from "./stModules.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { getContext } from "./context.js?v=0.58.2";
+import { loadWorldInfoModule } from "./stModules.js?v=0.58.2";
 export function reloadBookPage(name) {
     try {
         getContext()?.reloadWorldInfoEditor?.(name, false);

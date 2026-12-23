@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { h } from "../shared/dom.js?v=0.58.1";
-import { getJob } from "../generate/job.js?v=0.58.1";
-import { readGreetings } from "../host/greetings.js?v=0.58.1";
-import { currentCardAvatar } from "../host/characters.js?v=0.58.1";
-import { greetingPicker } from "../opening/picker.js?v=0.58.1";
-import { OPENING_REWRITE } from "../prompt/core/lib/opening.js?v=0.58.1";
-import { openRewriteSheet, REWRITE_HINT } from "./actions.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { h } from "../shared/dom.js?v=0.58.2";
+import { getJob } from "../generate/job.js?v=0.58.2";
+import { readGreetings } from "../host/greetings.js?v=0.58.2";
+import { currentCardAvatar } from "../host/characters.js?v=0.58.2";
+import { greetingPicker } from "../opening/picker.js?v=0.58.2";
+import { OPENING_REWRITE } from "../prompt/core/lib/opening.js?v=0.58.2";
+import { openRewriteSheet, REWRITE_HINT } from "./actions.js?v=0.58.2";
 const SCENE_HINT = sxT("o8pkOJtNsSoDhAm6Q7HjQ9_IXrtQERz_PUSetJUVeXeMPFWY9yeXlJlTFP3zdaJQWsi8Va0daDQ");
 export async function sceneFor(job = getJob()) {
     if (job.target !== 'user')
@@ -56,7 +56,7 @@ export async function withScene(input, scene) {
     if (scene.adapt)
         input.worldMode = 'reference';
     if (!input.charReferences?.length) {
-        const { collectInput } = await import("../generate/collectInput.js?v=0.58.1");
+        const { collectInput } = await import("../generate/collectInput.js?v=0.58.2");
         const card = await collectInput({ forceReference: true });
         Object.assign(input, { charReferences: card.charReferences, relationshipContext: card.relationshipContext });
     }

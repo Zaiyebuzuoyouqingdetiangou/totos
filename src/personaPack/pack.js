@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { readPersona, personaById } from "../host/personas.js?v=0.58.1";
-import { loadRawWorldBook } from "../host/worldInfo.js?v=0.58.1";
-import { avatarDataUrl } from "../host/avatarImage.js?v=0.58.1";
-import { loadUtilsModule } from "../host/stModules.js?v=0.58.1";
-import { VERSION } from "../version.js?v=0.58.1";
-import { MARK, recordOf, readLooks } from "../statusBar/store.js?v=0.58.1";
-import { linkOf } from "../playAs/link.js?v=0.58.1";
-import { KIND, FORMAT, safeName } from "./format.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { readPersona, personaById } from "../host/personas.js?v=0.58.2";
+import { loadRawWorldBook } from "../host/worldInfo.js?v=0.58.2";
+import { avatarDataUrl } from "../host/avatarImage.js?v=0.58.2";
+import { loadUtilsModule } from "../host/stModules.js?v=0.58.2";
+import { VERSION } from "../version.js?v=0.58.2";
+import { MARK, recordOf, readLooks } from "../statusBar/store.js?v=0.58.2";
+import { linkOf } from "../playAs/link.js?v=0.58.2";
+import { KIND, FORMAT, safeName } from "./format.js?v=0.58.2";
 const KEEP_UNDER = 1200 * 1024;
 const isStatus = entry => String(entry?.comment || '').startsWith(MARK);
 async function rawBook(name) {

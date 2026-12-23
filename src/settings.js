@@ -1,6 +1,6 @@
-import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.58.1";
+import { getContext, saveHostSettings, saveHostSettingsNow } from "./host/context.js?v=0.58.2";
 export const SETTINGS_KEY = 'totos';
-export { VERSION } from "./version.js?v=0.58.1";
+export { VERSION } from "./version.js?v=0.58.2";
 export const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
     customGender: '',
@@ -52,20 +52,23 @@ const DEFAULTS = Object.freeze({
 function clone(value) {
     return JSON.parse(JSON.stringify(value));
 }
+const isPlain = value => !!value && typeof value === 'object' && !Array.isArray(value);
+const fits = (value, base) => (isPlain(base) ? isPlain(value) : Array.isArray(base) ? Array.isArray(value) : true);
 export function getSettings() {
     const store = getContext()?.extensionSettings;
     if (!store)
         return clone(DEFAULTS);
-    if (!store[SETTINGS_KEY] || typeof store[SETTINGS_KEY] !== 'object')
+    if (!isPlain(store[SETTINGS_KEY]))
         store[SETTINGS_KEY] = {};
     const settings = store[SETTINGS_KEY];
     delete settings.chatBall;
     for (const [key, value] of Object.entries(DEFAULTS)) {
-        if (settings[key] === undefined || settings[key] === null)
+        if (settings[key] === undefined || settings[key] === null || !fits(settings[key], value))
             settings[key] = clone(value);
-        else if (value && typeof value === 'object' && !Array.isArray(value)) {
+        else if (isPlain(value)) {
             for (const [inner, innerValue] of Object.entries(value)) {
-                if (settings[key][inner] === undefined)
+                const now = settings[key][inner];
+                if (now === undefined || (now !== null && !fits(now, innerValue)))
                     settings[key][inner] = clone(innerValue);
             }
         }

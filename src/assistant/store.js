@@ -1,7 +1,7 @@
-import { getSettings, saveSettings } from "../settings.js?v=0.58.1";
-import { makeShelf } from "../storage/shelf.js?v=0.58.1";
-import { report } from "../storage/files.js?v=0.58.1";
-import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.58.1";
+import { getSettings, saveSettings } from "../settings.js?v=0.58.2";
+import { makeShelf } from "../storage/shelf.js?v=0.58.2";
+import { report } from "../storage/files.js?v=0.58.2";
+import { oldLocal, dropOldLocal, once } from "../storage/legacy.js?v=0.58.2";
 const OLD_KEY = 'totos_assistant_v1';
 const MAX_CARDS = 6;
 const MAX_LOG = 60;
@@ -68,10 +68,6 @@ export async function saveCard(cardKey, record) {
 export function clearCard(cardKey, record) {
     Object.assign(record, { log: [], quiz: null, plan: null, requests: 0 });
     return saveCard(cardKey, record);
-}
-export async function forgetAll() {
-    await moveOld();
-    return shelf.clear();
 }
 let counter = 0;
 export function newId() {

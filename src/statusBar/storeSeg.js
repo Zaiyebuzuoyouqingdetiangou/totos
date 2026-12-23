@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { h } from "../shared/dom.js?v=0.58.1";
-import { tavernHelper, mvuRunning } from "../host/tavernHelper.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { h } from "../shared/dom.js?v=0.58.2";
+import { tavernHelper, mvuRunning } from "../host/tavernHelper.js?v=0.58.2";
 const WAYS = [['text', sxT("COGhd_PEj_X4n4")], ['mvu', sxT("AUTLzMARmdySKpjw")]];
 function noteFor(way) {
     if (way !== 'mvu')

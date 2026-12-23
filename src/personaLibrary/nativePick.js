@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.58.1";
-import { h, icon } from "../shared/dom.js?v=0.58.1";
-import { listPersonas } from "../host/personas.js?v=0.58.1";
-import { toast } from "../host/context.js?v=0.58.1";
+import { sxT } from "../textTable.js?v=0.58.2";
+import { h, icon } from "../shared/dom.js?v=0.58.2";
+import { listPersonas } from "../host/personas.js?v=0.58.2";
+import { toast } from "../host/context.js?v=0.58.2";
 const ROW = '.avatar-container[data-avatar-id]';
 export function createPick(block, redraw) {
     let picking = false;
@@ -39,7 +39,7 @@ export function createPick(block, redraw) {
     async function remove() {
         const all = new Map(listPersonas().map(persona => [persona.id, persona]));
         const chosen = [...picked].map(id => all.get(id)).filter(Boolean);
-        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.58.1");
+        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.58.2");
         confirmBulkDelete(chosen, { onDone(message) { set(false); toast('success', message); } });
     }
     function paintBar() {
