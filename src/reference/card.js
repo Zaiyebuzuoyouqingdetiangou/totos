@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { h, icon, replace } from "../shared/dom.js?v=0.58.2";
-import { getSettings, saveSettings } from "../settings.js?v=0.58.2";
-import { readCurrentReferences } from "./currentCard.js?v=0.58.2";
-import { renderOpeningRow } from "../opening/panelRow.js?v=0.58.2";
-import { renderPlayRow } from "../playAs/panelRow.js?v=0.58.2";
-import { isCharMode, isNpcMode } from "../charCard/target.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { h, icon, replace } from "../shared/dom.js?v=0.58.3";
+import { getSettings, saveSettings } from "../settings.js?v=0.58.3";
+import { readCurrentReferences } from "./currentCard.js?v=0.58.3";
+import { renderOpeningRow } from "../opening/panelRow.js?v=0.58.3";
+import { renderPlayRow } from "../playAs/panelRow.js?v=0.58.3";
+import { isCharMode, isNpcMode } from "../charCard/target.js?v=0.58.3";
 export function renderReferenceCard(onLoaded) {
     const settings = getSettings();
     const card = h('div', { class: 'sx-card' });
@@ -39,7 +39,7 @@ export function renderReferenceCard(onLoaded) {
             });
             const pick = h('button', { type: 'button', class: 'sx-check-more', disabled: !book.used || !book.count, attrs: { 'aria-label': ("" + String(book.name) + sxT("Qeypr0H1vaV9XZdeIyy")) } }, h('span', { text: book.usedCount === book.count ? ("" + String(book.count) + sxT("v_cczw")) : ("" + String(book.usedCount) + " / " + String(book.count) + sxT("v_cczw")) }), icon('right', 14));
             pick.addEventListener('click', async () => {
-                const { openEntryPicker } = await import("./entryPicker.js?v=0.58.2");
+                const { openEntryPicker } = await import("./entryPicker.js?v=0.58.3");
                 openEntryPicker(book, paint);
             });
             return h('div', { class: 'sx-check' }, h('label', null, box, h('span', { text: book.name })), pick);

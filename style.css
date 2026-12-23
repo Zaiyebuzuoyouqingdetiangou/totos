@@ -1157,4 +1157,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
   #sx-symbol { height: 52px; max-height: 84px; }
   .sx-chat-win:not([data-big]) { height: calc(100vh - 24px); }
 }
-:root { --sx-style-version: "0.58.2"; }
+:root { --sx-style-version: "0.58.3"; }

@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { getSettings, saveSettingsNow } from "../settings.js?v=0.58.2";
-import { getContext } from "../host/context.js?v=0.58.2";
-import { getJob } from "../generate/job.js?v=0.58.2";
-import { fieldValue } from "../prompt/sections.js?v=0.58.2";
-import { startPlayAs } from "./start.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { getSettings, saveSettingsNow } from "../settings.js?v=0.58.3";
+import { getContext } from "../host/context.js?v=0.58.3";
+import { getJob } from "../generate/job.js?v=0.58.3";
+import { fieldValue } from "../prompt/sections.js?v=0.58.3";
+import { startPlayAs } from "./start.js?v=0.58.3";
 export function linkOf(personaId) {
     const link = getSettings().playAs[personaId];
     return link && typeof link === 'object' && link.book && link.title ? link : null;

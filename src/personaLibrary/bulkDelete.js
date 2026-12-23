@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { h } from "../shared/dom.js?v=0.58.2";
-import { openSheet } from "../panel/sheet.js?v=0.58.2";
-import { deletePersonas, personaAvatarUrl, refreshPersonaList } from "../host/personaAdmin.js?v=0.58.2";
-import { forgetPersona } from "./groups.js?v=0.58.2";
-import { errorText } from "../shared/text.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { h } from "../shared/dom.js?v=0.58.3";
+import { openSheet } from "../panel/sheet.js?v=0.58.3";
+import { deletePersonas, personaAvatarUrl, refreshPersonaList } from "../host/personaAdmin.js?v=0.58.3";
+import { forgetPersona } from "./groups.js?v=0.58.3";
+import { errorText } from "../shared/text.js?v=0.58.3";
 function line(persona) {
     const name = persona.name || sxT("WEHjZbW4");
     const letter = h('span', { class: 'sx-bulk-pic', attrs: { 'aria-hidden': 'true' }, text: name.trim().slice(0, 1) });

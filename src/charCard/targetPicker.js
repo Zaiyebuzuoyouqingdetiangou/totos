@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { h } from "../shared/dom.js?v=0.58.2";
-import { openSheet, radioGroup } from "../panel/sheet.js?v=0.58.2";
-import { getSettings, saveSettings } from "../settings.js?v=0.58.2";
-import { countPicker } from "../npcBatch/count.js?v=0.58.2";
-import { isCharMode, isNpcMode, notifyTarget } from "./target.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { h } from "../shared/dom.js?v=0.58.3";
+import { openSheet, radioGroup } from "../panel/sheet.js?v=0.58.3";
+import { getSettings, saveSettings } from "../settings.js?v=0.58.3";
+import { countPicker } from "../npcBatch/count.js?v=0.58.3";
+import { isCharMode, isNpcMode, notifyTarget } from "./target.js?v=0.58.3";
 const CHOICES = Object.freeze([
     { value: 'user', title: sxT("jj4Xp912Si2NRD7-31MyWy"), sub: sxT("snbr5iBvybCcJzNlWxMnYj7f") },
     { value: 'char', title: sxT("ZjW4Ba125S2ORDa-31MyWy"), sub: sxT("m3rHqYbgjNayp0_vlKXDqvWEfsI4aWFqD9QKXuLnjEK-jOEKHMiHzyiq") },

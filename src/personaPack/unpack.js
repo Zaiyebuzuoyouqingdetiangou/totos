@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { createPersona, listPersonas } from "../host/personas.js?v=0.58.2";
-import { refreshPersonaList } from "../host/personaAdmin.js?v=0.58.2";
-import { saveNewBook } from "../personaCopy/copy.js?v=0.58.2";
-import { errorText } from "../shared/text.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { createPersona, listPersonas } from "../host/personas.js?v=0.58.3";
+import { refreshPersonaList } from "../host/personaAdmin.js?v=0.58.3";
+import { saveNewBook } from "../personaCopy/copy.js?v=0.58.3";
+import { errorText } from "../shared/text.js?v=0.58.3";
 function blobOf(dataUrl) {
     const [, type, body] = dataUrl.match(/^data:(image\/(?:png|jpeg));base64,(.+)$/) || [];
     if (!body)
@@ -17,7 +17,7 @@ export async function unpackPersona(item) {
     let trouble = '';
     if (item.status) {
         try {
-            const { installStatus } = await import("../statusBar/install.js?v=0.58.2");
+            const { installStatus } = await import("../statusBar/install.js?v=0.58.3");
             await installStatus({ personaId: id, ...item.status });
         }
         catch (error) {
@@ -26,7 +26,7 @@ export async function unpackPersona(item) {
     }
     if (item.play)
         try {
-            await (await import("../playAs/link.js?v=0.58.2")).setLink(id, item.play);
+            await (await import("../playAs/link.js?v=0.58.3")).setLink(id, item.play);
         }
         catch { }
     try {

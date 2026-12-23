@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
 let started = false;
 export function startPlayAs() {
     const ctx = globalThis.SillyTavern?.getContext?.();
@@ -11,7 +11,7 @@ export function startPlayAs() {
     started = true;
     ctx.eventSource.on(type, async (lore) => {
         try {
-            (await import("./hide.js?v=0.58.2")).hideOwn(lore, await (await import("../host/personas.js?v=0.58.2")).currentPersonaId());
+            (await import("./hide.js?v=0.58.3")).hideOwn(lore, await (await import("../host/personas.js?v=0.58.3")).currentPersonaId());
         }
         catch (error) {
             console.warn(sxT("Zu1XCX8gnUQso2xBF8iWMbh5EJEnKScmXOdA1sYS-oDG8SbZ"), error);

@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { h } from "../shared/dom.js?v=0.58.2";
-import { openSheet } from "../panel/sheet.js?v=0.58.2";
-import { errorText, formatCount } from "../shared/text.js?v=0.58.2";
-import { personaSummary } from "../personaLibrary/summary.js?v=0.58.2";
-import { parsePack, MAX_BYTES } from "./format.js?v=0.58.2";
-import { unpackPersona } from "./unpack.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { h } from "../shared/dom.js?v=0.58.3";
+import { openSheet } from "../panel/sheet.js?v=0.58.3";
+import { errorText, formatCount } from "../shared/text.js?v=0.58.3";
+import { personaSummary } from "../personaLibrary/summary.js?v=0.58.3";
+import { parsePack, MAX_BYTES } from "./format.js?v=0.58.3";
+import { unpackPersona } from "./unpack.js?v=0.58.3";
 function personCard(item) {
     const inside = [
         (sxT("hFpkzgla") + String(formatCount(item.description.trim().length)) + sxT("v_cnTw")),

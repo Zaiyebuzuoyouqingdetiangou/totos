@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { sendChat } from "../connection/send.js?v=0.58.2";
-import { errorText } from "../shared/text.js?v=0.58.2";
-import { readJson, writeJson, report } from "../storage/files.js?v=0.58.2";
-import { trackTask } from "../generate/pill.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { sendChat } from "../connection/send.js?v=0.58.3";
+import { errorText } from "../shared/text.js?v=0.58.3";
+import { readJson, writeJson, report } from "../storage/files.js?v=0.58.3";
+import { trackTask } from "../generate/pill.js?v=0.58.3";
 const FILE = 'cardbar';
 const listeners = new Set();
 let controller = null;
@@ -55,8 +55,8 @@ const idle = () => { if (state.status === 'running')
     throw new Error(sxT("NcQahN_qlEqgwf9zuZ_tSuQfOT1aXZqfhE1hhJH0bna")); };
 export async function startCardBar({ source, wish = '' }) {
     idle();
-    const core = await import("../prompt/core/lib/cardBarOnce.js?v=0.58.2");
-    const planCore = await import("../prompt/core/lib/cardBar.js?v=0.58.2");
+    const core = await import("../prompt/core/lib/cardBarOnce.js?v=0.58.3");
+    const planCore = await import("../prompt/core/lib/cardBar.js?v=0.58.3");
     const pick = 1 + Math.floor(Math.random() * 3);
     const request = core.buildCardBarRequest({ card: source.card, wish, pick });
     const before = { ...state };
@@ -86,7 +86,7 @@ export async function startCardBar({ source, wish = '' }) {
 }
 export async function redrawCardBar({ source, wish }) {
     idle();
-    const core = await import("../prompt/core/lib/cardBarDraw.js?v=0.58.2");
+    const core = await import("../prompt/core/lib/cardBarDraw.js?v=0.58.3");
     const want = typeof wish === 'string' ? wish.trim() : state.wish;
     const request = core.buildCardDrawRequest({ plan: state.plan, card: source.card, wish: want, last: state.last });
     set({ status: 'running', step: 'draw', fault: '', wish: want });
@@ -101,7 +101,7 @@ export async function redrawCardBar({ source, wish }) {
 }
 export async function reviseCardBar({ source, change }) {
     idle();
-    const core = await import("../prompt/core/lib/cardBarRevise.js?v=0.58.2");
+    const core = await import("../prompt/core/lib/cardBarRevise.js?v=0.58.3");
     const request = core.buildCardReviseRequest({ plan: state.plan, draw: state.draw, card: source.card, change });
     set({ status: 'running', step: 'revise', fault: '' });
     try {

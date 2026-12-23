@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { h, icon } from "../shared/dom.js?v=0.58.2";
-import { parseNpcs, npcField } from "../prompt/core/lib/npcFormat.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { h, icon } from "../shared/dom.js?v=0.58.3";
+import { parseNpcs, npcField } from "../prompt/core/lib/npcFormat.js?v=0.58.3";
 export function renderNpcList(output, onChange) {
     const people = parseNpcs(output);
     const off = new Set();

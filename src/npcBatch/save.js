@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { npcEntry } from "../prompt/core/lib/npcFormat.js?v=0.58.2";
-import { writeMarkedEntries, SECTION_FIELDS } from "../personaWrite/book.js?v=0.58.2";
-import { worldBookNames } from "../host/worldInfo.js?v=0.58.2";
-import { CHAR_MARK, ownedBy, refreshBookPage } from "../charCard/bookSave.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { npcEntry } from "../prompt/core/lib/npcFormat.js?v=0.58.3";
+import { writeMarkedEntries, SECTION_FIELDS } from "../personaWrite/book.js?v=0.58.3";
+import { worldBookNames } from "../host/worldInfo.js?v=0.58.3";
+import { CHAR_MARK, ownedBy, refreshBookPage } from "../charCard/bookSave.js?v=0.58.3";
 export function npcItems(npcs) {
     const byName = new Map();
     for (const npc of npcs)

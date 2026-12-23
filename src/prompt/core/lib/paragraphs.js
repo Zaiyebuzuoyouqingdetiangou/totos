@@ -1,6 +1,6 @@
-import { sxT } from "../../../textTable.js?v=0.58.2";
-import { GREETING_TITLE } from "./charTarget.js?v=0.58.2";
-import { AVATAR_TITLE } from "./avatarPrompt.js?v=0.58.2";
+import { sxT } from "../../../textTable.js?v=0.58.3";
+import { GREETING_TITLE } from "./charTarget.js?v=0.58.3";
+import { AVATAR_TITLE } from "./avatarPrompt.js?v=0.58.3";
 export const PARAGRAPH_LIMITS = Object.freeze({ limit: 260, target: 200, minPart: 40 });
 const SKIP_SECTIONS = new Set([GREETING_TITLE, AVATAR_TITLE, sxT("zZb1Dw")]);
 const SECTION = new RegExp(sxT("3ICe93QdOEDGFwUxDI8XQAeEF3gOE366E7MEYx-eYE2T-TUPw_83OiQ6r23BBlYIEow"), "");

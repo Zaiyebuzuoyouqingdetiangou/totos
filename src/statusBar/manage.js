@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { h } from "../shared/dom.js?v=0.58.2";
-import { tapTwice } from "../shared/tapTwice.js?v=0.58.2";
-import { errorText } from "../shared/text.js?v=0.58.2";
-import { recordOf } from "./store.js?v=0.58.2";
-import { storeSeg } from "./storeSeg.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { h } from "../shared/dom.js?v=0.58.3";
+import { tapTwice } from "../shared/tapTwice.js?v=0.58.3";
+import { errorText } from "../shared/text.js?v=0.58.3";
+import { recordOf } from "./store.js?v=0.58.3";
+import { storeSeg } from "./storeSeg.js?v=0.58.3";
 const TODS = [['story', sxT("k32214rGr_QjrGqJ7jmzkw")], ['day', sxT("rHFwgpFxNFQ")], ['night', sxT("rHFwgDt-NFQ")]];
 export function renderManage(personaId, { say, onChange, names = [] }) {
     const record = recordOf(personaId);
@@ -11,7 +11,7 @@ export function renderManage(personaId, { say, onChange, names = [] }) {
         return null;
     const run = async (task, done) => {
         try {
-            await task(await import("./install.js?v=0.58.2"));
+            await task(await import("./install.js?v=0.58.3"));
             say(done, 'ok');
         }
         catch (error) {

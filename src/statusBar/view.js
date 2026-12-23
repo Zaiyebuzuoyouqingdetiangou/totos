@@ -1,21 +1,21 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { h, replace } from "../shared/dom.js?v=0.58.2";
-import { errorText } from "../shared/text.js?v=0.58.2";
-import { fieldValue } from "../prompt/sections.js?v=0.58.2";
-import { currentPersona, readPersona, personaAvatarUrl } from "../host/personas.js?v=0.58.2";
-import { getStatus, watchStatus, startStatus, redrawLook, stopStatus, reviseStatus, redrawPage } from "./job.js?v=0.58.2";
-import { getJob } from "../generate/job.js?v=0.58.2";
-import { shapeOfResult, shapeOfPersona } from "./shape.js?v=0.58.2";
-import { worldText, newSource, sourceAgain, statusLine } from "./who.js?v=0.58.2";
-import { storeSeg } from "./storeSeg.js?v=0.58.2";
-import { hasOldInstalls, recordOf } from "./store.js?v=0.58.2";
-import { renderPreview } from "./preview.js?v=0.58.2";
-import { renderManage } from "./manage.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { h, replace } from "../shared/dom.js?v=0.58.3";
+import { errorText } from "../shared/text.js?v=0.58.3";
+import { fieldValue } from "../prompt/sections.js?v=0.58.3";
+import { currentPersona, readPersona, personaAvatarUrl } from "../host/personas.js?v=0.58.3";
+import { getStatus, watchStatus, startStatus, redrawLook, stopStatus, reviseStatus, redrawPage } from "./job.js?v=0.58.3";
+import { getJob } from "../generate/job.js?v=0.58.3";
+import { shapeOfResult, shapeOfPersona } from "./shape.js?v=0.58.3";
+import { worldText, newSource, sourceAgain, statusLine } from "./who.js?v=0.58.3";
+import { storeSeg } from "./storeSeg.js?v=0.58.3";
+import { hasOldInstalls, recordOf } from "./store.js?v=0.58.3";
+import { renderPreview } from "./preview.js?v=0.58.3";
+import { renderManage } from "./manage.js?v=0.58.3";
 let upgraded = false;
 export function renderPersonaBar({ getProfile }) {
     if (!upgraded && hasOldInstalls()) {
         upgraded = true;
-        import("./install.js?v=0.58.2").then(install => install.upgradeOldInstalls()).catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
+        import("./install.js?v=0.58.3").then(install => install.upgradeOldInstalls()).catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
     }
     const status = h('p', { class: 'sx-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     const body = h('div', { class: 'sx-body sx-st-body' });
@@ -103,7 +103,7 @@ export function renderPersonaBar({ getProfile }) {
         }
     }
     async function openRedo() {
-        const { openRedoSheet } = await import("./redoSheet.js?v=0.58.2");
+        const { openRedoSheet } = await import("./redoSheet.js?v=0.58.3");
         if (!alive)
             return;
         const job = getStatus();
@@ -139,7 +139,7 @@ export function renderPersonaBar({ getProfile }) {
             return;
         }
         try {
-            const { installStatus } = await import("./install.js?v=0.58.2");
+            const { installStatus } = await import("./install.js?v=0.58.3");
             say(await installStatus({ personaId: target.id, plan: job.plan, looks: job.looks, look: picked, store: recordOf(target.id) ? undefined : where.value() }), 'ok');
         }
         catch (error) {

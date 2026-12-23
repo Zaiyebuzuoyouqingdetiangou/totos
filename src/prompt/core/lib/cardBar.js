@@ -1,5 +1,5 @@
-import { sxT } from "../../../textTable.js?v=0.58.2";
-import { looseJson } from "./statusBar.js?v=0.58.2";
+import { sxT } from "../../../textTable.js?v=0.58.3";
+import { looseJson } from "./statusBar.js?v=0.58.3";
 export const CARD_BAR_LIMITS = Object.freeze({ name: 60, text: 16000, greeting: 4000, lore: 16000, wish: 600 });
 export const CARD_VAR_MAX = 7;
 export const CARD_LIST_MAX = 2;

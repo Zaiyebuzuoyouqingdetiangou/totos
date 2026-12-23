@@ -1,19 +1,19 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { h, icon } from "../shared/dom.js?v=0.58.2";
-import { openSheet } from "../panel/sheet.js?v=0.58.2";
-import { tapTwice } from "../shared/tapTwice.js?v=0.58.2";
-import { errorText, formatCount } from "../shared/text.js?v=0.58.2";
-import { isLongPersona } from "./summary.js?v=0.58.2";
-import { listPersonas } from "../host/personas.js?v=0.58.2";
-import { countTokens } from "../host/context.js?v=0.58.2";
-import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.58.2";
-import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.58.2";
-import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.58.2";
-import { cardPicker } from "./cardPicker.js?v=0.58.2";
-import { HELPERS } from "./helperList.js?v=0.58.2";
-import { renderHero } from "../personaHero/hero.js?v=0.58.2";
-import { linkOf, setLink } from "../playAs/link.js?v=0.58.2";
-import { switchRow } from "../guided/parts.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { h, icon } from "../shared/dom.js?v=0.58.3";
+import { openSheet } from "../panel/sheet.js?v=0.58.3";
+import { tapTwice } from "../shared/tapTwice.js?v=0.58.3";
+import { errorText, formatCount } from "../shared/text.js?v=0.58.3";
+import { isLongPersona } from "./summary.js?v=0.58.3";
+import { listPersonas } from "../host/personas.js?v=0.58.3";
+import { countTokens } from "../host/context.js?v=0.58.3";
+import { listCharacters, currentCardAvatar } from "../host/characters.js?v=0.58.3";
+import { setPersonaTitle, deletePersona, refreshPersonaList } from "../host/personaAdmin.js?v=0.58.3";
+import { assignGroup, forgetPersona, resolveGroup, readFacts, tagsOf, setTags, tagSizes, cleanTag, TAG_MAX, TAGS_EACH } from "./groups.js?v=0.58.3";
+import { cardPicker } from "./cardPicker.js?v=0.58.3";
+import { HELPERS } from "./helperList.js?v=0.58.3";
+import { renderHero } from "../personaHero/hero.js?v=0.58.3";
+import { linkOf, setLink } from "../playAs/link.js?v=0.58.3";
+import { switchRow } from "../guided/parts.js?v=0.58.3";
 const NO_CARD = sxT("sZ-DF9p945v");
 export function openRowMenu(persona, { inUse, onDone, api, onNative }) {
     const name = persona.name || sxT("WEHjZbW4");
@@ -172,7 +172,7 @@ function playRow(id) {
 }
 async function readAll(persona, note) {
     try {
-        (await import("../personaSearch/readSheet.js?v=0.58.2")).openSearchRead(persona.id);
+        (await import("../personaSearch/readSheet.js?v=0.58.3")).openSearchRead(persona.id);
     }
     catch (error) {
         note.textContent = errorText(error);
@@ -180,7 +180,7 @@ async function readAll(persona, note) {
 }
 async function pack(persona, note) {
     try {
-        (await import("../personaPack/packSheet.js?v=0.58.2")).openPackSheet(persona);
+        (await import("../personaPack/packSheet.js?v=0.58.3")).openPackSheet(persona);
     }
     catch (error) {
         note.textContent = errorText(error);

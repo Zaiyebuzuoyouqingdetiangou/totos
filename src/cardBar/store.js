@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { getSettings } from "../settings.js?v=0.58.2";
-import { loadRawWorldBook } from "../host/worldInfo.js?v=0.58.2";
-import { cardScripts, isMvuScript } from "../host/tavernHelper.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { getSettings } from "../settings.js?v=0.58.3";
+import { loadRawWorldBook } from "../host/worldInfo.js?v=0.58.3";
+import { cardScripts, isMvuScript } from "../host/tavernHelper.js?v=0.58.3";
 export const CARD_MARK = sxT("K4fIUYAw5k_WDPw_VZIz3lLv5STRPsio");
 export const CARD_TITLES = Object.freeze({ init: sxT("Zu1ZNNqO9Utoo1B6sq6tVztyVkSxjicmFT_dNUFni5EllWlg"), values: sxT("LXIhdZ-64dHXn4"), rules: sxT("aCcziPUzb7ifuwVW9a-ONQfQFxIJ2Re4asLUdZL030_yiy"), plain: sxT("vqMUcxPY9-uU-I"), looks: sxT("qhpUDy") });
 export const REGEX_MARK = sxT("qfljf8J4Cp4");
@@ -37,7 +37,7 @@ export async function recheckCardLook(saved) {
     if (!isPlain(saved?.plan) || !isPlain(saved?.draw))
         return null;
     try {
-        const [{ parseCardPlan }, { cleanStatusCss, cleanStatusHtml }] = await Promise.all([import("../prompt/core/lib/cardBar.js?v=0.58.2"), import("../prompt/core/lib/statusBarClean.js?v=0.58.2")]);
+        const [{ parseCardPlan }, { cleanStatusCss, cleanStatusHtml }] = await Promise.all([import("../prompt/core/lib/cardBar.js?v=0.58.3"), import("../prompt/core/lib/statusBarClean.js?v=0.58.3")]);
         const lists = (Array.isArray(saved.plan.lists) ? saved.plan.lists : []).map(list => ({ ...list, start: Object.entries(isPlain(list?.start) ? list.start : {}).map(([name, fields]) => ({ ...(isPlain(fields) ? fields : {}), [sxT("XPG")]: name })) }));
         const plan = parseCardPlan(JSON.stringify({ ...saved.plan, lists, look: saved.plan.looks?.[0], looks: undefined }));
         const text = value => (typeof value === 'string' ? value.slice(0, LOOK_MAX) : '');

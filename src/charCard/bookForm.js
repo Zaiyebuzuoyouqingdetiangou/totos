@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { h } from "../shared/dom.js?v=0.58.2";
-import { radioGroup } from "../panel/sheet.js?v=0.58.2";
-import { saveIntoBook, cleanCharName } from "./bookSave.js?v=0.58.2";
-import { bookRow } from "./bookRow.js?v=0.58.2";
-import { formatCount, errorText } from "../shared/text.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { h } from "../shared/dom.js?v=0.58.3";
+import { radioGroup } from "../panel/sheet.js?v=0.58.3";
+import { saveIntoBook, cleanCharName } from "./bookSave.js?v=0.58.3";
+import { bookRow } from "./bookRow.js?v=0.58.3";
+import { formatCount, errorText } from "../shared/text.js?v=0.58.3";
 export function bookForm({ output, plan, shared, settings, done }) {
     const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
     const had = h('p', { class: 'sx-note', attrs: { role: 'status' } });

@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { makeShelf } from "../storage/shelf.js?v=0.58.2";
-import { fieldValue } from "../prompt/sections.js?v=0.58.2";
-import { verseOf } from "../personaWrite/verse.js?v=0.58.2";
-import { getSettings } from "../settings.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { makeShelf } from "../storage/shelf.js?v=0.58.3";
+import { fieldValue } from "../prompt/sections.js?v=0.58.3";
+import { verseOf } from "../personaWrite/verse.js?v=0.58.3";
+import { getSettings } from "../settings.js?v=0.58.3";
 const records = makeShelf('avatar', 24);
 const olds = makeShelf('avatarold', 40);
 function hash(text) {

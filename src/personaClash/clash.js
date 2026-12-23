@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { fieldValue, splitSections } from "../prompt/sections.js?v=0.58.2";
-import { likeness } from "../personaLibrary/twins.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { fieldValue, splitSections } from "../prompt/sections.js?v=0.58.3";
+import { likeness } from "../personaLibrary/twins.js?v=0.58.3";
 const NEED = 2;
 const COMMON = 3;
 const MAX_PEOPLE = 3;

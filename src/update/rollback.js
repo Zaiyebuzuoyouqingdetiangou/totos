@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { writeUi } from "../storage/uiState.js?v=0.58.2";
-import { saveHostSettingsNow } from "../host/context.js?v=0.58.2";
-import { VERSION } from "../version.js?v=0.58.2";
-import { ask, installed } from "./check.js?v=0.58.2";
-import { pinnedAt } from "./state.js?v=0.58.2";
-import { compareVersions } from "./versionCompare.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { writeUi } from "../storage/uiState.js?v=0.58.3";
+import { saveHostSettingsNow } from "../host/context.js?v=0.58.3";
+import { VERSION } from "../version.js?v=0.58.3";
+import { ask, installed } from "./check.js?v=0.58.3";
+import { pinnedAt } from "./state.js?v=0.58.3";
+import { compareVersions } from "./versionCompare.js?v=0.58.3";
 export const SINCE = '0.55.0';
 const versionOf = name => String(name || '').trim().match(/^(?:remotes\/)?(?:origin\/)?v(\d{1,3}\.\d{1,4}\.\d{1,4})$/)?.[1] || '';
 export function pickPrevious(branches, current = VERSION) {

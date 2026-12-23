@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { cleanStatusCss, cleanStatusHtml } from "../prompt/core/lib/statusBarClean.js?v=0.58.2";
-import { parseStatusPlan } from "../prompt/core/lib/statusBar.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { cleanStatusCss, cleanStatusHtml } from "../prompt/core/lib/statusBarClean.js?v=0.58.3";
+import { parseStatusPlan } from "../prompt/core/lib/statusBar.js?v=0.58.3";
 export const KIND = 'suxiang-persona';
 export const FORMAT = 1;
 export const MAX_BYTES = 30 * 1024 * 1024;

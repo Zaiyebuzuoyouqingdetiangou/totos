@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.58.2";
-import { h } from "../shared/dom.js?v=0.58.2";
-import { renderPersonaBar } from "./view.js?v=0.58.2";
+import { sxT } from "../textTable.js?v=0.58.3";
+import { h } from "../shared/dom.js?v=0.58.3";
+import { renderPersonaBar } from "./view.js?v=0.58.3";
 let remembered = 'persona';
 export function renderStatusTab({ getProfile, onLeave }) {
     const persona = renderPersonaBar({ getProfile });
@@ -19,7 +19,7 @@ export function renderStatusTab({ getProfile, onLeave }) {
             return;
         }
         if (!card) {
-            const { renderCardBar } = await import("../cardBar/view.js?v=0.58.2");
+            const { renderCardBar } = await import("../cardBar/view.js?v=0.58.3");
             if (!alive || card)
                 return;
             card = renderCardBar({ onLeave });
