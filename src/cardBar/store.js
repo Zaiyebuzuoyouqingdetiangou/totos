@@ -1,18 +1,18 @@
-import { sxT } from "../textTable.js?v=0.58.3";
-import { getSettings } from "../settings.js?v=0.58.3";
-import { loadRawWorldBook } from "../host/worldInfo.js?v=0.58.3";
-import { cardScripts, isMvuScript } from "../host/tavernHelper.js?v=0.58.3";
-export const CARD_MARK = sxT("K4fIUYAw5k_WDPw_VZIz3lLv5STRPsio");
-export const CARD_TITLES = Object.freeze({ init: sxT("Zu1ZNNqO9Utoo1B6sq6tVztyVkSxjicmFT_dNUFni5EllWlg"), values: sxT("LXIhdZ-64dHXn4"), rules: sxT("aCcziPUzb7ifuwVW9a-ONQfQFxIJ2Re4asLUdZL030_yiy"), plain: sxT("vqMUcxPY9-uU-I"), looks: sxT("qhpUDy") });
-export const REGEX_MARK = sxT("qfljf8J4Cp4");
-export const BAR_SCRIPT = sxT("NszpYOvvqWALTEdF8RQ");
-export const MVU_SCRIPT = sxT("bpfoApPYepXo2RSx4AoGUCZS4QzqlK3wdjy");
+import { sxT } from "../textTable.js?v=0.59.0";
+import { g as getSettings, l as loadRawWorldBook } from "../pack/idle.js?v=0.59.0";
+import { P as cardScripts, Q as isMvuScript } from "../pack/chat.js?v=0.59.0";
+import "../pack/boot.js?v=0.59.0";
+const CARD_MARK = sxT("K4fIUYAw5k_WDPw_VZIz3lLv5STRPsio");
+const CARD_TITLES = Object.freeze({ init: sxT("Zu1ZNNqO9Utoo1B6sq6tVztyVkSxjicmFT_dNUFni5EllWlg"), values: sxT("LXIhdZ-64dHXn4"), rules: sxT("aCcziPUzb7ifuwVW9a-ONQfQFxIJ2Re4asLUdZL030_yiy"), plain: sxT("vqMUcxPY9-uU-I"), looks: sxT("qhpUDy") });
+const REGEX_MARK = sxT("qfljf8J4Cp4");
+const BAR_SCRIPT = sxT("NszpYOvvqWALTEdF8RQ");
+const MVU_SCRIPT = sxT("bpfoApPYepXo2RSx4AoGUCZS4QzqlK3wdjy");
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
 const codeIn = script => new RegExp(sxT("Wdy9LfUKxCQBoKS6sqCLVAbyZEP_WOeTvlyid-uLAij_4OQ8"), "").exec(String(script?.findRegex || ''))?.[1] || '';
-export const isBarRegex = script => String(script?.scriptName || '').startsWith(REGEX_MARK) && (!!codeIn(script) || /UpdateVariable/.test(String(script?.findRegex || '')));
-export const isBarScript = script => [BAR_SCRIPT, MVU_SCRIPT].includes(script?.name);
-export const ownsMvu = () => cardScripts().some(script => isMvuScript(script) && !isBarScript(script));
-export function installedBar(character) {
+const isBarRegex = script => String(script?.scriptName || '').startsWith(REGEX_MARK) && (!!codeIn(script) || /UpdateVariable/.test(String(script?.findRegex || '')));
+const isBarScript = script => [BAR_SCRIPT, MVU_SCRIPT].includes(script?.name);
+const ownsMvu = () => cardScripts().some(script => isMvuScript(script) && !isBarScript(script));
+function installedBar(character) {
     const regexes = character?.data?.extensions?.regex_scripts;
     const code = (Array.isArray(regexes) ? regexes : []).filter(isBarRegex).map(codeIn).find(Boolean) || '';
     const script = cardScripts().find(one => one.name === BAR_SCRIPT);
@@ -20,7 +20,7 @@ export function installedBar(character) {
         return null;
     return { code: code || /"code":"([a-z0-9]{4})"/.exec(script.content)?.[1] || '', look: new RegExp(sxT("TefbJ12E8-vOiVXZZJA_XnNoncLwvHw0-pv"), "").exec(String(script?.content || ''))?.[1] || '', book: String(character?.data?.extensions?.world || '') };
 }
-export function cardCode(character) {
+function cardCode(character) {
     const had = installedBar(character)?.code;
     if (had)
         return had;
@@ -33,11 +33,11 @@ export function cardCode(character) {
 }
 const isPlain = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const LOOK_MAX = 60000;
-export async function recheckCardLook(saved) {
+async function recheckCardLook(saved) {
     if (!isPlain(saved?.plan) || !isPlain(saved?.draw))
         return null;
     try {
-        const [{ parseCardPlan }, { cleanStatusCss, cleanStatusHtml }] = await Promise.all([import("../prompt/core/lib/cardBar.js?v=0.58.3"), import("../prompt/core/lib/statusBarClean.js?v=0.58.3")]);
+        const [{ parseCardPlan }, { cleanStatusCss, cleanStatusHtml }] = await Promise.all([import("../pack/chat.js?v=0.59.0").then(n => n.bB), import("../pack/statusBarClean.js?v=0.59.0")]);
         const lists = (Array.isArray(saved.plan.lists) ? saved.plan.lists : []).map(list => ({ ...list, start: Object.entries(isPlain(list?.start) ? list.start : {}).map(([name, fields]) => ({ ...(isPlain(fields) ? fields : {}), [sxT("XPG")]: name })) }));
         const plan = parseCardPlan(JSON.stringify({ ...saved.plan, lists, look: saved.plan.looks?.[0], looks: undefined }));
         const text = value => (typeof value === 'string' ? value.slice(0, LOOK_MAX) : '');
@@ -48,7 +48,7 @@ export async function recheckCardLook(saved) {
         return null;
     }
 }
-export async function readCardLook(book) {
+async function readCardLook(book) {
     if (!book)
         return null;
     try {
@@ -60,3 +60,4 @@ export async function readCardLook(book) {
         return null;
     }
 }
+export { BAR_SCRIPT, CARD_MARK, CARD_TITLES, MVU_SCRIPT, REGEX_MARK, cardCode, installedBar, isBarRegex, isBarScript, ownsMvu, readCardLook, recheckCardLook };

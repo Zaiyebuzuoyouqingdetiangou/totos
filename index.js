@@ -1,12 +1,5 @@
-import { sxT } from "./src/textTable.js?v=0.58.3";
-import { mountEntry } from "./src/panel/entry.js?v=0.58.3";
-import { watchFirstMessage } from "./src/host/greetingKeep.js?v=0.58.3";
-import { scheduleNative, watchPersonaLore } from "./src/personaLibrary/autostart.js?v=0.58.3";
-import { scheduleChatBall } from "./src/chatBall/start.js?v=0.58.3";
-import { startStatusBars } from "./src/statusBar/start.js?v=0.58.3";
-import { watchCardDelete } from "./src/personaSearch/cardDeleteWatch.js?v=0.58.3";
-import { watchNativeEdits } from "./src/personaHistory/watch.js?v=0.58.3";
-import { startPlayAs } from "./src/playAs/start.js?v=0.58.3";
+import { sxT } from "./src/textTable.js?v=0.59.0";
+import { y as mountEntry, z as scheduleNative, A as watchPersonaLore, B as scheduleChatBall, C as watchFirstMessage, D as startStatusBars, E as watchCardDelete, F as watchNativeEdits, f as startPlayAs, G as watchPersonaGone } from "./src/pack/boot.js?v=0.59.0";
 function start() {
     try {
         mountEntry();
@@ -61,6 +54,12 @@ function start() {
     }
     catch (error) {
         console.error(sxT("khlelIwxLfPHGtW6_MqDNqolaaaAB2f4kttEJg6h"), error);
+    }
+    try {
+        watchPersonaGone();
+    }
+    catch (error) {
+        console.error(sxT("khlelIwxLfPHGN2IQom7v0i7hVDBQS8SkttEJg6h"), error);
     }
 }
 if (document.readyState === 'loading')

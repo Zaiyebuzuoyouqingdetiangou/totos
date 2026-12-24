@@ -1,11 +1,10 @@
-import { sxT } from "../textTable.js?v=0.58.3";
-import { h } from "../shared/dom.js?v=0.58.3";
-import { openSheet, radioGroup } from "../panel/sheet.js?v=0.58.3";
-import { getSettings, saveSettings, saveSettingsLater } from "../settings.js?v=0.58.3";
-import { listCharacters, currentCardAvatar, openCharacter } from "../host/characters.js?v=0.58.3";
-import { MODE_FIELDS, CUSTOM_GENDER_MAX, CUSTOM_GENDER_HINT } from "../panel/modeOptions.js?v=0.58.3";
-import { errorText } from "../shared/text.js?v=0.58.3";
-export function avatarOf(url, name, round = false) {
+import { sxT } from "../textTable.js?v=0.59.0";
+import { A as h, g as getSettings, m as saveSettingsLater, d as saveSettings } from "../pack/idle.js?v=0.59.0";
+import { o as openSheet, C as CUSTOM_GENDER_HINT, q as CUSTOM_GENDER_MAX, r as radioGroup, u as MODE_FIELDS } from "../pack/panel.js?v=0.59.0";
+import { l as listCharacters, t as currentCardAvatar, R as openCharacter, g as errorText } from "../pack/chat.js?v=0.59.0";
+import "../pack/boot.js?v=0.59.0";
+import "../pack/ball.js?v=0.59.0";
+function avatarOf(url, name, round = false) {
     const letter = h('span', { class: `sx-gd-av${round ? ' sx-gd-av-round' : ''}`, attrs: { 'aria-hidden': 'true' }, text: (name || sxT("PF7")).trim().slice(0, 1) });
     const image = h('img', { class: `sx-gd-av${round ? ' sx-gd-av-round' : ''}`, alt: '', loading: 'lazy', decoding: 'async', width: 40, height: 40 });
     image.addEventListener('error', () => image.replaceWith(letter), { once: true });
@@ -13,7 +12,7 @@ export function avatarOf(url, name, round = false) {
     return image;
 }
 const cardAvatarUrl = avatar => `/thumbnail?type=avatar&file=${encodeURIComponent(avatar)}`;
-export function openCardPicker(onDone) {
+function openCardPicker(onDone) {
     openSheet(sxT("6ti9njpn45v"), close => {
         const cards = listCharacters();
         if (!cards.length)
@@ -50,7 +49,7 @@ export function openCardPicker(onDone) {
         return [cards.length > 8 ? search : null, note, list];
     });
 }
-export function openGenderPicker(onDone) {
+function openGenderPicker(onDone) {
     const settings = getSettings();
     openSheet(sxT("zQub44"), close => {
         const own = h('textarea', { class: 'sx-field', rows: 2, maxLength: CUSTOM_GENDER_MAX, value: settings.modes.customGender || '', placeholder: CUSTOM_GENDER_HINT, attrs: { 'aria-label': sxT("BitGJAbd3ZVrEP0x") } });
@@ -73,3 +72,4 @@ export function openGenderPicker(onDone) {
         return [group.node, custom];
     });
 }
+export { avatarOf, openCardPicker, openGenderPicker };

@@ -1,0 +1,40 @@
+import { sxT } from "../textTable.js?v=0.59.0";
+import { A as h, G as iconButton, E as icon, g as getSettings, i as saveSettingsNow } from "./idle.js?v=0.59.0";
+import { V as VERSION } from "./boot.js?v=0.59.0";
+import { r as radioGroup, a7 as versionState } from "./panel.js?v=0.59.0";
+import { B as connectionSummary } from "./chat.js?v=0.59.0";
+import { T as THEME_CHOICES, x as hostTheme, y as themeChoice, z as setThemeChoice } from "./ball.js?v=0.59.0";
+import { s as switchRow } from "./parts.js?v=0.59.0";
+import { B as BACKENDS, a as backendStatus } from "./backends.js?v=0.59.0";
+function renderSettingsPage(api) {
+    const head = h('header', { class: 'sx-head' }, iconButton('back', sxT("KDRIq4"), () => api.back(), 'sx-back'), h('h2', { text: sxT("HL1wYw") }), h('span', { class: 'sx-head-gap' }), iconButton('close', sxT("8YJxKy"), () => api.close()));
+    const summary = connectionSummary();
+    const connection = h('button', { type: 'button', class: 'sx-card sx-link-row sx-set-row', on: { click: () => api.go('connection') } }, h('span', { class: 'sx-set-text' }, h('b', { text: summary.label }), h('small', { text: summary.ready ? (summary.model || sxT("S69rAUVpLXjrPPwluf4N84FTMRy")) : sxT("sozEVX9kMA1fITc0aRtTRpoMi1w"), dataset: { kind: summary.ready ? '' : 'error' } })), icon('right', 18));
+    const theme = radioGroup(sxT("qhpUDy"), THEME_CHOICES.map(([value, title]) => ({
+        value, title, sub: value === 'host' ? (sxT("dFej6858UdkMay") + String(hostTheme() === 'light' ? sxT("bGHvm4") : sxT("kGHvm4"))) : '',
+    })), themeChoice(), value => setThemeChoice(value));
+    const image = getSettings().image;
+    const backends = radioGroup(sxT("AGqB-bOkL6a"), BACKENDS.map(([value, title]) => ({ value, title, sub: backendStatus(value).text })), image.backend, value => { image.backend = value; saveSettingsNow(); });
+    const formats = radioGroup(sxT("VqYU-B5QkvXq-I"), [
+        { value: 'nai5-natural', title: sxT("eR2_bmkUJj1BYWDeDFTC7D6kkEE4EdjOls77by") },
+        { value: 'nai45-tags', title: sxT("6Apowfbqk0Ii3JfuhV4d_19wmyu0zy") },
+    ], image.format, value => { image.format = value; saveSettingsNow(); });
+    const clash = getSettings().clash;
+    const clashRow = switchRow(sxT("5UYuJvxJNqZRDD2bmOoCFoJvz0wELw"), clash.on !== false, on => { clash.on = on; saveSettingsNow(); });
+    const flavorRow = h('button', { type: 'button', class: 'sx-card sx-link-row sx-set-row', on: { click: () => api.go('flavor') } }, h('span', { class: 'sx-set-text' }, h('b', { text: sxT("LHenSiBv0rWD0jdSQ2_BSWQf") }), h('small', { text: getSettings().flavor.on !== false ? sxT("sfw7oBxYKvvEL_NjTqWRAn5EyeYPOsTDbfm") : sxT("8Yh_tw") })), icon('right', 18));
+    const version = h('button', { type: 'button', class: 'sx-card sx-link-row sx-set-row', on: { click: openUpdates } });
+    function paintVersion() {
+        const state = versionState();
+        const hint = state.available ? [h('i', { class: 'sx-ver-dot' }), sxT("PpQaMXJ7xfC")] : state.updated ? [sxT("k1yk0k5Bl_WjhI")] : [sxT("knvaMQeEhv8")];
+        version.replaceChildren(h('span', { class: 'sx-set-text' }, h('b', { text: (sxT("7CSIZgla") + String(VERSION)) })), h('small', { class: 'sx-set-hint', dataset: { hot: String(state.available || state.updated) } }, hint), icon('right', 18));
+    }
+    async function openUpdates() {
+        const { openUpdateSheet } = await import("./sheet5.js?v=0.59.0");
+        openUpdateSheet(paintVersion);
+    }
+    paintVersion();
+    const section = (title, ...children) => h('section', { class: 'sx-set-group', attrs: { 'aria-label': title } }, h('h3', { class: 'sx-set-title', text: title }), children);
+    const body = h('div', { class: 'sx-body sx-set-body' }, section(sxT("zfoLM1P3_EBP8I"), connection), section(sxT("qhpUDy"), theme.node), section(sxT("Xtt4q4"), h('p', { class: 'sx-set-sub', text: sxT("AGqB-bOkL6a") }), backends.node, h('p', { class: 'sx-set-sub', text: sxT("VqYU-B5QkvXq-I") }), formats.node), section(sxT("EkgzqI"), flavorRow), section(sxT("MSxJftFkhAw"), clashRow, h('p', { class: 'sx-set-sub', text: sxT("wRm_hE6tiPTQWygKg0ulRBb7gyLBP6DpcS4B3yuKkUwlHMFR5P03UKO1OnBv4SnbAj-sBVy5nVP63crSoUnm1Bus") })), section(sxT("GX9cW1P3YF_Ua4"), version));
+    return { node: h('div', { class: 'sx-page', style: { display: 'contents' } }, head, body), dispose() { } };
+}
+export { renderSettingsPage };
