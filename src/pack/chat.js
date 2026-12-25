@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.64.0";
-import { w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, g as getSettings, c as readWorldBook, d as splitSections, e as saveSettings, f as fieldValue, h as listPersonas, i as forgetPersonas, j as forgetPersona, k as saveSettingsNow, m as currentPersonaId, p as personaById, o as cardKeyNow, q as chatNow, t as lockPersonaToChat, u as remember, v as forgetBranchNames, x as stripExt, y as renameBranch, z as chatList, A as forgetBranch, B as renameCard, C as forgetCard } from "./idle.js?v=0.64.0";
-import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, c as loadScriptModule, e as loadReasoningModule, f as startPlayAs, s as saveHostSettings, p as personaFromMessage, F as FREE, n as notStarted, h as chatNow$1, j as cheatsOf, k as saveCheats } from "./boot.js?v=0.64.0";
+import { sxT } from "../textTable.js?v=0.65.0";
+import { w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, g as getSettings, c as readWorldBook, d as splitSections, e as saveSettings, f as fieldValue, h as listPersonas, i as forgetPersonas, j as forgetPersona, k as saveSettingsNow, m as currentPersonaId, p as personaById, o as cardKeyNow, q as chatNow, t as lockPersonaToChat, u as remember, v as forgetBranchNames, x as stripExt, y as renameBranch, z as chatList, A as forgetBranch, B as renameCard, C as forgetCard } from "./idle.js?v=0.65.0";
+import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, c as loadScriptModule, e as loadReasoningModule, f as startPlayAs, s as saveHostSettings, p as personaFromMessage, F as FREE, n as notStarted, h as chatNow$1, j as cheatsOf, k as saveCheats } from "./boot.js?v=0.65.0";
 function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
@@ -2305,7 +2305,7 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
     if (flavor?.on === false || !String(text || '').trim())
         return text;
     try {
-        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.64.0").then(n => n.c);
+        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.65.0").then(n => n.c);
         const options = { before, own: ownWordsOf(input), world: String(input?.worldMode || ''), rules: flavor?.rules };
         return (await (kind === 'story' ? polishStory : polishPersona)(text, options)).text;
     }
@@ -2370,7 +2370,7 @@ async function startJob(kind, input, { task, scene } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("./request.js?v=0.64.0");
+        const { buildRequest } = await import("./request.js?v=0.65.0");
         request = buildRequest(kind, input);
     }
     finally {
@@ -2492,9 +2492,9 @@ async function forgetGone(ids) {
         return 0;
     const settings = getSettings();
     if (gone.some(id => settings.statusBars[id]))
-        await quiet(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.64.0")).retireStatuses(gone));
+        await quiet(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.65.0")).retireStatuses(gone));
     await quiet(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$2)).dropHistories(gone));
-    await quiet(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.64.0")).forgetOldAvatars(gone));
+    await quiet(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.65.0")).forgetOldAvatars(gone));
     let touched = forgetPersonas(gone) > 0;
     for (const id of gone) {
         if (id in settings.verses) {
@@ -3330,7 +3330,7 @@ async function pickLook(code, look) {
         return;
     busy = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.64.0");
+        const { switchLook } = await import("./install.js?v=0.65.0");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -3354,7 +3354,7 @@ async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.64.0");
+            const { setTod } = await import("./install.js?v=0.65.0");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
@@ -3767,11 +3767,41 @@ function castLike(old, next, name) {
     return old === null ? next : String(next);
 }
 const showValue = value => (Array.isArray(value) ? value.join(sxT("4qk")) || sxT("eaY2yjyH") : value === true ? sxT("Y9I") : value === false ? sxT("tVG") : value === null || value === undefined || value === '' ? sxT("eaY2yjyH") : isBox(value) ? Object.entries(value).map(([key, item]) => `${key} ${showValue(item)}`).join(sxT("X67")) || sxT("eaY2yjyH") : String(value));
+const bare = text => String(text ?? '').normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
+const NUMBER = /^[+\-−]?\d+(?:\.\d+)?$/;
+const inOrder = (small, big) => {
+    let at = 0;
+    for (const char of big)
+        if (char === small[at])
+            at += 1;
+    return at === small.length;
+};
+function fitsText(shown, want) {
+    const [a, b] = [bare(shown), bare(want)];
+    const [x, y] = [String(shown ?? '').trim(), String(want ?? '').trim()];
+    if (NUMBER.test(x) && NUMBER.test(y))
+        return Number(x.replace('−', '-')) === Number(y.replace('−', '-'));
+    if (a === b)
+        return a !== '' || x === y;
+    if (!a || !b)
+        return false;
+    const [head, ...notes] = String(shown).split(new RegExp(sxT("JFPSOsyzMt23RjU-SwW964"), "")).map(bare);
+    return !!head && (head === b || notes.includes(b) || (b.startsWith(head) && inOrder(b, a)));
+}
+function fitsValue(now, want) {
+    if (Array.isArray(want))
+        return Array.isArray(now) && now.length === want.length && want.every(item => now.some(one => fitsText(one, item)));
+    if (typeof want === 'number')
+        return typeof now === 'number' ? now === want : typeof now === 'string' && now.trim() !== '' && Number(now) === want;
+    if (typeof want === 'string')
+        return (typeof now === 'string' || typeof now === 'number') && fitsText(now, want);
+    return alike(now, want);
+}
 const isBox = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const copy = value => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 const alike = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const dig = (stat, keys) => keys.reduce((at, key) => (at && typeof at === 'object' && Object.hasOwn(at, key) ? at[key] : undefined), stat);
-function put(stat, keys, value) {
+function put$1(stat, keys, value) {
     const last = keys[keys.length - 1];
     const home = dig(stat, keys.slice(0, -1));
     if (!home || typeof home !== 'object' || last === '__proto__')
@@ -3799,7 +3829,7 @@ async function writeCells(at, steps) {
             const next = copy(vars || {});
             if (next.stat_data)
                 for (const { keys, to } of steps)
-                    put(next.stat_data, keys, copy(to));
+                    put$1(next.stat_data, keys, copy(to));
             return next;
         }, { type: 'message', message_id: at.floor });
         return;
@@ -3807,7 +3837,7 @@ async function writeCells(at, steps) {
     const ctx = getContext();
     const next = copy(ctx.chatMetadata.variables || {});
     for (const { keys, to } of steps)
-        put(next, keys, copy(to));
+        put$1(next, keys, copy(to));
     ctx.chatMetadata.variables = next;
     await ctx.saveMetadata?.();
 }
@@ -3819,27 +3849,41 @@ async function redraw(at) {
     }
     catch { }
 }
-async function setVar({ keys, name, expect, value, add = false }) {
+async function setVars(cells) {
     const chat = getContext()?.chat || [];
     const at = sourceNow();
     if (!at.where)
         throw new Error(sxT("nmxS07Fbq1UBCCFbzzOknxRsFB8LjqbDeClB1wSyPLKXTDfud8v"));
-    const now = dig(at.stat, keys);
-    if (now === undefined && !(add && isBox(dig(at.stat, keys.slice(0, -1)))))
-        throw new Error((sxT("p8QENGWCYz5OmNbXZr5jO4") + String(name) + sxT("DwdGtm-G6BcEsbWuJDoGWsNoESul7lLo")));
-    if (!add && !alike(now, expect))
-        throw new Error((sxT("XOk") + String(name) + sxT("pldXgKcUE6Ufzw") + String(showValue(now)) + sxT("3XBcyonSvIZ3eo1PVGLZ_eIwNrHgMJ0UYH2NU_4fS5X8g_twXN5V5xJclD_OA3Ui")));
-    const steps = [];
-    const write = async (where, from, to) => { await writeCells(where, [{ keys, to }]); steps.push({ floor: where.floor, swipe: chat[where.floor]?.swipe_id ?? 0, from: copy(from), to: copy(to) }); };
-    await write(at, now, value);
+    const failed = [];
+    const good = [];
+    for (const { keys, name, expect, value, add = false } of cells) {
+        const now = dig(at.stat, keys);
+        if (now === undefined && !(add && isBox(dig(at.stat, keys.slice(0, -1)))))
+            failed.push({ name, why: (sxT("p8QENGWCYz5OmNbXZr5jO4") + String(name) + sxT("DwdGtm-G6BcEsbWuJDoGWsNoESul7lLo")) });
+        else if (!add && expect !== undefined && !alike(now, expect))
+            failed.push({ name, why: (sxT("XOk") + String(name) + sxT("pldXgKcUE6Ufzw") + String(showValue(now)) + sxT("3XBcyonSvIZ3eo1PVGLZ_eIwNrHgMJ0UYH2NU_4fS5X8g_twXN5V5xJclD_OA3Ui")) });
+        else
+            good.push({ keys, name, add, now: copy(now), value, steps: [] });
+    }
+    const write = async (where, list) => {
+        if (!list.length)
+            return;
+        await writeCells(where, list.map(({ cell, to }) => ({ keys: cell.keys, to })));
+        for (const { cell, from, to } of list)
+            cell.steps.push({ floor: where.floor, swipe: chat[where.floor]?.swipe_id ?? 0, from: copy(from), to: copy(to) });
+    };
+    await write(at, good.map(cell => ({ cell, from: cell.now, to: cell.value })));
     const before = at.where === 'floor' && at.floor === chat.length - 1 && !chat[at.floor].is_user ? lastStatFloor(chat, at.floor - 1) : -1;
     if (before >= 0) {
-        const stat = messageVariables(chat[before]).stat_data;
-        const old = dig(stat, keys);
-        if (old !== undefined || (add && isBox(dig(stat, keys.slice(0, -1)))))
-            await write({ where: 'floor', floor: before }, old, [old, value, now].every(item => typeof item === 'number') ? old + (value - now) : value);
+        const stat = copy(messageVariables(chat[before]).stat_data);
+        await write({ where: 'floor', floor: before }, good.flatMap(cell => {
+            const old = dig(stat, cell.keys);
+            if (old === undefined && !(cell.add && isBox(dig(stat, cell.keys.slice(0, -1)))))
+                return [];
+            return [{ cell, from: old, to: [old, cell.value, cell.now].every(item => typeof item === 'number') ? old + (cell.value - cell.now) : cell.value }];
+        }));
     }
-    return { chat: chatNow$1(), steps };
+    return { done: good.map(({ keys, name, steps }) => ({ keys, name, chat: chatNow$1(), steps })), failed };
 }
 async function unsetVar({ keys, name, undo }) {
     const chat = getContext()?.chat || [];
@@ -3924,7 +3968,7 @@ function applyRules(stat, before, rules) {
                 const to = settle$1(rule, before ? dig(before, at) : undefined, now, stat, at);
                 if (to === undefined || alike(to, now))
                     continue;
-                put(stat, at, Array.isArray(to) ? [...to] : to);
+                put$1(stat, at, Array.isArray(to) ? [...to] : to);
                 moved.push({ keys: at, from: now, to });
             }
         }
@@ -3942,6 +3986,127 @@ function fitRule(rule, stat) {
         return rule.kind === 'keep' ? cells.some(value => !isBox(value)) : cells.some(value => typeof value === 'number');
     });
     return good.length ? { ...rule, paths: good } : null;
+}
+const MOST = 4000;
+const withoutPages = text => text.replace(/(?:<!DOCTYPE[^>]*>\s*)?<(html|body)\b[\s\S]*?<\/\1>/gi, '')
+    .replace(/```[^\n]*\n[\s\S]*?```/g, block => (!block.replace(/```[^\n]*/g, '').trim() || /<(?:script|div|style)\b/i.test(block) ? '' : block)).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');
+function recentMessages(say = '', most = 4) {
+    const chat = getContext()?.chat || [];
+    const list = [];
+    for (let at = chat.length - 1; at >= 0 && list.length < most; at -= 1) {
+        const message = chat[at];
+        const text = withoutPages(String(message?.mes ?? ''));
+        if (!message || message.is_system || !text.trim())
+            continue;
+        let from = 0;
+        if (text.length > MOST) {
+            const hits = [...say].map((char, i) => say.slice(i, i + 2)).filter(pair => /^[\p{L}\p{N}]{2}$/u.test(pair)).map(pair => text.indexOf(pair)).filter(index => index >= 0);
+            if (hits.length)
+                from = Math.min(text.length - MOST, Math.max(0, Math.min(...hits) - MOST / 2));
+        }
+        list.unshift({ id: `m${at}`, at, who: message.is_user ? 'user' : 'char', text: text.slice(from, from + MOST) });
+    }
+    return list;
+}
+async function put(at, text) {
+    const helper = tavernHelper();
+    if (helper?.setChatMessages) {
+        await helper.setChatMessages([{ message_id: at, message: text }], { refresh: 'affected' });
+        return;
+    }
+    const ctx = getContext();
+    const message = ctx.chat[at];
+    message.mes = text;
+    if (Array.isArray(message.swipes))
+        message.swipes[message.swipe_id ?? 0] = text;
+    try {
+        ctx.updateMessageBlock?.(at, message);
+    }
+    catch { }
+    await ctx.saveChat?.();
+}
+async function editText({ at, before, after }) {
+    const old = String(getContext()?.chat?.[at]?.mes ?? '');
+    if (!old.includes(before))
+        throw new Error(sxT("ebcqXkrIxW85Sz0Bg20rugbhnr5cLeYxRvgoOHNRpmwTm4"));
+    const next = old.split(before).join(after);
+    await put(at, next);
+    return { chat: chatNow$1(), at, before: old, after: next };
+}
+async function undoText(undo) {
+    if (undo.chat !== chatNow$1())
+        throw new Error(sxT("ODxHxLKDWza3EbBIL47fZOnLXfL7fQSGH_mCTrKYFJ0q5ZkvXlRNKm4D3rI"));
+    if (getContext()?.chat?.[undo.at]?.mes !== undo.after)
+        throw new Error(sxT("Sw36lPDURftG6evT-Kv8yihk0Xtaey6WYdGMLohhbna"));
+    await put(undo.at, undo.before);
+}
+const safe = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const LINK = sxT("jwDL-BM5UAZ9VABFpeoCIJ0yaCiX37IMWjN4oQfaKgr2Mw2i-z9QUlTOihA9Vm_5PKyw28oiZx9vwI");
+function chain(text, list) {
+    for (let start = text.indexOf(list[0]); start >= 0; start = text.indexOf(list[0], start + 1)) {
+        let end = start + list[0].length;
+        let link = null;
+        for (const item of list.slice(1)) {
+            const next = text.indexOf(item, end);
+            const gap = next < 0 ? null : text.slice(end, next);
+            if (gap === null || gap.length > 6 || (link !== null && gap !== link)) {
+                link = null;
+                end = -1;
+                break;
+            }
+            link = gap;
+            end = next + item.length;
+        }
+        if (end >= 0)
+            return { old: text.slice(start, end), link: link ?? sxT("4qk") };
+    }
+    return null;
+}
+function rewriteOpening(text, pairs) {
+    let next = String(text);
+    for (const { path, from, to } of pairs) {
+        if (typeof to === 'boolean' || isBox(to) || isBox(from))
+            continue;
+        const listed = Array.isArray(from) && from.length ? chain(next, from.map(String)) : null;
+        const old = Array.isArray(from) ? listed?.old ?? '' : from === null || from === undefined ? '' : String(from);
+        const now = Array.isArray(to) ? to.join(listed?.link ?? sxT("4qk")) || sxT("kaf") : showValue(to);
+        if (Array.isArray(from) && from.length && !listed)
+            continue;
+        let done = false;
+        for (const name of path.split('.').reverse().filter(part => part.length >= 2)) {
+            const find = old ? new RegExp(`(${safe(name)}${LINK})${safe(old)}${/\d$/.test(old) ? '(?![\\d.])' : ''}`, 'g') : new RegExp(("(" + String(safe(name)) + sxT("OSIl1RWKeXsMyQaH3jbXlGMo6lmj2MUfJX8tEzVfwYCbZBK5EdOiKBIxHXZjjDoHAT8_dDQy4VzuxRHJhA16XBxt3CBxuO1nhW15l4MMwCd056sCULKJNo9cbsW2Hjh8rETexl3HK15K72wwTQQ9KcGRDoYnTjHEFmz0s3aUWbU")), 'g');
+            if (!find.test(next))
+                continue;
+            find.lastIndex = 0;
+            next = next.replace(find, (whole, head) => head + now);
+            done = true;
+            break;
+        }
+        if (!done && typeof from === 'string' && old.length >= 2 && !/^[\d.]+$/.test(old) && next.split(old).length === 2)
+            next = next.replace(old, () => now);
+    }
+    return next;
+}
+async function tellOpening(pairs) {
+    if (!pairs.length)
+        return;
+    const box = document.querySelector('#send_textarea');
+    const typed = String(box?.value || '');
+    if (typed.trim()) {
+        const next = rewriteOpening(typed, pairs);
+        if (next !== typed) {
+            box.value = next;
+            box.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        return;
+    }
+    const chat = getContext()?.chat || [];
+    const last = chat[chat.length - 1];
+    if (!last?.is_user)
+        return;
+    const next = rewriteOpening(last.mes, pairs);
+    if (next !== last.mes)
+        await editText({ at: chat.length - 1, before: last.mes, after: next });
 }
 const PROMPT = 'totos_cheats';
 const IN_CHAT = 1;
@@ -3970,6 +4135,7 @@ async function settle({ once = false } = {}) {
         return false;
     const next = copy(at.stat);
     const steps = [];
+    const said = [];
     const lost = [];
     if (once) {
         for (const item of own.once) {
@@ -3980,8 +4146,11 @@ async function settle({ once = false } = {}) {
             }
             try {
                 const to = item.find ? castLike(cell.value, item.value, item.find) : item.value;
-                if (!alike(dig(next, cell.keys), to) && put(next, cell.keys, copy(to)))
-                    steps.push({ keys: cell.keys, to });
+                const now = dig(next, cell.keys);
+                if (fitsValue(now, to) || !put$1(next, cell.keys, copy(to)))
+                    continue;
+                steps.push({ keys: cell.keys, to });
+                said.push({ path: cell.keys.filter(key => typeof key === 'string').join('.'), from: now, to });
             }
             catch {
                 lost.push(item.find);
@@ -3994,6 +4163,8 @@ async function settle({ once = false } = {}) {
         await writeCells(at, steps);
         await redraw(at);
     }
+    if (said.length)
+        await tellOpening(said).catch(error => console.warn(sxT("aCcKvArZc7hxuJiFDTZ6c-XVyLCU3dwwAbDdGOee-7QwII"), error));
     if (once && own.once.length)
         await saveCheats(state => { state.once = []; });
     if (lost.length)
@@ -4076,4 +4247,4 @@ const live = Object.freeze(Object.defineProperty({
     startLive,
     tellStory
 }, Symbol.toStringTag, { value: 'Module' }));
-export { styleFile as $, NPC_COUNTS as A, wholeNpcText as B, getJob as C, stopRevising as D, loadOutput as E, connectionSummary as F, stopJob as G, startJob as H, watchJob as I, copyText as J, parseNpcs as K, npcField as L, MARK$1 as M, NPC_COUNT_RANGE as N, takeInflight as O, makeShelf as P, once as Q, sendChat as R, setSectionBodies as S, setAutoLock as T, autoLockOn as U, cardScripts as V, isMvuScript as W, openCharacter as X, findRegexString as Y, SCRIPT_COUNT as Z, writeJson as _, currentCharacter as a, currentConnectionInfo as a$, statusMvuRoot as a0, statusMvuValues as a1, statusMvuRules as a2, MVU_TITLES as a3, writeMarkedEntries as a4, MARK as a5, RULE_TITLE as a6, LOOKS_TITLE as a7, statusRuleText as a8, recordOf as a9, goneRegexString as aA, verseOf as aB, currentGroup as aC, genderModeFromRecord as aD, slimModes as aE, adaptModes as aF, moveModes as aG, TASK_LIMITS as aH, CARD_SYMBOL as aI, SECTION_FIELDS as aJ, npcEntry as aK, rememberedVerse as aL, tavernHelper as aM, mvuRunning as aN, findSource as aO, statusKeep as aP, statusPages as aQ, hasOldInstalls as aR, backendPayload as aS, DEFAULT_PARAMS as aT, EFFORTS as aU, EXCLUDABLE as aV, COMMON_EXCLUDED as aW, readParams as aX, readExtra as aY, effortClash as aZ, listProfiles as a_, newBookName as aa, MOTION as ab, LAYOUT as ac, RULE_VERSION as ad, codeFor as ae, saveRecord as af, readLooks as ag, removeJson as ah, dropRecord as ai, statusRecords as aj, isOldInstall as ak, VERSE_TITLE as al, unfoldVerse as am, cleanVerse as an, readJson as ao, freeBookName as ap, writeSectionsToBook as aq, rememberVerse as ar, setSectionsEnabled as as, removeSections as at, MAX_ITEMS as au, snapPersonas as av, normalizeGenderMode as aw, applyGender as ax, buildGenderPrompt as ay, genderUserLine as az, report as b, cleanUrl as b0, cleanKey as b1, normalizeAntiAuditMode as b2, listHistory as b3, openHistory as b4, removeHistory as b5, clearHistory as b6, linkOf as b7, setLink as b8, listCandidates as b9, parseStatusPlan as bA, buildMoveInstruction as bB, addSectionsToBook as bC, slimTarget as bD, buildSlimInstruction as bE, canAddScripts as bF, cardInitText as bG, cardValuesText as bH, cardRulesText as bI, CARD_PLAN_RULES as bJ, CARD_PLAN_FORMAT as bK, CARD_BAR_LIMITS as bL, parseCardPlan as bM, store$2 as bN, payload as bO, cardBackup as bP, store$1 as bQ, forget as bR, statusBar as bS, cardBar as bT, store as bU, live$1 as bV, mvu as bW, link as bX, hide as bY, follow as bZ, live as b_, entryTemplate as ba, copy as bb, setVar as bc, redraw as bd, sourceNow as be, unsetVar as bf, showValue as bg, readVars as bh, isBox as bi, dig as bj, castLike as bk, fitRule as bl, fieldText as bm, alike as bn, polishIfOn as bo, changedParts as bp, restoreVersion as bq, listVersions as br, KEEP as bs, buildAdaptInstruction as bt, cardValue as bu, cardVarValue as bv, cardStart as bw, STATUS_LIMITS as bx, STATUS_PLAN_RULES as by, STATUS_PLAN_FORMAT as bz, cleanCustomGender as c, dropOldLocal as d, characterBookNames as e, finishKind as f, cardParts as g, cardPartText as h, ensureBackup as i, errorText as j, snapPersona as k, listCharacters as l, formatCount as m, characterFields as n, oldLocal as o, cleanName as p, looksLikePerson as q, readJsonOr as r, sendReply as s, fitsToPlay as t, updateJson as u, guessGender as v, writeCardParts as w, characterByAvatar as x, currentCardAvatar as y, normalizeNpcCount as z };
+export { styleFile as $, NPC_COUNTS as A, wholeNpcText as B, getJob as C, stopRevising as D, loadOutput as E, connectionSummary as F, stopJob as G, startJob as H, watchJob as I, copyText as J, parseNpcs as K, npcField as L, MARK$1 as M, NPC_COUNT_RANGE as N, takeInflight as O, makeShelf as P, once as Q, sendChat as R, setSectionBodies as S, setAutoLock as T, autoLockOn as U, cardScripts as V, isMvuScript as W, openCharacter as X, findRegexString as Y, SCRIPT_COUNT as Z, writeJson as _, currentCharacter as a, currentConnectionInfo as a$, statusMvuRoot as a0, statusMvuValues as a1, statusMvuRules as a2, MVU_TITLES as a3, writeMarkedEntries as a4, MARK as a5, RULE_TITLE as a6, LOOKS_TITLE as a7, statusRuleText as a8, recordOf as a9, goneRegexString as aA, verseOf as aB, currentGroup as aC, genderModeFromRecord as aD, slimModes as aE, adaptModes as aF, moveModes as aG, TASK_LIMITS as aH, CARD_SYMBOL as aI, SECTION_FIELDS as aJ, npcEntry as aK, rememberedVerse as aL, tavernHelper as aM, mvuRunning as aN, findSource as aO, statusKeep as aP, statusPages as aQ, hasOldInstalls as aR, backendPayload as aS, DEFAULT_PARAMS as aT, EFFORTS as aU, EXCLUDABLE as aV, COMMON_EXCLUDED as aW, readParams as aX, readExtra as aY, effortClash as aZ, listProfiles as a_, newBookName as aa, MOTION as ab, LAYOUT as ac, RULE_VERSION as ad, codeFor as ae, saveRecord as af, readLooks as ag, removeJson as ah, dropRecord as ai, statusRecords as aj, isOldInstall as ak, VERSE_TITLE as al, unfoldVerse as am, cleanVerse as an, readJson as ao, freeBookName as ap, writeSectionsToBook as aq, rememberVerse as ar, setSectionsEnabled as as, removeSections as at, MAX_ITEMS as au, snapPersonas as av, normalizeGenderMode as aw, applyGender as ax, buildGenderPrompt as ay, genderUserLine as az, report as b, mvu as b$, cleanUrl as b0, cleanKey as b1, normalizeAntiAuditMode as b2, listHistory as b3, openHistory as b4, removeHistory as b5, clearHistory as b6, linkOf as b7, setLink as b8, listCandidates as b9, cardVarValue as bA, cardStart as bB, STATUS_LIMITS as bC, STATUS_PLAN_RULES as bD, STATUS_PLAN_FORMAT as bE, parseStatusPlan as bF, buildMoveInstruction as bG, addSectionsToBook as bH, slimTarget as bI, buildSlimInstruction as bJ, canAddScripts as bK, cardInitText as bL, cardValuesText as bM, cardRulesText as bN, CARD_PLAN_RULES as bO, CARD_PLAN_FORMAT as bP, CARD_BAR_LIMITS as bQ, parseCardPlan as bR, store$2 as bS, payload as bT, cardBackup as bU, store$1 as bV, forget as bW, statusBar as bX, cardBar as bY, store as bZ, live$1 as b_, entryTemplate as ba, copy as bb, bare as bc, fitsText as bd, setVars as be, redraw as bf, sourceNow as bg, unsetVar as bh, showValue as bi, recentMessages as bj, readVars as bk, isBox as bl, dig as bm, castLike as bn, editText as bo, fitRule as bp, undoText as bq, fieldText as br, alike as bs, polishIfOn as bt, changedParts as bu, restoreVersion as bv, listVersions as bw, KEEP as bx, buildAdaptInstruction as by, cardValue as bz, cleanCustomGender as c, link as c0, hide as c1, follow as c2, live as c3, dropOldLocal as d, characterBookNames as e, finishKind as f, cardParts as g, cardPartText as h, ensureBackup as i, errorText as j, snapPersona as k, listCharacters as l, formatCount as m, characterFields as n, oldLocal as o, cleanName as p, looksLikePerson as q, readJsonOr as r, sendReply as s, fitsToPlay as t, updateJson as u, guessGender as v, writeCardParts as w, characterByAvatar as x, currentCardAvatar as y, normalizeNpcCount as z };

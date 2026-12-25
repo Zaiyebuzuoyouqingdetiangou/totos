@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.64.0";
-import { g as getContext, r as requestHeaders } from "./boot.js?v=0.64.0";
+import { sxT } from "../textTable.js?v=0.65.0";
+import { g as getContext, r as requestHeaders } from "./boot.js?v=0.65.0";
 const BACKENDS = Object.freeze([['baibai', sxT("hFGbkGDe")], ['chatu8', sxT("DEFwKZ0z")]]);
 const backendName = key => (BACKENDS.find(([value]) => value === key) || BACKENDS[0])[1];
 const CHATU8_MODES = new Set(['sd', 'novelai', 'comfyui', 'banana', 'runninghub']);

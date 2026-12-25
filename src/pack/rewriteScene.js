@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.64.0";
-import { N as h } from "./idle.js?v=0.64.0";
-import { y as currentCardAvatar, C as getJob } from "./chat.js?v=0.64.0";
-import { r as readGreetings } from "./ball.js?v=0.64.0";
-import { a3 as openRewriteSheet, Q as greetingPicker, a4 as REWRITE_HINT } from "./panel.js?v=0.64.0";
-import { a as OPENING_REWRITE } from "./opening.js?v=0.64.0";
-import "./boot.js?v=0.64.0";
+import { sxT } from "../textTable.js?v=0.65.0";
+import { N as h } from "./idle.js?v=0.65.0";
+import { y as currentCardAvatar, C as getJob } from "./chat.js?v=0.65.0";
+import { r as readGreetings } from "./ball.js?v=0.65.0";
+import { a3 as openRewriteSheet, Q as greetingPicker, a4 as REWRITE_HINT } from "./panel.js?v=0.65.0";
+import { a as OPENING_REWRITE } from "./opening.js?v=0.65.0";
+import "./boot.js?v=0.65.0";
 const SCENE_HINT = sxT("o8pkOJtNsSoDhAm6Q7HjQ9_IXrtQERz_PUSetJUVeXeMPFWY9yeXlJlTFP3zdaJQWsi8Va0daDQ");
 async function sceneFor(job = getJob()) {
     if (job.target !== 'user')
@@ -55,7 +55,7 @@ async function withScene(input, scene) {
     if (scene.adapt)
         input.worldMode = 'reference';
     if (!input.charReferences?.length) {
-        const { collectInput } = await import("./panel.js?v=0.64.0").then(n => n.aq);
+        const { collectInput } = await import("./panel.js?v=0.65.0").then(n => n.aq);
         const card = await collectInput({ forceReference: true });
         Object.assign(input, { charReferences: card.charReferences, relationshipContext: card.relationshipContext });
     }

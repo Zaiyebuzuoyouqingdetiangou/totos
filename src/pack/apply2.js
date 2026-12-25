@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.64.0";
-import { p as personaById } from "./idle.js?v=0.64.0";
-import { j as errorText } from "./chat.js?v=0.64.0";
-import { keyOf, readRecord, writtenTo, saveRecord } from "./store.js?v=0.64.0";
-import { setPersonaAvatar } from "./persona.js?v=0.64.0";
-import "./boot.js?v=0.64.0";
-import "./backends.js?v=0.64.0";
+import { sxT } from "../textTable.js?v=0.65.0";
+import { p as personaById } from "./idle.js?v=0.65.0";
+import { j as errorText } from "./chat.js?v=0.65.0";
+import { keyOf, readRecord, writtenTo, saveRecord } from "./store.js?v=0.65.0";
+import { setPersonaAvatar } from "./persona.js?v=0.65.0";
+import "./boot.js?v=0.65.0";
+import "./backends.js?v=0.65.0";
 const exists = id => !!personaById(id);
 const imageOf = record => record.image?.path || record.image?.dataUrl || '';
 async function useAvatar(output) {

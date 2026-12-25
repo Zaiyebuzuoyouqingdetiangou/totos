@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.64.0";
-import { m as currentPersonaId, c as readWorldBook, N as h, R as icon } from "./idle.js?v=0.64.0";
-import { aM as tavernHelper, r as readJsonOr, u as updateJson, b as report, bb as copy, bc as setVar, bd as redraw, be as sourceNow, bf as unsetVar, bg as showValue, bh as readVars, bi as isBox, bj as dig, bk as castLike, j as errorText, bl as fitRule, a as currentCharacter, V as cardScripts, e as characterBookNames, bm as fieldText, bn as alike, m as formatCount } from "./chat.js?v=0.64.0";
-import { t as tapTwice } from "./helper.js?v=0.64.0";
-import { g as getContext, h as chatNow, j as cheatsOf, k as saveCheats, n as notStarted } from "./boot.js?v=0.64.0";
-import { state, notify, busy, loadCore, around, roundsHere, getCheat, stopCheat, seenCheat, watchCheat } from "./job.js?v=0.64.0";
-import { m as matchBits, j as bodyHits } from "./ball.js?v=0.64.0";
-import { o as openSheet } from "./panel.js?v=0.64.0";
+import { sxT } from "../textTable.js?v=0.65.0";
+import { m as currentPersonaId, c as readWorldBook, N as h, R as icon } from "./idle.js?v=0.65.0";
+import { r as readJsonOr, u as updateJson, b as report, bb as copy, bc as bare$1, bd as fitsText, be as setVars, bf as redraw, bg as sourceNow, bh as unsetVar, j as errorText, bi as showValue, bj as recentMessages, bk as readVars, bl as isBox, bm as dig, bn as castLike, bo as editText, bp as fitRule, bq as undoText, a as currentCharacter, V as cardScripts, e as characterBookNames, br as fieldText, bs as alike, m as formatCount } from "./chat.js?v=0.65.0";
+import { t as tapTwice } from "./helper.js?v=0.65.0";
+import { g as getContext, j as cheatsOf, k as saveCheats, n as notStarted, h as chatNow } from "./boot.js?v=0.65.0";
+import { state, notify, busy, loadCore, around, roundsHere, getCheat, stopCheat, seenCheat, watchCheat } from "./job.js?v=0.65.0";
+import { m as matchBits, j as bodyHits } from "./ball.js?v=0.65.0";
+import { o as openSheet } from "./panel.js?v=0.65.0";
 const DICE = new RegExp(sxT("Z6RUEoAP2E5eUmOaJ0cLzXOhQn2aXsSwgHXTIsnS-vaclu05TvQ6cmS8e_OC-Buyt7i5c4eit1nfAjU_PRtrHq4dTMqu9L57pGnge8lfg3osY4KooRSdMZToQ05y0KX8FIxSgFj4DF8MymmNdZQqB6hJt8MlXouis9UEUjwwzLAJwkmv_R0dQzjO_ahcETydXk4V1Hgeo1-RkKUyT9IVH1bRBIH4-c1abkybnWsvHMa1kajYm00lIndh38k2l6niSpNUjfo7ykgzu7pxgzftEJiApfCLq-t2npEye2MkCPgSbOUWJjuI-SjClAIbe1OXU6BoakNUqOmf8l-OXOQ"), "i");
 const COMMIT = new RegExp(sxT("_RxZlyTKRWEZGIlhTG7gsmuefsEQwQ_VVstu9FxnYDN8yuabIYy7yXnSA9wiC2M0iulUlhfQFQINigoOCdGbrhCkxJLY4vkjzg6W34HMdhGTShB2NNdHFbMju6Mm6SHQCwRuZzIg-sSETcTwgmhCmV0w9TUM1zuvr3eHLt7Zh3uCU0V8ncCFueMeGgrJegHcxwkMeN0AivLk8iXw3Pj_GFNPeMlS5OTrkTn72r2Pq5rkDOKs338F3B_IK3YhlsykUB1ERc2BbufG5axceA762IdcC4MxRYQtjPzAdP4LawCLPTL8uPamBz8kD2UgNiFjoIIkQnH5oeSQeaDtQC2u40K7qwMCrMtYySaK-1V809EcWzX193EQRXmyNKBTETuw8LfO1JztBuAg7YKOqbZUo1z49YyqP_oxnKqpQu18CzZ2NlpscmHXPrsS"), "i");
 const ASKS_AI = new RegExp(sxT("vNEA3avGbL1SfLTbO8heFzFuzxtKGu3Xe1At04q4epuE_GtI5cS1UsGOXwoCiFJE"), "i");
@@ -34,6 +34,7 @@ function isDice(node) {
         return false;
     return DICE.test(`${label} ${node.id || ''} ${typeof node.className === 'string' ? node.className : ''}`);
 }
+const isCommit = node => COMMIT.test(labelOf(node)) && !/🎲|🎰/.test(labelOf(node));
 const PRESSABLE = 'button, [role="button"], input[type="button"], input[type="submit"], a, [onclick]';
 function clickable(node) {
     if (node.matches?.(PRESSABLE))
@@ -195,63 +196,11 @@ function screenRoots(doc = document) {
         }
     return roots;
 }
+const panelRoots = (doc = document) => [...doc.body.children].filter(panel => !panel.matches(NOT_CARD) && !SKIP.has(panel.tagName) && shown(panel) && roomy(panel) && (diceIn(panel).length || commitLabel(panel)));
 function commitLabel(root) {
     const nodes = [...root.querySelectorAll('button, [role="button"], input[type="button"], input[type="submit"]')].filter(node => shown(node) && !isDice(node));
     const label = nodes.map(node => labelOf(node).replace(/(?<=[\u3400-\u9fff]) (?=[\u3400-\u9fff])/g, '')).filter(text => text.length <= 12 && new RegExp(sxT("xGFkTQk7Y-iZ72gtJ3wqPhKRJrdKcBISarI9b5cDTqPtGp3ZC_qA8O5WHVz09V5HRp5UVajOfzjWRwKrKdzQUCULrjFIPvXG0utl81QHY6b-Tb1IDTVWZ56KuAC-4jic9QHR6Edf6bcGASkI-f8oUoD-7E-yErrCqiqpEFWcCsYD_cBLV17iCRLjJI2C3CIpMr42pfEhyf8SqMaugErLF6pzTNbc4IhMea9m8w"), "i").test(text) && !new RegExp(sxT("VtxUiPGzTmJZr4xWzCxnNt9QS1WWgXd4_DC-NfMsETPF6w"), "").test(text)).pop();
     return label ? label.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') : '';
-}
-const MOST$1 = 4000;
-const withoutPages = text => text.replace(/(?:<!DOCTYPE[^>]*>\s*)?<(html|body)\b[\s\S]*?<\/\1>/gi, '')
-    .replace(/```[^\n]*\n[\s\S]*?```/g, block => (!block.replace(/```[^\n]*/g, '').trim() || /<(?:script|div|style)\b/i.test(block) ? '' : block)).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');
-function recentMessages(say = '', most = 4) {
-    const chat = getContext()?.chat || [];
-    const list = [];
-    for (let at = chat.length - 1; at >= 0 && list.length < most; at -= 1) {
-        const message = chat[at];
-        const text = withoutPages(String(message?.mes ?? ''));
-        if (!message || message.is_system || !text.trim())
-            continue;
-        let from = 0;
-        if (text.length > MOST$1) {
-            const hits = [...say].map((char, i) => say.slice(i, i + 2)).filter(pair => /^[\p{L}\p{N}]{2}$/u.test(pair)).map(pair => text.indexOf(pair)).filter(index => index >= 0);
-            if (hits.length)
-                from = Math.min(text.length - MOST$1, Math.max(0, Math.min(...hits) - MOST$1 / 2));
-        }
-        list.unshift({ id: `m${at}`, at, who: message.is_user ? 'user' : 'char', text: text.slice(from, from + MOST$1) });
-    }
-    return list;
-}
-async function put(at, text) {
-    const helper = tavernHelper();
-    if (helper?.setChatMessages) {
-        await helper.setChatMessages([{ message_id: at, message: text }], { refresh: 'affected' });
-        return;
-    }
-    const ctx = getContext();
-    const message = ctx.chat[at];
-    message.mes = text;
-    if (Array.isArray(message.swipes))
-        message.swipes[message.swipe_id ?? 0] = text;
-    try {
-        ctx.updateMessageBlock?.(at, message);
-    }
-    catch { }
-    await ctx.saveChat?.();
-}
-async function editText({ at, before, after }) {
-    const old = String(getContext()?.chat?.[at]?.mes ?? '');
-    if (!old.includes(before))
-        throw new Error(sxT("ebcqXkrIxW85Sz0Bg20rugbhnr5cLeYxRvgoOHNRpmwTm4"));
-    const next = old.split(before).join(after);
-    await put(at, next);
-    return { chat: chatNow(), at, before: old, after: next };
-}
-async function undoText(undo) {
-    if (undo.chat !== chatNow())
-        throw new Error(sxT("ODxHxLKDWza3EbBIL47fZOnLXfL7fQSGH_mCTrKYFJ0q5ZkvXlRNKm4D3rI"));
-    if (getContext()?.chat?.[undo.at]?.mes !== undo.after)
-        throw new Error(sxT("Sw36lPDURftG6evT-Kv8yihk0Xtaey6WYdGMLohhbna"));
-    await put(undo.at, undo.before);
 }
 const FILE = 'cheats';
 const MOST_KEYS = 120;
@@ -266,7 +215,7 @@ async function readShelf(cardKey, personaKey) {
         card: own && typeof own === 'object' ? { options: asList$1(own.options).filter(item => item?.path && Array.isArray(item.items)), groups: asList$1(own.groups).filter(item => item?.name && Array.isArray(item.paths)), quiet: asList$1(own.quiet) } : null,
     };
 }
-async function write(key, value) {
+async function write$1(key, value) {
     if (!key)
         return;
     try {
@@ -281,8 +230,8 @@ async function write(key, value) {
         report(error);
     }
 }
-const writeSwitches = (key, list) => write(key, list.length ? { list: list.slice(0, MOST) } : null);
-const writeCard = (key, card) => write(key, { card });
+const writeSwitches = (key, list) => write$1(key, list.length ? { list: list.slice(0, MOST) } : null);
+const writeCard = (key, card) => write$1(key, { card });
 let shelf = { key: '', cardKey: '', list: [], card: null };
 function cardNow() {
     const ctx = getContext();
@@ -325,7 +274,7 @@ async function turn(items, on) {
         }
     }
     await saveCheats(own => { own.on = [...own.on.filter(item => !names.includes(item.name)), ...(on ? items.map(bare) : [])]; });
-    const live = await (await import("./boot.js?v=0.64.0").then(n => n.Y)).goLive();
+    const live = await (await import("./boot.js?v=0.65.0").then(n => n.Y)).goLive();
     live.look();
     live.tellStory();
     if (on)
@@ -339,48 +288,244 @@ async function setLock({ keys, path, value }, on) {
         if (on)
             own.locks.push({ keys, path, value: copy(value) });
     });
-    (await (await import("./boot.js?v=0.64.0").then(n => n.Y)).goLive()).look();
+    (await (await import("./boot.js?v=0.65.0").then(n => n.Y)).goLive()).look();
 }
 const isLocked = keys => cheatsOf().locks.some(item => JSON.stringify(item.keys) === JSON.stringify(keys));
-async function applyChange(cell, fresh = notStarted()) {
-    const undo = { ...await setVar(cell), keys: cell.keys, name: cell.name };
-    await wake();
-    const mine = item => JSON.stringify(item.keys) === JSON.stringify(cell.keys);
-    const own = cheatsOf();
-    if (fresh || own.locks.some(mine) || own.once.some(mine)) {
-        await saveCheats(next => {
-            next.once = next.once.filter(item => !mine(item));
-            if (fresh)
-                next.once.push({ keys: cell.keys, value: copy(cell.value) });
-            for (const lock of next.locks)
-                if (mine(lock))
-                    lock.value = copy(cell.value);
-        });
-        await wake();
-    }
-    await redraw(sourceNow());
-    return undo;
+const NEAR = 8;
+const SHORT = 14;
+const TYPED = /^(?:text|number|search|range|tel)?$/;
+const CHOICE = '[data-v], [data-value], [data-val], [data-opt], [data-option], [role="radio"], [role="option"], [role="checkbox"]';
+const ON = /^(?:on|sel|select|selected|active|checked|chosen|picked|cur|current|lit)$/i;
+const OFF = /^(?:off|disabled?|locked?|ban|banned|forbid|forbidden|full|maxed|dim|gr[ae]y|unavailable)$/i;
+const marked = (node, kind) => [...node.classList].filter(name => kind.test(name) || kind.test(name.split(/[-_]+/).pop()));
+const boxIn = node => (node.matches('input') ? node : node.querySelector('input[type="radio"], input[type="checkbox"]'));
+function lit(node) {
+    const box = boxIn(node);
+    if (box)
+        return box.checked;
+    const told = ['aria-checked', 'aria-pressed', 'aria-selected'].map(key => node.getAttribute(key)).find(Boolean);
+    return told ? told === 'true' : marked(node, ON).length > 0;
 }
-async function undoChange(undo) {
-    await unsetVar({ keys: undo.keys, name: undo.name, undo });
-    const mine = item => JSON.stringify(item.keys) === JSON.stringify(undo.keys);
-    if (cheatsOf().once.some(mine) || cheatsOf().locks.some(mine))
-        await saveCheats(next => {
-            next.once = next.once.filter(item => !mine(item));
-            for (const lock of next.locks)
-                if (mine(lock))
-                    lock.value = copy(undo.steps[0].from);
-        });
-    await wake();
-    await redraw(sourceNow());
+function litIn(items) {
+    const on = items.filter(lit);
+    if (on.length || items.length < 3)
+        return on;
+    const looks = items.map(node => `${node.className}|${node.getAttribute('style') || ''}`);
+    const odd = items.filter((node, i) => looks.filter(look => look === looks[i]).length === 1 && !marked(node, OFF).length);
+    return odd.length === 1 && new Set(looks).size === 2 ? odd : [];
 }
-async function wake() {
-    const own = cheatsOf();
-    if (!own.on.length && !own.locks.length && !own.once.length)
+function firstText(node) {
+    const walker = node.ownerDocument.createTreeWalker(node, 4);
+    for (let at = walker.nextNode(); at; at = walker.nextNode())
+        if (bare$1(at.nodeValue))
+            return squeeze(at.nodeValue);
+    return '';
+}
+const itemNames = node => [node.dataset.v, node.dataset.value, node.dataset.val, node.dataset.opt, node.dataset.option, squeeze(node.textContent), firstText(node), node.getAttribute('aria-label'), node.getAttribute('title')].filter(Boolean);
+const itemText = node => firstText(node) || itemNames(node)[0] || '';
+const optionNames = option => [squeeze(option.textContent), option.value].filter(Boolean);
+function choose(list, namesOf, value) {
+    const want = bare$1(value);
+    if (!want)
         return null;
-    const live = await (await import("./boot.js?v=0.64.0").then(n => n.Y)).goLive();
-    live.look();
-    return live;
+    const number = typeof value === 'number' ? name => { const found = String(name).match(/-?\d+(?:\.\d+)?/g); return found?.length === 1 && Number(found[0]) === value; } : () => false;
+    const near = typeof value === 'number' || want.length < 2 ? [] : list.filter(one => namesOf(one).some(name => bare$1(name).includes(want)));
+    return list.find(one => namesOf(one).some(name => bare$1(name) === want)) || list.find(one => namesOf(one).some(name => number(name) || fitsText(name, value))) || (near.length === 1 ? near[0] : null);
+}
+const itemFor = (items, value) => choose(items, itemNames, value);
+const optionFor = (select, value) => choose([...select.options], optionNames, value);
+function rowsIn(root) {
+    const rows = new Map();
+    const take = items => {
+        const row = { items };
+        for (const node of items)
+            rows.set(node, row);
+    };
+    const fair = node => !/^(?:SELECT|INPUT|TEXTAREA|IFRAME|CANVAS)$/.test(node.tagName) && !!bare$1(node.textContent) && squeeze(node.textContent).length <= 80
+        && (node.matches(CHOICE) || (!isCommit(node) && (!isDice(node) || bare$1(node.textContent) === sxT("gPs7zw"))));
+    const kin = (node, other) => node.tagName === other.tagName && !!other.classList[0] && node.classList.contains(other.classList[0]);
+    const boxes = new Map();
+    for (const box of root.querySelectorAll('input[type="radio"], input[type="checkbox"]')) {
+        const node = box.closest('label') || box.labels?.[0] || box;
+        const home = box.type === 'radio' && box.name ? `radio:${box.name}` : node.parentElement;
+        if (shown(node))
+            boxes.set(home, [...(boxes.get(home) || []), node]);
+    }
+    for (const items of boxes.values())
+        if (items.length >= 2)
+            take(items);
+    const look = node => {
+        if (SKIP.has(node.tagName) || !shown(node) || rows.has(node))
+            return;
+        const all = [...node.children].filter(child => !rows.has(child) && !SKIP.has(child.tagName) && shown(child) && fair(child));
+        const live = all.filter(child => child.matches(CHOICE) || clickable(child));
+        const items = live.length ? all.filter(child => live.includes(child) || live.some(other => kin(child, other))) : [];
+        if (items.length >= 2 && items.some(child => !isDice(child)))
+            take(items);
+        for (const child of node.children)
+            if (node.tagName !== 'DETAILS' || node.open || child.tagName === 'SUMMARY')
+                look(child);
+    };
+    look(root);
+    return rows;
+}
+const ownLabel = node => squeeze(node.getAttribute('aria-label') || node.getAttribute('placeholder') || '').slice(0, 40);
+const ready = node => !node.disabled && !node.closest('fieldset[disabled]') && viewOf(node).getComputedStyle(node).pointerEvents !== 'none';
+function controlsIn(root) {
+    const list = [];
+    const rows = rowsIn(root);
+    let texts = [];
+    let minus = null;
+    const add = (kind, node, more = {}) => { list.push({ kind, node, own: ownLabel(node), texts: texts.slice(-NEAR).reverse(), ready: ready(node), ...more }); texts = []; minus = null; };
+    const walk = node => {
+        if (node.nodeType === 3) {
+            const text = squeeze(node.nodeValue);
+            if (text)
+                texts.push(text);
+            return;
+        }
+        if (node.nodeType !== 1 || SKIP.has(node.tagName) || !shown(node))
+            return;
+        const row = rows.get(node);
+        if (row) {
+            if (row.items[0] === node)
+                add('row', node, { items: row.items });
+            return;
+        }
+        if (node.tagName === 'SELECT') {
+            add('select', node);
+            return;
+        }
+        if (node.tagName === 'TEXTAREA' || node.tagName === 'INPUT') {
+            if (node.tagName === 'TEXTAREA' || TYPED.test(node.type))
+                add('field', node);
+            return;
+        }
+        if (clickable(node)) {
+            const label = labelOf(node);
+            if (new RegExp(sxT("8EsndD9z9bAHnOCAdXM664"), "").test(label)) {
+                minus = node;
+                return;
+            }
+            if (new RegExp(sxT("YvThz9VR_OB53Phq"), "").test(label)) {
+                add('step', node, { minus });
+                return;
+            }
+            if (isDice(node)) {
+                add('dice', node, { own: label });
+                return;
+            }
+            if (node.matches(PRESSABLE))
+                return;
+        }
+        if (node.tagName === 'DETAILS' && !node.open)
+            return;
+        for (const child of node.childNodes)
+            walk(child);
+    };
+    for (const child of root.childNodes)
+        walk(child);
+    return list;
+}
+function named(control, word) {
+    const name = bare$1(word);
+    const own = bare$1(control.own);
+    let best = { points: 0, at: -1, exact: false };
+    if (!name)
+        return best;
+    if (own === name)
+        best = { points: 8, at: -1, exact: true };
+    else if (name.length >= 2 && own.includes(name))
+        best = { points: 4, at: -1, exact: false };
+    control.texts.forEach((text, at) => {
+        const whole = bare$1(text.split(new RegExp(sxT("8jvIWfzSq2vUu8PzvPG"), ""))[0]);
+        const exact = whole === name;
+        const close = !exact && name.length >= 2 && text.length <= SHORT * 2 && (control.kind === 'select' || control.kind === 'row' ? whole.length <= name.length + 6 && (whole.startsWith(name) || whole.endsWith(name))
+            : control.kind !== 'field' && new RegExp(("^[^\\p{L}\\p{N}]*" + String(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + sxT("bfcxiTvzTahvuaYWd9dANAXVgXI42Rd4_18ANdcsdW7nk4")), 'u').test(text));
+        const points = exact ? (control.kind === 'field' && at > 1 ? 0 : 6) : close ? 3 : 0;
+        if (points && points - at * 0.2 > best.points)
+            best = { points: points - at * 0.2, at, exact };
+    });
+    return best;
+}
+function shownIn(control, word) {
+    if (control.kind === 'select')
+        return [squeeze(control.node.selectedOptions[0]?.textContent)].filter(Boolean);
+    if (control.kind === 'field')
+        return [control.node.value.trim()].filter(Boolean);
+    if (control.kind === 'row')
+        return litIn(control.items).map(itemText);
+    const { at } = named({ ...control, own: '' }, word);
+    if (at < 0)
+        return [];
+    const rest = control.texts[at].replace(new RegExp(("^.*?" + String(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + sxT("YpJcBuu_EDRR3CMR7g43_mfw3wur24"))), '');
+    return [...(rest !== control.texts[at] && bare$1(rest) ? [rest] : []), ...control.texts.slice(0, at).reverse()];
+}
+function holds(control, word, value) {
+    if (Array.isArray(value)) {
+        const now = shownIn(control, word).flatMap(text => (control.kind === 'row' ? [text] : text.split(new RegExp(sxT("JFP1WDIz9rALRy-w0xW964"), "")))).filter(text => bare$1(text));
+        return value.every(item => now.some(text => fitsText(text, item))) && (control.kind === 'dice' || now.length === value.length);
+    }
+    if (control.kind === 'select') {
+        const now = control.node.selectedOptions[0];
+        return !!now && optionFor(control.node, value) === now;
+    }
+    if (control.kind === 'field')
+        return control.node.value.trim() === String(value).trim();
+    if (control.kind === 'row') {
+        const want = itemFor(control.items, value);
+        return !!want && litIn(control.items).includes(want);
+    }
+    const now = shownIn(control, word);
+    if (typeof value === 'number')
+        return now.some(text => Number(text.match(/-?\d+(?:\.\d+)?/)?.[0]) === value);
+    return now.some(text => fitsText(text, value)) || fitsText(now.join(''), value);
+}
+const fire = (node, ...types) => {
+    for (const type of types)
+        node.dispatchEvent(new (viewOf(node).Event)(type, { bubbles: true }));
+};
+function write(node, value) {
+    const view = viewOf(node);
+    const kind = node.tagName === 'TEXTAREA' ? view.HTMLTextAreaElement : view.HTMLInputElement;
+    Object.getOwnPropertyDescriptor(kind.prototype, 'value').set.call(node, value);
+    fire(node, 'input', 'change');
+}
+function pickOption(option) {
+    const select = option.closest('select');
+    option.disabled = false;
+    select.selectedIndex = option.index;
+    fire(select, 'input', 'change');
+}
+function press(node) {
+    const target = boxIn(node) || node;
+    for (const name of marked(node, OFF))
+        node.classList.remove(name);
+    for (const one of new Set([node, target])) {
+        one.removeAttribute('disabled');
+        one.removeAttribute('aria-disabled');
+    }
+    target.click();
+}
+function addOption(select, text) {
+    const plain = [...select.options].filter(option => bare$1(option.value));
+    if (!plain.length || !plain.every(option => bare$1(option.value) === bare$1(option.textContent)))
+        return false;
+    const view = viewOf(select);
+    const before = select.selectedOptions[0];
+    const option = Object.assign(select.ownerDocument.createElement('option'), { value: text, textContent: text });
+    let broken = false;
+    const hear = () => { broken = true; };
+    view.addEventListener('error', hear);
+    select.append(option);
+    pickOption(option);
+    if (broken) {
+        option.remove();
+        if (before)
+            pickOption(before);
+    }
+    view.removeEventListener('error', hear);
+    return !broken;
 }
 const LIMITS = Object.freeze({
     now: { presses: 6000, ms: 15000 },
@@ -388,7 +533,7 @@ const LIMITS = Object.freeze({
     slow: { presses: 80, ms: 90000 },
 });
 const PROBE = 6;
-const wait = ms => new Promise(resolve => { setTimeout(resolve, ms); });
+const wait$1 = ms => new Promise(resolve => { setTimeout(resolve, ms); });
 const keyOf = ([at, text]) => `${at}\u0000${text}`;
 const same$1 = (a, b) => a.length === b.length && a.every((item, i) => item[0] === b[i][0] && item[1] === b[i][1]);
 function meets(wish, texts, all) {
@@ -424,7 +569,7 @@ function handle(root, button) {
         return now && !now.disabled ? now : null;
     };
 }
-async function pressUntil({ root, button, wishes, signal, onCount, asksAi = () => false, limits = LIMITS }) {
+async function pressUntil({ root, button, wishes = [], test = null, signal, onCount, asksAi = () => false, limits = LIMITS }) {
     const find = handle(root, button);
     const read = () => leavesOf(root);
     let presses = 0;
@@ -441,7 +586,7 @@ async function pressUntil({ root, button, wishes, signal, onCount, asksAi = () =
     };
     async function settle(last) {
         for (let still = 0, spent = 0; still < 300 && spent < 6000; spent += 60) {
-            await wait(60);
+            await wait$1(60);
             const next = read();
             still = same$1(last, next) ? still + 60 : 0;
             last = next;
@@ -451,7 +596,7 @@ async function pressUntil({ root, button, wishes, signal, onCount, asksAi = () =
     async function change(before, most, step) {
         let after = read();
         for (let spent = 0; same$1(before, after) && spent < most; spent += step) {
-            await wait(step);
+            await wait$1(step);
             after = read();
         }
         return after;
@@ -459,14 +604,14 @@ async function pressUntil({ root, button, wishes, signal, onCount, asksAi = () =
     async function learn(before) {
         const at = read();
         if (!same$1(before, at)) {
-            await wait(150);
+            await wait$1(150);
             pace = same$1(at, read()) ? 'now' : 'slow';
             return pace === 'slow' ? settle(read()) : at;
         }
         const later = await change(before, presses > 1 ? 500 : 1500, 50);
         if (same$1(before, later))
             return later;
-        await wait(200);
+        await wait$1(200);
         const again = read();
         pace = same$1(later, again) ? 'soon' : 'slow';
         return pace === 'slow' ? settle(again) : later;
@@ -491,7 +636,7 @@ async function pressUntil({ root, button, wishes, signal, onCount, asksAi = () =
         fixed = new Set([...fixed].filter(key => keys.has(key)));
     }
     state = () => { const list = read(); return { texts: list.filter(item => !fixed.has(keyOf(item))).map(item => item[1]), all: list.map(item => item[1]).join(' ') }; };
-    const good = () => { const seen = state(); return wishes.every(wish => meets(wish, seen.texts, seen.all)); };
+    const good = () => { const seen = state(); return test ? test(seen) : wishes.every(wish => meets(wish, seen.texts, seen.all)); };
     const limit = limits[pace];
     const started = Date.now();
     let breath = started;
@@ -508,7 +653,7 @@ async function pressUntil({ root, button, wishes, signal, onCount, asksAi = () =
             return done(false, 'ai');
         if (Date.now() - breath > 40) {
             onCount?.(presses);
-            await wait(0);
+            await wait$1(0);
             breath = Date.now();
         }
     }
@@ -593,6 +738,328 @@ function watchAi() {
                 ctx.eventSource?.removeListener?.(type, hear);
         } };
 }
+const PASSES = 3;
+const DICE_MOST = 6;
+const OWN = new RegExp(sxT("CqRY-3wOcYLczmldBGHhzReX3GzGdt1ucSjxgdZQgUdnUdR6yrxmen7KrbmKgdCqFDteVu4dEk1picM4tB4I6zc_KWz6Qw"), "");
+const BACK = Object.freeze({ now: { presses: 2000, ms: 4000 }, soon: { presses: 60, ms: 5000 }, slow: { presses: 6, ms: 6000 } });
+const blind = new Set();
+const wait = ms => new Promise(resolve => { setTimeout(resolve, ms); });
+const lastOf$1 = path => path.split('.').pop();
+async function until(test) {
+    for (let spent = 0; spent < 200; spent += 20) {
+        if (test())
+            return true;
+        await wait(spent ? 20 : 0);
+    }
+    return test();
+}
+function everything() {
+    const read = roots => roots.flatMap((root, which) => controlsIn(root).map((control, order) => ({ root, control, place: which * 10000 + order })));
+    const own = read(screenRoots());
+    return own.length ? own : read(panelRoots());
+}
+function able(control, word, value, sure = true) {
+    const many = Array.isArray(value);
+    if (control.kind === 'select')
+        return !many && (!!optionFor(control.node, value) || (sure && typeof value === 'string'));
+    if (control.kind === 'row')
+        return !many && !!itemFor(control.items, value);
+    if (control.kind === 'field')
+        return typeof value !== 'boolean' && !(/^(?:number|range)$/.test(control.node.type) && !Number.isFinite(Number(value)));
+    if (control.kind === 'step')
+        return typeof value === 'number' && shownIn(control, word).some(text => /\d/.test(text));
+    return !control.node.disabled && typeof value !== 'boolean' && !(many && (!value.length || value.length > DICE_MOST));
+}
+function spotFor({ path, value }, list = everything()) {
+    const parts = path.split('.');
+    const words = parts.length === 2 ? [parts[1], parts[0]] : [parts.at(-1)];
+    let best = null;
+    for (const { root, control, place } of list) {
+        words.forEach((word, far) => {
+            const { points, exact } = named(control, word);
+            const can = points > 0 && able(control, word, value, exact && !far);
+            if (!points || (far && (!can || control.kind === 'field' || control.kind === 'dice')))
+                return;
+            const rank = points - far * 2.5 + (can ? 20 : 0);
+            if (!best || rank > best.rank)
+                best = { root, control, place, word, can, rank };
+        });
+    }
+    return best;
+}
+function manySpot(item, list = everything()) {
+    const word = lastOf$1(item.path);
+    let best = null;
+    for (const { root, control, place } of list) {
+        if (control.kind !== 'row')
+            continue;
+        const hits = item.value.filter(one => itemFor(control.items, one)).length;
+        const rank = hits ? hits * 10 + named(control, word).points : 0;
+        if (rank && (!best || rank > best.rank))
+            best = { root, control, place, word, can: true, rank };
+    }
+    return best || spotFor(item, list);
+}
+function waiting(control) {
+    if (control.ready)
+        return false;
+    if (!control.node.disabled || control.kind !== 'dice')
+        return true;
+    return !everything().some(one => one.control.kind === 'dice' && one.control.ready);
+}
+const locate = (item, list) => (Array.isArray(item.value) ? manySpot(item, list) : spotFor(item, list));
+function ownMode(word) {
+    for (const { control } of everything()) {
+        if (control.kind !== 'row')
+            continue;
+        const node = control.items.find(one => { const text = one.textContent; return OWN.test(text) && (bare$1(text).includes(bare$1(word)) || named(control, word).points > 0); });
+        if (node)
+            return { row: control, node };
+    }
+    return null;
+}
+const nowOf = (item, spot) => (spot.control.kind === 'field' ? spot.control.node.value : spot.control.kind === 'step' ? Number(shownIn(spot.control, spot.word).join(' ').match(/-?\d+(?:\.\d+)?/)?.[0]) : shownIn(spot.control, spot.word));
+const heldNow = (item, spot = locate(item)) => !!spot && (holds(spot.control, spot.word, item.value) || (spot.control.kind === 'row' && Array.isArray(item.value) && item.mine.size > 0 && item.value.every(one => [...item.mine].some(text => fitsText(text, one)))));
+async function putMany(item) {
+    const mode = ownMode(lastOf$1(item.path));
+    if (mode && !litIn(mode.row.items).includes(mode.node)) {
+        item.mode = itemText(litIn(mode.row.items)[0] || mode.node);
+        press(mode.node);
+        await wait(30);
+    }
+    const refused = new Set();
+    for (let guard = 0; guard < 160; guard += 1) {
+        const spot = manySpot(item);
+        if (spot?.control.kind !== 'row')
+            return spot ? putOne(item, spot) : false;
+        const { items } = spot.control;
+        const on = litIn(items);
+        const wrong = on.find(node => !refused.has(itemText(node)) && !item.value.some(one => itemFor([node], one)));
+        const next = wrong || item.value.map(one => itemFor(items, one)).find(node => node && !on.includes(node) && !item.mine.has(itemText(node)) && !refused.has(itemText(node)));
+        if (!next)
+            return true;
+        const text = itemText(next);
+        const look = `${next.className}|${next.getAttribute('style') || ''}`;
+        const find = () => { const row = manySpot(item)?.control; const node = row?.items && itemFor(row.items, text); return node ? { node, on: litIn(row.items).includes(node) } : null; };
+        press(next);
+        const turned = await until(() => { const now = find(); return !!now && now.on !== on.includes(next); });
+        if (turned)
+            continue;
+        const now = find();
+        if (now && !wrong && `${now.node.className}|${now.node.getAttribute('style') || ''}` !== look)
+            item.mine.add(text);
+        else
+            refused.add(text);
+    }
+    return false;
+}
+async function putOne(item, spot, { list = [item], signal, asked = () => false, say = () => { }, limits } = {}) {
+    const { control, word, root } = spot;
+    const { value } = item;
+    const text = Array.isArray(value) ? value.join(sxT("4qk")) : String(value);
+    if (control.kind === 'select') {
+        const option = optionFor(control.node, value);
+        if (option)
+            pickOption(option);
+        else
+            addOption(control.node, text);
+        return undefined;
+    }
+    if (control.kind === 'field') {
+        write(control.node, text);
+        return undefined;
+    }
+    if (control.kind === 'row') {
+        press(itemFor(control.items, value));
+        await wait(0);
+        const now = spotFor(item)?.control;
+        return now?.items && !litIn(now.items).length ? true : undefined;
+    }
+    if (control.kind === 'step') {
+        for (let guard = 0; guard < 500 && !signal?.aborted; guard += 1) {
+            const at = spotFor(item);
+            const now = at ? nowOf(item, at) : NaN;
+            if (!Number.isFinite(now) || now === value)
+                return undefined;
+            const button = now < value ? at.control.node : at.control.minus;
+            if (!button)
+                return false;
+            press(button);
+            if (!await until(() => { const next = spotFor(item); return !!next && nowOf(item, next) !== now; }))
+                return false;
+        }
+        return false;
+    }
+    const mates = list.filter(other => { const at = locate(other); return at?.control.kind === 'dice' && at.control.node === control.node; });
+    const wants = mates.length ? mates : [item];
+    const readable = shownIn(control, word).length > 0;
+    const quick = (one, texts) => [one.value].flat().every(want => texts.some(shown => (typeof want === 'number' ? Number(shown.match(/-?\d+(?:\.\d+)?/)?.[0]) === want : fitsText(shown, want))));
+    const result = await pressUntil({ root, button: control.node, signal, asksAi: asked, ...(limits ? { limits } : {}), onCount: n => say(word, n),
+        test: ({ texts }) => wants.every(one => quick(one, texts)) && (!readable || wants.every(one => heldNow(one))) });
+    return result.ok;
+}
+async function fillForm(wants, { signal, say = () => { }, limits } = {}) {
+    const list = wants.map(({ path, value }) => ({ path, value, state: 'none', was: undefined, mode: '', mine: new Set(), tried: false }));
+    if (!list.length || !everything().length)
+        return list;
+    const ai = watchAi();
+    try {
+        for (let pass = 0; pass < PASSES; pass += 1) {
+            let moved = false;
+            const seen = everything();
+            const place = new Map(list.map(item => [item, locate(item, seen)?.place ?? Infinity]));
+            for (const item of [...list].sort((a, b) => (place.get(a) === place.get(b) ? 0 : place.get(a) - place.get(b)))) {
+                if (signal?.aborted || ai.asked())
+                    break;
+                const many = Array.isArray(item.value);
+                const spot = locate(item);
+                const mode = many ? ownMode(lastOf$1(item.path)) : null;
+                if (spot && heldNow(item, spot) && !(mode && !litIn(mode.row.items).includes(mode.node))) {
+                    item.state = 'done';
+                    continue;
+                }
+                item.state = !spot && !mode ? 'none' : waiting((spot || { control: mode.row }).control) ? 'wait' : 'no';
+                if (item.state !== 'no' || item.tried || !(mode || spot.can))
+                    continue;
+                if (item.was === undefined && spot)
+                    item.was = nowOf(item, spot);
+                moved = true;
+                const sure = many ? await putMany(item) : await putOne(item, spot, { list, signal, asked: ai.asked, say, limits });
+                const good = await until(() => heldNow(item));
+                if (!good && sure === true && !many)
+                    blind.add(item.path);
+                item.state = good || (sure === true && !many) ? 'done' : 'no';
+                if (item.state === 'no' || !good)
+                    item.tried = true;
+            }
+            if (!moved)
+                break;
+        }
+        for (const item of list)
+            if (item.state === 'done' && !item.tried && !heldNow(item))
+                item.state = 'no';
+    }
+    finally {
+        ai.off();
+    }
+    return list;
+}
+function outOfStep(wants) {
+    const seen = everything();
+    return wants.map(({ path, value }) => ({ path, value, mine: new Set() })).filter(item => { const spot = locate(item, seen); return !!spot && spot.can && !blind.has(item.path) && !heldNow(item, spot); });
+}
+async function darken(item) {
+    for (const one of item.value) {
+        const { items } = manySpot(item)?.control || {};
+        const node = items && itemFor(items, one);
+        if (node && litIn(items).includes(node)) {
+            press(node);
+            await wait(0);
+        }
+    }
+}
+async function restoreForm(filled) {
+    const back = [];
+    for (const item of filled) {
+        const mode = item.mode && ownMode(lastOf$1(item.path));
+        const old = mode && itemFor(mode.row.items, item.mode);
+        if (old && old !== mode.node) {
+            press(old);
+            await wait(0);
+            continue;
+        }
+        if (Array.isArray(item.value) && Array.isArray(item.was) && !item.was.length) {
+            await darken(item);
+            continue;
+        }
+        const was = Array.isArray(item.was) && !Array.isArray(item.value) ? item.was.join('') : item.was;
+        if (was !== undefined && !(typeof was === 'number' && !Number.isFinite(was)) && !(was === '' && typeof item.value !== 'string'))
+            back.push({ path: item.path, value: was });
+    }
+    return fillForm(back.filter(({ value }) => !Array.isArray(value) || value.length), { limits: BACK });
+}
+const sameKeys = keys => item => JSON.stringify(item.keys) === JSON.stringify(keys);
+const said = (word, count) => { state.pressing = word; state.presses = count; notify(); };
+async function putOnForm(wants, signal) {
+    try {
+        return await fillForm(wants, { signal, say: said });
+    }
+    finally {
+        state.pressing = '';
+    }
+}
+const lateOnForm = () => (notStarted() ? outOfStep(wantsNow()) : []);
+const wantsNow = () => cheatsOf().once.map(item => ({ path: item.find || nameOf(item.keys), value: item.value }));
+const nameOf = keys => (keys[keys.length - 1] === 0 ? keys.slice(0, -1) : keys).join('.');
+async function applyChanges(cells, { fresh = notStarted(), form = fresh, signal } = {}) {
+    const chat = chatNow();
+    const filled = form ? await putOnForm(cells.map(({ name, value }) => ({ path: name, value })), signal) : [];
+    if (chat !== chatNow())
+        throw new Error(sxT("wvFmhCorBJq5BzSj5qBtbpz6LJ01bwOVftv"));
+    const { done, failed } = await setVars(cells);
+    await wake();
+    const own = cheatsOf();
+    const changed = cells.filter(cell => done.some(sameKeys(cell.keys)));
+    const once = own.once.filter(item => changed.some(sameKeys(item.keys)));
+    if (changed.length && (fresh || changed.some(cell => own.locks.some(sameKeys(cell.keys)) || own.once.some(sameKeys(cell.keys))))) {
+        await saveCheats(next => {
+            for (const cell of changed) {
+                const mine = sameKeys(cell.keys);
+                next.once = next.once.filter(item => !mine(item));
+                if (fresh)
+                    next.once.push({ keys: cell.keys, value: copy(cell.value) });
+                for (const lock of next.locks)
+                    if (mine(lock))
+                        lock.value = copy(cell.value);
+            }
+        });
+        await wake();
+    }
+    await redraw(sourceNow());
+    return { undo: { cells: done, form: filled, once }, failed, form: filled };
+}
+async function applyChange(cell, fresh = notStarted()) {
+    const { undo, failed } = await applyChanges([cell], { fresh, form: false });
+    if (failed.length)
+        throw new Error(failed[0].why);
+    return undo;
+}
+async function undoChanges({ cells, form, once = [] }) {
+    const bad = [];
+    const back = [];
+    for (const undo of cells) {
+        try {
+            await unsetVar({ keys: undo.keys, name: undo.name, undo });
+            back.push(undo);
+        }
+        catch (error) {
+            bad.push(errorText(error));
+        }
+    }
+    const mine = item => back.find(undo => sameKeys(undo.keys)(item));
+    if (cheatsOf().once.some(mine) || cheatsOf().locks.some(mine)) {
+        await saveCheats(next => {
+            next.once = [...next.once.filter(item => !mine(item)), ...(notStarted() ? once.filter(mine) : [])];
+            for (const lock of next.locks)
+                if (mine(lock))
+                    lock.value = copy(mine(lock).steps[0].from);
+        });
+    }
+    await wake();
+    await redraw(sourceNow());
+    if (form?.length && notStarted())
+        await restoreForm(form);
+    if (bad.length)
+        throw new Error(bad.join('\n'));
+}
+async function wake() {
+    const own = cheatsOf();
+    if (!own.on.length && !own.locks.length && !own.once.length)
+        return null;
+    const live = await (await import("./boot.js?v=0.65.0").then(n => n.Y)).goLive();
+    live.look();
+    return live;
+}
 const MOST_ROUNDS_SHOWN = 3;
 function rankVars(list, words) {
     const bits = matchBits(words);
@@ -628,6 +1095,8 @@ async function askCheat(text) {
         const add = item => { round.items.push({ id: `${round.id}-${round.items.length}`, ...item }); notify(); };
         for (const item of reply.sets)
             add(await change(item, vars, fresh));
+        if (fresh)
+            await onForm(round.items.filter(item => item.put), signal);
         for (const item of reply.texts)
             add(await rewrite(item, messages));
         if (reply.switches.length)
@@ -649,17 +1118,27 @@ async function change({ path, value }, vars, fresh) {
         if (!old && fresh && !(keys.length > 1 && isBox(dig(sourceNow().stat || {}, keys.slice(0, -1))))) {
             await saveCheats(own => { own.once = [...own.once.filter(item => item.find !== path), { keys, find: path, value: copy(value) }]; });
             await wake();
-            return { kind: 'later', name: path, value: showValue(value), note: sxT("9fH1egO8Gz30c88pBWYtELDQPWv8T7z4N63kLpMThC4"), undo: { find: path } };
+            return { kind: 'later', name: path, value: showValue(value), note: sxT("9fH1egO8Gz30c88pBWYtELDQPWv8T7z4N63kLpMThC4"), undo: { find: path }, put: { path, value } };
         }
         const add = !old;
         if (add && dig(sourceNow().stat || {}, keys) !== undefined)
             throw new Error(sxT("nmxw0XDEk-CihVtq86nMcytIW7fSXNDDEgLL2Ki_b3ONQ0axd8v"));
         const next = add ? value : castLike(old.value, value, path);
-        return { kind: 'set', name: path, value: showValue(next), note: `${add ? sxT("76R1jzsW") : (sxT("WihqM3rwwe4") + String(showValue(old.value)))}${fresh ? sxT("is9fJGVWooJbybEAfqJSFTpjp9gWL4") : ''}`, undo: await applyChange({ keys, name: path, expect: old?.value, value: next, add }, fresh) };
+        return { kind: 'set', name: path, value: showValue(next), note: `${add ? sxT("76R1jzsW") : (sxT("WihqM3rwwe4") + String(showValue(old.value)))}${fresh ? sxT("is9fJGVWooJbybEAfqJSFTpjp9gWL4") : ''}`, undo: await applyChange({ keys, name: path, expect: old?.value, value: next, add }, fresh), put: { path, value: next } };
     }
     catch (error) {
         return { kind: 'set', name: path, value: sxT("4zsKV7LD"), note: errorText(error), failed: true };
     }
+}
+async function onForm(items, signal) {
+    const filled = await putOnForm(items.map(item => item.put), signal);
+    items.forEach((item, index) => {
+        if (filled[index].state !== 'done')
+            return;
+        item.undo.form = [filled[index]];
+        item.note = item.kind === 'later' ? sxT("Cn_4ini29Q_c16oA") : item.note.replace(sxT("is9fJGVWooJbybEAfqJSFTpjp9gWL4"), sxT("QSyGNef0pm45zZWdS1w"));
+    });
+    notify();
 }
 async function rewrite({ message, before, after }, messages) {
     try {
@@ -687,9 +1166,12 @@ async function undoItem(roundId, itemId) {
     notify();
     try {
         if (item.kind === 'set')
-            await undoChange(item.undo);
-        else if (item.kind === 'later')
+            await undoChanges(item.undo);
+        else if (item.kind === 'later') {
             await saveCheats(own => { own.once = own.once.filter(one => one.find !== item.undo.find); });
+            if (item.undo.form && notStarted())
+                await restoreForm(item.undo.form);
+        }
         else if (item.kind === 'text')
             await undoText(item.undo);
         else if (item.kind === 'switch')
@@ -1193,57 +1675,140 @@ function many(item, items, done) {
     count();
     return [view.find, view.card, ok];
 }
+let draft = { chat: '', cells: new Map() };
+const here = () => {
+    if (draft.chat !== chatNow())
+        draft = { chat: chatNow(), cells: new Map() };
+    return draft.cells;
+};
+const draftOf = path => here().get(path) || null;
+const draftList = () => [...here().values()];
+const dropDraft = () => here().clear();
+function stage(item, change, locked) {
+    const next = { ...(draftOf(item.path) || { path: item.path, keys: item.keys }), ...change };
+    if ('value' in next && alike(next.value, item.value))
+        delete next.value;
+    if ('lock' in next && next.lock === locked)
+        delete next.lock;
+    if ('value' in next || 'lock' in next)
+        here().set(item.path, next);
+    else
+        here().delete(item.path);
+}
+const last = path => path.split('.').pop();
+function namesOf(list, most = 4) {
+    const names = [...new Set(list.map(item => last(item.path)))];
+    return `${names.slice(0, most).map(name => (sxT("XOk") + String(name) + sxT("Xqk"))).join('')}${names.length > most ? (sxT("Ln2uaI") + String(names.length) + sxT("v_utBI")) : ''}`;
+}
+function sayDone({ count, fresh, again = false, form, failed = [] }) {
+    const bad = failed.map(item => item.why);
+    if (!count)
+        return bad.join('\n');
+    const of = (...states) => form.filter(item => states.includes(item.state));
+    const [good, late, rest] = [of('done'), of('wait'), of('no', 'none')];
+    let text = again ? sxT("Cn_4ini29Q_c16oA") : (sxT("MSxJfARkwe4") + String(count) + sxT("v_utBI"));
+    if (fresh && !good.length && !late.length)
+        text = again ? sxT("TnMIzA3uNyWOsgLfJyLpj_nlILoJR7gadLnCxzdtpmo73I") : ("" + String(text) + sxT("1Kw3Zw3OjaOCGuBrLKTNZFMA"));
+    else if (fresh) {
+        if (late.length && again)
+            text = sxT("1gnNFtpgbCI");
+        else if (good.length && !late.length && !again)
+            text += sxT("voZ2p4OOhA_02LJv0sr5BI");
+        if (late.length)
+            text += (sxT("A_P2p4OOhAURTsEVSP8W_y") + String(namesOf(late)) + sxT("WOjMm8lDTjvFXHDNAVsCq_A1KEPKEgARs1FJLt3mOaQsFw_c0x-MUy"));
+        else if (rest.length)
+            text += (sxT("4Kk") + String(namesOf(rest)) + sxT("A8S2pSrX9-WmpwE8C0cttI"));
+    }
+    return [text, ...bad].join('\n');
+}
+const sayLate = late => (sxT("SqO1fv5kmAuQwy") + String(namesOf(late)) + sxT("pbZ5ELFH5BA4kGqJOeMBP4"));
 const FEW = 8;
 const PAGE = 40;
 function varsView() {
     const link = h('button', { type: 'button', class: 'sx-as-link', text: sxT("wC4Uf4VKVB-Qoy"), hidden: true });
     link.addEventListener('click', () => askScan());
     const find = h('input', { type: 'search', class: 'sx-field', placeholder: sxT("e33KpMQ_OPT-Az8knqxU91Tt55XxYLMX"), autocomplete: 'off', attrs: { 'aria-label': sxT("3W91G9814dHXn4") } });
-    const last = h('div', { class: 'sx-ch-last', hidden: true });
     const card = h('div', { class: 'sx-card' });
-    const node = h('section', { attrs: { 'aria-label': sxT("bCfFD02K") }, hidden: true }, h('header', { class: 'sx-ch-head' }, h('h3', { text: sxT("bCfFD02K") }), link), find, last, card);
+    const node = h('section', { attrs: { 'aria-label': sxT("bCfFD02K") }, hidden: true }, h('header', { class: 'sx-ch-head' }, h('h3', { text: sxT("bCfFD02K") }), link), find, card);
+    const bar = h('div', { class: 'sx-ch-bar', hidden: true, attrs: { role: 'group', 'aria-label': sxT("BBKxzdSP") } });
     let open = '';
     let most = PAGE;
-    let line = Promise.resolve();
-    function tell(text, { undo = null, bad = false } = {}) {
-        const back = undo ? h('button', { type: 'button', class: 'sx-as-link', text: sxT("FkzIq4") }) : null;
-        back?.addEventListener('click', () => { back.disabled = true; act(async () => { await undoChange(undo); tell(sxT("a_4fV8dT")); }); });
-        last.hidden = !text;
-        last.toggleAttribute('data-bad', bad);
-        last.replaceChildren(h('p', { text, attrs: { role: 'status' } }), ...(back ? [back] : []));
-    }
-    function act(run) {
-        line = line.then(async () => {
+    let told = null;
+    async function work(run) {
+        const chat = chatNow();
+        const safely = async (signal) => {
             try {
-                await run();
+                await run(signal);
             }
             catch (error) {
-                tell(errorText(error), { bad: true });
+                told = { chat, text: errorText(error), bad: true };
             }
-            paint();
-        });
-        return line;
+        };
+        if (['scan', 'ideas'].includes(getCheat().busy))
+            await safely();
+        else
+            await busy('write', (send, signal) => safely(signal));
+        paint();
+    }
+    const confirm = () => work(async (signal) => {
+        const chat = chatNow();
+        const fresh = notStarted();
+        const list = draftList();
+        const cells = list.filter(one => 'value' in one).map(one => ({ keys: one.keys, name: one.path, value: one.value }));
+        const { undo, failed, form } = cells.length ? await applyChanges(cells, { fresh, signal }) : { undo: { cells: [], form: [] }, failed: [], form: [] };
+        const locks = list.filter(one => 'lock' in one);
+        for (const one of locks) {
+            const now = readVars().find(item => item.path === one.path);
+            if (now)
+                await setLock(now, one.lock);
+        }
+        dropDraft();
+        const count = list.length - failed.length;
+        told = { chat, text: sayDone({ count, fresh, form, failed }), bad: !count, undo: count ? { ...undo, locks } : null, again: form.some(item => item.state === 'wait') };
+    });
+    const takeBack = undo => work(async () => {
+        const chat = chatNow();
+        for (const one of undo.locks) {
+            const now = readVars().find(item => item.path === one.path);
+            if (now)
+                await setLock(now, !one.lock);
+        }
+        await undoChanges(undo);
+        told = { chat, text: sxT("a_4fV8dT") };
+    });
+    const again = () => work(async (signal) => {
+        const chat = chatNow();
+        const old = told;
+        const form = await putOnForm(wantsNow(), signal);
+        told = { chat, text: sayDone({ count: form.length, fresh: true, again: true, form }), undo: old?.undo, again: form.some(item => item.state === 'wait') };
+    });
+    function paintBar() {
+        const now = getCheat();
+        const writing = now.busy === 'write';
+        const count = draftList().length;
+        if (told && (told.chat !== chatNow() || count))
+            told = null;
+        const press = (text, run, main) => { const button = h('button', { type: 'button', class: main ? 'sx-btn sx-btn-primary' : 'sx-as-link', text, disabled: main && !!now.busy && now.busy !== 'scan' && now.busy !== 'ideas' }); button.addEventListener('click', run); return button; };
+        const words = writing ? (now.pressing ? (sxT("SJA7nf6shn4") + String(now.pressing) + sxT("pld7Zq_HEfQfzw") + String(formatCount(now.presses)) + sxT("v_ujP4")) : sxT("6JSv-d6gOQ4")) : count ? (sxT("0zIBEVla") + String(count) + sxT("v_utBI")) : told?.text || '';
+        bar.hidden = !words || node.hidden;
+        bar.toggleAttribute('data-bad', !writing && !count && !!told?.bad);
+        bar.toggleAttribute('data-long', !writing && !count && !!told?.again);
+        bar.replaceChildren(h('p', { text: words, attrs: { role: 'status' } }), ...(writing ? [press(sxT("xZujP4"), stopCheat)]
+            : count ? [press(sxT("SDLnnm6xpBk"), () => { dropDraft(); paint(); }), press(sxT("uQm48d6gq57"), confirm, true)]
+                : [told?.undo ? press(sxT("FkzIq4"), () => takeBack(told.undo)) : null, told?.again ? press(sxT("0SxAflpkwUf"), again, true) : null].filter(Boolean)));
     }
     function cell(item, group, options) {
         const option = options.get(item.path);
-        const locked = isLocked(item.keys);
-        const list = Array.isArray(item.value) && item.value.length > 1;
-        const value = list ? `${item.value[0]} +${item.value.length - 1}` : showValue(item.value);
+        const mine = draftOf(item.path);
+        const value = mine && 'value' in mine ? mine.value : item.value;
+        const locked = mine?.lock ?? isLocked(item.keys);
+        const text = Array.isArray(value) && value.length > 1 ? `${value[0]} +${value.length - 1}` : showValue(value);
         const full = item.path.replaceAll('.', ' · ');
-        const button = h('button', { type: 'button', class: 'sx-ch-cell', attrs: { 'aria-label': ("" + String(full) + sxT("sE7") + String(showValue(item.value)) + String(locked ? sxT("HaNtYqLM") : '')) } }, h('small', null, h('span', { text: nameIn(group, item.path) }), locked ? icon('lock', 14) : null), h('span', null, h('span', { text: value }), option ? icon('down', 14) : null));
+        const button = h('button', { type: 'button', class: 'sx-ch-cell', dataset: mine ? { new: 'true' } : {}, attrs: { 'aria-label': ("" + String(full) + sxT("sE7") + String(showValue(value)) + String(locked ? sxT("HaNtYqLM") : '') + String(mine ? sxT("pYxH8pZPw_RnJ4") : '')) } }, h('small', null, h('span', { text: nameIn(group, item.path) }), locked ? icon('lock', 14) : null), h('span', null, h('span', { text }), option ? icon('down', 14) : null));
         button.addEventListener('click', () => openCell({
-            item, name: full, option, locked,
-            save: next => act(async () => {
-                if (alike(next, item.value))
-                    return;
-                const undo = await applyChange({ keys: item.keys, name: item.path, expect: item.value, value: next });
-                tell(("" + String(full) + sxT("sE7") + String(showValue(item.value).slice(0, 40)) + " \u2192 " + String(showValue(next).slice(0, 60))), { undo });
-            }),
-            lock: on => act(async () => {
-                const now = readVars().find(one => one.path === item.path);
-                if (now)
-                    await setLock(now, on);
-            }),
+            item: { ...item, value }, name: full, option, locked,
+            save: next => { stage(item, { value: next }, isLocked(item.keys)); paint(); },
+            lock: on => { stage(item, { lock: on }, isLocked(item.keys)); paint(); },
         }));
         return button;
     }
@@ -1253,9 +1818,8 @@ function varsView() {
         more?.addEventListener('click', () => { most += PAGE; paint(); });
         return h('div', { class: 'sx-ch-cells' }, items.slice(0, most).map(item => cell(item, group, options)), more);
     }
-    function paint() {
-        const vars = readVars();
-        const list = vars.filter(item => !isBox(item.value));
+    function paintCard() {
+        const list = readVars().filter(item => !isBox(item.value));
         node.hidden = !list.length;
         link.hidden = scanned(list) !== 'switches';
         if (!list.length) {
@@ -1276,13 +1840,24 @@ function varsView() {
         const groups = groupVars(list, cardShelf(), path => options.has(path));
         card.replaceChildren(...groups.flatMap(group => {
             const on = open === group.name;
-            const head = h('button', { type: 'button', class: 'sx-ch-group', attrs: { 'aria-expanded': String(on) } }, h('b', { text: group.name }), h('small', { text: on ? '' : peek(group) }), h('small', { text: String(group.items.length) }), icon(on ? 'down' : 'right', 16));
+            const changed = group.items.filter(item => draftOf(item.path)).length;
+            const head = h('button', { type: 'button', class: 'sx-ch-group', attrs: { 'aria-expanded': String(on) } }, h('b', { text: group.name }), h('small', { text: on ? '' : peek(group) }), changed && !on ? h('small', { class: 'sx-ch-new', text: (sxT("0zIBEVla") + String(changed)) }) : null, h('small', { text: String(group.items.length) }), icon(on ? 'down' : 'right', 16));
             head.addEventListener('click', () => { open = on ? '' : group.name; most = PAGE; paint(); });
             return [head, ...(on ? [cells(group.items, group, options)] : [])];
         }));
     }
+    function paint() { paintCard(); paintBar(); }
     find.addEventListener('input', () => { most = PAGE; paint(); });
-    return { node, paint };
+    return {
+        node, bar, paint, paintBar,
+        check() {
+            const late = told || draftList().length || getCheat().busy ? [] : lateOnForm();
+            if (late.length) {
+                told = { chat: chatNow(), text: sayLate(late), again: true };
+                paintBar();
+            }
+        },
+    };
 }
 const KIND_TEXT = {
     keep: item => (item.value === undefined ? sxT("CjlG86ioDHF0k0SO") : (sxT("GTW8DVla") + String([item.value].flat().join(sxT("4qk"))))), up: () => sxT("5N8vRPzkSUv"), down: item => (typeof item.value === 'number' ? (sxT("sZfRJY0pwe4") + String(item.value)) : sxT("5NhncVzk2fm")),
@@ -1304,6 +1879,7 @@ function cheatRoom(body) {
     const switches = h('section', { attrs: { 'aria-label': sxT("lXDQpFsW") } });
     const vars = varsView();
     body.replaceChildren(h('div', { class: 'sx-ch-ask' }, input, send), live, rounds, switches, vars.node);
+    body.after(vars.bar);
     function submit() {
         if (getCheat().busy) {
             stopCheat();
@@ -1404,6 +1980,8 @@ function cheatRoom(body) {
             const line = switches.querySelector('.sx-ch-count');
             if (line)
                 line.textContent = counting();
+            if (busy === 'write')
+                vars.paintBar();
             return;
         }
         key = next;
@@ -1440,6 +2018,7 @@ function cheatRoom(body) {
             if (alive) {
                 key = '';
                 paint();
+                vars.check();
             }
         });
     };
@@ -1451,6 +2030,7 @@ function cheatRoom(body) {
     return {
         dispose() {
             alive = false;
+            vars.bar.remove();
             unwatch();
             clearTimeout(frame);
             clearTimeout(timer);

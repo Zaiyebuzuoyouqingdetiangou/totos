@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.64.0";
-import { N as h } from "./idle.js?v=0.64.0";
-import { a as currentCharacter, j as errorText, x as characterByAvatar } from "./chat.js?v=0.64.0";
-import { t as tapTwice } from "./helper.js?v=0.64.0";
-import { cardPartsOf } from "./gather.js?v=0.64.0";
-import { openFindSheet } from "./readSheet.js?v=0.64.0";
-import "./boot.js?v=0.64.0";
-import "./panel.js?v=0.64.0";
-import "./ball.js?v=0.64.0";
-import "./find.js?v=0.64.0";
-import "./apply3.js?v=0.64.0";
-import "./replaceSheet.js?v=0.64.0";
+import { sxT } from "../textTable.js?v=0.65.0";
+import { N as h } from "./idle.js?v=0.65.0";
+import { a as currentCharacter, j as errorText, x as characterByAvatar } from "./chat.js?v=0.65.0";
+import { t as tapTwice } from "./helper.js?v=0.65.0";
+import { cardPartsOf } from "./gather.js?v=0.65.0";
+import { openFindSheet } from "./readSheet.js?v=0.65.0";
+import "./boot.js?v=0.65.0";
+import "./panel.js?v=0.65.0";
+import "./ball.js?v=0.65.0";
+import "./find.js?v=0.65.0";
+import "./apply3.js?v=0.65.0";
+import "./replaceSheet.js?v=0.65.0";
 async function openCardRead({ query = '', onClose } = {}) {
     const character = await currentCharacter();
     if (!character?.avatar)
@@ -27,13 +27,13 @@ async function openCardRead({ query = '', onClose } = {}) {
         async load() { return cardPartsOf(await characterByAvatar(avatar) || character); },
         top(reload, say) {
             back = h('button', { type: 'button', class: 'sx-as-link sx-find-restore', text: sxT("it6S-_r345v"), hidden: true });
-            import("./chat.js?v=0.64.0").then(n => n.bP).then(({ hasBackup }) => hasBackup(avatar)).then(has => { back.hidden = !has; }).catch(() => { });
+            import("./chat.js?v=0.65.0").then(n => n.bU).then(({ hasBackup }) => hasBackup(avatar)).then(has => { back.hidden = !has; }).catch(() => { });
             back.addEventListener('click', async () => {
                 if (!tapTwice(back, sxT("KUWro5Lc2v3eViwseOhfSL7pAK6Rvuj4iFUXoU53qAk")))
                     return;
                 back.disabled = true;
                 try {
-                    const { restoreBackup } = await import("./chat.js?v=0.64.0").then(n => n.bP);
+                    const { restoreBackup } = await import("./chat.js?v=0.65.0").then(n => n.bU);
                     await restoreBackup(avatar);
                     await reload();
                     say(h('p', { class: 'sx-note', attrs: { role: 'status' }, text: sxT("MamTopivtwe6Whl1Skw6q_NGAmHbomdH_DOnQIdWERW-eSVK9bH5s21jd82MmagiRzinGMPgG-e7XIA_cEIK0wANC5byvD4hWPOm8_LYZZ5LL3u_HMOV5KLfnOYxkI") }));
