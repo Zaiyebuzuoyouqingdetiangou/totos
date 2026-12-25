@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.61.0";
-import { g as getSettings, c as readWorldBook, O as isMachineEntry, N as h, e as saveSettings, R as icon } from "./idle.js?v=0.61.0";
-import { g as getContext } from "./boot.js?v=0.61.0";
-import { aC as currentGroup, x as characterByAvatar, e as characterBookNames, n as characterFields } from "./chat.js?v=0.61.0";
-import { z as skippedEntriesOf, A as loadBooks, B as toEntries, o as openSheet, D as bookRow } from "./panel.js?v=0.61.0";
-import "./ball.js?v=0.61.0";
+import { sxT } from "../textTable.js?v=0.61.1";
+import { g as getSettings, c as readWorldBook, O as isMachineEntry, N as h, e as saveSettings, R as icon } from "./idle.js?v=0.61.1";
+import { g as getContext } from "./boot.js?v=0.61.1";
+import { aC as currentGroup, x as characterByAvatar, e as characterBookNames, n as characterFields } from "./chat.js?v=0.61.1";
+import { z as skippedEntriesOf, A as loadBooks, B as toEntries, o as openSheet, D as bookRow } from "./panel.js?v=0.61.1";
+import "./ball.js?v=0.61.1";
 const MOST_MEMBERS = 5;
 const MAX_SOURCES = 6;
 const MAX_ENTRIES = 1000;

@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.61.0";
-import { i as isPromptExtractionAttempt } from "./helper.js?v=0.61.0";
-import { elementRange, cleanStatusHtml, cleanStatusCss } from "./statusBarClean.js?v=0.61.0";
-import { STATUS_CAPS, PAGE_CAP, PAGE_CSS_CAP, STATUS_TAP_RULE, STATUS_TEX_WORDS, STATUS_WIDTH_RULE, STATUS_HTML_RULES, STATUS_SIZES, STATUS_DRAW_MAX_TOKENS, pick, rejected } from "./statusBarDraw.js?v=0.61.0";
-import { by as CARD_BAR_LIMITS } from "./chat.js?v=0.61.0";
-import "./idle.js?v=0.61.0";
-import "./boot.js?v=0.61.0";
-import "./panel.js?v=0.61.0";
-import "./ball.js?v=0.61.0";
+import { sxT } from "../textTable.js?v=0.61.1";
+import { i as isPromptExtractionAttempt } from "./helper.js?v=0.61.1";
+import { elementRange, cleanStatusHtml, cleanStatusCss } from "./statusBarClean.js?v=0.61.1";
+import { STATUS_CAPS, PAGE_CAP, PAGE_CSS_CAP, STATUS_TAP_RULE, STATUS_TEX_WORDS, STATUS_WIDTH_RULE, STATUS_HTML_RULES, STATUS_SIZES, STATUS_DRAW_MAX_TOKENS, pick, rejected } from "./statusBarDraw.js?v=0.61.1";
+import { by as CARD_BAR_LIMITS } from "./chat.js?v=0.61.1";
+import "./idle.js?v=0.61.1";
+import "./boot.js?v=0.61.1";
+import "./panel.js?v=0.61.1";
+import "./ball.js?v=0.61.1";
 const CARD_ROW_SIZE = 600;
 function cardCaps(plan) {
     const count = (plan?.pages || []).length;

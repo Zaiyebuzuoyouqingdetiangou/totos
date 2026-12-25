@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.61.0";
-import { N as h, g as getSettings, D as saveSettingsLater, e as saveSettings, f as fieldValue, an as summaryLine, R as icon, P as currentPersona } from "./idle.js?v=0.61.0";
-import { j as errorText, C as getJob, m as formatCount, G as stopJob } from "./chat.js?v=0.61.0";
-import { j as rabbitFace } from "./boot.js?v=0.61.0";
-import { N as greetingPicker, ac as pickerTools, u as MODE_FIELDS, C as CUSTOM_GENDER_HINT, q as CUSTOM_GENDER_MAX } from "./panel.js?v=0.61.0";
-import { r as readGreetings } from "./ball.js?v=0.61.0";
-import { c as confirmFirst } from "./confirm.js?v=0.61.0";
-import { startOpeningAdapt, startOpening, openInPanel, markSeen, restartOpening, openResult, useOpening, getOpening, isOurs, watchOpening } from "./flow.js?v=0.61.0";
+import { sxT } from "../textTable.js?v=0.61.1";
+import { N as h, g as getSettings, D as saveSettingsLater, e as saveSettings, f as fieldValue, an as summaryLine, R as icon, P as currentPersona } from "./idle.js?v=0.61.1";
+import { j as errorText, C as getJob, m as formatCount, G as stopJob } from "./chat.js?v=0.61.1";
+import { j as rabbitFace } from "./boot.js?v=0.61.1";
+import { N as greetingPicker, ac as pickerTools, u as MODE_FIELDS, C as CUSTOM_GENDER_HINT, q as CUSTOM_GENDER_MAX } from "./panel.js?v=0.61.1";
+import { r as readGreetings } from "./ball.js?v=0.61.1";
+import { c as confirmFirst } from "./confirm.js?v=0.61.1";
+import { startOpeningAdapt, startOpening, openInPanel, markSeen, restartOpening, openResult, useOpening, getOpening, isOurs, watchOpening } from "./flow.js?v=0.61.1";
 const say = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const text = (value, extra = '') => h('p', { class: `sx-as-say ${extra}`.trim(), text: value });
 const button = (label, run, primary = false) => {

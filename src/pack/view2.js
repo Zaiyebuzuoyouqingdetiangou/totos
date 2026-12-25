@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.61.0";
-import { N as h, R as icon, V as replace } from "./idle.js?v=0.61.0";
-import { o as oldLocal, ao as readJson, b as report, _ as writeJson, d as dropOldLocal, R as sendChat, j as errorText, ah as removeJson, m as formatCount } from "./chat.js?v=0.61.0";
-import { a2 as trackTask } from "./panel.js?v=0.61.0";
-import "./boot.js?v=0.61.0";
-import "./ball.js?v=0.61.0";
+import { sxT } from "../textTable.js?v=0.61.1";
+import { N as h, R as icon, V as replace } from "./idle.js?v=0.61.1";
+import { o as oldLocal, ao as readJson, b as report, _ as writeJson, d as dropOldLocal, R as sendChat, j as errorText, ah as removeJson, m as formatCount } from "./chat.js?v=0.61.1";
+import { a2 as trackTask } from "./panel.js?v=0.61.1";
+import "./boot.js?v=0.61.1";
+import "./ball.js?v=0.61.1";
 const FILE = 'behavior';
 const OLD_KEY = 'totos_behavior_v1';
 const listeners = new Set();
@@ -55,7 +55,7 @@ function isStale(profile) {
 async function startBehavior(profile) {
     if (state.status === 'running')
         throw new Error(sxT("j8uScjC4F9GCq87aunO69GBA3enwmHHxkT6VDQ-PPAmjiWkG"));
-    const { buildBehavior } = await import("./behaviorRequest.js?v=0.61.0");
+    const { buildBehavior } = await import("./behaviorRequest.js?v=0.61.1");
     const request = buildBehavior(String(profile || ''));
     const own = controller = new AbortController();
     const previous = state.status === 'done' ? { rules: state.rules, entries: state.entries, profile: state.profile } : null;
@@ -167,7 +167,7 @@ function renderBehaviorTab({ getProfile }) {
             write.addEventListener('click', async () => {
                 write.disabled = true;
                 try {
-                    const { writeBehaviorBook } = await import("./write2.js?v=0.61.0");
+                    const { writeBehaviorBook } = await import("./write2.js?v=0.61.1");
                     notice = { text: await writeBehaviorBook(getBehavior().entries), kind: 'ok' };
                 }
                 catch (error) {
