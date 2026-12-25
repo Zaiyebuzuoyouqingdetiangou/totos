@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.63.0";
+import { sxT } from "../textTable.js?v=0.64.0";
 const MAX_PROFILE_CHARS = 60000;
 const MAX_MODEL_CHARS = 50000;
 function profileSections(profile) {

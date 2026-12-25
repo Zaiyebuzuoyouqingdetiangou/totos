@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.63.0";
-import { N as h } from "./idle.js?v=0.63.0";
-import { o as openSheet } from "./panel.js?v=0.63.0";
-import { j as errorText } from "./chat.js?v=0.63.0";
-import { s as sharedWith, a as splitBook } from "./copy.js?v=0.63.0";
-import "./boot.js?v=0.63.0";
-import "./ball.js?v=0.63.0";
-import "./write.js?v=0.63.0";
-import "./personaLinks.js?v=0.63.0";
-import "./avatarPrompt.js?v=0.63.0";
+import { sxT } from "../textTable.js?v=0.64.0";
+import { N as h } from "./idle.js?v=0.64.0";
+import { o as openSheet } from "./panel.js?v=0.64.0";
+import { j as errorText } from "./chat.js?v=0.64.0";
+import { s as sharedWith, a as splitBook } from "./copy.js?v=0.64.0";
+import "./boot.js?v=0.64.0";
+import "./ball.js?v=0.64.0";
+import "./write.js?v=0.64.0";
+import "./personaLinks.js?v=0.64.0";
+import "./avatarPrompt.js?v=0.64.0";
 const together = new Set();
 async function checkShared(personaId, book) {
     if (!book || together.has(`${personaId}|${book}`))

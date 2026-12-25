@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.63.0";
-import { N as h, R as icon, ac as personaAvatarUrl, a9 as personaAvatarUrl$1, $ as refreshPersonaList, ai as resolveGroup, ah as readFacts, am as tagsOf, aA as tagSizes, h as listPersonas, aB as TAGS_EACH, aC as TAG_MAX, aD as cleanTag, Z as setPersonaTitle, af as assignGroup, aE as setTags, aF as deletePersona, j as forgetPersona, ar as isLongPersona } from "./idle.js?v=0.63.0";
-import { o as openSheet } from "./panel.js?v=0.63.0";
-import { t as tapTwice } from "./helper.js?v=0.63.0";
-import { j as errorText, l as listCharacters, y as currentCardAvatar, b7 as linkOf, b8 as setLink, m as formatCount } from "./chat.js?v=0.63.0";
-import { W as countTokens } from "./boot.js?v=0.63.0";
-import { c as cardPicker } from "./cardPicker.js?v=0.63.0";
-import { H as HELPERS } from "./ball.js?v=0.63.0";
-import { s as switchRow } from "./parts.js?v=0.63.0";
+import { sxT } from "../textTable.js?v=0.64.0";
+import { N as h, R as icon, ac as personaAvatarUrl, a9 as personaAvatarUrl$1, $ as refreshPersonaList, ai as resolveGroup, ah as readFacts, am as tagsOf, aA as tagSizes, h as listPersonas, aB as TAGS_EACH, aC as TAG_MAX, aD as cleanTag, Z as setPersonaTitle, af as assignGroup, aE as setTags, aF as deletePersona, j as forgetPersona, ar as isLongPersona } from "./idle.js?v=0.64.0";
+import { o as openSheet } from "./panel.js?v=0.64.0";
+import { t as tapTwice } from "./helper.js?v=0.64.0";
+import { j as errorText, l as listCharacters, y as currentCardAvatar, b7 as linkOf, b8 as setLink, m as formatCount } from "./chat.js?v=0.64.0";
+import { W as countTokens } from "./boot.js?v=0.64.0";
+import { c as cardPicker } from "./cardPicker.js?v=0.64.0";
+import { H as HELPERS } from "./ball.js?v=0.64.0";
+import { s as switchRow } from "./parts.js?v=0.64.0";
 const withStamp = (url, stamp) => (stamp ? `${url}${url.includes('?') ? '&' : '?'}t=${stamp}` : url);
 function renderHero(persona, { onRead } = {}) {
     const name = persona.name || sxT("WEHjZbW4");
@@ -59,19 +59,19 @@ function renderHero(persona, { onRead } = {}) {
         if (!file)
             return;
         run(async () => {
-            const { setPersonaAvatarFile } = await import("./persona.js?v=0.63.0");
+            const { setPersonaAvatarFile } = await import("./persona.js?v=0.64.0");
             await setPersonaAvatarFile(persona.id, file);
             old = true;
         }, sxT("7i-G8woTKHaFKPxR"), sxT("SDS8paoKDfpR9gC0Cxa5m4Cp7jz0PJoeNz5-LCpKu70sqME3Li3y-1IsAGBAgH5JB3999qI0-w9KCI"));
     });
     restore.addEventListener('click', () => run(async () => {
-        const { restorePersonaAvatar } = await import("./persona.js?v=0.63.0");
+        const { restorePersonaAvatar } = await import("./persona.js?v=0.64.0");
         await restorePersonaAvatar(persona.id);
         old = false;
     }, sxT("7i-G8woTYYnJKVxR"), sxT("G8MZpzJubLVLI_i4d2hbY_Dl")));
     show();
     paintHint();
-    import("./persona.js?v=0.63.0").then(({ hasOldAvatar }) => hasOldAvatar(persona.id)).then(has => { old = has; paintHint(); }).catch(() => { });
+    import("./persona.js?v=0.64.0").then(({ hasOldAvatar }) => hasOldAvatar(persona.id)).then(has => { old = has; paintHint(); }).catch(() => { });
     return [
         back,
         h('div', { class: 'sx-hero' }, face, input, h('div', { class: 'sx-hero-text' }, h('b', { class: 'sx-hero-name', text: name }), persona.title ? h('span', { class: 'sx-hero-sub', text: persona.title }) : null, hint)),
@@ -238,7 +238,7 @@ function playRow(id) {
 }
 async function readAll(persona, note) {
     try {
-        (await import("./readSheet.js?v=0.63.0")).openSearchRead(persona.id);
+        (await import("./readSheet.js?v=0.64.0")).openSearchRead(persona.id);
     }
     catch (error) {
         note.textContent = errorText(error);
@@ -246,7 +246,7 @@ async function readAll(persona, note) {
 }
 async function pack(persona, note) {
     try {
-        (await import("./packSheet.js?v=0.63.0")).openPackSheet(persona);
+        (await import("./packSheet.js?v=0.64.0")).openPackSheet(persona);
     }
     catch (error) {
         note.textContent = errorText(error);

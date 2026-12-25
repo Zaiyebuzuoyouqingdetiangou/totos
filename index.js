@@ -1,5 +1,5 @@
-import { sxT } from "./src/textTable.js?v=0.63.0";
-import { D as mountEntry, E as scheduleNative, G as watchPersonaLore, H as scheduleChatBall, I as watchFirstMessage, J as startStatusBars, L as watchCardDelete, M as watchNativeEdits, f as startPlayAs, N as watchPersonaGone, O as startBranches, P as startCheats } from "./src/pack/boot.js?v=0.63.0";
+import { sxT } from "./src/textTable.js?v=0.64.0";
+import { D as mountEntry, E as scheduleNative, G as watchPersonaLore, H as scheduleChatBall, I as watchFirstMessage, J as startStatusBars, L as watchCardDelete, M as watchNativeEdits, f as startPlayAs, N as watchPersonaGone, O as startBranches, P as startCheats } from "./src/pack/boot.js?v=0.64.0";
 function start() {
     try {
         mountEntry();

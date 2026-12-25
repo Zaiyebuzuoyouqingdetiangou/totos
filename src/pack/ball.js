@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.63.0";
-import { g as getSettings, D as saveSettingsLater, c as readWorldBook, E as swipeTexts, F as samePlain, G as plainText, H as hasSwipes, I as addSwipe, J as extraGreetings, K as swipeNow, L as showSwipe, M as keepGreeting, N as h, O as isMachineEntry, l as loadRawWorldBook, s as saveWorldBook, P as currentPersona, h as listPersonas, Q as writeCurrentDescription, b as bookTask, R as icon, S as revealNewest, T as iconButton } from "./idle.js?v=0.63.0";
-import { m as loadRegexModule, c as loadScriptModule, i as inGroupChat, g as getContext, V as VERSION, o as rabbitFace, q as setBallMood, d as readUi, u as lift, w as writeUi } from "./boot.js?v=0.63.0";
-import { c as cleanCustomGender, N as NPC_COUNT_RANGE, s as sendReply, f as finishKind, a as currentCharacter, o as oldLocal, r as readJsonOr, u as updateJson, d as dropOldLocal, b as report, e as characterBookNames, g as cardParts, h as cardPartText, i as ensureBackup, w as writeCardParts, j as errorText, M as MARK, l as listCharacters, k as snapPersona, m as formatCount } from "./chat.js?v=0.63.0";
+import { sxT } from "../textTable.js?v=0.64.0";
+import { g as getSettings, D as saveSettingsLater, c as readWorldBook, E as swipeTexts, F as samePlain, G as plainText, H as hasSwipes, I as addSwipe, J as extraGreetings, K as swipeNow, L as showSwipe, M as keepGreeting, N as h, O as isMachineEntry, l as loadRawWorldBook, s as saveWorldBook, P as currentPersona, h as listPersonas, Q as writeCurrentDescription, b as bookTask, R as icon, S as revealNewest, T as iconButton } from "./idle.js?v=0.64.0";
+import { m as loadRegexModule, c as loadScriptModule, i as inGroupChat, g as getContext, V as VERSION, o as rabbitFace, q as setBallMood, d as readUi, u as lift, w as writeUi } from "./boot.js?v=0.64.0";
+import { c as cleanCustomGender, N as NPC_COUNT_RANGE, s as sendReply, f as finishKind, a as currentCharacter, o as oldLocal, r as readJsonOr, u as updateJson, d as dropOldLocal, b as report, e as characterBookNames, g as cardParts, h as cardPartText, i as ensureBackup, w as writeCardParts, j as errorText, M as MARK, l as listCharacters, k as snapPersona, m as formatCount } from "./chat.js?v=0.64.0";
 const THEME_CHOICES = Object.freeze([['host', sxT("2lM9gW2gpX9")], ['light', sxT("rHFwg1Fh7TQ")], ['dark', sxT("rHFwgkEh7TQ")]]);
 function themeChoice() {
     const value = getSettings().theme;
@@ -1291,7 +1291,7 @@ async function storyRange() {
     const mark = Number((await marks())[chat]?.at);
     const start = Number.isInteger(mark) && mark <= total ? mark : Math.max(0, total - FIRST);
     const all = readChatFrom(start);
-    const { storyWindow } = await import("./helper.js?v=0.63.0").then(n => n.k);
+    const { storyWindow } = await import("./helper.js?v=0.64.0").then(n => n.k);
     const messages = storyWindow({ messages: all });
     const count = messages.length;
     const rest = all.length - count;
@@ -1617,14 +1617,14 @@ const TOOLS = Object.freeze([
         ask: { hint: sxT("ItVq0T0TKXthfbzKrUVRdoZVWcnljWSO4rgs7ov9Kb07Q08WlFw"), placeholder: sxT("hFkpl_iiYJMFjGVTnwLZBJPO3QeRrz5hwvpPRQRr"), cancel: sxT("HAzFVFBi") } },
 ]);
 const HELPERS = [
-    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.63.0").then(n => n.ar)).openGuidedFor },
-    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet.js?v=0.63.0")).openStatusSheet },
-    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet2.js?v=0.63.0")).openAvatarSheet },
-    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("rBC884Yd3wj-14zzx940M7KgAkImRI"), load: async () => (await import("./sheet3.js?v=0.63.0")).openLooksSheet },
-    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("./moveSheet.js?v=0.63.0")).openMoveSheet },
-    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.63.0")).openLinkSheet },
-    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), load: async () => (await import("./sheet4.js?v=0.63.0")).openCopySheet },
-    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.63.0")).openSlimSheet },
+    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.64.0").then(n => n.ar)).openGuidedFor },
+    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet.js?v=0.64.0")).openStatusSheet },
+    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet2.js?v=0.64.0")).openAvatarSheet },
+    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("rBC884Yd3wj-14zzx940M7KgAkImRI"), load: async () => (await import("./sheet3.js?v=0.64.0")).openLooksSheet },
+    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("./moveSheet.js?v=0.64.0")).openMoveSheet },
+    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.64.0")).openLinkSheet },
+    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), load: async () => (await import("./sheet4.js?v=0.64.0")).openCopySheet },
+    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.64.0")).openSlimSheet },
 ];
 const HERE = sxT("em5eus0EJJJV230A");
 const BUTTONS = [
@@ -1637,7 +1637,7 @@ const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("./helper.js?v=0.63.0").then(n => n.k));
+const loadCore = () => (core ??= import("./helper.js?v=0.64.0").then(n => n.k));
 function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -2165,7 +2165,7 @@ async function ownBook(item) {
     const part = item.keys?.part || item.edit?.part || '';
     if (part === 'desc' || !item.book)
         return true;
-    const { checkShared } = await import("./sharedGuard.js?v=0.63.0");
+    const { checkShared } = await import("./sharedGuard.js?v=0.64.0");
     const book = await checkShared(item.personaId, item.book);
     if (!book)
         return false;
@@ -2212,7 +2212,7 @@ async function writeKeys(item) {
 async function writeGroup(item) {
     await guarded(item, async () => {
         await samePersona(item);
-        const { addGroup } = await import("./book.js?v=0.63.0");
+        const { addGroup } = await import("./book.js?v=0.64.0");
         const done = await addGroup({ book: item.book, personaName: item.personaName, group: item.group });
         if (done.book !== item.book)
             for (const other of personaLog(item.personaId))
@@ -2261,7 +2261,7 @@ async function undoSupplement(itemId) {
     if (item.group) {
         await guarded(item, async () => {
             await samePersona(item);
-            const { removeGroup } = await import("./book.js?v=0.63.0");
+            const { removeGroup } = await import("./book.js?v=0.64.0");
             await removeGroup(item.book, item.undo);
             item.status = 'undone';
         });
@@ -2291,7 +2291,7 @@ async function undoRun(run) {
         await undoSupplement(item.id);
 }
 let toolsCore = null;
-const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.63.0"));
+const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.64.0"));
 async function askTool(tool, ask = '') {
     const info = TOOLS.find(item => item.tool === tool);
     if (!info || getSupplement().status === 'thinking')
@@ -2772,7 +2772,7 @@ watchSupplement(mood);
 async function loadFlow() {
     if (flow)
         return;
-    flow = await import("./flow.js?v=0.63.0");
+    flow = await import("./flow.js?v=0.64.0");
     flow.watchOpening(mood);
 }
 async function toggleSupplement(ball) {
@@ -2865,10 +2865,10 @@ function build(ball, startTab) {
         }
         if (tab === 'cheat') {
             if (!cheats) {
-                cheats = await import("./ask.js?v=0.63.0").then(n => n.l);
+                cheats = await import("./job.js?v=0.64.0");
                 cheats.watchCheat(mood);
             }
-            const { cheatRoom } = await import("./page.js?v=0.63.0");
+            const { cheatRoom } = await import("./page.js?v=0.64.0");
             if (tab !== 'cheat' || !open)
                 return;
             current = cheatRoom(body);
@@ -2876,16 +2876,16 @@ function build(ball, startTab) {
         }
         if (tab === 'greeting') {
             if (!greet) {
-                greet = await import("./flow2.js?v=0.63.0");
+                greet = await import("./flow2.js?v=0.64.0");
                 greet.watchGreeting(mood);
             }
-            const { greetingRoom } = await import("./chatTab.js?v=0.63.0");
+            const { greetingRoom } = await import("./chatTab.js?v=0.64.0");
             if (tab !== 'greeting' || !open)
                 return;
             current = greetingRoom(body, foot);
             return;
         }
-        const { openingRoom } = await import("./chatTab2.js?v=0.63.0");
+        const { openingRoom } = await import("./chatTab2.js?v=0.64.0");
         if (tab !== 'opening' || !open)
             return;
         current = openingRoom(body, foot);

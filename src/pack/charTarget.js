@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.63.0";
+import { sxT } from "../textTable.js?v=0.64.0";
 const GREETING_TITLE = sxT("GuN2ZWWW");
 function normalizeTarget(value) {
     return value === "char" ? "char" : "user";

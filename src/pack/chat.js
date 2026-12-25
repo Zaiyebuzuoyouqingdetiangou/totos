@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.63.0";
-import { w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, g as getSettings, c as readWorldBook, d as splitSections, e as saveSettings, f as fieldValue, h as listPersonas, i as forgetPersonas, j as forgetPersona, k as saveSettingsNow, m as currentPersonaId, p as personaById, o as cardKeyNow, q as chatNow, t as lockPersonaToChat, u as remember, v as forgetBranchNames, x as stripExt, y as renameBranch, z as chatList, A as forgetBranch, B as renameCard, C as forgetCard } from "./idle.js?v=0.63.0";
-import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, c as loadScriptModule, e as loadReasoningModule, f as startPlayAs, s as saveHostSettings, p as personaFromMessage, F as FREE, n as notStarted, h as chatNow$1, j as cheatsOf, k as saveCheats } from "./boot.js?v=0.63.0";
+import { sxT } from "../textTable.js?v=0.64.0";
+import { w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, g as getSettings, c as readWorldBook, d as splitSections, e as saveSettings, f as fieldValue, h as listPersonas, i as forgetPersonas, j as forgetPersona, k as saveSettingsNow, m as currentPersonaId, p as personaById, o as cardKeyNow, q as chatNow, t as lockPersonaToChat, u as remember, v as forgetBranchNames, x as stripExt, y as renameBranch, z as chatList, A as forgetBranch, B as renameCard, C as forgetCard } from "./idle.js?v=0.64.0";
+import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, c as loadScriptModule, e as loadReasoningModule, f as startPlayAs, s as saveHostSettings, p as personaFromMessage, F as FREE, n as notStarted, h as chatNow$1, j as cheatsOf, k as saveCheats } from "./boot.js?v=0.64.0";
 function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
@@ -2305,7 +2305,7 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
     if (flavor?.on === false || !String(text || '').trim())
         return text;
     try {
-        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.63.0").then(n => n.c);
+        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.64.0").then(n => n.c);
         const options = { before, own: ownWordsOf(input), world: String(input?.worldMode || ''), rules: flavor?.rules };
         return (await (kind === 'story' ? polishStory : polishPersona)(text, options)).text;
     }
@@ -2370,7 +2370,7 @@ async function startJob(kind, input, { task, scene } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("./request.js?v=0.63.0");
+        const { buildRequest } = await import("./request.js?v=0.64.0");
         request = buildRequest(kind, input);
     }
     finally {
@@ -2492,9 +2492,9 @@ async function forgetGone(ids) {
         return 0;
     const settings = getSettings();
     if (gone.some(id => settings.statusBars[id]))
-        await quiet(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.63.0")).retireStatuses(gone));
+        await quiet(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.64.0")).retireStatuses(gone));
     await quiet(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$2)).dropHistories(gone));
-    await quiet(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.63.0")).forgetOldAvatars(gone));
+    await quiet(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.64.0")).forgetOldAvatars(gone));
     let touched = forgetPersonas(gone) > 0;
     for (const id of gone) {
         if (id in settings.verses) {
@@ -3330,7 +3330,7 @@ async function pickLook(code, look) {
         return;
     busy = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.63.0");
+        const { switchLook } = await import("./install.js?v=0.64.0");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -3354,7 +3354,7 @@ async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.63.0");
+            const { setTod } = await import("./install.js?v=0.64.0");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
@@ -4076,4 +4076,4 @@ const live = Object.freeze(Object.defineProperty({
     startLive,
     tellStory
 }, Symbol.toStringTag, { value: 'Module' }));
-export { styleFile as $, NPC_COUNTS as A, wholeNpcText as B, getJob as C, stopRevising as D, loadOutput as E, connectionSummary as F, stopJob as G, startJob as H, watchJob as I, copyText as J, parseNpcs as K, npcField as L, MARK$1 as M, NPC_COUNT_RANGE as N, takeInflight as O, makeShelf as P, once as Q, sendChat as R, setSectionBodies as S, setAutoLock as T, autoLockOn as U, cardScripts as V, isMvuScript as W, openCharacter as X, findRegexString as Y, SCRIPT_COUNT as Z, writeJson as _, currentCharacter as a, currentConnectionInfo as a$, statusMvuRoot as a0, statusMvuValues as a1, statusMvuRules as a2, MVU_TITLES as a3, writeMarkedEntries as a4, MARK as a5, RULE_TITLE as a6, LOOKS_TITLE as a7, statusRuleText as a8, recordOf as a9, goneRegexString as aA, verseOf as aB, currentGroup as aC, genderModeFromRecord as aD, slimModes as aE, adaptModes as aF, moveModes as aG, TASK_LIMITS as aH, CARD_SYMBOL as aI, SECTION_FIELDS as aJ, npcEntry as aK, rememberedVerse as aL, tavernHelper as aM, mvuRunning as aN, findSource as aO, statusKeep as aP, statusPages as aQ, hasOldInstalls as aR, backendPayload as aS, DEFAULT_PARAMS as aT, EFFORTS as aU, EXCLUDABLE as aV, COMMON_EXCLUDED as aW, readParams as aX, readExtra as aY, effortClash as aZ, listProfiles as a_, newBookName as aa, MOTION as ab, LAYOUT as ac, RULE_VERSION as ad, codeFor as ae, saveRecord as af, readLooks as ag, removeJson as ah, dropRecord as ai, statusRecords as aj, isOldInstall as ak, VERSE_TITLE as al, unfoldVerse as am, cleanVerse as an, readJson as ao, freeBookName as ap, writeSectionsToBook as aq, rememberVerse as ar, setSectionsEnabled as as, removeSections as at, MAX_ITEMS as au, snapPersonas as av, normalizeGenderMode as aw, applyGender as ax, buildGenderPrompt as ay, genderUserLine as az, report as b, cleanUrl as b0, cleanKey as b1, normalizeAntiAuditMode as b2, listHistory as b3, openHistory as b4, removeHistory as b5, clearHistory as b6, linkOf as b7, setLink as b8, listCandidates as b9, parseStatusPlan as bA, buildMoveInstruction as bB, addSectionsToBook as bC, slimTarget as bD, buildSlimInstruction as bE, canAddScripts as bF, cardInitText as bG, cardValuesText as bH, cardRulesText as bI, CARD_PLAN_RULES as bJ, CARD_PLAN_FORMAT as bK, CARD_BAR_LIMITS as bL, parseCardPlan as bM, store$2 as bN, payload as bO, cardBackup as bP, store$1 as bQ, forget as bR, statusBar as bS, cardBar as bT, store as bU, live$1 as bV, mvu as bW, link as bX, hide as bY, follow as bZ, live as b_, entryTemplate as ba, copy as bb, showValue as bc, readVars as bd, isBox as be, dig as bf, sourceNow as bg, castLike as bh, setVar as bi, redraw as bj, unsetVar as bk, fitRule as bl, alike as bm, fieldText as bn, polishIfOn as bo, changedParts as bp, restoreVersion as bq, listVersions as br, KEEP as bs, buildAdaptInstruction as bt, cardValue as bu, cardVarValue as bv, cardStart as bw, STATUS_LIMITS as bx, STATUS_PLAN_RULES as by, STATUS_PLAN_FORMAT as bz, cleanCustomGender as c, dropOldLocal as d, characterBookNames as e, finishKind as f, cardParts as g, cardPartText as h, ensureBackup as i, errorText as j, snapPersona as k, listCharacters as l, formatCount as m, characterFields as n, oldLocal as o, cleanName as p, looksLikePerson as q, readJsonOr as r, sendReply as s, fitsToPlay as t, updateJson as u, guessGender as v, writeCardParts as w, characterByAvatar as x, currentCardAvatar as y, normalizeNpcCount as z };
+export { styleFile as $, NPC_COUNTS as A, wholeNpcText as B, getJob as C, stopRevising as D, loadOutput as E, connectionSummary as F, stopJob as G, startJob as H, watchJob as I, copyText as J, parseNpcs as K, npcField as L, MARK$1 as M, NPC_COUNT_RANGE as N, takeInflight as O, makeShelf as P, once as Q, sendChat as R, setSectionBodies as S, setAutoLock as T, autoLockOn as U, cardScripts as V, isMvuScript as W, openCharacter as X, findRegexString as Y, SCRIPT_COUNT as Z, writeJson as _, currentCharacter as a, currentConnectionInfo as a$, statusMvuRoot as a0, statusMvuValues as a1, statusMvuRules as a2, MVU_TITLES as a3, writeMarkedEntries as a4, MARK as a5, RULE_TITLE as a6, LOOKS_TITLE as a7, statusRuleText as a8, recordOf as a9, goneRegexString as aA, verseOf as aB, currentGroup as aC, genderModeFromRecord as aD, slimModes as aE, adaptModes as aF, moveModes as aG, TASK_LIMITS as aH, CARD_SYMBOL as aI, SECTION_FIELDS as aJ, npcEntry as aK, rememberedVerse as aL, tavernHelper as aM, mvuRunning as aN, findSource as aO, statusKeep as aP, statusPages as aQ, hasOldInstalls as aR, backendPayload as aS, DEFAULT_PARAMS as aT, EFFORTS as aU, EXCLUDABLE as aV, COMMON_EXCLUDED as aW, readParams as aX, readExtra as aY, effortClash as aZ, listProfiles as a_, newBookName as aa, MOTION as ab, LAYOUT as ac, RULE_VERSION as ad, codeFor as ae, saveRecord as af, readLooks as ag, removeJson as ah, dropRecord as ai, statusRecords as aj, isOldInstall as ak, VERSE_TITLE as al, unfoldVerse as am, cleanVerse as an, readJson as ao, freeBookName as ap, writeSectionsToBook as aq, rememberVerse as ar, setSectionsEnabled as as, removeSections as at, MAX_ITEMS as au, snapPersonas as av, normalizeGenderMode as aw, applyGender as ax, buildGenderPrompt as ay, genderUserLine as az, report as b, cleanUrl as b0, cleanKey as b1, normalizeAntiAuditMode as b2, listHistory as b3, openHistory as b4, removeHistory as b5, clearHistory as b6, linkOf as b7, setLink as b8, listCandidates as b9, parseStatusPlan as bA, buildMoveInstruction as bB, addSectionsToBook as bC, slimTarget as bD, buildSlimInstruction as bE, canAddScripts as bF, cardInitText as bG, cardValuesText as bH, cardRulesText as bI, CARD_PLAN_RULES as bJ, CARD_PLAN_FORMAT as bK, CARD_BAR_LIMITS as bL, parseCardPlan as bM, store$2 as bN, payload as bO, cardBackup as bP, store$1 as bQ, forget as bR, statusBar as bS, cardBar as bT, store as bU, live$1 as bV, mvu as bW, link as bX, hide as bY, follow as bZ, live as b_, entryTemplate as ba, copy as bb, setVar as bc, redraw as bd, sourceNow as be, unsetVar as bf, showValue as bg, readVars as bh, isBox as bi, dig as bj, castLike as bk, fitRule as bl, fieldText as bm, alike as bn, polishIfOn as bo, changedParts as bp, restoreVersion as bq, listVersions as br, KEEP as bs, buildAdaptInstruction as bt, cardValue as bu, cardVarValue as bv, cardStart as bw, STATUS_LIMITS as bx, STATUS_PLAN_RULES as by, STATUS_PLAN_FORMAT as bz, cleanCustomGender as c, dropOldLocal as d, characterBookNames as e, finishKind as f, cardParts as g, cardPartText as h, ensureBackup as i, errorText as j, snapPersona as k, listCharacters as l, formatCount as m, characterFields as n, oldLocal as o, cleanName as p, looksLikePerson as q, readJsonOr as r, sendReply as s, fitsToPlay as t, updateJson as u, guessGender as v, writeCardParts as w, characterByAvatar as x, currentCardAvatar as y, normalizeNpcCount as z };
