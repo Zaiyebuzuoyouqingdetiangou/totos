@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.61.2";
-import { N as h, R as icon, r as readPersona } from "./idle.js?v=0.61.2";
-import { o as openSheet, y as renderReading } from "./panel.js?v=0.61.2";
-import { j as errorText } from "./chat.js?v=0.61.2";
-import { partsOf } from "./gather.js?v=0.61.2";
-import { h as hitsIn } from "./find.js?v=0.61.2";
-import { replaceOne, replaceParts } from "./apply3.js?v=0.61.2";
-import { doneLine } from "./replaceSheet.js?v=0.61.2";
-import "./boot.js?v=0.61.2";
-import "./ball.js?v=0.61.2";
-import "./helper.js?v=0.61.2";
+import { sxT } from "../textTable.js?v=0.63.0";
+import { N as h, R as icon, r as readPersona } from "./idle.js?v=0.63.0";
+import { o as openSheet, y as renderReading } from "./panel.js?v=0.63.0";
+import { j as errorText } from "./chat.js?v=0.63.0";
+import { partsOf } from "./gather.js?v=0.63.0";
+import { h as hitsIn } from "./find.js?v=0.63.0";
+import { replaceOne, replaceParts } from "./apply3.js?v=0.63.0";
+import { doneLine } from "./replaceSheet.js?v=0.63.0";
+import "./boot.js?v=0.63.0";
+import "./ball.js?v=0.63.0";
+import "./helper.js?v=0.63.0";
 function renderPart(part, word, marks) {
     let nth = 0;
     const lines = part.text.split('\n').map(line => {
@@ -129,7 +129,7 @@ async function openSearchRead(id, { query = '', onClose } = {}) {
         tail(reload) {
             const button = h('button', { type: 'button', class: 'sx-btn sx-find-hist', text: sxT("9NJLdMJ7xfC") });
             button.addEventListener('click', async () => {
-                const { openHistory } = await import("./sheet9.js?v=0.61.2");
+                const { openHistory } = await import("./sheet9.js?v=0.63.0");
                 openHistory(persona, { onRestored: () => { reload(); onClose?.(); } });
             });
             return button;

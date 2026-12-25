@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.61.2";
-import { x as characterByAvatar, R as sendChat, bb as polishIfOn, j as errorText, y as currentCardAvatar } from "./chat.js?v=0.61.2";
-import { r as requestHeaders, g as getContext } from "./boot.js?v=0.61.2";
-import { P as currentPersona } from "./idle.js?v=0.61.2";
-import { r as readGreetings, t as chatKey } from "./ball.js?v=0.61.2";
-import { countSavedGreeting, greetingSlot, startNewChat, putGreetingInChat } from "./chatGreeting.js?v=0.61.2";
-import { E as readCardReferences } from "./panel.js?v=0.61.2";
-import { readWholePersona } from "./whole.js?v=0.61.2";
+import { sxT } from "../textTable.js?v=0.63.0";
+import { x as characterByAvatar, R as sendChat, bo as polishIfOn, j as errorText, y as currentCardAvatar } from "./chat.js?v=0.63.0";
+import { r as requestHeaders, g as getContext } from "./boot.js?v=0.63.0";
+import { P as currentPersona } from "./idle.js?v=0.63.0";
+import { r as readGreetings, t as chatKey } from "./ball.js?v=0.63.0";
+import { countSavedGreeting, greetingSlot, startNewChat, putGreetingInChat } from "./chatGreeting.js?v=0.63.0";
+import { H as readCardReferences } from "./panel.js?v=0.63.0";
+import { readWholePersona } from "./whole.js?v=0.63.0";
 const listOf = character => (Array.isArray(character?.data?.alternate_greetings) ? character.data.alternate_greetings.map(item => (typeof item === 'string' ? item : '')) : []);
 const whole = character => !!character && !character.shallow && !!character.data && typeof character.data === 'object';
 async function saveList(avatar, next) {
@@ -119,7 +119,7 @@ async function run(extra, { revised = false } = {}) {
             throw new Error(sxT("e9zt4Nbepeg9pudmnE6LXEFffsIwLsRqTtOXyiSm71u7q9TQU-MBsDY5"));
         const persona = await currentPersona();
         const whole = persona ? await readWholePersona(persona) : { text: '' };
-        const core = await import("./assistantGreeting.js?v=0.61.2");
+        const core = await import("./assistantGreeting.js?v=0.63.0");
         const request = core.buildGreetingRequest({
             references: reference.sources,
             persona: { name: persona?.name || '', text: whole.text },

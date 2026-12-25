@@ -1,12 +1,10 @@
-import { sxT } from "../textTable.js?v=0.61.2";
-import { g as getSettings, c as readWorldBook, O as isMachineEntry, N as h, e as saveSettings, R as icon } from "./idle.js?v=0.61.2";
-import { g as getContext } from "./boot.js?v=0.61.2";
-import { aC as currentGroup, x as characterByAvatar, e as characterBookNames, n as characterFields } from "./chat.js?v=0.61.2";
-import { z as skippedEntriesOf, A as loadBooks, B as toEntries, o as openSheet, D as bookRow } from "./panel.js?v=0.61.2";
-import "./ball.js?v=0.61.2";
+import { sxT } from "../textTable.js?v=0.63.0";
+import { g as getSettings, c as readWorldBook, O as isMachineEntry, N as h, e as saveSettings, R as icon } from "./idle.js?v=0.63.0";
+import { g as getContext } from "./boot.js?v=0.63.0";
+import { aC as currentGroup, x as characterByAvatar, e as characterBookNames, n as characterFields } from "./chat.js?v=0.63.0";
+import { z as skippedEntriesOf, A as loadBooks, B as MAX_ENTRIES, D as toEntries, E as packBooks, F as MAX_SOURCES, o as openSheet, G as bookRow } from "./panel.js?v=0.63.0";
+import "./ball.js?v=0.63.0";
 const MOST_MEMBERS = 5;
-const MAX_SOURCES = 6;
-const MAX_ENTRIES = 1000;
 const offList = groupId => { const map = getSettings().reference.skippedMembers; return Array.isArray(map?.[groupId]) ? map[groupId] : []; };
 function bookInfo(book, skippedBooks) {
     const live = book.entries.filter(entry => entry.enabled);
@@ -47,11 +45,8 @@ async function readGroupReferences(empty) {
         if (entries)
             books.push(bookInfo({ name: chatBook, origin: sxT("CFvqYXG7MaRDzpikT1w"), entries: entries.slice(0, MAX_ENTRIES) }, skippedBooks));
     }
-    const bookSources = books.filter(book => book.used && book.usedCount).map(book => ({ kind: 'worldbook', name: book.name, fileName: book.name, entries: toEntries(book.raw, book.skipped), warnings: [] }));
-    if (sources.length + bookSources.length <= MAX_SOURCES)
-        sources.push(...bookSources);
-    else
-        sources.push({ kind: 'worldbook', name: ("" + String(group.name) + sxT("9GB2n1tXqBk")), fileName: ("" + String(group.name) + sxT("9GB2n1tXqBk")), entries: bookSources.flatMap(source => source.entries).slice(0, MAX_ENTRIES), warnings: [] });
+    const wanted = books.filter(book => book.used && book.usedCount).map(book => ({ name: book.name, entries: toEntries(book.raw, book.skipped) }));
+    sources.push(...packBooks(wanted, MAX_SOURCES - sources.length, ("" + String(group.name) + sxT("9GB2n1tXqBk"))));
     return {
         available: true, reason: '', charName: group.name, cardKey: `group:${group.id}`, sources,
         books: books.map(({ raw, skipped, ...book }) => book),

@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.61.2";
-import { r as requestHeaders, d as readUi, V as VERSION, w as writeUi } from "./boot.js?v=0.61.2";
-import "./idle.js?v=0.61.2";
-import { I as CACHE_KEY, S as SEEN_KEY, G as compareVersions } from "./panel.js?v=0.61.2";
-import "./chat.js?v=0.61.2";
-import "./ball.js?v=0.61.2";
+import { sxT } from "../textTable.js?v=0.63.0";
+import { r as requestHeaders, d as readUi, V as VERSION, w as writeUi } from "./boot.js?v=0.63.0";
+import "./idle.js?v=0.63.0";
+import { L as CACHE_KEY, S as SEEN_KEY, J as compareVersions } from "./panel.js?v=0.63.0";
+import "./chat.js?v=0.63.0";
+import "./ball.js?v=0.63.0";
 const REUSE_MS = 6 * 60 * 60 * 1000;
 function ownFolder(moduleUrl = new URL("../update/check.js", import.meta.url).href) {
     const match = new URL(moduleUrl).pathname.match(/\/third-party\/([^/]+)\/(?:src\/(?:[^/]+\/)*)?[^/]+\.js$/);

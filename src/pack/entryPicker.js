@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.61.2";
-import { N as h, R as icon, V as replace, g as getSettings, e as saveSettings } from "./idle.js?v=0.61.2";
-import { o as openSheet, z as skippedEntriesOf } from "./panel.js?v=0.61.2";
-import "./boot.js?v=0.61.2";
-import "./chat.js?v=0.61.2";
-import "./ball.js?v=0.61.2";
+import { sxT } from "../textTable.js?v=0.63.0";
+import { N as h, R as icon, V as replace, g as getSettings, e as saveSettings } from "./idle.js?v=0.63.0";
+import { o as openSheet, z as skippedEntriesOf } from "./panel.js?v=0.63.0";
+import "./boot.js?v=0.63.0";
+import "./chat.js?v=0.63.0";
+import "./ball.js?v=0.63.0";
 const MAX_SHOWN = 240;
 function openEntryPicker(book, onDone) {
     openSheet(book.name, close => {

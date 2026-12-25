@@ -1,6 +1,6 @@
-import "../textTable.js?v=0.61.2";
-export { C as CUSTOM_GENDER_HINT, q as CUSTOM_GENDER_MAX, ae as CUSTOM_LENGTH, u as MODE_FIELDS, af as cleanLength, ag as fieldLabel, J as genderText, ah as lengthText, ai as optionText, aj as worldModeFor } from "../pack/panel.js?v=0.61.2";
-import "../pack/idle.js?v=0.61.2";
-import "../pack/boot.js?v=0.61.2";
-import "../pack/chat.js?v=0.61.2";
-import "../pack/ball.js?v=0.61.2";
+import "../textTable.js?v=0.63.0";
+export { C as CUSTOM_GENDER_HINT, q as CUSTOM_GENDER_MAX, ah as CUSTOM_LENGTH, u as MODE_FIELDS, ai as cleanLength, aj as fieldLabel, N as genderText, ak as lengthText, al as optionText, am as worldModeFor } from "../pack/panel.js?v=0.63.0";
+import "../pack/idle.js?v=0.63.0";
+import "../pack/boot.js?v=0.63.0";
+import "../pack/chat.js?v=0.63.0";
+import "../pack/ball.js?v=0.63.0";
