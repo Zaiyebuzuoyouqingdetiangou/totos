@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.59.0";
-import { f as fieldValue, c as splitSections, g as getSettings, d as saveSettings, U as refreshWorldList, w as worldBookNames, V as createPersona, W as assignGroup, X as switchPersona, Y as lockPersonaToChat, r as readPersona, C as currentPersona, a as writePersonaDescription, j as currentPersonaId, N as renamePersona, Z as personaById } from "./idle.js?v=0.59.0";
-import { j as sectionKeys, k as speakerNames, l as chatKey } from "./ball.js?v=0.59.0";
-import { linkCard } from "./personaLinks.js?v=0.59.0";
-import { v as isPanelOpen, x as watchPanel } from "./panel.js?v=0.59.0";
-import { af as VERSE_TITLE, ag as unfoldVerse, ah as cleanVerse, K as once, u as updateJson, ai as readJson, b as report, g as errorText, aj as freeBookName, ak as writeSectionsToBook, a as currentCharacter, al as rememberVerse, h as snapPersona, a4 as newBookName, am as setSectionsEnabled, an as removeSections } from "./chat.js?v=0.59.0";
-import { A as AVATAR_TITLE } from "./avatarPrompt.js?v=0.59.0";
+import { sxT } from "../textTable.js?v=0.60.0";
+import { f as fieldValue, c as splitSections, g as getSettings, d as saveSettings, ad as refreshWorldList, w as worldBookNames, ae as createPersona, af as assignGroup, a8 as switchPersona, t as lockPersonaToChat, r as readPersona, O as currentPersona, a as writePersonaDescription, k as currentPersonaId, Z as renamePersona, p as personaById } from "./idle.js?v=0.60.0";
+import { j as sectionKeys, k as speakerNames, l as chatKey } from "./ball.js?v=0.60.0";
+import { linkCard } from "./personaLinks.js?v=0.60.0";
+import { v as isPanelOpen, x as watchPanel } from "./panel.js?v=0.60.0";
+import { ah as VERSE_TITLE, ai as unfoldVerse, aj as cleanVerse, K as once, u as updateJson, ak as readJson, b as report, g as errorText, al as freeBookName, am as writeSectionsToBook, a as currentCharacter, an as rememberVerse, h as snapPersona, a6 as newBookName, ao as setSectionsEnabled, ap as removeSections } from "./chat.js?v=0.60.0";
+import { A as AVATAR_TITLE } from "./avatarPrompt.js?v=0.60.0";
 const WARDROBE_TITLE = sxT("Cs5_tw");
 const CLOTHING = new RegExp(sxT("xYMAXe0k2eDVwus4mU_kQ2-EIAKTyBLf3ZHzyImtdM13l0xFybCEG9PK4XtozIe6lWX22QK1Rukd4taBbp0unieyFLj3rVfK6j2eIxqZ_x7wiV9GH2QfWa4T1LMkvGdK-TO-IXjYKBBOuStUq1Mktw"), "");
 const OTHER = new RegExp(sxT("jb29gE_IoHXKQVq3mWq6XsQOdg8jM1sETYuNKKRaKepAG0OULyprLKFZ2pu9id8QLy1aZxWC_b4VHMXgbirjmYoiOYKnQGWE71BbHAqD4J0osCPD9H2Va-b_oC_Wd7TWIwn1kafuwwxo2xYqMSpXxoOMSVP8DlkZeQ7SLtiTTDnINEKBKWIrxjdi8uWO25MH9wD0J3KoL-sM8Lq1PuXkFKInZl64B8NSlCYgS1nREoljZCWJdnB5oF8wBXLWPlzmIgubzBANx_o7lV2Y_hSRwylrjUvDxI9KZGDYp6ias8TEOV2IcUPat37tmLE8oXV0Ww_6UmzS1z2lbuaCvorN5FFKh0Xbx4"), "");
@@ -204,7 +204,7 @@ async function writeIntoBook(bookName, write) {
 }
 async function playAfter(output, personaId) {
     try {
-        return await (await import("./chat.js?v=0.59.0").then(n => n.bG)).linkAfterWrite(output, personaId);
+        return await (await import("./chat.js?v=0.60.0").then(n => n.bI)).linkAfterWrite(output, personaId);
     }
     catch {
         return '';
@@ -212,7 +212,7 @@ async function playAfter(output, personaId) {
 }
 async function avatarAfter(output, personaId, isNew) {
     try {
-        const { afterWrite } = await import("./apply2.js?v=0.59.0");
+        const { afterWrite } = await import("./apply2.js?v=0.60.0");
         return await afterWrite({ output, personaId, isNew });
     }
     catch {

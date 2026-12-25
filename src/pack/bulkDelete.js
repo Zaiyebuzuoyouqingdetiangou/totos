@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.59.0";
-import { A as h, Q as personaAvatarUrl, R as deletePersonas, h as forgetPersona, O as refreshPersonaList } from "./idle.js?v=0.59.0";
-import { o as openSheet } from "./panel.js?v=0.59.0";
-import { g as errorText } from "./chat.js?v=0.59.0";
-import "./boot.js?v=0.59.0";
-import "./ball.js?v=0.59.0";
+import { sxT } from "../textTable.js?v=0.60.0";
+import { M as h, a9 as personaAvatarUrl, ak as deletePersonas, i as forgetPersona, _ as refreshPersonaList } from "./idle.js?v=0.60.0";
+import { o as openSheet } from "./panel.js?v=0.60.0";
+import { g as errorText } from "./chat.js?v=0.60.0";
+import "./boot.js?v=0.60.0";
+import "./ball.js?v=0.60.0";
 function line(persona) {
     const name = persona.name || sxT("WEHjZbW4");
     const letter = h('span', { class: 'sx-bulk-pic', attrs: { 'aria-hidden': 'true' }, text: name.trim().slice(0, 1) });

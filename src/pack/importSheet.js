@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.59.0";
-import { e as listPersonas, V as createPersona, O as refreshPersonaList, A as h, a2 as personaSummary } from "./idle.js?v=0.59.0";
-import { o as openSheet } from "./panel.js?v=0.59.0";
-import { g as errorText, i as formatCount } from "./chat.js?v=0.59.0";
-import { M as MAX_BYTES, p as parsePack } from "./format.js?v=0.59.0";
-import { b as saveNewBook } from "./copy.js?v=0.59.0";
-import "./boot.js?v=0.59.0";
-import "./ball.js?v=0.59.0";
-import "./statusBarClean.js?v=0.59.0";
-import "./write.js?v=0.59.0";
-import "./personaLinks.js?v=0.59.0";
-import "./avatarPrompt.js?v=0.59.0";
+import { sxT } from "../textTable.js?v=0.60.0";
+import { e as listPersonas, ae as createPersona, _ as refreshPersonaList, M as h, al as personaSummary } from "./idle.js?v=0.60.0";
+import { o as openSheet } from "./panel.js?v=0.60.0";
+import { g as errorText, i as formatCount } from "./chat.js?v=0.60.0";
+import { M as MAX_BYTES, p as parsePack } from "./format.js?v=0.60.0";
+import { b as saveNewBook } from "./copy.js?v=0.60.0";
+import "./boot.js?v=0.60.0";
+import "./ball.js?v=0.60.0";
+import "./statusBarClean.js?v=0.60.0";
+import "./write.js?v=0.60.0";
+import "./personaLinks.js?v=0.60.0";
+import "./avatarPrompt.js?v=0.60.0";
 function blobOf(dataUrl) {
     const [, type, body] = dataUrl.match(/^data:(image\/(?:png|jpeg));base64,(.+)$/) || [];
     if (!body)
@@ -24,7 +24,7 @@ async function unpackPersona(item) {
     let trouble = '';
     if (item.status) {
         try {
-            const { installStatus } = await import("./install.js?v=0.59.0");
+            const { installStatus } = await import("./install.js?v=0.60.0");
             await installStatus({ personaId: id, ...item.status });
         }
         catch (error) {
@@ -33,7 +33,7 @@ async function unpackPersona(item) {
     }
     if (item.play)
         try {
-            await (await import("./chat.js?v=0.59.0").then(n => n.bG)).setLink(id, item.play);
+            await (await import("./chat.js?v=0.60.0").then(n => n.bI)).setLink(id, item.play);
         }
         catch { }
     try {

@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.59.0";
-import { g as getContext, s as saveHostSettings, a as saveHostSettingsNow, l as loadWorldInfoModule, K as KEEP_KEY, i as inGroupChat, b as loadPersonasModule, c as loadScriptModule, r as requestHeaders, t as toast, w as writeUi, d as readUi, V as VERSION } from "./boot.js?v=0.59.0";
+import { sxT } from "../textTable.js?v=0.60.0";
+import { g as getContext, s as saveHostSettings, a as saveHostSettingsNow, l as loadWorldInfoModule, K as KEEP_KEY, i as inGroupChat, b as loadPersonasModule, c as loadScriptModule, r as requestHeaders, t as toast, w as writeUi, d as readUi, V as VERSION } from "./boot.js?v=0.60.0";
 const SETTINGS_KEY = 'totos';
 const DEFAULT_MODES = Object.freeze({
     genderMode: 'female',
@@ -49,6 +49,7 @@ const DEFAULTS = Object.freeze({
     statusBars: {},
     statusGone: [],
     flavor: { on: true, rules: {} },
+    branches: { seen: {} },
     ui: {},
 });
 function clone(value) {
@@ -1198,14 +1199,249 @@ function setNativeEnabled(on) {
     library().native = !!on;
     saveSettings();
 }
+const STAMP = '(\\d{4})-(\\d{1,2})-(\\d{1,2})\\s?@\\s?(\\d{1,2})h\\s?(\\d{1,2})m\\s?(\\d{1,2})s(?:\\s?\\d{1,3}ms)?';
+const UNNAMED = sxT("kYooI7I0j_mr2I");
+const stripExt = name => String(name ?? '').replace(/\.jsonl$/i, '');
+const two = value => String(value).padStart(2, '0');
+const dayOf = (found, clock) => ("" + String(Number(found[2])) + sxT("IhD4Vgla") + String(Number(found[3])) + sxT("v_6hzy") + String(clock ? ` ${two(found[4])}:${two(found[5])}${clock > 1 ? `:${two(found[6])}` : ''} ` : ''));
+function branchTitle(fileName, clock = 0) {
+    const name = stripExt(fileName).trim();
+    if (!name)
+        return sxT("0xUR7d8dw7M9XpqzOTv");
+    const branch = name.match(/^(.+) - Branch #(\d+)$/);
+    if (branch) {
+        const base = branchTitle(branch[1], clock);
+        const tail = (sxT("afqVz9hREYZzUlYq") + String(Number(branch[2])));
+        return base.endsWith(UNNAMED) ? `${base.slice(0, -UNNAMED.length)}${tail}${UNNAMED}` : `${base}${tail}`;
+    }
+    const split = name.match(new RegExp(`^Branch #\\d+ - ${STAMP}$`));
+    if (split)
+        return ("" + String(dayOf(split, clock)) + sxT("7N6udqFOpF8") + String(UNNAMED));
+    const checkpoint = name.match(new RegExp(`^Checkpoint #\\d+ - ${STAMP}$`));
+    if (checkpoint)
+        return ("" + String(dayOf(checkpoint, clock)) + sxT("9Gz9IJFODE4") + String(UNNAMED));
+    const imported = name.match(new RegExp(`^(?:.* - )?${STAMP} imported(?: \\(\\d+\\))?$`));
+    if (imported)
+        return ("" + String(dayOf(imported, clock)) + sxT("luhFSzsW") + String(UNNAMED));
+    const plain = name.match(new RegExp(`^(?:.* - )?${STAMP}$`));
+    if (plain)
+        return ("" + String(dayOf(plain, clock)) + sxT("7ZISt4") + String(UNNAMED));
+    return name;
+}
+function branchTitles(names) {
+    const titles = new Map(names.map(name => [name, branchTitle(name)]));
+    for (const clock of [1, 2]) {
+        const times = new Map();
+        for (const title of titles.values())
+            times.set(title, (times.get(title) || 0) + 1);
+        for (const [name, title] of titles)
+            if (times.get(title) > 1)
+                titles.set(name, branchTitle(name, clock));
+    }
+    return titles;
+}
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+function parseStamp(value) {
+    if (typeof value === 'number')
+        return Number.isFinite(value) ? value : NaN;
+    const text = String(value ?? '').trim();
+    if (!text)
+        return NaN;
+    if (/^\d{10,}(?:\.\d+)?$/.test(text))
+        return Number(text);
+    const old = text.match(/^([A-Za-z]+) (\d{1,2}), (\d{4}) (\d{1,2}):(\d{2})\s*([ap]m)$/i);
+    if (old) {
+        const month = MONTHS.indexOf(old[1].toLowerCase());
+        if (month === -1)
+            return NaN;
+        const hour = (Number(old[4]) % 12) + (old[6].toLowerCase() === 'pm' ? 12 : 0);
+        return new Date(Number(old[3]), month, Number(old[2]), hour, Number(old[5])).getTime();
+    }
+    const human = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})\s?@\s?(\d{1,2})h\s?(\d{1,2})m\s?(\d{1,2})s/);
+    if (human)
+        return new Date(Number(human[1]), Number(human[2]) - 1, Number(human[3]), Number(human[4]), Number(human[5]), Number(human[6])).getTime();
+    return Date.parse(text);
+}
+const midnight = time => { const date = new Date(time); date.setHours(0, 0, 0, 0); return date.getTime(); };
+function whenText(stamp, now = Date.now()) {
+    const time = parseStamp(stamp);
+    if (!Number.isFinite(time))
+        return '';
+    if (Math.abs(now - time) < 10 * 60 * 1000)
+        return sxT("ThL944");
+    const days = Math.round((midnight(now) - midnight(time)) / 86400000);
+    if (days <= 0)
+        return sxT("Di0lTy");
+    if (days === 1)
+        return sxT("BkslTy");
+    if (days < 7)
+        return ("" + String(days) + sxT("IhDRkqWs"));
+    if (days < 14)
+        return sxT("sigLqI");
+    const date = new Date(time);
+    const short = `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return date.getFullYear() === new Date(now).getFullYear() ? short : `${date.getFullYear()}-${short}`;
+}
+const PER_CARD = 60;
+const TOTAL = 800;
+function seen() {
+    const store = getSettings().branches;
+    if (!store.seen || typeof store.seen !== 'object' || Array.isArray(store.seen))
+        store.seen = {};
+    return store.seen;
+}
+const plain = value => !!value && typeof value === 'object' && !Array.isArray(value);
+const own = (bag, key) => Object.prototype.hasOwnProperty.call(bag, key);
+function seenOf(card) {
+    const mine = seen()[card];
+    return plain(mine) ? Object.fromEntries(Object.entries(mine).filter(([, id]) => typeof id === 'string' && id)) : {};
+}
+function trim(all) {
+    let total = 0;
+    for (const card of Object.keys(all)) {
+        if (!plain(all[card])) {
+            delete all[card];
+            continue;
+        }
+        const names = Object.keys(all[card]);
+        for (const name of names.slice(0, Math.max(0, names.length - PER_CARD)))
+            delete all[card][name];
+        total += Math.min(names.length, PER_CARD);
+    }
+    for (const card of Object.keys(all)) {
+        if (total <= TOTAL)
+            break;
+        total -= Object.keys(all[card]).length;
+        delete all[card];
+    }
+}
+function remember(card, chat, persona) {
+    if (!card || !chat || typeof persona !== 'string' || !persona)
+        return false;
+    const all = seen();
+    if (plain(all[card]) && own(all[card], chat) && all[card][chat] === persona)
+        return false;
+    const mine = plain(all[card]) ? { ...all[card] } : {};
+    delete mine[chat];
+    mine[chat] = persona;
+    delete all[card];
+    all[card] = mine;
+    trim(all);
+    saveSettings();
+    return true;
+}
+function rememberMany(card, pairs) {
+    let changed = 0;
+    for (const [chat, persona] of pairs)
+        if (remember(card, chat, persona))
+            changed += 1;
+    return changed;
+}
+function renameBranch(card, from, to) {
+    const all = seen();
+    if (!plain(all[card]) || !to || from === to || (!own(all[card], from) && !own(all[card], to)))
+        return false;
+    const next = {};
+    for (const [name, id] of Object.entries(all[card])) {
+        if (name === to)
+            continue;
+        next[name === from ? to : name] = id;
+    }
+    if (Object.keys(next).length)
+        all[card] = next;
+    else
+        delete all[card];
+    saveSettings();
+    return true;
+}
+function renameCard(from, to) {
+    const all = seen();
+    if (!from || !to || from === to || !plain(all[from]))
+        return false;
+    all[to] = { ...(plain(all[to]) ? all[to] : {}), ...all[from] };
+    delete all[from];
+    saveSettings();
+    return true;
+}
+function forgetCard(card) {
+    const all = seen();
+    if (!card || !own(all, card))
+        return false;
+    delete all[card];
+    saveSettings();
+    return true;
+}
+function forgetBranch(chat, card = '', groupsOnly = false) {
+    const all = seen();
+    let changed = false;
+    for (const key of card ? [card] : Object.keys(all)) {
+        if (groupsOnly && !key.startsWith('group:'))
+            continue;
+        if (!plain(all[key]) || !own(all[key], chat))
+            continue;
+        delete all[key][chat];
+        if (!Object.keys(all[key]).length)
+            delete all[key];
+        changed = true;
+    }
+    if (changed)
+        saveSettings();
+    return changed;
+}
+function pruneBranches(card, names) {
+    const all = seen();
+    if (!plain(all[card]))
+        return false;
+    const keep = new Set(names);
+    const gone = Object.keys(all[card]).filter(name => !keep.has(name));
+    for (const name of gone)
+        delete all[card][name];
+    if (!Object.keys(all[card]).length)
+        delete all[card];
+    if (gone.length)
+        saveSettings();
+    return gone.length > 0;
+}
+function forgetPersonas(ids) {
+    const gone = new Set(ids);
+    const all = seen();
+    let count = 0;
+    for (const card of Object.keys(all)) {
+        if (!plain(all[card])) {
+            delete all[card];
+            continue;
+        }
+        for (const [name, id] of Object.entries(all[card]))
+            if (gone.has(id)) {
+                delete all[card][name];
+                count += 1;
+            }
+        if (!Object.keys(all[card]).length)
+            delete all[card];
+    }
+    return count;
+}
+function branchesByPersona(card, now, names) {
+    const mine = seenOf(card);
+    if (now?.chat && now.persona)
+        mine[now.chat] = now.persona;
+    const titles = branchTitles([...new Set([...(Array.isArray(names) ? names : []), ...Object.keys(mine)])]);
+    const map = new Map();
+    for (const [chat, id] of Object.entries(mine)) {
+        if (!map.has(id))
+            map.set(id, []);
+        map.get(id).push(titles.get(chat));
+    }
+    return map;
+}
 const KEY = 'totos_group';
 let hooked = null;
 let active = null;
 let scope = 'card';
-let known = null;
+let known$1 = null;
 function strangerCame(cards, showing) {
-    const fresh = known ? [...cards.keys()].filter(id => !known.has(id)) : [];
-    known = new Set(cards.keys());
+    const fresh = known$1 ? [...cards.keys()].filter(id => !known$1.has(id)) : [];
+    known$1 = new Set(cards.keys());
     const lost = fresh.find(id => (cards.get(id) ?? '') !== showing);
     return lost === undefined ? null : cards.get(lost) ?? '';
 }
@@ -1213,9 +1449,12 @@ function scopeNow() {
     return scope;
 }
 function setScope(value) {
-    scope = value === 'all' ? 'all' : 'card';
+    scope = value === 'all' || value === 'branch' ? value : 'card';
 }
 const searching = () => !!String(globalThis.document?.getElementById('persona_search_bar')?.value || '').trim();
+function branchScope() {
+    return scope === 'branch' && !searching() && !!currentCardName();
+}
 function scopedCard(cards = cardMap()) {
     if (scope !== 'card' || searching())
         return null;
@@ -1234,7 +1473,7 @@ function setActiveGroup(name) {
     active = name;
 }
 function showingFolders(cards = cardMap()) {
-    return active === null && !searching() && scopedCard(cards) === null;
+    return active === null && !searching() && !branchScope() && scopedCard(cards) === null;
 }
 function cardMap() {
     const facts = readFacts();
@@ -1290,6 +1529,8 @@ function filterStep(ids) {
         }
         active = lost;
     }
+    if (branchScope())
+        return [];
     const mine = scopedCard(cards);
     if (mine !== null)
         return ids.filter(id => (cards.get(id) ?? '') === mine);
@@ -1329,12 +1570,142 @@ function unhookFilter() {
     hooked = null;
     active = null;
     scope = 'card';
-    known = null;
+    known$1 = null;
 }
-function createScopeSwitch(repaint) {
+function cardKeyNow(ctx = getContext()) {
+    if (!ctx)
+        return '';
+    if (ctx.groupId)
+        return `group:${ctx.groupId}`;
+    const avatar = ctx.characters?.[ctx.characterId]?.avatar;
+    return typeof avatar === 'string' ? avatar : '';
+}
+function chatNow(ctx = getContext()) {
+    try {
+        const id = ctx?.getCurrentChatId?.();
+        return typeof id === 'string' ? stripExt(id) : '';
+    }
+    catch {
+        return '';
+    }
+}
+function cardNow() {
+    const ctx = getContext();
+    if (!ctx || ctx.groupId)
+        return null;
+    const card = ctx.characters?.[ctx.characterId];
+    if (typeof card?.avatar !== 'string' || !card.avatar)
+        return null;
+    return { avatar: card.avatar, name: String(card.name || ''), chat: chatNow(ctx) };
+}
+let known = { key: '', card: '', names: null };
+function chatList(data) {
+    if (Array.isArray(data))
+        return data;
+    return data && typeof data === 'object' && !data.error ? Object.values(data) : null;
+}
+function setBranchNames(card, names) {
+    const whole = !card.chat || names.includes(card.chat);
+    const before = known.card === card.avatar && known.names ? known.names : [];
+    known = { key: `${card.avatar}|${card.chat}`, card: card.avatar, names: whole ? names : [...new Set([...before, ...names, card.chat])] };
+    if (whole)
+        pruneBranches(card.avatar, names);
+}
+function branchNames(onReady) {
+    const card = cardNow();
+    if (!card)
+        return null;
+    const key = `${card.avatar}|${card.chat}`;
+    if (known.key === key)
+        return known.names;
+    known = { key, card: card.avatar, names: known.card === card.avatar ? known.names : null };
+    fetch('/api/characters/chats', { method: 'POST', headers: requestHeaders(), cache: 'no-cache', body: JSON.stringify({ avatar_url: card.avatar, simple: true }) })
+        .then(response => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+        .then(data => {
+        const list = chatList(data);
+        if (known.key !== key || !list)
+            return;
+        setBranchNames(card, list.map(item => stripExt(item?.file_name)).filter(Boolean));
+        onReady?.();
+    })
+        .catch(() => { });
+    return known.names;
+}
+function knownBranchNames() {
+    const card = cardNow();
+    return card && known.card === card.avatar ? known.names : null;
+}
+function forgetBranchNames() {
+    known = { ...known, key: '' };
+}
+const LINE = 'sx-native-branchline';
+function pageOpen(node) {
+    const page = node.closest('.drawer-content');
+    return page ? page.classList.contains('openDrawer') : node.getClientRects().length > 0;
+}
+function createBranchGlue(block, repaint) {
+    let tab = null;
+    let wanted = false;
+    let coming = null;
+    return {
+        count() {
+            const names = pageOpen(block) ? branchNames(repaint) : knownBranchNames();
+            return names?.length || 0;
+        },
+        again() {
+            forgetBranchNames();
+            tab?.again();
+        },
+        show(on) {
+            wanted = on;
+            if (tab) {
+                tab.show(on);
+                return;
+            }
+            if (!on || coming)
+                return;
+            coming = import("./nativeTab.js?v=0.60.0").then(module => {
+                tab = module.createBranchTab();
+                block.before(tab.node);
+                tab.show(wanted);
+            }).catch(error => { coming = null; console.warn(sxT("aCcKvArZc7hxulxopK0ixuCk8eRURXQ8NbHxuvJttPq3Ry"), error); });
+        },
+        lines(rows, on) {
+            const card = on ? cardNow() : null;
+            const ctx = getContext();
+            const lock = ctx?.chatMetadata?.persona;
+            const locked = typeof lock === 'string' && !!lock && Object.prototype.hasOwnProperty.call(ctx?.powerUserSettings?.personas || {}, lock);
+            const using = locked ? lock : block.querySelector(':scope > .avatar-container.selected[data-avatar-id]')?.getAttribute('data-avatar-id') || '';
+            const used = card ? branchesByPersona(card.avatar, card.chat && using ? { chat: card.chat, persona: using } : undefined, knownBranchNames()) : new Map();
+            for (const row of rows) {
+                const holder = row.querySelector('.character_select_container') || row;
+                const names = used.get(row.getAttribute('data-avatar-id'));
+                let line = holder.querySelector(`:scope > .${LINE}`);
+                if (!names?.length) {
+                    line?.remove();
+                    continue;
+                }
+                if (!line) {
+                    line = h('div', { class: LINE });
+                    holder.append(line);
+                }
+                line.textContent = (sxT("n__gV7UH") + String(names.join(sxT("4qk"))));
+            }
+        },
+        stop() {
+            wanted = false;
+            tab?.remove();
+            tab = null;
+            for (const line of block.querySelectorAll(`.${LINE}`))
+                line.remove();
+        },
+    };
+}
+function createScopeSwitch(repaint, onShown) {
     const card = h('button', { type: 'button' });
+    const branch = h('button', { type: 'button', hidden: true });
     const all = h('button', { type: 'button' });
-    const node = h('div', { class: 'sx-native sx-native-seg sx-native-scope', hidden: true, attrs: { role: 'group', 'aria-label': sxT("5KgJdNx38Au2-I") } }, card, all);
+    const node = h('div', { class: 'sx-native sx-native-seg sx-native-scope', hidden: true, attrs: { role: 'group', 'aria-label': sxT("5KgJdNx38Au2-I") } }, card, branch, all);
     const go = value => {
         if (scopeNow() === value)
             return;
@@ -1343,6 +1714,7 @@ function createScopeSwitch(repaint) {
         refreshPersonaList().then(repaint, repaint);
     };
     card.addEventListener('click', () => go('card'));
+    branch.addEventListener('click', () => go('branch'));
     all.addEventListener('click', () => go('all'));
     let visible = false;
     let stale = false;
@@ -1372,22 +1744,40 @@ function createScopeSwitch(repaint) {
         }
         catch { }
     const page = document.getElementById('PersonaManagement') || document.getElementById('persona-management-block');
+    let seen = false;
     const watcher = page && typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
         const now = entries.some(entry => entry.isIntersecting);
-        if (now && !visible)
+        if (now && !visible) {
             reset();
+            if (onShown && seen) {
+                try {
+                    onShown();
+                }
+                catch { }
+                repaint();
+            }
+        }
         visible = now;
+        seen = true;
     }) : null;
     watcher?.observe(page);
     return {
         node,
-        paint({ mine, total, shown }) {
+        paint({ mine, total, branches, shown }) {
             node.hidden = !shown;
-            const scoped = scopeNow() === 'card';
+            if (scopeNow() === 'branch' && branches < 2) {
+                setScope('card');
+                queueMicrotask(() => refreshPersonaList().then(repaint, repaint));
+            }
+            const now = scopeNow();
+            card.hidden = mine === 0;
+            branch.hidden = branches < 2;
             card.textContent = (sxT("1Ve7FRE3we4") + String(mine));
+            branch.textContent = (sxT("n__gVPla") + String(branches));
             all.textContent = (sxT("2uKINlla") + String(total));
-            card.setAttribute('aria-pressed', String(scoped));
-            all.setAttribute('aria-pressed', String(!scoped));
+            card.setAttribute('aria-pressed', String(now === 'card' && mine > 0));
+            branch.setAttribute('aria-pressed', String(now === 'branch'));
+            all.setAttribute('aria-pressed', String(now === 'all' || (now === 'card' && mine === 0)));
         },
         stop() {
             watcher?.disconnect();
@@ -1481,7 +1871,7 @@ function watchLocks(onChange) {
     return () => observer.disconnect();
 }
 async function openLockSheet() {
-    const { openSheet } = await import("./panel.js?v=0.59.0").then(n => n.ag);
+    const { openSheet } = await import("./panel.js?v=0.60.0").then(n => n.ag);
     let stop = () => { };
     openSheet(sxT("CjbihhEdDNt8DdKN"), () => {
         const rows = LOCKS.filter(usable).map(lock => {
@@ -1543,12 +1933,12 @@ async function openMore() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openNativeMenu } = await import("./nativeMenu.js?v=0.59.0");
+    const { openNativeMenu } = await import("./nativeMenu.js?v=0.60.0");
     await openNativeMenu(id, { onNative: showNative });
 }
 async function edit() {
     try {
-        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.59.0");
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.60.0");
         await openPersonaEditor({ onNative: showNative });
     }
     catch (error) {
@@ -1588,7 +1978,7 @@ async function readAll() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openSearchRead } = await import("./readSheet.js?v=0.59.0");
+    const { openSearchRead } = await import("./readSheet.js?v=0.60.0");
     const search = document.getElementById('persona_search_bar');
     await openSearchRead(id, { query: String(search?.value || '').trim(), onClose: () => {
             if (search?.value.trim())
@@ -1597,7 +1987,7 @@ async function readAll() {
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("./ball.js?v=0.59.0").then(n => n.R);
+        const { showChatWindow } = await import("./ball.js?v=0.60.0").then(n => n.R);
         await showChatWindow('supplement');
     }
     catch (error) {
@@ -1764,7 +2154,7 @@ function createPick(block, redraw) {
     async function remove() {
         const all = new Map(listPersonas().map(persona => [persona.id, persona]));
         const chosen = [...picked].map(id => all.get(id)).filter(Boolean);
-        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.59.0");
+        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.60.0");
         confirmBulkDelete(chosen, { onDone(message) { set(false); toast('success', message); } });
     }
     function paintBar() {
@@ -1870,7 +2260,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const go = items.length ? h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("ceOvu8rw4vv") }) : null;
         go?.addEventListener('click', async () => {
             const query = word;
-            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.59.0");
+            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.60.0");
             openReplaceSheet(items, query, {
                 only: cardScope(),
                 async onDone(result) {
@@ -1891,7 +2281,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const query = word;
         const look = h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("stTjtw") });
         look.addEventListener('click', async () => {
-            const { openCardRead } = await import("./cardRead.js?v=0.59.0");
+            const { openCardRead } = await import("./cardRead.js?v=0.60.0");
             await openCardRead({ query, onClose: run });
         });
         return h('span', { class: 'sx-native-findcard' }, h('span', null, (sxT("KP1LiKE3hn4") + String(card.character.name || sxT("WEHjZbW4")) + sxT("pl-5cLX3mEkfzw")), h('b', { text: String(card.count) }), (sxT("IhDvkrg9") + String(query) + sxT("Xqk"))), look);
@@ -1907,7 +2297,7 @@ function createNativeSearch(block, { cardScope, mount }) {
             card = null;
         }
         else {
-            const { searchPersonas, searchCard } = await import("./gather.js?v=0.59.0");
+            const { searchPersonas, searchCard } = await import("./gather.js?v=0.60.0");
             const list = await searchPersonas(listPersonas(), next);
             const inCard = await searchCard(next).catch(() => null);
             if (mine !== ticket)
@@ -1944,6 +2334,7 @@ let folders = null;
 let scopeSwitch = null;
 let pick = null;
 let finder = null;
+let branches = null;
 let gridParked = false;
 let bar = null;
 let extras = [];
@@ -2005,7 +2396,7 @@ function setMore(row, persona) {
     button.addEventListener('click', async (event) => {
         event.stopPropagation();
         event.preventDefault();
-        const { openNativeMenu } = await import("./nativeMenu.js?v=0.59.0");
+        const { openNativeMenu } = await import("./nativeMenu.js?v=0.60.0");
         await openNativeMenu(row.getAttribute('data-avatar-id'));
     });
     row.append(button);
@@ -2048,7 +2439,11 @@ function decorate() {
     const searching = !!String(document.getElementById('persona_search_bar')?.value || '').trim();
     const onFolders = grouped && showingFolders(cards);
     const inside = grouped && !scoped && activeGroup() !== null;
-    scopeSwitch?.paint({ mine: mineCount, total: personas.size, shown: mineCount > 0 && !searching });
+    const chats = grouped ? branches?.count() ?? 0 : 0;
+    const onBranches = grouped && chats >= 2 && branchScope();
+    scopeSwitch?.paint({ mine: mineCount, total: personas.size, branches: chats, shown: (mineCount > 0 || chats >= 2) && !searching });
+    branches?.show(onBranches);
+    branches?.lines(rows, scoped || (inside && !!here && activeGroup() === here));
     block.classList.toggle('sx-native-mine', scoped || inside);
     bar?.classList.toggle('sx-native-mine', grouped && !searching);
     parkGrid(grouped && !searching);
@@ -2062,7 +2457,7 @@ function decorate() {
     }
     if (grouped) {
         folders.paint({
-            state: onFolders ? 'folders' : inside ? 'inside' : 'none',
+            state: onBranches ? 'none' : onFolders ? 'folders' : inside ? 'inside' : 'none',
             groups: folderGroups(ids, map),
             other: viewBy() === 'tag' ? new Set(cards.values()).size > 1 : tagSizes(ids).size > 0,
         });
@@ -2107,7 +2502,7 @@ function listen(method) {
 }
 function mountControls() {
     folders = createFolders(decorate);
-    scopeSwitch = createScopeSwitch(decorate);
+    scopeSwitch = createScopeSwitch(decorate, () => branches?.again());
     const search = document.getElementById('persona_search_bar');
     const row = search?.parentElement;
     if (row && row !== block.parentElement && row.contains(document.getElementById('persona_sort_order'))) {
@@ -2136,6 +2531,7 @@ async function startNative() {
     pick = createPick(block, decorate);
     block.after(pick.bar);
     finder = createNativeSearch(block, { cardScope: () => (scopeNow() === 'card' ? currentCardName() || null : null), mount: node => block.before(node) });
+    branches = createBranchGlue(block, decorate);
     if (grouped)
         mountControls();
     else {
@@ -2169,6 +2565,8 @@ async function stopNative() {
     pick = null;
     finder?.stop();
     finder = null;
+    branches?.stop();
+    branches = null;
     parkGrid(false);
     for (const node of extras)
         node.remove();
@@ -2190,4 +2588,4 @@ const native = Object.freeze(Object.defineProperty({
     startNative,
     stopNative
 }, Symbol.toStringTag, { value: 'Module' }));
-export { readFacts as $, h as A, isMachineEntry as B, currentPersona as C, writeCurrentDescription as D, icon as E, revealNewest as F, iconButton as G, DEFAULT_MODES as H, replace as I, appendAll as J, autoGrow as K, flushSettings as L, setPersonaTitle as M, renamePersona as N, refreshPersonaList as O, HEADING as P, personaAvatarUrl as Q, deletePersonas as R, bindCurrentLorebook as S, personaAvatarUrl$1 as T, refreshWorldList as U, createPersona as V, assignGroup as W, switchPersona as X, lockPersonaToChat as Y, personaById as Z, writePersonaDescriptions as _, writePersonaDescription as a, resolveGroup as a0, UNGROUPED_LABEL as a1, personaSummary as a2, tagsOf as a3, summaryLine as a4, reloadBookPage as a5, UNTAGGED_LABEL as a6, viewBy as a7, isLongPersona as a8, buildTagGroups as a9, buildGroups as aa, setViewBy as ab, UNGROUPED as ac, isCollapsed as ad, toggleCollapsed as ae, nativeEnabled as af, setNativeEnabled as ag, tagSizes as ah, TAGS_EACH as ai, TAG_MAX as aj, cleanTag as ak, setTags as al, deletePersona as am, sameGreeting as an, greetingRecord as ao, applyMany as ap, settings as aq, greetingSwipes as ar, personas as as, nativeLore as at, native as au, bookTask as b, splitSections as c, saveSettings as d, listPersonas as e, fieldValue as f, getSettings as g, forgetPersona as h, saveSettingsNow as i, currentPersonaId as j, readWorldBook as k, loadRawWorldBook as l, saveSettingsLater as m, nextEntryUid as n, swipeTexts as o, samePlain as p, plainText as q, readPersona as r, saveWorldBook as s, hasSwipes as t, addSwipe as u, extraGreetings as v, worldBookNames as w, swipeNow as x, showSwipe as y, keepGreeting as z };
+export { HEADING as $, renameCard as A, forgetCard as B, saveSettingsLater as C, swipeTexts as D, samePlain as E, plainText as F, hasSwipes as G, addSwipe as H, extraGreetings as I, swipeNow as J, showSwipe as K, keepGreeting as L, h as M, isMachineEntry as N, currentPersona as O, writeCurrentDescription as P, icon as Q, revealNewest as R, iconButton as S, DEFAULT_MODES as T, replace as U, appendAll as V, autoGrow as W, flushSettings as X, setPersonaTitle as Y, renamePersona as Z, refreshPersonaList as _, writePersonaDescription as a, seenOf as a0, branchTitles as a1, whenText as a2, cardNow as a3, chatList as a4, parseStamp as a5, rememberMany as a6, setBranchNames as a7, switchPersona as a8, personaAvatarUrl as a9, tagSizes as aA, TAGS_EACH as aB, TAG_MAX as aC, cleanTag as aD, setTags as aE, deletePersona as aF, sameGreeting as aG, greetingRecord as aH, applyMany as aI, settings as aJ, greetingSwipes as aK, personas as aL, nativeLore as aM, native as aN, pageOpen as aa, bindCurrentLorebook as ab, personaAvatarUrl$1 as ac, refreshWorldList as ad, createPersona as ae, assignGroup as af, writePersonaDescriptions as ag, readFacts as ah, resolveGroup as ai, UNGROUPED_LABEL as aj, deletePersonas as ak, personaSummary as al, tagsOf as am, summaryLine as an, reloadBookPage as ao, UNTAGGED_LABEL as ap, viewBy as aq, isLongPersona as ar, buildTagGroups as as, buildGroups as at, setViewBy as au, UNGROUPED as av, isCollapsed as aw, toggleCollapsed as ax, nativeEnabled as ay, setNativeEnabled as az, bookTask as b, splitSections as c, saveSettings as d, listPersonas as e, fieldValue as f, getSettings as g, forgetPersonas as h, forgetPersona as i, saveSettingsNow as j, currentPersonaId as k, loadRawWorldBook as l, readWorldBook as m, nextEntryUid as n, cardKeyNow as o, personaById as p, chatNow as q, readPersona as r, saveWorldBook as s, lockPersonaToChat as t, remember as u, forgetBranchNames as v, worldBookNames as w, renameBranch as x, stripExt as y, forgetBranch as z };

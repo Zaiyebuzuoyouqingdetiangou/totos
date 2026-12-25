@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.59.0";
-import { g as getContext, i as inGroupChat, c as loadScriptModule } from "./boot.js?v=0.59.0";
-import { a as currentCharacter } from "./chat.js?v=0.59.0";
-import { F as firstMessage, G as throughRegex, I as ensureNotGenerating, J as rawGreetings, K as greetingPlaces, L as addCardSwipe, l as chatKey } from "./ball.js?v=0.59.0";
-import { z as keepGreeting, v as extraGreetings, q as plainText, t as hasSwipes, an as sameGreeting, u as addSwipe, y as showSwipe, ao as greetingRecord } from "./idle.js?v=0.59.0";
+import { sxT } from "../textTable.js?v=0.60.0";
+import { g as getContext, i as inGroupChat, c as loadScriptModule } from "./boot.js?v=0.60.0";
+import { a as currentCharacter } from "./chat.js?v=0.60.0";
+import { F as firstMessage, G as throughRegex, I as ensureNotGenerating, J as rawGreetings, K as greetingPlaces, L as addCardSwipe, l as chatKey } from "./ball.js?v=0.60.0";
+import { L as keepGreeting, I as extraGreetings, F as plainText, G as hasSwipes, aG as sameGreeting, H as addSwipe, K as showSwipe, aH as greetingRecord } from "./idle.js?v=0.60.0";
 function greetingSlot() {
     const ctx = getContext();
     if (!ctx || inGroupChat() || ctx.characterId === undefined || ctx.characterId === null || ctx.characterId === '')

@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.59.0";
-import { r as readPersona, l as loadRawWorldBook, _ as writePersonaDescriptions, b as bookTask, s as saveWorldBook } from "./idle.js?v=0.59.0";
-import { m as freshKeys, k as speakerNames } from "./ball.js?v=0.59.0";
-import { aq as cardPartText, ar as snapPersonas, as as writeCardParts } from "./chat.js?v=0.59.0";
-import { r as replaceAll, a as replaceNth } from "./find.js?v=0.59.0";
-import "./boot.js?v=0.59.0";
+import { sxT } from "../textTable.js?v=0.60.0";
+import { r as readPersona, l as loadRawWorldBook, ag as writePersonaDescriptions, b as bookTask, s as saveWorldBook } from "./idle.js?v=0.60.0";
+import { m as freshKeys, k as speakerNames } from "./ball.js?v=0.60.0";
+import { as as cardPartText, at as snapPersonas, au as writeCardParts } from "./chat.js?v=0.60.0";
+import { r as replaceAll, a as replaceNth } from "./find.js?v=0.60.0";
+import "./boot.js?v=0.60.0";
 async function currentText(part) {
     if (part.kind === 'card')
         return String(await cardPartText(part) ?? '');
@@ -40,14 +40,14 @@ async function writeAll(changes, why = sxT("Tnss3Qrw4vv")) {
             (await currentText(change.part) === change.before ? fresh : skipped).push(change);
         if (!fresh.length)
             continue;
-        const { ensureBackup } = await import("./chat.js?v=0.59.0").then(n => n.bF);
+        const { ensureBackup } = await import("./chat.js?v=0.60.0").then(n => n.bH);
         await ensureBackup(avatar);
         await writeCardParts(avatar, fresh.map(change => ({ field: change.part.field, index: change.part.index, text: change.after })));
         written.push(...fresh);
     }
     const owners = [...new Set(changes.filter(item => item.part.kind === 'wb' && item.part.avatar).map(item => item.part.avatar))];
     if (owners.length) {
-        const { ensureBackup } = await import("./chat.js?v=0.59.0").then(n => n.bF);
+        const { ensureBackup } = await import("./chat.js?v=0.60.0").then(n => n.bH);
         for (const avatar of owners)
             await ensureBackup(avatar);
     }

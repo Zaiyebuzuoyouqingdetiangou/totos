@@ -539,6 +539,35 @@ dialog.sx-sheet:not([open]) { display: none; }
 .sx-native-findn { margin-left: 4px; color: var(--sxn-text); font-weight: 600; }
 .sx-native-findcard { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--sxn-line); }
 .sx-native-findcard > span { flex: 1 1 12em; }
+.sx-native-branches[hidden], .sx-native-branch-hint[hidden], .sx-native-branch-hint > [hidden], .sx-native-branch-msg[hidden] { display: none; }
+.sx-native-branches { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; }
+.sx-native-switch { position: relative; display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 12px; border: 1px solid var(--sxn-line); border-radius: 12px; background: var(--sxn-fill); cursor: pointer; }
+.sx-native-switch-text { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
+.sx-native-switch-text small, .sx-native-branch-text small, .sx-native-branch-when, .sx-native-branch-hint > span, .sx-native-branch-msg { color: var(--sxn-dim); font-size: .85em; }
+.sx-native-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sx-native-switch-track { position: relative; flex: none; width: 46px; height: 28px; border: 1px solid var(--sxn-line); border-radius: 999px; background: var(--sxn-fill); }
+.sx-native-switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--sxn-dim); transition: transform .15s; }
+.sx-native-switch input:checked + .sx-native-switch-track { border-color: var(--sxn-text); background: var(--sxn-text); }
+.sx-native-switch input:checked + .sx-native-switch-track::after { background: var(--sxn-back); transform: translateX(18px); }
+.sx-native-switch input:focus-visible + .sx-native-switch-track { outline: 2px solid var(--sxn-text); outline-offset: 2px; }
+.sx-native-branch-hint { display: flex; align-items: center; gap: 8px; padding: 0 2px; }
+.sx-native-branch-hint > span { flex: 1 1 auto; min-width: 0; }
+.sx-native-branch-msg { margin: 6px 2px; }
+.sx-native-branch-list { display: flex; flex-direction: column; gap: 2px; }
+.sx-native-branch { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 60px; margin: 0; padding: 6px 8px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--sxn-text); font: inherit; text-align: left; }
+button.sx-native-branch { cursor: pointer; }
+button.sx-native-branch[aria-busy="true"] { opacity: .55; }
+.sx-native-branch-now { border-color: var(--sxn-dim); }
+.sx-native-branch-face { flex: none; box-sizing: border-box; width: 44px; height: 44px; border-radius: var(--avatar-base-border-radius-round, 50%); object-fit: cover; background: var(--sxn-fill); }
+body.square-avatars .sx-native-branch-face { border-radius: var(--avatar-base-border-radius, 2px); }
+body.rounded-avatars .sx-native-branch-face { border-radius: var(--avatar-base-border-radius-rounded, 10px); }
+.sx-native-branch-noface { display: grid; place-items: center; border: 1.5px dashed var(--sxn-dim); background: transparent; color: var(--sxn-dim); }
+.sx-native-branch-text { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
+.sx-native-branch-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sx-native-branch-name b, .sx-native-branch-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sx-native-branch-when { flex: none; }
+.sx-native-branch > svg { flex: none; color: var(--sxn-dim); }
+.sx-native-branchline { width: 100%; overflow: hidden; font-size: .85em; opacity: .62; text-overflow: ellipsis; white-space: nowrap; }
 .sx-root .sx-field,
 .sx-root .sx-lib-search input,
 .sx-root .sx-row > select,
@@ -1158,4 +1187,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
   #sx-symbol { height: 52px; max-height: 84px; }
   .sx-chat-win:not([data-big]) { height: calc(100vh - 24px); }
 }
-:root { --sx-style-version: "0.59.0"; }
+:root { --sx-style-version: "0.60.0"; }

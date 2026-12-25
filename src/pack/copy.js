@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.59.0";
-import { w as worldBookNames, l as loadRawWorldBook, s as saveWorldBook, C as currentPersona, e as listPersonas, r as readPersona, a as writePersonaDescription, a0 as resolveGroup, $ as readFacts, V as createPersona, W as assignGroup, O as refreshPersonaList } from "./idle.js?v=0.59.0";
-import { r as refreshWorldListLater } from "./write.js?v=0.59.0";
+import { sxT } from "../textTable.js?v=0.60.0";
+import { w as worldBookNames, l as loadRawWorldBook, s as saveWorldBook, O as currentPersona, e as listPersonas, r as readPersona, a as writePersonaDescription, ai as resolveGroup, ah as readFacts, ae as createPersona, af as assignGroup, _ as refreshPersonaList } from "./idle.js?v=0.60.0";
+import { r as refreshWorldListLater } from "./write.js?v=0.60.0";
 const made = new Set();
 function freeCopyName(book) {
     const taken = new Set([...worldBookNames(), ...made]);
@@ -51,12 +51,12 @@ async function splitBook(personaId, book) {
 }
 async function ownStatus(from, to, book) {
     try {
-        const { recordOf, readLooks } = await import("./chat.js?v=0.59.0").then(n => n.bC);
+        const { recordOf, readLooks } = await import("./chat.js?v=0.60.0").then(n => n.bE);
         const record = recordOf(from);
         const saved = record ? await readLooks(book) : null;
         if (!saved)
             return;
-        const { installStatus, setStatusOn } = await import("./install.js?v=0.59.0");
+        const { installStatus, setStatusOn } = await import("./install.js?v=0.60.0");
         await installStatus({ personaId: to, plan: saved.plan, looks: saved.looks, look: record.look, tod: record.tod, store: record.store });
         if (!record.on)
             await setStatusOn(to, false);
@@ -78,7 +78,7 @@ async function duplicatePersona(id) {
         } });
     if (book)
         await ownStatus(id, newId, book);
-    const { linkOf, setLink } = await import("./chat.js?v=0.59.0").then(n => n.bG);
+    const { linkOf, setLink } = await import("./chat.js?v=0.60.0").then(n => n.bI);
     if (linkOf(id))
         await setLink(newId, linkOf(id));
     try {

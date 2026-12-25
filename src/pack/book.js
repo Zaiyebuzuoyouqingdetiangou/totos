@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.59.0";
-import { b as bookTask, l as loadRawWorldBook, s as saveWorldBook, n as nextEntryUid, S as bindCurrentLorebook, U as refreshWorldList } from "./idle.js?v=0.59.0";
-import { M as MARK, aj as freeBookName, b6 as entryTemplate, aF as SECTION_FIELDS } from "./chat.js?v=0.59.0";
-import "./boot.js?v=0.59.0";
+import { sxT } from "../textTable.js?v=0.60.0";
+import { b as bookTask, l as loadRawWorldBook, s as saveWorldBook, n as nextEntryUid, ab as bindCurrentLorebook, ad as refreshWorldList } from "./idle.js?v=0.60.0";
+import { M as MARK, al as freeBookName, b8 as entryTemplate, aH as SECTION_FIELDS } from "./chat.js?v=0.60.0";
+import "./boot.js?v=0.60.0";
 const PREFIX = sxT("WUA-WK_Hhh9fzw");
 const groupContent = (title, items) => (sxT("0hL8qFK3r5syGAc2Z0AtdclR0w-Dx6jB8cZQqbmb") + String(title) + sxT("4FumaI") + String(items.map(item => `- ${item}`).join('\n')));
 const ownTitle = (entry, title) => typeof entry?.comment === 'string' && entry.comment.trim() === `${MARK}${title}`;

@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.59.0";
-import { h as loadRegexModule, g as getContext, a as saveHostSettingsNow, H as applyStyle, I as foldOlder, D as startStatusBars, J as dropStyle } from "./boot.js?v=0.59.0";
-import { r as readPersona, j as currentPersonaId, S as bindCurrentLorebook, a as writePersonaDescription, T as personaAvatarUrl } from "./idle.js?v=0.59.0";
-import { S as findRegexString, T as SCRIPT_COUNT, U as writeJson, V as styleFile, W as statusMvuRoot, X as statusMvuValues, Y as statusMvuRules, Z as MVU_TITLES, _ as writeMarkedEntries, $ as MARK, a0 as RULE_TITLE, a1 as LOOKS_TITLE, a2 as statusRuleText, a3 as recordOf, a4 as newBookName, a5 as MOTION, a6 as LAYOUT, a7 as RULE_VERSION, a8 as codeFor, a9 as saveRecord, aa as readLooks, ab as removeJson, ac as dropRecord, ad as statusRecords, ae as isOldInstall } from "./chat.js?v=0.59.0";
-import { w as writeIntoBook } from "./write.js?v=0.59.0";
-import { a as assembleLook, p as pageCss } from "./template.js?v=0.59.0";
-import "./ball.js?v=0.59.0";
-import "./personaLinks.js?v=0.59.0";
-import "./panel.js?v=0.59.0";
-import "./avatarPrompt.js?v=0.59.0";
-import "./statusBarClean.js?v=0.59.0";
+import { sxT } from "../textTable.js?v=0.60.0";
+import { h as loadRegexModule, g as getContext, a as saveHostSettingsNow, L as applyStyle, M as foldOlder, E as startStatusBars, N as dropStyle } from "./boot.js?v=0.60.0";
+import { r as readPersona, k as currentPersonaId, ab as bindCurrentLorebook, a as writePersonaDescription, ac as personaAvatarUrl } from "./idle.js?v=0.60.0";
+import { U as findRegexString, V as SCRIPT_COUNT, W as writeJson, X as styleFile, Y as statusMvuRoot, Z as statusMvuValues, _ as statusMvuRules, $ as MVU_TITLES, a0 as writeMarkedEntries, a1 as MARK, a2 as RULE_TITLE, a3 as LOOKS_TITLE, a4 as statusRuleText, a5 as recordOf, a6 as newBookName, a7 as MOTION, a8 as LAYOUT, a9 as RULE_VERSION, aa as codeFor, ab as saveRecord, ac as readLooks, ad as removeJson, ae as dropRecord, af as statusRecords, ag as isOldInstall } from "./chat.js?v=0.60.0";
+import { w as writeIntoBook } from "./write.js?v=0.60.0";
+import { a as assembleLook, p as pageCss } from "./template.js?v=0.60.0";
+import "./ball.js?v=0.60.0";
+import "./personaLinks.js?v=0.60.0";
+import "./panel.js?v=0.60.0";
+import "./avatarPrompt.js?v=0.60.0";
+import "./statusBarClean.js?v=0.60.0";
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-sx`);
 async function readScripts() {
     const engine = await loadRegexModule();

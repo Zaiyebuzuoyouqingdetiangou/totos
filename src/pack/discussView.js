@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.59.0";
-import { A as h, E as icon, F as revealNewest } from "./idle.js?v=0.59.0";
-import { r as rabbitRow, t as tapTwice } from "./helper.js?v=0.59.0";
-import { g as errorText, y as getJob, i as formatCount, E as watchJob } from "./chat.js?v=0.59.0";
-import { getDiscuss, askDiscuss, stopDiscuss, reviseWith, cannotDiscuss, threadFor, clearDiscuss, watchDiscuss } from "./discuss.js?v=0.59.0";
-import "./boot.js?v=0.59.0";
-import "./panel.js?v=0.59.0";
-import "./ball.js?v=0.59.0";
+import { sxT } from "../textTable.js?v=0.60.0";
+import { M as h, Q as icon, R as revealNewest } from "./idle.js?v=0.60.0";
+import { r as rabbitRow, t as tapTwice } from "./helper.js?v=0.60.0";
+import { g as errorText, y as getJob, i as formatCount, E as watchJob } from "./chat.js?v=0.60.0";
+import { getDiscuss, askDiscuss, stopDiscuss, reviseWith, cannotDiscuss, threadFor, clearDiscuss, watchDiscuss } from "./discuss.js?v=0.60.0";
+import "./boot.js?v=0.60.0";
+import "./panel.js?v=0.60.0";
+import "./ball.js?v=0.60.0";
 const MAX_TEXT = 2000;
 const STARTERS = [sxT("7k5MDxn-kfpPXtpmbD3kXI"), sxT("jka_Nn2T8oKIjftOplJ4q4"), sxT("f8aIvMiA5cU4VtzyZVhdQ4")];
 function renderDiscussRoom(api) {
