@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.60.1";
-import { m as readWorldBook, O as isMachineEntry } from "./idle.js?v=0.60.1";
-import { c as countIn, s as snippet } from "./find.js?v=0.60.1";
-import { a as currentCharacter, ar as cardParts } from "./chat.js?v=0.60.1";
-import "./boot.js?v=0.60.1";
+import { sxT } from "../textTable.js?v=0.61.0";
+import { c as readWorldBook, O as isMachineEntry } from "./idle.js?v=0.61.0";
+import { c as countIn, s as snippet } from "./find.js?v=0.61.0";
+import { a as currentCharacter, g as cardParts } from "./chat.js?v=0.61.0";
+import "./boot.js?v=0.61.0";
 async function partsOf(persona, books = new Map(), seen = new Set()) {
     const parts = [];
     if (String(persona.description || '').trim())

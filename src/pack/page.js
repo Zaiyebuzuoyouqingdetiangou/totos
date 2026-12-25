@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.60.1";
-import { g as getSettings, N as h, d as saveSettings, R as icon, T as iconButton } from "./idle.js?v=0.60.1";
-import { aQ as backendPayload, L as sendChat, g as errorText, aR as DEFAULT_PARAMS, aS as EFFORTS, aT as EXCLUDABLE, aU as COMMON_EXCLUDED, aV as readParams, aW as readExtra, aX as effortClash, aY as listProfiles, aZ as currentConnectionInfo, a_ as cleanUrl, a$ as cleanKey, b0 as normalizeAntiAuditMode } from "./chat.js?v=0.60.1";
-import { r as requestHeaders } from "./boot.js?v=0.60.1";
+import { sxT } from "../textTable.js?v=0.61.0";
+import { g as getSettings, N as h, e as saveSettings, R as icon, T as iconButton } from "./idle.js?v=0.61.0";
+import { aS as backendPayload, R as sendChat, j as errorText, aT as DEFAULT_PARAMS, aU as EFFORTS, aV as EXCLUDABLE, aW as COMMON_EXCLUDED, aX as readParams, aY as readExtra, aZ as effortClash, a_ as listProfiles, a$ as currentConnectionInfo, b0 as cleanUrl, b1 as cleanKey, b2 as normalizeAntiAuditMode } from "./chat.js?v=0.61.0";
+import { r as requestHeaders } from "./boot.js?v=0.61.0";
 async function fetchModels() {
     const { connection } = getSettings();
     if (connection.source === 'profile')
@@ -123,6 +123,28 @@ function renderParams() {
         h('div', { class: 'sx-card sx-params' }, item(sxT("-niWgaOnKAk"), effort, sxT("XyyCrSqzmiyws5IS0wFsNIZeb-zLs0yNLh2laiWzWf3-a7dTQxdsFL1a5C_SWI_WymcsVuMwNvzWLo3w3HYCOgEHqFmzB0PjWzf"), effortError), item(sxT("rnNXfBDp0A7"), max, sxT("VA2OZiiY62WuDOBNw_nzu14ZtHJ3sc1uLIRLgVskBquXCISsqIIguzd8rNtFEP9bgPOLb4hJqteyQmrEcy-afI"), maxError), item(sxT("BG98X4"), temperature, sxT("lcIWwoB-GEzv0WPwL8z-Qoe1jfkwaRBsrkUmQR9GLY7R-waw18VL5q1nJ8HDjdVbFe7-p4"), tempError), more),
     ];
 }
+function renderHelper(repaint) {
+    const { connection } = getSettings();
+    if (!connection.helper || typeof connection.helper !== 'object')
+        connection.helper = { on: false, profileId: '' };
+    const { helper } = connection;
+    const profiles = listProfiles();
+    const toggle = h('input', { type: 'checkbox', checked: helper.on === true, attrs: { 'aria-label': sxT("vGV4kituFzgp2opRBZ6Cry") } });
+    toggle.addEventListener('change', () => { helper.on = toggle.checked; saveSettings(); repaint(); });
+    const row = h('div', { class: 'sx-card' }, h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("vGV4kituFzgp2opRBZ6Cry") }), h('span', { class: 'sx-switch' }, toggle, h('span'))));
+    if (!helper.on)
+        return [h('span', { class: 'sx-label', text: sxT("PYdvT4") }), row];
+    if (!profiles.length) {
+        return [h('span', { class: 'sx-label', text: sxT("PYdvT4") }), row,
+            h('p', { class: 'sx-note', text: sxT("wnQjSCv25h0T3nvtx-v8Kg9NdXQxphRyr6htQhu2d_gdUH8E3zXxehb8n7JDD-_e-Ct2GkmTmK_l4gZF6HJ0Z0GripBn-JPOotRwIzk8e8eRsUHzGAs29dG3Z3Sl-gXAxgv") })];
+    }
+    const known = profiles.some(profile => profile.id === helper.profileId);
+    const select = h('select', { class: 'sx-field', attrs: { 'aria-label': sxT("zyUiYUvA5a6NzyOT2q9") } }, h('option', { value: '', text: sxT("vCvGBU7m2J1rsn6C4ya") }), profiles.map(profile => h('option', { value: profile.id, text: `${profile.name}${profile.model ? (sxT("T67") + String(profile.model) + sxT("Tz7")) : ''}` })));
+    select.value = known ? helper.profileId : '';
+    select.addEventListener('change', () => { helper.profileId = select.value; saveSettings(); repaint(); });
+    return [h('span', { class: 'sx-label', text: sxT("PYdvT4") }), row, select,
+        h('p', { class: 'sx-note', text: known ? sxT("SRI-i7ldzE14GvnR1bidqnYzkfWkOaT74SokIG40ZITcu7HpidI5CKeClUomwiI8hZy-p4") : sxT("m9Iqq4T6BZgSSwLZeIlkudbaUDN9OL5jIgIO-ORLEsUTm4") })];
+}
 const ANTI_AUDIT_NOTES = {
     tool_a: sxT("LN7WrUvVG2pdFuHmmQ4cDlY1YyRqcpiooanrBwAmp4rnUdg33FsSUMRs0EGXaPq6wrCySo_NMpELDx55g-5-ucQSiVOheGBMjlfOyDcjyHBWSTb958lnQQ3D39RjM9z3QLagPigFSQa"),
     tool_b: sxT("aUYVaz4-uYUqIYYovuPzts58y5DcMJzxZ_GPdkig-L8owOzAkeZAreZSe36ZGlk5fbstpWXPN_GjKObIFMrcUWEe93C2femSMjK3cwmGsn6a-BE-TL6hIZZb0mb-JM_UV3aQav_c"),
@@ -231,6 +253,7 @@ function renderConnectionPage(api) {
             picker, input,
             h('div', { class: 'sx-row-btns' }, pull, test),
             status,
+            ...renderHelper(paint),
             h('div', { class: 'sx-card' }, h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("v-fMJ3kKbM3xi0dOjWsM6T3DVPS0zy") }), h('span', { class: 'sx-switch' }, stream, h('span')))),
             h('span', { class: 'sx-label', text: sxT("pAwS8s13rwja2FHRVAE5efncw0L0zy") }),
             antiAudit,

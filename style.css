@@ -193,6 +193,7 @@ textarea.sx-field { resize: none; line-height: 1.6; }
 .sx-check > label { flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; }
 .sx-check-more { flex: none; min-height: 44px; margin-right: -8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--sx-text-3); font-size: 12px; display: inline-flex; align-items: center; gap: 2px; }
 .sx-check-more:hover:not(:disabled) { background: var(--sx-raised); color: var(--sx-text); }
+.sx-ref-note { margin: 0; padding: 8px 14px 10px; border-top: 1px solid var(--sx-line); font-size: 12px; }
 .sx-root .sx-check input { -webkit-appearance: none; appearance: none; display: grid; place-content: center; position: static; width: 20px; height: 20px; margin: 0; flex: none; border: 1.5px solid var(--sx-text-3); border-radius: 6px; outline: 0; background: var(--sx-field); box-shadow: none; filter: none; transform: none; overflow: hidden; cursor: pointer; }
 .sx-root .sx-check input::before { content: ""; width: 12px; height: 12px; transform: scale(0); transform-origin: center; clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); background: var(--sx-on-primary); box-shadow: none; transition: transform .12s; }
 .sx-root .sx-check input:checked { background: var(--sx-primary); border-color: var(--sx-primary); }
@@ -616,6 +617,7 @@ body.rounded-avatars .sx-native-branch-face { border-radius: var(--avatar-base-b
 .sx-as-ai { display: flex; align-items: flex-start; gap: 10px; }
 .sx-as-ai-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding-top: 3px; }
 .sx-as-say, .sx-as-live { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sx-as-refs { margin-top: -4px; color: var(--sx-text-3); font-size: 12px; overflow-wrap: anywhere; }
 .sx-as-live { color: var(--sx-text-3); }
 .sx-as-direction { margin: 0; font-family: var(--sx-serif); font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
 .sx-as-me { align-self: flex-end; max-width: 80%; padding: 8px 12px; border: 1.5px solid var(--sx-primary-soft); border-radius: 16px 16px 4px 16px; background: var(--sx-primary-dim); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -648,6 +650,13 @@ body.rounded-avatars .sx-native-branch-face { border-radius: var(--avatar-base-b
 .sx-root .sx-as-input { flex: 1 1 auto; min-width: 0; min-height: 44px; border-radius: 22px; padding: 10px 14px; }
 .sx-as-send { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--sx-primary); color: var(--sx-on-primary); display: inline-flex; align-items: center; justify-content: center; }
 .sx-as-send[data-stop="true"] { background: var(--sx-raised); color: var(--sx-text); }
+.sx-as-pic { flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--sx-line); border-radius: 50%; background: var(--sx-card); color: var(--sx-text-2); display: inline-flex; align-items: center; justify-content: center; }
+.sx-as-picked { display: flex; align-items: center; gap: 10px; padding: 4px 0 4px 6px; border: 1.5px solid var(--sx-line); border-radius: 12px; background: var(--sx-card); }
+.sx-as-picked[hidden] { display: none; }
+.sx-as-picked > img { flex: none; width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+.sx-as-picked > span { flex: 1 1 auto; min-width: 0; color: var(--sx-text-2); font-size: 13px; overflow-wrap: anywhere; }
+.sx-as-picked > .sx-as-picked-bad { padding: 8px 6px; color: var(--sx-error); }
+.sx-as-me > small { display: block; font-size: 12px; opacity: 0.72; }
 .sx-as-meta { margin: 0; text-align: center; color: var(--sx-text-3); font-size: 12px; }
 .sx-as-meta:empty { display: none; }
 .sx-as-retry { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -1187,4 +1196,4 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
   #sx-symbol { height: 52px; max-height: 84px; }
   .sx-chat-win:not([data-big]) { height: calc(100vh - 24px); }
 }
-:root { --sx-style-version: "0.60.1"; }
+:root { --sx-style-version: "0.61.0"; }

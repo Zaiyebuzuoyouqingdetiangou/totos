@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.60.1";
-import { N as h, V as replace, R as icon, D as saveSettingsLater, T as iconButton, g as getSettings } from "./idle.js?v=0.60.1";
-import { o as openSheet, g as getRelations, a4 as MAX_TARGETS, h as saveRelations, R as RELATIONS, a5 as removeTarget, a6 as UNSET, j as readCurrentReferences, e as ensureCardRow, f as addTarget } from "./panel.js?v=0.60.1";
-import { b7 as listCandidates } from "./chat.js?v=0.60.1";
-import "./boot.js?v=0.60.1";
-import "./ball.js?v=0.60.1";
+import { sxT } from "../textTable.js?v=0.61.0";
+import { N as h, V as replace, R as icon, D as saveSettingsLater, T as iconButton, g as getSettings } from "./idle.js?v=0.61.0";
+import { o as openSheet, g as getRelations, a7 as MAX_TARGETS, h as saveRelations, R as RELATIONS, a8 as removeTarget, a9 as UNSET, j as readCurrentReferences, aa as ensureMemberRows, e as ensureCardRow, f as addTarget } from "./panel.js?v=0.61.0";
+import { b9 as listCandidates } from "./chat.js?v=0.61.0";
+import "./boot.js?v=0.61.0";
+import "./ball.js?v=0.61.0";
 function openPicker({ cardKey, candidates, onDone }) {
     openSheet(sxT("ERm_BSCACbDfSzz6j1w"), close => {
         const bag = getRelations(cardKey);
@@ -86,7 +86,7 @@ function targetCard(row, cardKey, repaint) {
     custom.addEventListener('input', () => { row.custom = custom.value; saveSettingsLater(); });
     const notes = h('textarea', { class: 'sx-field', rows: 2, value: row.notes || '', maxLength: 2000, placeholder: sxT("5AdufYNZWCgG2hG4nQn-QiAzllzkdZrCshRtNO9pvoaSXTxC6z1LGXdN063-fZPs_V0rFy"), attrs: { 'aria-label': (sxT("gZBuaI") + String(row.name) + sxT("z-aIgZrQpAv")) } });
     notes.addEventListener('input', () => { row.notes = notes.value; saveSettingsLater(); });
-    const tag = row.type === 'char' ? sxT("dKO_-dmWeXFFJI") : row.origin || sxT("lJCvdkbhy-Q");
+    const tag = row.type === 'char' ? (String(cardKey).startsWith('group:') ? sxT("xXx5ch-6TXq_Fy") : sxT("dKO_-dmWeXFFJI")) : row.origin || sxT("lJCvdkbhy-Q");
     return h('section', { class: 'sx-card' }, h('div', { class: 'sx-ref sx-rel-head' }, h('span', { class: 'sx-ref-avatar', text: row.name.slice(0, 1), attrs: { 'aria-hidden': 'true' } }), h('span', { class: 'sx-rel-name' }, h('b', { text: row.name }), h('span', { class: 'sx-chip', dataset: { kind: row.type === 'char' ? 'core' : '' }, text: tag })), row.type === 'char' ? null : iconButton('close', (sxT("LfxfYVla") + String(row.name)), () => { removeTarget(cardKey, row.name); repaint(); })), h('label', { class: 'sx-row sx-rel-row' }, h('span', { class: 'sx-row-label', text: sxT("8YJrYI") }), select), row.relation === 'custom' ? h('div', { class: 'sx-row sx-row-block' }, custom) : null, row.relation === 'stranger' || row.relation === UNSET ? null : h('div', { class: 'sx-row sx-row-block' }, notes));
 }
 function renderRelationshipPage(api) {
@@ -102,8 +102,9 @@ function renderRelationshipPage(api) {
             replace(body, h('p', { class: 'sx-empty', text: info.available ? sxT("4fIahvScn6C7FJaP6K5vGev9PcyYT_FCEwxj-5LEbna") : info.reason }));
             return;
         }
-        const bag = ensureCardRow(info.cardKey, info.charName);
-        const candidates = listCandidates(info.sources, [info.charName]);
+        const members = info.group ? info.group.members.filter(member => member.used).map(member => member.name) : null;
+        const bag = members ? ensureMemberRows(info.cardKey, members) : ensureCardRow(info.cardKey, info.charName);
+        const candidates = listCandidates(info.sources, members || [info.charName]);
         const pick = h('button', { type: 'button', class: 'sx-btn', text: sxT("ERm_BSCACbDfSzz6j1w"), disabled: !candidates.length });
         pick.addEventListener('click', () => openPicker({ cardKey: info.cardKey, candidates, onDone: paint }));
         const manual = h('button', { type: 'button', class: 'sx-btn', text: sxT("G20h-n5pD-C0uy") });

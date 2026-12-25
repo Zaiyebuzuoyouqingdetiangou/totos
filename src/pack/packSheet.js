@@ -1,12 +1,13 @@
-import { sxT } from "../textTable.js?v=0.60.1";
-import { l as loadRawWorldBook, r as readPersona, p as personaById, N as h, ac as personaAvatarUrl } from "./idle.js?v=0.60.1";
-import { o as openSheet } from "./panel.js?v=0.60.1";
-import { a1 as MARK, a5 as recordOf, ac as readLooks, b5 as linkOf, g as errorText } from "./chat.js?v=0.60.1";
-import { a as avatarDataUrl } from "./avatarImage.js?v=0.60.1";
-import { V as VERSION, R as loadUtilsModule } from "./boot.js?v=0.60.1";
-import { F as FORMAT, K as KIND, s as safeName } from "./format.js?v=0.60.1";
-import "./ball.js?v=0.60.1";
-import "./statusBarClean.js?v=0.60.1";
+import { sxT } from "../textTable.js?v=0.61.0";
+import { l as loadRawWorldBook, r as readPersona, p as personaById, N as h, ac as personaAvatarUrl } from "./idle.js?v=0.61.0";
+import { o as openSheet } from "./panel.js?v=0.61.0";
+import { a5 as MARK, a9 as recordOf, ag as readLooks, b7 as linkOf, j as errorText } from "./chat.js?v=0.61.0";
+import { a as avatarDataUrl } from "./avatarImage.js?v=0.61.0";
+import { V as VERSION, R as loadUtilsModule } from "./boot.js?v=0.61.0";
+import { F as FORMAT, K as KIND, s as safeName } from "./format.js?v=0.61.0";
+import "./ball.js?v=0.61.0";
+import "./helper.js?v=0.61.0";
+import "./statusBarClean.js?v=0.61.0";
 const KEEP_UNDER = 1200 * 1024;
 const isStatus = entry => String(entry?.comment || '').startsWith(MARK);
 async function rawBook(name) {

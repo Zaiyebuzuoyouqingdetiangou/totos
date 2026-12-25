@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.60.1";
-import { w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, g as getSettings, c as splitSections, d as saveSettings, f as fieldValue, e as listPersonas, h as forgetPersonas, i as forgetPersona, j as saveSettingsNow, k as currentPersonaId, m as readWorldBook, p as personaById, o as cardKeyNow, q as chatNow, t as lockPersonaToChat, u as remember, v as forgetBranchNames, x as stripExt, y as renameBranch, z as chatList, A as forgetBranch, B as renameCard, C as forgetCard } from "./idle.js?v=0.60.1";
-import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, c as loadScriptModule, e as loadReasoningModule, f as startPlayAs, s as saveHostSettings, p as personaFromMessage, F as FREE } from "./boot.js?v=0.60.1";
+import { sxT } from "../textTable.js?v=0.61.0";
+import { w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, g as getSettings, c as readWorldBook, d as splitSections, e as saveSettings, f as fieldValue, h as listPersonas, i as forgetPersonas, j as forgetPersona, k as saveSettingsNow, m as currentPersonaId, p as personaById, o as cardKeyNow, q as chatNow, t as lockPersonaToChat, u as remember, v as forgetBranchNames, x as stripExt, y as renameBranch, z as chatList, A as forgetBranch, B as renameCard, C as forgetCard } from "./idle.js?v=0.61.0";
+import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, c as loadScriptModule, e as loadReasoningModule, f as startPlayAs, s as saveHostSettings, p as personaFromMessage, F as FREE } from "./boot.js?v=0.61.0";
 function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
@@ -95,6 +95,13 @@ function listCharacters() {
         .filter(({ character }) => text(character?.avatar) && text(character?.name).trim())
         .sort((a, b) => (Number(b.character.date_last_chat) || 0) - (Number(a.character.date_last_chat) || 0) || a.index - b.index)
         .map(({ character }) => ({ avatar: character.avatar, name: character.name.trim() }));
+}
+function currentGroup() {
+    const ctx = getContext();
+    if (!ctx?.groupId)
+        return null;
+    const group = Array.isArray(ctx.groups) ? ctx.groups.find(item => String(item?.id) === String(ctx.groupId)) : null;
+    return group ? { id: String(group.id), name: text(group.name).trim() || sxT("FpMmmI"), members: list(group.members) } : null;
 }
 async function characterByAvatar(avatar) {
     const ctx = getContext();
@@ -1347,12 +1354,12 @@ const sourceOf = connection => (connection.source === 'manual' ? 'custom' : conn
 async function sendChat(options) {
     return (await sendReply(options)).text;
 }
-async function sendReply({ system, user, maxTokens, signal, onText, exact = false, history = [], image = '' }) {
+async function sendReply({ system, user, maxTokens, signal, onText, exact = false, history = [], image = '', helper = false }) {
     const ctx = getContext();
     if (!ctx?.ChatCompletionService?.processRequest) {
         throw new Error(sxT("XZDwx5q6Yu40DkxvTvrUYM2JVLe-If63PdSg8mMkgdvIkKKH0gB-bajYqiUAxYNrkmwiBLeA2ra4iZWVhUbph3bA8Lj_y1Zc"));
     }
-    const { connection } = getSettings();
+    const connection = helper ? helperConnection(getSettings().connection) : getSettings().connection;
     const params = exact ? null : readParams(connection.params);
     const explain = error => explainError(error, [...(image ? IMAGE_KNOWN : []), ...(paramsInUse(params) ? PARAM_KNOWN : [])]);
     const mark = markOf(String(system || ''));
@@ -1421,6 +1428,12 @@ async function sendReply({ system, user, maxTokens, signal, onText, exact = fals
         throw error;
     }
     return { text: reply.text, finish: String(reply.finish || '') };
+}
+function helperConnection(main) {
+    const own = main?.helper;
+    if (!own?.on || !own.profileId || !listProfiles().some(profile => profile.id === own.profileId))
+        return main;
+    return { ...main, source: 'profile', profileId: own.profileId, model: '' };
 }
 function nextLimit(message, limit, need, key) {
     const cap = outputLimitFromError(message, limit);
@@ -1634,6 +1647,191 @@ function once(fn) {
         return running;
     };
 }
+const CARD_FIELDS = Object.freeze([
+    { field: 'description', title: sxT("6S8IgZrb9WU"), input: 'description_textarea' },
+    { field: 'personality', title: sxT("zQuTBI"), input: 'personality_textarea' },
+    { field: 'scenario', title: sxT("NhXOz4"), input: 'scenario_pole' },
+    { field: 'first_mes', title: sxT("SqwtdmY6_H9Ezw"), input: 'firstmessage_textarea' },
+    { field: 'alternate_greetings', title: sxT("GuN2ZWWW") },
+    { field: 'mes_example', title: sxT("YQy-nG6F-2f"), input: 'mes_example_textarea' },
+]);
+const whole = character => !!character && !character.shallow && !!character.data && typeof character.data === 'object';
+const textOf = (character, field) => {
+    const value = character?.data?.[field] ?? character?.[field];
+    return typeof value === 'string' ? value : '';
+};
+const greetingsOf = character => (Array.isArray(character?.data?.alternate_greetings) ? character.data.alternate_greetings.map(item => (typeof item === 'string' ? item : '')) : []);
+function cardFields(character) {
+    const out = {};
+    for (const { field } of CARD_FIELDS)
+        out[field] = field === 'alternate_greetings' ? greetingsOf(character) : textOf(character, field);
+    return out;
+}
+function cardParts(character) {
+    const fields = cardFields(character);
+    const parts = [];
+    for (const { field, title } of CARD_FIELDS) {
+        if (field === 'alternate_greetings') {
+            fields.alternate_greetings.forEach((text, index) => {
+                if (text.trim())
+                    parts.push({ key: `card:${character.avatar}:${field}:${index}`, kind: 'card', avatar: character.avatar, field, index, title: (sxT("reeu-Iz4we4") + String(index + 2)), text });
+            });
+        }
+        else if (fields[field].trim())
+            parts.push({ key: `card:${character.avatar}:${field}`, kind: 'card', avatar: character.avatar, field, title, text: fields[field] });
+    }
+    return parts;
+}
+async function cardPartText(part) {
+    const character = await characterByAvatar(part.avatar);
+    if (!whole(character))
+        return null;
+    if (part.field === 'alternate_greetings')
+        return greetingsOf(character)[part.index] ?? null;
+    return textOf(character, part.field);
+}
+async function writeCardParts(avatar, changes) {
+    const character = await characterByAvatar(avatar);
+    if (!character)
+        throw new Error(sxT("o0mYVU12w3u1XMNXMH3CUmMMYIyvKPARux96esCJqDVsJo_XvxAfUy"));
+    if (!whole(character))
+        throw new Error(sxT("rkqnGS84QmmsrTxB6uRiM2kCjHJZD2s2056fyvVT1c2TWWkG"));
+    const fields = cardFields(character);
+    for (const change of changes) {
+        if (change.field === 'alternate_greetings')
+            fields.alternate_greetings[change.index] = change.text;
+        else
+            fields[change.field] = change.text;
+    }
+    const touched = [...new Set(changes.map(change => change.field))];
+    const data = Object.fromEntries(touched.map(field => [field, fields[field]]));
+    const top = Object.fromEntries(touched.filter(field => field !== 'alternate_greetings').map(field => [field, fields[field]]));
+    const response = await fetch('/api/characters/merge-attributes', { method: 'POST', headers: requestHeaders(), body: JSON.stringify({ avatar, ...top, data }) });
+    if (!response.ok)
+        throw new Error(sxT("Lhkm7MOaApOyB7_6r4jUjHqKfsIpLnnA4i2hVQhNzMlZ5feezo922LY5"));
+    const ctx = getContext();
+    const live = Array.isArray(ctx?.characters) ? ctx.characters.find(item => item?.avatar === avatar) : null;
+    if (!whole(live))
+        return;
+    Object.assign(live.data, data);
+    Object.assign(live, top);
+    if (typeof live.json_data === 'string' && live.json_data) {
+        try {
+            const json = JSON.parse(live.json_data);
+            if (!json.data || typeof json.data !== 'object')
+                json.data = {};
+            Object.assign(json.data, data);
+            Object.assign(json, top);
+            live.json_data = JSON.stringify(json);
+            if (ctx.characters[ctx.characterId] === live) {
+                const raw = document.getElementById('character_json_data');
+                if (raw)
+                    raw.value = live.json_data;
+            }
+        }
+        catch { }
+    }
+    if (ctx.characters[ctx.characterId] === live) {
+        for (const { field, input } of CARD_FIELDS) {
+            const node = input && touched.includes(field) ? document.getElementById(input) : null;
+            if (node)
+                node.value = fields[field];
+        }
+    }
+}
+const nameOf$1 = avatar => `card-backup-${shortHash(avatar)}`;
+const known = new Map();
+const covered = new Set();
+async function hasBackup(avatar) {
+    if (!avatar)
+        return false;
+    if (!known.has(avatar)) {
+        try {
+            known.set(avatar, (await readJson(nameOf$1(avatar)))?.avatar === avatar);
+        }
+        catch {
+            return false;
+        }
+    }
+    return known.get(avatar);
+}
+const worldOf = character => String(character?.data?.extensions?.world || '');
+const entriesOf = async (book) => Object.fromEntries((await readWorldBook(book) || []).map(entry => [entry.uid, entry.content]));
+const booksIn = backup => [backup?.world, ...(Array.isArray(backup?.more) ? backup.more : [])].filter(item => item?.name);
+async function ensureBackup(avatar, book = '') {
+    if (!await hasBackup(avatar)) {
+        const character = await characterByAvatar(avatar);
+        if (!character)
+            throw new Error(sxT("o0mYVU12w3u1XMNXMH3CUmMMYIyvKPARux96esCJqDVsJo_XvxAfUy"));
+        const main = worldOf(character);
+        const ok = await writeJson(nameOf$1(avatar), { avatar, name: character.name || '', savedAt: new Date().toISOString(), fields: cardFields(character), world: main ? { name: main, entries: await entriesOf(main) } : null });
+        if (!ok)
+            throw new Error(sxT("Gi32KgF0vMpAfd7b7eYdZSIwkgK000Iz_U1N2_4fS5qteBtw6gLckXRrUjbMkbUi"));
+        known.set(avatar, true);
+    }
+    const key = `${avatar}\n${book}`;
+    if (!book || covered.has(key))
+        return;
+    const backup = await readJson(nameOf$1(avatar));
+    if (backup?.avatar !== avatar)
+        throw new Error(sxT("Gi32KgF0vMpAfd7bGlRvpiUPkgKFAQvzdmhzjd4fS5qteBtw6gLckXRrUjbMkbUi"));
+    if (!booksIn(backup).some(item => item.name === book)) {
+        const ok = await writeJson(nameOf$1(avatar), { ...backup, more: [...(Array.isArray(backup.more) ? backup.more : []), { name: book, entries: await entriesOf(book) }] });
+        if (!ok)
+            throw new Error(sxT("ULtTVsOUjZrpzlrT5jjchgx10y4UWPBWdwh-L72amHX3DEnbiFhZ1HplOlDyiQjHmKw"));
+    }
+    covered.add(key);
+}
+async function restoreBackup(avatar) {
+    const backup = await readJson(nameOf$1(avatar));
+    if (backup?.avatar !== avatar)
+        throw new Error(sxT("8vTWmFc3l1V4QA5rX_dtxE60qVf"));
+    const fields = backup.fields || {};
+    const changes = [];
+    for (const [field, value] of Object.entries(fields)) {
+        if (field === 'alternate_greetings') {
+            if (Array.isArray(value))
+                value.forEach((text, index) => changes.push({ field, index, text: String(text ?? '') }));
+        }
+        else if (typeof value === 'string')
+            changes.push({ field, text: value });
+    }
+    await writeCardParts(avatar, changes);
+    let entries = 0;
+    for (const book of booksIn(backup)) {
+        await bookTask(async () => {
+            const data = await loadRawWorldBook(book.name);
+            if (!data?.entries)
+                return;
+            let touched = 0;
+            for (const [uid, content] of Object.entries(book.entries || {})) {
+                const entry = data.entries[uid];
+                if (entry && entry.content !== content) {
+                    entry.content = content;
+                    touched += 1;
+                }
+            }
+            if (touched)
+                await saveWorldBook(book.name, data);
+            entries += touched;
+        });
+    }
+    return { entries };
+}
+async function removeBackup(avatar) {
+    await removeJson(nameOf$1(avatar));
+    known.set(avatar, false);
+    for (const key of [...covered])
+        if (key.startsWith(`${avatar}\n`))
+            covered.delete(key);
+}
+const cardBackup = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    ensureBackup,
+    hasBackup,
+    removeBackup,
+    restoreBackup
+}, Symbol.toStringTag, { value: 'Module' }));
 const NOT_PERSON = new RegExp(sxT("V-PUhaF1zOh9mO6fwnSnLkoaGeA6_wUEVCVD5sSAofHmuYSHXbe1ThJHND2SX9w9Pp03WuZQmPB4Hpysr-fblfxM4FtIRF4Xcov0pF_ku5PUoVAzbVsl4kerued9mQlRHPLPiL0l2RIaWeyk88XwhNHawy0zNFQnpavm5X8oau6_80YYCOP5GjIfx4R3xt0yq6MlBsMTS7f2vUS_EChthc1JwdmQUAaD0a3wE63FNQOQ7SrZ8U50YJ-I-gUHJAHNUJmc5_PsvIkY1j22Ojy27lrm1jN5eyE1Kr4KjMnERtyDxm6-6SEzAg2VTjp09hW4ND3pmZ5g"), "");
 const MARKERS = [new RegExp(sxT("zQub44"), ""), new RegExp(sxT("Fct8YpdVDHN7cZLLjpVErI4GRqC"), ""), new RegExp(sxT("ds3024"), ""), new RegExp(sxT("NkR_z1Izk19qUlI-lszj_4"), ""), new RegExp(sxT("zQuTBI"), ""), new RegExp(sxT("wUlBG9BH3M9Luy"), ""), new RegExp(sxT("G8xwmXIzzT6jjPI-j7e7Yw"), ""), new RegExp(sxT("9JAmh_B8MdyqKyoV"), ""), new RegExp(sxT("n6IXlZs_jxrmUSku0xSuMLfwgjkH-I"), ""), new RegExp(sxT("kpZTqI"), "")];
 function cleanName(title) {
@@ -2004,14 +2202,14 @@ function sig(text) {
         value = Math.imul(value ^ text.charCodeAt(i), 16777619);
     return `${text.length}:${(value >>> 0).toString(36)}`;
 }
-function nameOf$1(output) {
+function nameOf(output) {
     if (!looksLikeNpcBatch(output))
         return fieldValue(output, sxT("yYS1qI"));
     const people = parseNpcs(output);
     return ("NPC " + String(people.length) + sxT("IhDWEmUH") + String(people.map(npc => npc.name).filter(Boolean).join(sxT("4qk")))).slice(0, 80);
 }
 function metaOf(output, { symbol = '', charName = '', at }) {
-    return { at: Number(at) || Date.now(), symbol: String(symbol || ''), charName: String(charName || ''), name: nameOf$1(output), verse: verseOf(output), chars: output.length, sig: sig(output) };
+    return { at: Number(at) || Date.now(), symbol: String(symbol || ''), charName: String(charName || ''), name: nameOf(output), verse: verseOf(output), chars: output.length, sig: sig(output) };
 }
 function oldItems() {
     const old = oldLocal(OLD_KEY);
@@ -2101,7 +2299,7 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
     if (flavor?.on === false || !String(text || '').trim())
         return text;
     try {
-        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.60.1").then(n => n.c);
+        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.61.0").then(n => n.c);
         const options = { before, own: ownWordsOf(input), world: String(input?.worldMode || ''), rules: flavor?.rules };
         return (await (kind === 'story' ? polishStory : polishPersona)(text, options)).text;
     }
@@ -2166,7 +2364,7 @@ async function startJob(kind, input, { task, scene } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("./request.js?v=0.60.1");
+        const { buildRequest } = await import("./request.js?v=0.61.0");
         request = buildRequest(kind, input);
     }
     finally {
@@ -2288,9 +2486,9 @@ async function forgetGone(ids) {
         return 0;
     const settings = getSettings();
     if (gone.some(id => settings.statusBars[id]))
-        await quiet(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.60.1")).retireStatuses(gone));
+        await quiet(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.61.0")).retireStatuses(gone));
     await quiet(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$2)).dropHistories(gone));
-    await quiet(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.60.1")).forgetOldAvatars(gone));
+    await quiet(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.61.0")).forgetOldAvatars(gone));
     let touched = forgetPersonas(gone) > 0;
     for (const id of gone) {
         if (id in settings.verses) {
@@ -3126,7 +3324,7 @@ async function pickLook(code, look) {
         return;
     busy = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.60.1");
+        const { switchLook } = await import("./install.js?v=0.61.0");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -3150,7 +3348,7 @@ async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.60.1");
+            const { setTod } = await import("./install.js?v=0.61.0");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
@@ -3333,172 +3531,6 @@ const mvu = Object.freeze(Object.defineProperty({
     putBlock,
     startMvuStatus
 }, Symbol.toStringTag, { value: 'Module' }));
-const CARD_FIELDS = Object.freeze([
-    { field: 'description', title: sxT("6S8IgZrb9WU"), input: 'description_textarea' },
-    { field: 'personality', title: sxT("zQuTBI"), input: 'personality_textarea' },
-    { field: 'scenario', title: sxT("NhXOz4"), input: 'scenario_pole' },
-    { field: 'first_mes', title: sxT("SqwtdmY6_H9Ezw"), input: 'firstmessage_textarea' },
-    { field: 'alternate_greetings', title: sxT("GuN2ZWWW") },
-    { field: 'mes_example', title: sxT("YQy-nG6F-2f"), input: 'mes_example_textarea' },
-]);
-const whole = character => !!character && !character.shallow && !!character.data && typeof character.data === 'object';
-const textOf = (character, field) => {
-    const value = character?.data?.[field] ?? character?.[field];
-    return typeof value === 'string' ? value : '';
-};
-const greetingsOf = character => (Array.isArray(character?.data?.alternate_greetings) ? character.data.alternate_greetings.map(item => (typeof item === 'string' ? item : '')) : []);
-function cardFields(character) {
-    const out = {};
-    for (const { field } of CARD_FIELDS)
-        out[field] = field === 'alternate_greetings' ? greetingsOf(character) : textOf(character, field);
-    return out;
-}
-function cardParts(character) {
-    const fields = cardFields(character);
-    const parts = [];
-    for (const { field, title } of CARD_FIELDS) {
-        if (field === 'alternate_greetings') {
-            fields.alternate_greetings.forEach((text, index) => {
-                if (text.trim())
-                    parts.push({ key: `card:${character.avatar}:${field}:${index}`, kind: 'card', avatar: character.avatar, field, index, title: (sxT("reeu-Iz4we4") + String(index + 2)), text });
-            });
-        }
-        else if (fields[field].trim())
-            parts.push({ key: `card:${character.avatar}:${field}`, kind: 'card', avatar: character.avatar, field, title, text: fields[field] });
-    }
-    return parts;
-}
-async function cardPartText(part) {
-    const character = await characterByAvatar(part.avatar);
-    if (!whole(character))
-        return null;
-    if (part.field === 'alternate_greetings')
-        return greetingsOf(character)[part.index] ?? null;
-    return textOf(character, part.field);
-}
-async function writeCardParts(avatar, changes) {
-    const character = await characterByAvatar(avatar);
-    if (!character)
-        throw new Error(sxT("o0mYVU12w3u1XMNXMH3CUmMMYIyvKPARux96esCJqDVsJo_XvxAfUy"));
-    if (!whole(character))
-        throw new Error(sxT("rkqnGS84QmmsrTxB6uRiM2kCjHJZD2s2056fyvVT1c2TWWkG"));
-    const fields = cardFields(character);
-    for (const change of changes) {
-        if (change.field === 'alternate_greetings')
-            fields.alternate_greetings[change.index] = change.text;
-        else
-            fields[change.field] = change.text;
-    }
-    const touched = [...new Set(changes.map(change => change.field))];
-    const data = Object.fromEntries(touched.map(field => [field, fields[field]]));
-    const top = Object.fromEntries(touched.filter(field => field !== 'alternate_greetings').map(field => [field, fields[field]]));
-    const response = await fetch('/api/characters/merge-attributes', { method: 'POST', headers: requestHeaders(), body: JSON.stringify({ avatar, ...top, data }) });
-    if (!response.ok)
-        throw new Error(sxT("Lhkm7MOaApOyB7_6r4jUjHqKfsIpLnnA4i2hVQhNzMlZ5feezo922LY5"));
-    const ctx = getContext();
-    const live = Array.isArray(ctx?.characters) ? ctx.characters.find(item => item?.avatar === avatar) : null;
-    if (!whole(live))
-        return;
-    Object.assign(live.data, data);
-    Object.assign(live, top);
-    if (typeof live.json_data === 'string' && live.json_data) {
-        try {
-            const json = JSON.parse(live.json_data);
-            if (!json.data || typeof json.data !== 'object')
-                json.data = {};
-            Object.assign(json.data, data);
-            Object.assign(json, top);
-            live.json_data = JSON.stringify(json);
-            if (ctx.characters[ctx.characterId] === live) {
-                const raw = document.getElementById('character_json_data');
-                if (raw)
-                    raw.value = live.json_data;
-            }
-        }
-        catch { }
-    }
-    if (ctx.characters[ctx.characterId] === live) {
-        for (const { field, input } of CARD_FIELDS) {
-            const node = input && touched.includes(field) ? document.getElementById(input) : null;
-            if (node)
-                node.value = fields[field];
-        }
-    }
-}
-const nameOf = avatar => `card-backup-${shortHash(avatar)}`;
-const known = new Map();
-async function hasBackup(avatar) {
-    if (!avatar)
-        return false;
-    if (!known.has(avatar)) {
-        try {
-            known.set(avatar, (await readJson(nameOf(avatar)))?.avatar === avatar);
-        }
-        catch {
-            return false;
-        }
-    }
-    return known.get(avatar);
-}
-const worldOf = character => String(character?.data?.extensions?.world || '');
-async function ensureBackup(avatar) {
-    if (await hasBackup(avatar))
-        return;
-    const character = await characterByAvatar(avatar);
-    if (!character)
-        throw new Error(sxT("o0mYVU12w3u1XMNXMH3CUmMMYIyvKPARux96esCJqDVsJo_XvxAfUy"));
-    const book = worldOf(character);
-    const entries = book ? Object.fromEntries((await readWorldBook(book) || []).map(entry => [entry.uid, entry.content])) : {};
-    const ok = await writeJson(nameOf(avatar), { avatar, name: character.name || '', savedAt: new Date().toISOString(), fields: cardFields(character), world: book ? { name: book, entries } : null });
-    if (!ok)
-        throw new Error(sxT("Gi32KgF0vMpAfd7b7eYdZSIwkgK000Iz_U1N2_4fS5qteBtw6gLckXRrUjbMkbUi"));
-    known.set(avatar, true);
-}
-async function restoreBackup(avatar) {
-    const backup = await readJson(nameOf(avatar));
-    if (backup?.avatar !== avatar)
-        throw new Error(sxT("8vTWmFc3l1V4QA5rX_dtxE60qVf"));
-    const fields = backup.fields || {};
-    const changes = [];
-    for (const [field, value] of Object.entries(fields)) {
-        if (field === 'alternate_greetings') {
-            if (Array.isArray(value))
-                value.forEach((text, index) => changes.push({ field, index, text: String(text ?? '') }));
-        }
-        else if (typeof value === 'string')
-            changes.push({ field, text: value });
-    }
-    await writeCardParts(avatar, changes);
-    let entries = 0;
-    if (backup.world?.name) {
-        await bookTask(async () => {
-            const data = await loadRawWorldBook(backup.world.name);
-            if (!data?.entries)
-                return;
-            for (const [uid, content] of Object.entries(backup.world.entries || {})) {
-                const entry = data.entries[uid];
-                if (entry && entry.content !== content) {
-                    entry.content = content;
-                    entries += 1;
-                }
-            }
-            if (entries)
-                await saveWorldBook(backup.world.name, data);
-        });
-    }
-    return { entries };
-}
-async function removeBackup(avatar) {
-    await removeJson(nameOf(avatar));
-    known.set(avatar, false);
-}
-const cardBackup = Object.freeze(Object.defineProperty({
-    __proto__: null,
-    ensureBackup,
-    hasBackup,
-    removeBackup,
-    restoreBackup
-}, Symbol.toStringTag, { value: 'Module' }));
 function linkOf(personaId) {
     const link = getSettings().playAs[personaId];
     return link && typeof link === 'object' && link.book && link.title ? link : null;
@@ -3666,4 +3698,4 @@ const follow = Object.freeze(Object.defineProperty({
     onSeen,
     setAutoLock
 }, Symbol.toStringTag, { value: 'Module' }));
-export { MVU_TITLES as $, loadOutput as A, connectionSummary as B, stopJob as C, startJob as D, watchJob as E, copyText as F, parseNpcs as G, npcField as H, takeInflight as I, makeShelf as J, once as K, sendChat as L, MARK$1 as M, NPC_COUNT_RANGE as N, setSectionBodies as O, setAutoLock as P, autoLockOn as Q, cardScripts as R, isMvuScript as S, openCharacter as T, findRegexString as U, SCRIPT_COUNT as V, writeJson as W, styleFile as X, statusMvuRoot as Y, statusMvuValues as Z, statusMvuRules as _, currentCharacter as a, cleanKey as a$, writeMarkedEntries as a0, MARK as a1, RULE_TITLE as a2, LOOKS_TITLE as a3, statusRuleText as a4, recordOf as a5, newBookName as a6, MOTION as a7, LAYOUT as a8, RULE_VERSION as a9, verseOf as aA, genderModeFromRecord as aB, slimModes as aC, adaptModes as aD, moveModes as aE, TASK_LIMITS as aF, CARD_SYMBOL as aG, SECTION_FIELDS as aH, npcEntry as aI, rememberedVerse as aJ, tavernHelper as aK, mvuRunning as aL, findSource as aM, statusKeep as aN, statusPages as aO, hasOldInstalls as aP, backendPayload as aQ, DEFAULT_PARAMS as aR, EFFORTS as aS, EXCLUDABLE as aT, COMMON_EXCLUDED as aU, readParams as aV, readExtra as aW, effortClash as aX, listProfiles as aY, currentConnectionInfo as aZ, cleanUrl as a_, codeFor as aa, saveRecord as ab, readLooks as ac, removeJson as ad, dropRecord as ae, statusRecords as af, isOldInstall as ag, VERSE_TITLE as ah, unfoldVerse as ai, cleanVerse as aj, readJson as ak, freeBookName as al, writeSectionsToBook as am, rememberVerse as an, setSectionsEnabled as ao, removeSections as ap, MAX_ITEMS as aq, cardParts as ar, cardPartText as as, snapPersonas as at, writeCardParts as au, normalizeGenderMode as av, applyGender as aw, buildGenderPrompt as ax, genderUserLine as ay, goneRegexString as az, report as b, normalizeAntiAuditMode as b0, listHistory as b1, openHistory as b2, removeHistory as b3, clearHistory as b4, linkOf as b5, setLink as b6, listCandidates as b7, entryTemplate as b8, polishIfOn as b9, store$1 as bA, forget as bB, statusBar as bC, cardBar as bD, store as bE, live as bF, mvu as bG, cardBackup as bH, link as bI, hide as bJ, follow as bK, changedParts as ba, restoreVersion as bb, listVersions as bc, KEEP as bd, buildAdaptInstruction as be, cardValue as bf, cardVarValue as bg, cardStart as bh, STATUS_LIMITS as bi, STATUS_PLAN_RULES as bj, STATUS_PLAN_FORMAT as bk, parseStatusPlan as bl, buildMoveInstruction as bm, addSectionsToBook as bn, slimTarget as bo, buildSlimInstruction as bp, canAddScripts as bq, cardInitText as br, cardValuesText as bs, cardRulesText as bt, CARD_PLAN_RULES as bu, CARD_PLAN_FORMAT as bv, CARD_BAR_LIMITS as bw, parseCardPlan as bx, store$2 as by, payload as bz, cleanCustomGender as c, dropOldLocal as d, characterBookNames as e, finishKind as f, errorText as g, snapPersona as h, formatCount as i, characterFields as j, cleanName as k, listCharacters as l, looksLikePerson as m, fitsToPlay as n, oldLocal as o, guessGender as p, characterByAvatar as q, readJsonOr as r, sendReply as s, currentCardAvatar as t, updateJson as u, normalizeNpcCount as v, NPC_COUNTS as w, wholeNpcText as x, getJob as y, stopRevising as z };
+export { styleFile as $, NPC_COUNTS as A, wholeNpcText as B, getJob as C, stopRevising as D, loadOutput as E, connectionSummary as F, stopJob as G, startJob as H, watchJob as I, copyText as J, parseNpcs as K, npcField as L, MARK$1 as M, NPC_COUNT_RANGE as N, takeInflight as O, makeShelf as P, once as Q, sendChat as R, setSectionBodies as S, setAutoLock as T, autoLockOn as U, cardScripts as V, isMvuScript as W, openCharacter as X, findRegexString as Y, SCRIPT_COUNT as Z, writeJson as _, currentCharacter as a, currentConnectionInfo as a$, statusMvuRoot as a0, statusMvuValues as a1, statusMvuRules as a2, MVU_TITLES as a3, writeMarkedEntries as a4, MARK as a5, RULE_TITLE as a6, LOOKS_TITLE as a7, statusRuleText as a8, recordOf as a9, goneRegexString as aA, verseOf as aB, currentGroup as aC, genderModeFromRecord as aD, slimModes as aE, adaptModes as aF, moveModes as aG, TASK_LIMITS as aH, CARD_SYMBOL as aI, SECTION_FIELDS as aJ, npcEntry as aK, rememberedVerse as aL, tavernHelper as aM, mvuRunning as aN, findSource as aO, statusKeep as aP, statusPages as aQ, hasOldInstalls as aR, backendPayload as aS, DEFAULT_PARAMS as aT, EFFORTS as aU, EXCLUDABLE as aV, COMMON_EXCLUDED as aW, readParams as aX, readExtra as aY, effortClash as aZ, listProfiles as a_, newBookName as aa, MOTION as ab, LAYOUT as ac, RULE_VERSION as ad, codeFor as ae, saveRecord as af, readLooks as ag, removeJson as ah, dropRecord as ai, statusRecords as aj, isOldInstall as ak, VERSE_TITLE as al, unfoldVerse as am, cleanVerse as an, readJson as ao, freeBookName as ap, writeSectionsToBook as aq, rememberVerse as ar, setSectionsEnabled as as, removeSections as at, MAX_ITEMS as au, snapPersonas as av, normalizeGenderMode as aw, applyGender as ax, buildGenderPrompt as ay, genderUserLine as az, report as b, cleanUrl as b0, cleanKey as b1, normalizeAntiAuditMode as b2, listHistory as b3, openHistory as b4, removeHistory as b5, clearHistory as b6, linkOf as b7, setLink as b8, listCandidates as b9, store$2 as bA, payload as bB, cardBackup as bC, store$1 as bD, forget as bE, statusBar as bF, cardBar as bG, store as bH, live as bI, mvu as bJ, link as bK, hide as bL, follow as bM, entryTemplate as ba, polishIfOn as bb, changedParts as bc, restoreVersion as bd, listVersions as be, KEEP as bf, buildAdaptInstruction as bg, cardValue as bh, cardVarValue as bi, cardStart as bj, STATUS_LIMITS as bk, STATUS_PLAN_RULES as bl, STATUS_PLAN_FORMAT as bm, parseStatusPlan as bn, buildMoveInstruction as bo, addSectionsToBook as bp, slimTarget as bq, buildSlimInstruction as br, canAddScripts as bs, cardInitText as bt, cardValuesText as bu, cardRulesText as bv, CARD_PLAN_RULES as bw, CARD_PLAN_FORMAT as bx, CARD_BAR_LIMITS as by, parseCardPlan as bz, cleanCustomGender as c, dropOldLocal as d, characterBookNames as e, finishKind as f, cardParts as g, cardPartText as h, ensureBackup as i, errorText as j, snapPersona as k, listCharacters as l, formatCount as m, characterFields as n, oldLocal as o, cleanName as p, looksLikePerson as q, readJsonOr as r, sendReply as s, fitsToPlay as t, updateJson as u, guessGender as v, writeCardParts as w, characterByAvatar as x, currentCardAvatar as y, normalizeNpcCount as z };

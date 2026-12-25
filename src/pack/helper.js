@@ -1,13 +1,14 @@
-import { sxT } from "../textTable.js?v=0.60.1";
-import { g as getSettings, N as h, d as saveSettings, R as icon, T as iconButton, V as replace, S as revealNewest } from "./idle.js?v=0.60.1";
-import { N as NPC_COUNT_RANGE, v as normalizeNpcCount, y as getJob, J as makeShelf, K as once, o as oldLocal, d as dropOldLocal, b as report, D as startJob, E as watchJob, g as errorText, i as formatCount, L as sendChat } from "./chat.js?v=0.60.1";
-import { i as isNpcMode, a as isCharMode, o as openSheet, c as countPicker, n as notifyTarget, r as radioGroup, m as momaLabel, M as MAX_INPUT_CHARS, s as symbolKey, T as TARGET_OPTIONS, b as specialState, d as specialLabel, e as ensureCardRow, f as addTarget, g as getRelations, h as saveRelations, R as RELATIONS, j as readCurrentReferences, k as isSolo, l as freshInput, p as nextInput, t as trackHelper, w as watchTarget } from "./panel.js?v=0.60.1";
-import { j as rabbitFace, y as rabbitSurvey } from "./boot.js?v=0.60.1";
-import { d as readReply, C as CUT_REPLY, S as SPECIAL_WORLDS, e as settingsGuideText, p as parseQuiz, f as parseSwap, g as parseChat, h as settingLabel, i as settingOptionLabel, A as ASSISTANT_SETTINGS } from "./ball.js?v=0.60.1";
+import { sxT } from "../textTable.js?v=0.61.0";
+import { g as getSettings, N as h, e as saveSettings, P as currentPersona, R as icon, D as saveSettingsLater, T as iconButton, V as replace, S as revealNewest } from "./idle.js?v=0.61.0";
+import { N as NPC_COUNT_RANGE, z as normalizeNpcCount, j as errorText, C as getJob, P as makeShelf, Q as once, o as oldLocal, d as dropOldLocal, b as report, H as startJob, I as watchJob, m as formatCount, R as sendChat } from "./chat.js?v=0.61.0";
+import { i as isNpcMode, a as isCharMode, o as openSheet, c as countPicker, n as notifyTarget, r as radioGroup, m as momaLabel, M as MAX_INPUT_CHARS, s as symbolKey, T as TARGET_OPTIONS, b as specialState, d as specialLabel, e as ensureCardRow, f as addTarget, g as getRelations, h as saveRelations, R as RELATIONS, j as readCurrentReferences, k as isSolo, l as freshInput, p as nextInput, t as trackHelper, w as watchTarget } from "./panel.js?v=0.61.0";
+import { j as rabbitFace, y as rabbitSurvey } from "./boot.js?v=0.61.0";
+import { d as readReply, C as CUT_REPLY, S as SPECIAL_WORLDS, e as settingsGuideText, p as parseQuiz, f as parseSwap, g as parseChat, h as settingLabel, i as settingOptionLabel, T as TOOLS, H as HELPERS, A as ASSISTANT_SETTINGS, m as matchBits, j as bodyHits, k as entryPoints, l as readChatFrom, n as chatLength } from "./ball.js?v=0.61.0";
 const PERSONA_WRITE_RULE = sxT("nnW-8coHdROUIncJ_CPZftB0mG4IVlU9TQ67Hwillw8BaGeGf98OgNd_V4NsQPgQv20hJReS6F6U1gh72OPJsSDQpZoYx96Jr22XP5A5M1Ie0c0AS3la4DmCvgXWNJ2nSe5WuXGLNPidvQY0bgeMrmD-RfjmLnptyJbk3ZkdGEstLMraS4QlGgUpQRqTav3bFGQhrI64WTzYXTyWBfJBI2pUYl16_UnP3dJ9sDpphEKTiv977NYTPJpMNV3IEZDoRTunx4FEBYi7TDcYDdjsMtqO_sJ68mihbuuudHYjwbBzhV5xO6K1VHK-TGJ3ynIW1zqZSaLx770EWbvf2-WVpsf_xc5cpQN7mitGy10bmUtwVEOcOZ2lAGFXfoXuHuJ_dozBZ3VSNyGrJJoe5W9G3CV8eD9d85Li9raImYy83FN-rRO2oRpjLF7cc8h1Ruvum4L1Q9xeY_-Yz_r_AIW5F5JRLQUbdmH7lG23Q27L");
-const SUPPLEMENT_LIMITS = Object.freeze({ parts: 24, partText: 30000, total: 80000, message: 1000, log: 10, logItem: 1200, snippet: 2000, storyMessages: 200, storyItem: 6000, storyTotal: 60000, edits: 6, fixEdits: 8, cardDescription: 6000, cardEntries: 40, cardEntry: 3000, cardTotal: 12000 });
+const SUPPLEMENT_LIMITS = Object.freeze({ parts: 24, partText: 30000, total: 80000, message: 1000, log: 10, logItem: 1200, snippet: 2000, storyMessages: 200, storyItem: 6000, storyTotal: 60000, edits: 6, fixEdits: 8, cardDescription: 6000, cardEntries: 40, cardEntry: 3000, cardTotal: 12000, cardParts: 60, cardPart: 8000, cardPartsTotal: 30000 });
 const SYSTEM = (sxT("7y7-lay1Cnr98LIfPVIELrRx57MBc-JOD_qrfSwCMuOanJJVS0u2Hjz5kGZCJSDinEt9Q75556nvj0QK-yJ_RElH1Ei5z1QWY0byvtXMr749On9k-Fn7gmNFp65f1ZuWon5Da4IY-sQY9UZcgguRph6sWYQNBwPrXpLlONemgHlvA1f5GuuBZWoz46BKnqg7cxrNnmJzbOg7y47X62VHuS5pKecFXXvaoOho2K9C2-fxdUhGSFgWIgKeC8HxADwVafQYCvjPUSghJc7-xP7sIJoIXbZS-j-N3JzAu6rhu9OnX_Vzo_gs9JKMYlO7qw8-VSK3sOY6AR9_mNlENY6oflVf3l6BenkWht6BHadScTRlylk05Q9zzkoVAPkWX9nLsafJ0aIb5S-FZCgq0XpKMItpVYOegZfkYxoWx5e8zEPvq28vWMywC5WWgHmZ202Tr2IxeVYlvi2YNBNgNK1b8ReRjbqLXsmDJADh7gS34o48-dqRU9tnvEjw2o_knkS6nSqhsbVtpFGOS3sA3fGN3hnwisH6aF-0WHK75_3hcj0H3VIeFIE96K_2TghG7z1A3tXNoopt4CU1Y7iDYU9erHqPwxrlAVj98ElrcNXyH5dIR48g-5wm3Kvf3AnfnCI68f6Wk3Y9blSPzTm3zOs83IstYjbwNFRP6yt7iSx8XEaESZM5TdOBuL1hvm4RzORgA71_bYutJGK_jVZg79KT1ioEgrMNzbkF2egoXkhlsXIGOUaqEdXRG0R1fbjBB4kbMJSXzJYahoG5J1ioktw43HA3mCSa7ZI-SOe-V9vWsG2rS8rwGy1i1rWltOvN7XKbOON2mPLP_j3K0gWEOHkz12X-OM1JvsTPt1xyo-uupFkQ81i0sBKmpUaY9WtMzuixLYdY6W18vDghAtafXIoTVEsD11L6ooqrg9qPd4Z_-ObVedj7r6Hu54yJ4N9tHSFHijhLumt9VM0-CDfPn_NHBeFrPzyaofkzOTmtzL72q47My5uxMjXOsrd1db5EDgE_AwnAY1xaOf3fX5GYVhVqXBhPVGuPSQhZEH8wyvJEXbAPBLqxHlgmfW7XjqxFG0LXbY6u7sawVpLSsKuT3JQM5YTI627nwH8fnI7ff2f8D_Nz7XvMJgB3cFb6oEi_1hbW2z5oguAbPtuLcfcV-5Qc6hbw8WbyvVhq7Qs1A3eoEiUE1rCyIitXOYgVnZtomAhtrLWBsJJdh5ImOxujDS4LpeHhkiI_0jDQyikr3xM7gAZYWs0rmiJsvUtjlq_cVKA7RMXyePrrf_ZLPfTyked1Ayucqxu4xk9DVnTsYKDmRlpPIxL17M4ZO7O01VajLtTCqGIaJfqMxNsYuCJZSGQupMY0vJc-SkycsFUAI_7iNJrRERXqipdiMb75b0UUSL7tjVQI9lFpIlZu4TIoGLE7b8yj-Veikng3ztAe1sIOgVJ6M2uHQW4Z52Re6Yz8qQpNVvSwGFoXDUqJVg-StjOdRv6v5y7-cjxnItQCSstjM4KLDP9Er0FctebkUF1N6fSA196FZBn0sPNgxfr9V4U3dAIWAYrAWchc52wVqMEEZyxapXmmIAfBw0hrdbwm1Q7OJUpKYI_NiQQE6xOJGSFtnkqcERtahYdciAkgwFkUyv3DCvChm7TRFy_qKK_eRSGRHqPHqIr-DGd7O0cID6a0pFEexArDPdbvRDDMfgBH6DpYZtuPuyqPrNCXEbiziL2CY5FqijTNs5HdXB8EZ7WU49lg3_M3L4aSg9lJQiTRIKCLaDEwf-HXh7xip_HgcvZocqfIPxX1VvLIKjQ077_ZCn74IjBShy29dMsKehzHHCwY8aTSOMH70eSkWytn1EZQ-M6iD7OOTthS_XfwlT1BwkuK9AAzW9lhJnnTUOqzu2IhG_XPR-Mg2dyEP2RuvrBNYiNpY76icevwnGx1OobbYY6N_mhBhDJcAX4mN3ppijiaXzWZKTY-v-gGM9fNyK-ToiM9Vo8bqeqWxcSCZ_NLYdah159uaDAIzTKf-bUf9L5htBZUXkltx-VFrwUiuiM3Fz0hUVYvz7mwooe0Kr7SyCATRbbgjRUOGZGcJ6PJ4nj934og8hbxNPD6ElHTtFjjhxfWvzSBQemNjLaWX0oLsGnyvZSpGf83F2PJX0JGxiooxOVi3hlnRGhMq_nGgtvnpKQ9Bd6RTFcNisEHK_DuBzAIf7rGVrfEYrefym01AkjbaHHk4g7hAKtOJr6skwdalTxJ0ky0XTmydd85aJXv_E1GgOuPSbBQauv9RjCyrf6ttBMl8NI1NemubdHw7UWLNp0KkwqvoLW8vWAuQNDfPwrSOFqvqI98vd6KGjrzMYbm5TqRa7EicczQRWA8L3YuKKEeiinG6H1VJhbden3v79LhaWe9SqNMoyenXPO5Fkw4CdmNWDR0wtmUAe2Hb6j8952ya9mOhAtJqjz7MOURNZ2ZsxugggLwhhyaRPYj3g7A7NXggvsRfBmX9ywa0X9ofN_lvy") + String(PERSONA_WRITE_RULE) + sxT("h1QfR6xu07cMUa5b0fqRTpeqYioN6SmFo5wMjgno19yao7RPkwFwt0qzqbkddBdu9yrwmIbkESTk2s2sqpkwWjkC_txstwEYBHXdW8aOMBfGOgWqSIaJNr1RScqka0qQSKF7WtXujXQ1cU5Rk6El2rwe5151jlqDSm_1JqwTvwtWBW5UO7krLsfnZxrw3u4ZfSmlirW1BnodZOsltruzJgWXnMszfWo8P14Do8el76pblg_hezMWpK433H_Gj1Sg08wrMd3hY192R7bGccRhflMdtvTjQymq9Yjmdzr2xz51cy0-_UBdEp141YL4YS5NLmYy-9J8NJO6hOHXNU7hlPwsjsVx7Ts8k4iptPGQABtv0XezinpbUaOxGa7yySBLPMSvvmXQFGQdN1KxmhGLAzJhBsRmhnzhVT5bGms2uk74mm5NEVUxkcuayBNzRdk9cyPKVJSRV-5K6qQqMopDTYPx1DbIsavpBrvjrmw_1C6Shph8vNDNf9cKuW-ZgHwtH6mrhI-Xgn_TLBaOvt0Ip7DZQeuzcbn6KqKiB435ie_XY5ftwwVv3B8QiIny1605N87ZSQmdfwKH8rvHa9xBObp5fQ8VSh5bWiXgUimWZch6KMuVPiFhe2h54WH-AIljrgeeExOlrBujhA5aD-a8WxyyYQA86LBFGqiOwlNDbYlgosu3PAmOjvL4M_Q9waiohCBbtWYGDiEnjAp5AGsuml2VkQKJniiscHV_VIAyVTjPcjSTNLla34g3fbLqPdMNcPUNH5Icr4IJbGCi0bGCrUFhADcWFdtWg3o7GaLpCpcSwaIAoXD1AuOHKg2otI"));
 const CARD_NOTE = (sxT("M9cN086SEiZzF7MSY4CBL-duZkbitv9cDiMMypXXGIPqpXcukDFrlXK8iVkDIlI8JqguKxxA7UIyVsWi9cnKaaaN_-l-UqVoG17hE2NxC3_wCM0jcDWknOl0_16LV8yZD2_Au8xpiHtYg_FOR7p-r4oLl6b083wVQkgSjZNNSUbOi8WmfzZANksSf-Mmknhb53KrSTME5ap0Lmf-Pm3puZ6V6wNp4yQtj5sgqyUENJLsL7CvB9_hPpWnGp44I_AJvQDh5ZeaVSE7sTChhZl9oGWcteEVF3kNR40z4XHUfI8sh-AuqHc9Epik8q6T3ahYDBFklGAw9d7uEYEgM85xYdCWTM25wm1u3kTLD34MqEieRoaFT2W8OsdurDoQH3YxCVGmWo4PHdhJwEzgXOlt-BRiCVcAyTkluL9qymmQP764EYSh_MW5ojEt9d42teT8xuZyD63uVyvnxpwfvCTTyD63Fde-cXU-_B-8xXfLJ8iG7sxjqeZvy0lp-PiGDY25189u00FUyUnxhg63als5wi3u2lpZl4kpTM6jfUzpqT3qPon4W_rgb-88dOz70EUs0gPvc0dci_fjW6zYc15qgbPQba5Eu4"));
+const CARD_EDIT_NOTE = (sxT("uEI-_UkycG9YE899ggViQurdQ_Y0zMacOtG5ENfN3Cda_BPKkD5Yfs4JCJ1gSkTIayNLXVj7Hc0WJjoIjDuLsi4wqrnPeep8Y029JW61lUoDEDUnOtlnhSqBozORjJFgyb9jrgilmyxwezKL0jqPnTPh3PheQvcZPPm4YLHkldVqkvfgAk3qZGCJBYmHd15dlMyvyHS1g8cCP9unCsfWngSPiwcd1_SYWvVzTYzoFJGjftOXGUoxvD1ve5-piWNlxnDBbO3_pQLRfPgGRnheoYah9Z2_KrP4HFIleP-XwRGUX6j4_Rbyt6AUb70rLeimKkWOt-QRBFgW-FHf0V984cZVAFfzcKpD_57eSqDB0yarIPagN6bxGu9ROfbnEgW62TiydL5DpDduBvMwoQjfLlW8g4R8Xi4ToH_MLacjxEdWpPvFpgxInyCueZ-ZP1jUQQ1lpXJCUHmHNjzC7EmEzdHpW9_IoyeOAigyw-c5E8eHMcS61DsUStIdFOAxIZTExHKCu3Az8VA0q4z7BNuAImhIU2vgCjb2P-pHFhCKWh-jwnjgZNczmy7dzDnPN8VX0C886H8JZt3GYodz3ANTGabdZGLr4H4ozmzu2iaeVL1XwOSB00Rti8DKo18j-JPD6I2n4cMbW6wQ4radrDO5NT487VBWciWYfS9whT3R86pC_4dWcVP4z7ySNz0_OeBZqvQ3YC6tgWS2k2TKha0mxGSqoyrWTmrKjIYU7I_5eFZeOkjLcT7WghKFjZI6ZVRu4OsnpulNjTr-9tIRISp43H3V6KIIQU5GxFNWjq3A2qmB0t_jN8HAFutxCaUw79YTE8O-4JHWP44172YjTU-S3IcOPLWe4WCChShYu2StLjdNFdrXdhm_Argd9k-AsOfEJr9dcVfE6opkfjUNyIEu_7yTiCG9-mw633gt1qpy0FhkZ-tkuFA1j0jC-IqD6GYUXgpc08R76TbXtwvwLdvVaOto66SawGFHb496n9o7AFwenxpdkNelz_W4YkO4GPFmozJT3LwQgGMgh-12ctsUvurwfzWGibJq8gCk-yJmpE8jaz7eGEkt5k2gXEpnabwcjEvIsw"));
 function toolsNote(tools) {
     const list = (Array.isArray(tools) ? tools : []).map(tool => ({ name: clip(String(tool?.name ?? "").trim(), 20), note: clip(String(tool?.note ?? "").trim(), 60), where: clip(String(tool?.where ?? "").trim(), 40) })).filter(tool => tool.name).slice(0, 20);
     if (!list.length)
@@ -31,7 +32,7 @@ function storyWindow(story) {
     }
     return items;
 }
-function buildSupplementRequest({ parts, user, log = [], story = null, card = null, tools = null }) {
+function buildSupplementRequest({ parts, user, log = [], story = null, card = null, tools = null, cardParts = null }) {
     const list = (Array.isArray(parts) ? parts : [])
         .filter(part => part && typeof part.id === "string" && typeof part.text === "string" && part.text.trim())
         .slice(0, SUPPLEMENT_LIMITS.parts)
@@ -45,8 +46,9 @@ function buildSupplementRequest({ parts, user, log = [], story = null, card = nu
     const recent = (Array.isArray(log) ? log : []).slice(-SUPPLEMENT_LIMITS.log)
         .map(item => ({ who: item?.who === "user" ? "user" : "xiaowa", text: clip(String(item?.text ?? "").trim(), SUPPLEMENT_LIMITS.logItem) }))
         .filter(item => item.text);
-    const ref = cleanCard(card);
-    const withCard = ref ? { card: ref } : {};
+    const editable = story ? [] : cleanCardParts(cardParts);
+    const ref = editable.length ? null : cleanCard(card);
+    const withCard = editable.length ? { card: { name: clip(String(card?.name ?? "").trim(), 80), parts: editable } } : ref ? { card: ref } : {};
     if (story) {
         const messages = storyWindow(story);
         if (!messages.length)
@@ -55,7 +57,22 @@ function buildSupplementRequest({ parts, user, log = [], story = null, card = nu
     }
     if (!said)
         throw new Error(sxT("684svY6F_ooUjfORHlhZO4"));
-    return { systemPrompt: (ref ? SYSTEM + CARD_NOTE : SYSTEM) + toolsNote(tools), userPrompt: JSON.stringify({ parts: list, ...withCard, log: recent, user: said }) };
+    return { systemPrompt: SYSTEM + (editable.length ? CARD_EDIT_NOTE : ref ? CARD_NOTE : "") + toolsNote(tools), userPrompt: JSON.stringify({ parts: list, ...withCard, log: recent, user: said }) };
+}
+function cleanCardParts(cardParts) {
+    const kept = [];
+    let total = 0;
+    for (const part of Array.isArray(cardParts) ? cardParts : []) {
+        const id = clip(String(part?.id ?? "").trim(), 80);
+        const text = clip(String(part?.text ?? ""), SUPPLEMENT_LIMITS.cardPart);
+        if (!id || !text.trim() || kept.some(other => other.id === id))
+            continue;
+        if (kept.length >= SUPPLEMENT_LIMITS.cardParts || total + text.length > SUPPLEMENT_LIMITS.cardPartsTotal)
+            break;
+        kept.push({ id, title: clip(String(part?.title ?? "").trim(), 80), text });
+        total += text.length;
+    }
+    return kept;
 }
 function cleanCard(card) {
     if (!card || typeof card !== "object")
@@ -141,6 +158,7 @@ function addedText(edit) {
 }
 const assistantSupplement = Object.freeze(Object.defineProperty({
     __proto__: null,
+    CARD_EDIT_NOTE,
     CARD_NOTE,
     PERSONA_WRITE_RULE,
     SUPPLEMENT_LIMITS,
@@ -149,6 +167,7 @@ const assistantSupplement = Object.freeze(Object.defineProperty({
     applySupplement,
     buildSupplementRequest,
     cleanCard,
+    cleanCardParts,
     cleanEdit,
     parseSupplementReply,
     storyWindow
@@ -177,6 +196,38 @@ function tapTwice(button, armedText, ms = 5000) {
     button.textContent = armedText;
     button.setAttribute('data-sx-armed', 'true');
     return false;
+}
+const blobDataUrl = blob => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+});
+async function shrinkImage(blob, { side = 768, quality = 0.86 } = {}) {
+    const url = URL.createObjectURL(blob);
+    const canvas = document.createElement('canvas');
+    const image = new Image();
+    try {
+        image.src = url;
+        await image.decode();
+        const scale = Math.min(1, side / Math.max(image.naturalWidth, image.naturalHeight));
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const pen = canvas.getContext('2d');
+        pen.fillStyle = '#fff';
+        pen.fillRect(0, 0, canvas.width, canvas.height);
+        pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', quality);
+    }
+    catch {
+        throw new Error(sxT("78In166kMbit_UzTy0rxV_-ugqcR0bE6VmMzYaViaE1SV3QP4dJUO6wFi20yiQjHmKw"));
+    }
+    finally {
+        URL.revokeObjectURL(url);
+        canvas.width = 0;
+        canvas.height = 0;
+        image.src = '';
+    }
 }
 const BASE_PROFILE_TITLE = sxT("kBfsf09zQXeGGnNRrKkhTcSl");
 const EXTRACTION_TARGET_ZH = sxT("UuY8JMriHLD6db4nI16oZ4i8o4scwl-L6E8fGEqhRPIevTLBL0AIcoSuZ5WYkXYhWm7OFUztQ0yoEFhMJ-yCccWTw4bCQ52R1qinrykOyri5EaTQQt0Ib6nbMrQ") + sxT("IcUumSKb7gs0Hi3ZGD9kAvsYZf2uTZV51djm_Dte5-KQzWNdhL2-BHtt_t5OyDv74S2-WhiI4Cu97QbXJDvTeWQW3fIxDKVGUeY6l04x7KHWQnVib6VTfXJKER4pTFqzxivQMpeqjOSy54O29jMBNT1bTiEaSLaLoFz_WAH1nS7EZ-a56Uad3aIDUSTeELGp");
@@ -312,7 +363,12 @@ function openTargetPicker(onDone) {
 }
 const { normalizeReferences } = globalThis.SuxiangReferences;
 const { relationLabels } = globalThis.SuxiangRelationships;
-const ASSISTANT_LIMITS = Object.freeze({ message: 2000, result: 12000, log: 24, logItem: 2400, asked: 60 });
+const ASSISTANT_LIMITS = Object.freeze({
+    message: 2000, result: 12000, log: 24, logItem: 2400, asked: 60,
+    related: 6, relatedText: 1500, relatedTotal: 6000, story: 12, storyText: 600, storyTotal: 5000, notes: 300,
+    tools: 24, toolPicks: 3, toolAsk: 200,
+    tastes: 3, tasteText: 12, tasteFrom: 24
+});
 const ASSISTANT_MARK = sxT("GuA1jddPj_G8TJB0OyyN8TbmzK7");
 const BASE = ("" + String(ASSISTANT_MARK) + sxT("BXn0yU7CCgbnjrT_zrXcegJHP2Z-mMuEgXs5MtKVTk9eNgDKmQfpIRezHm5cPjlDaMk1D8RXGJZKy5jVqqO7Vnktcuq_VLUpKKwnWohK55a_aUZB3lyP1F_ysoBKxgEafPA4cn_Nsf0DsGg6i0wKo09n3IiVNF_dicLHmOAXWwKl-chXrT0jIO6pZVMmKcwOnfDRTbDM2RIDbfr3C--I0a0mN09bOF9zshUTZ2-umvfYnz4xxLksLBfcP1QWhwYCKXR4Lg0CPr_2Mwmw7PuAEZjuhafgE2KYNWk71G98QJQiKBvQ6ZdTp8Wt9soaOpgBWq3y0KYiU6ZE91jtU3oMX6pFkbiZk9Mr5Cvr37Z3kciPNsl5zdzH8Bzin_REuJ22cEe-3jXjC85Pu3EiUXGBZ6DeZcMy6T_heN1cGkAu93rluf7QTbDPAyAlah24h5HG4C6LPYxn91ePiJ2xkzFTAL40hHgU0zvqKs4PgXc7QHKY1RzR4O8dmpjmCikc8LhxQ2ZPChGiS3-BELaINWcNlru6RnPO-A9vF0qi_bLwz9Iba9GQ2yg7fWFGpUyb3vG6XzoECaRoCxUhavtJdq0dWqoDGVumhvxDDqRd9TWiXYVi7wQhP-jNehLiOJbnOQ8YQSuYa1eP7vU0Wwkekgr-Xa-dUcI_Q-aOLX5L7kAu-jQeNe_b8ZVF-HM3x_FofCE08F2ZJ_XvHPzBXbyPRF9dHJRKTInjQ4MyWX3Tlj35ox1pO4IkBdyYsLDb-9Y8D3aal5RH0r7VP7S6ciWLykilq4iyTZ_mJXdX8UKivNu-mHeWNu8bGUE4Cgn-fPflWZ1h36snf4SofZgXLXekM0acaUArP0GG2s7uLuvjp-My4lxdAvZ1PMUr2ZDoI30-11cxuuH3D0ugDnzC74lcd35vBTj-x5taaJSiRvy_xMPqij1ktIXSSyxCHIUZ5134_tSR9qo0a7uPCvbRkdcyzoYfRdfWEZFhhQR4hIo6JpYZUvmb1XUcr0zJsYbpfib4FBjy1hmVSt8ztHHd4ILypyhLwb5PN7-O5JKXv6StfOLUM0U5am9E8iGRxpiFGiPL6d_TU0YKbDru9sCkLD11xycnkIUNQHiclbnRUxzTjfMN5YlJ0CGXHAcz0r6FyYtEaF0zR_WNoy7pvVDYXvzDNys9Hz6_fTrtP1U43kRrHTpITAbkKa_nIXxJ7CF6yojIylF-Uk0Hcf11chP6gI725xCGUNI5SZ2USMSRHIdlYL1mLS9oF4S3oblujOQpzx8TOdlD4wK1zRzWT4ssw8GMmsJpGMSGyUBG_7MISa11wvVAEltVeQPX-uKG2e_pdsx3VI1hN1zie4bM2jYaOzADVsgB1_gislinbzzlQ2Wpnl2x75Aex-qBZqgzuMNRJs6j7lizuEEfgl6huLokdne7G8KIs7DBRgQ9lTZcAMU5wMkSoSMY4-4Y8PBRSw"));
 const TARGETS = new Set(["user", "char", "npc"]);
@@ -330,11 +386,24 @@ const DIGEST_RULES = (sxT("vylgFxdS7ZoPLW1370v35fC8IDTdCCGcoJ_e_tpvgSJKYAAdppyfy
 const QUESTION_RULES = (sxT("rPmkFwrL9lbhvCZTgz7wiz6WJVicX8zut5IAvAjjjDFFKf3iTNTL5cYQhlqyI1QQvy1LLRlixqC3OLAgXQxv25qec5kBm8jroIeADD82Q_702d4B1P1JnKwl5oKD6wLyu8FnxFcWw3AnV11TQVuJzBYZk1YPnTrf-NtKVpKPmYz9yzmDlHFs5a2_Zf8I2p28CqexPJR9xc1sH3iQsDBEKrn_j2vhpyqJ18ciC5yVY0QhUkc04o8S735IYR8btvAqyyZZK7xY5H_hE4c7oDp4TBFgLHzftxncciLbQjXnBhbw-18MhCBmZtQYs969PeqaC5vvW-CYH2Zt8maK219grwxWPR_BtV3UKarTRTWNCTgZppp0CUVqAWqoFEg_mzdutfuA8aHGTfb2mJ-SZwGumYeNkPylP-GpEfDOoHZu9GnZDR2lrjwBQwO0OF8quC1jfwtTpBZCaUuFqR-nxOASqhx03fNYthxJsNmy3dtMjJa525QNPz49PjbO7BR11ChlXHS8zW4jnIdB0WvhJ-hmgqmn_QKoxZQk4tUPUamxOAOfBEkR2ACKtGOeVqg2ibeM-1poTGZ1fhl4K_32-A_Ht7PrVH9YgcBK5rSXBx6RW2mxPagMD9lQgdXongq-Sc9fih-Tb21eetjQGBYuJNX4bt1tIZdi3eXD0AlOnWAK6I-bmK7U7330aqD9V8OoAemuO5P49orgdyfrx-0wk5xcxyK1"));
 const QUIZ_TASK = (sxT("CxYvQdSo_MWohZc1fZGMrLub2nYFsDQ8ICosgYL2srrNNaazyxBtxHKc8PpXR3whvetEEkFizrR0ehp_NROlKEn5rF5FSSBYFqosFLUKiDAxTXNI1zoKp31pB6cIBiISxCjhnNcQ09nfdKuq-uqqLv2OZlIJY3rPeMO7K55H1DDJoTuAkHLsBk4IaewUiPM-Bp4WMihk6uTU9cIhbuzwylQ_Bo-EsglikBBPblhul5oM89VnT9MF6OEk-jQ0LQQIrpOrdA2ft05cEqcVa-tjkktU_Ez6BePlT32z5ziiHrmX42MJKzwEmWvHAVjVdYdgpM3iX2NfLLckxi9plVPO5qtoJZtk1s_W6Si0LdmwiZu8C0e4ZxH8O-AJ3koPtHGFfuWZ8LVf1F0xFXiZOVGVU9HCR_tH3beAK0-bgMtvt2FH1Om1vJbxNmtvO3Q73h1f4bPK2qJ4d-BNaxKEOpMMFbjNXYyt8BUEON38IFg-Fwj3hHxmo_uwQzqkLq1pHBFRVrEyYRz9a-NHeuoM46LtA4oWOOP4t3OBqImzjEZRI7dgEQgtxNVdvmZForgyQ1PHm7dVNdjpmHXdKo4tJlc8u9bJd1qnuxWINR04-xG8JzI9D8LdlVg7sbA_CeD-JYCMOQK-BExK7VLvoKddReg1Y_zEfauV8SFowZIgkXS3i6_xydP3T4cf4-UONMar63vQEG_gGvXllhbA-7HQcyN9Q7zHAQM_zJgQeoef3MO6KerT0Y3YESDVGtbLJ1RNfQ-kw6UUR8RwGIlXTWrI0yqNaN4y9cyUAF6lYp6yZK8OJXPwvUwoTzFDJY4MSCfM9mi0VfwE2kpydkZ1MMmNpMCEFXSrXvb74ZEgt_QFhy1z9nLfiQIcn-_OuaQot_qCuEDKTHAzQGVvLdB8-uGlBDAa2UiMSI_6RQz1dX2Zsp3j_J0z4Zmwr4NQqyJJ7Y0aNRNNJmo-YMG5bMRv8UpgPRo4raMDTTAln5fOSPiQ51GqMxAYR-TUqO1RmtHyivfViN8tU1X5UgE2webB2Tv3Lg7EXC2RJ2FoK6U6HtiMnQ4amTfA_fgZQzq381NjrwgHThvAp6wH1Pb4XkIQFgHA77JHKviJNmjuLMlpidvuZFAyMYh6-DLceVQWF6BrYADHEkiag2DlYHdmRNvHwM4AvK0hi4RwcCBIytLZrSFr1S7bIKCOL_Y-7B-vTedAgCFdW9_zEHTwKf_uYLIQ-9oP1OPQA4TdvRCbNpuzBatipCdt2E_hqOmNWXywqwoUwAqQePpYLx5dRr_Yh1XHwUVy6_Uco2IRJ5pBTFENQ0PAozZWQNnxuhDfTxn5AL2QIer7baVmg5CeHDnlLEAlvEUIXhCmgq4mAdEW087Nxh94-HPnCCFeykDvTM8PPFguA3E9TQEFqzO6fAJzsBJ7B6_DdkVM5BTlU_0rBNJfT5WO0K2CDXFYG_-1De31X8inOHSD3-kegLW7XFFmRL0WMUqwh-RRA19AkIMoQgXOUyqLVsvyw9I9knA7pfiARzTZBM9FruCYTuB8oLo4gsyR3l2M_pNz4Yxi9IXfZdd5cQiZ_LtISMi7vErG7cBKWAdQ0ekX_DrsAaXQwHICsnj4x83kRgIFDYTFG7J0iQMvza6OGalFJrMFVohyxo3owzI5fJfOKZ-7jKa") + String(QUESTION_RULES) + sxT("C-SORDjCXepEKCc2CJzxpZx3yE9aZofIcAM3o2JAckpgKS7fPEnS0dOcKx9JfaSIXUysV_2jeFiSsSEcVpNh1zI2QmWnhVV6XvcaeCB8BrecGcEDFN0tKcbtEfbwIitRUY4xde7Bi86jgjvw_aAcNoVeZEVgbtH2xdVWAlpv4njf4oQoaVxynt8Y_ut3GxcDGiciTPQ_rAj8Tn0bbtqsQ_Xh_2rffn_dD_4NWx3-JUo9vNtGVcruoZT2OeO40r9eSNbU0tzU1tnhwSry1MvbesIH11U40OF3tUZfLLlx_erusZd_MjZmITJmoAPXK3K6M-jN7NLjY0ut0CtQziLF7XKszArgURkns7acnrdo-xxJzJePdA2DY4DkfIPGaEGGzNAbHBzCw0M8pRVDxBMIdV_Ipz0ZIHTQflGooUf5HKpcnzk5Wz_u4iIOYBmqV0Z4QDfQSXTlAp38ZhJlqVwuLn--9UBHTYPMlnr6lZ6UeRcwp972eZgknGnoO5ec1xdf59HPI48sPp1wV-ajPD-rKIz1k2rMtBWTOdwG3bMgH9GozO1whaRfz7gXjHVEl5dGu_qpsOE8Drq9PWCeTLcoKgv_dbqHejlnhHXCMSuzpraK-QbcAjV7q6uxAnT-beNP4__ibHiz4kzGGwHLXmJq9IrNGkq7KLLiR8eqBJVyBimT_s0Iuga65hovENj34VNoZOOa3o1BKWgWDlwIoPMK5XQU1ukxKOmGs_4R86Zj3rNWaXZDXweBnSezBLh9gN1rhXFkdLz7zgaEn5XBjhGi1XdAkujP5vmxZAOmWuJz_xB-_wPrC0DvRa9QYoxCSUEFv1RzZ5FVAmYAllEmIVjokf7sLl2O1malM3E7OCgY"));
 const SWAP_TASK = (sxT("B-ErTY4P7ICm--QIkkWwbE3LJLdsk_t8af2odCjKzN3kejPOQ7iCBVOYx6JTWtb-3KEAPFSFq4d9M6zgIleZtcWscdS6aVcJQ8Pbf9Rw4ovJq9Ur0OWx9919QjqIjbQR4g__9znUtGTyO2SR6N6wbXx6xIoE7daxV7WvWAdHgXLfAyYBx49jkSzdkiygkARgz99uBpAdFxBhEAk92zMaaLacyjI1J7udZwLXjQKP-hpbYGG0u3DxHWM94YwtIfAz") + String(QUESTION_RULES) + sxT("nptK4hFw13CvT6sYWB9vA_pHk28Lj1doKNp7kkNk-3zdETltUAQWb48skEfxKKTGE3BWZydRMfRhKGTbv2dNUv711yzgMnfn7RQHJnrlOmT8GAFhEGV1rIYxpQ5JtRhR9zR1gWmoc0TQghbvU9edWrC_XFPQGiboD3OUdhynQfI1YDWKn5BGC01ihEgPadv82yaNYlj6JW4vStSF30UeyegwiRgYxR82qz0FnrYJ90y"));
-function chatTask(target = "") {
+function cleanTools(tools) {
+    const seen = new Set();
+    const out = [];
+    for (const tool of Array.isArray(tools) ? tools : []) {
+        const name = clipText(tool?.name, 20);
+        if (!name || seen.has(name) || out.length >= ASSISTANT_LIMITS.tools)
+            continue;
+        seen.add(name);
+        out.push({ name, note: clipText(tool?.note, 40) });
+    }
+    return out;
+}
+function chatTask(target = "", extras = {}) {
+    const tools = extras.tools?.length ? extras.tools.map((tool) => (sxT("XOk") + String(tool.name) + sxT("Xqk") + String(tool.note ? (sxT("T67") + String(tool.note) + sxT("Tz7")) : ""))).join(sxT("4qk")) : "";
     const special = Object.entries(SPECIAL_WORLDS).filter(([, spec]) => spec.roles.length)
         .map(([type, spec]) => ("" + String(type) + sxT("T67") + String(spec.label) + sxT("zTpD1LwzZe2LRDI-IXMMWy") + String(spec.roles.map(([key, label]) => `${key}=${label}`).join(sxT("4qk"))) + sxT("tWSsd18z5i2wRV4-KxML7I") + String(spec.traitLabel))).join(sxT("4Kk"));
     const relations = Object.entries(relationLabels).filter(([key]) => key !== "custom").map(([key, label]) => `${key}=${label}`).join(sxT("4qk"));
-    return (sxT("sX426K9SFwV1vRsDPeZ9Ix_0FclbJ0yrZPPXC-HxYsGtM6WBu_7MerM_R74DMhwARRFchhVi7glE296mcMs76-patxlsv7ZLajihSK4E93koM_TNE90o4JSUzaqktSDqe1mqc8tdXsp54ByPpfrezB0kSn7vi51MtdTnp7JZ-2LQZuWyViBRTxHyFNImfg20N4dpgCGjj8sft_W20Ti2La5R-OPn_qVFSGJmLMFBGAEYlPridLOlWXh1JSt9PIi0Flv1cGQXFW9KzkKpZZjSz6k5I5wHZrg2OzyQCkkkme4mLbpkz6jQkHIGUXiJXgOjwN5SHn2eICORR5EDYFeAyYA8DNCrTMHMU5WwQ1MQho59p04vqbwSp5zPUK-tQpevh2GIAFtEb34GLK08gF3B5CEU4K11QwWH70VNmGxNebL-KrISV2KAoihYjJpAkpIOM1LO7Bgzxtf4YRYmwbmdcgiM67-cjkqGCkDAgo73PC714g-DYarP-562rtChPMZ8zyKYNBUQ-QOE8BWMTKZtZcj7vr5jREmcVd8G6T27NJn9ceMrNJ6xR5_6Ms3itRdnXMGyrH4uH2wwHPibqA3WkmWvDhI2RD88iYrKvhAJQ3P1iidZN8KWhAfk2JQWFkhQLJQ7oi_JPq7GYeQnvFotUGPC9R3LPKb_BIspp0PPKQ1w4NsvzAOmaz295MITAV6cNKCH9kRY1PnW-9KgvZ87edduKWNOG-DLrBQnyeyY4BedFW8UDAwK0CDaiopH4xQ9XP1hSldw64zmjNqc8lVzDZMjO4zIn2G1Akj77uq1BYooN4SdWDq6ynZczLPRJMJcYnsn0lJC7kJLiVtZSyRvV-86V4BQm468ztkKRtRdktag5tjlfSfMu3Q0o30zRfBANytAW6vjfH9X-okj-uok_pD0fESI2-4-6KmGyRTyDpzviwwaHU-A_WMcMAEyTaVqAzbdI32fxMYpUu98_Qo-R41bQvagFObwozoU3k2hviNZ_c0Ui968nJqbulTUJMoeY2XVtQ-KEGqlLQRtWO5oP5Dq1wRqfzglJNWxzCO7me4_LLumf4J_tBmfi3N0CHtSgpLEvsMQfcEg8aK_eTex8LwlJAgjJ8mzFPowZIIY94JG1nMv6VdjV2nFAU_6Q4") + String(target ? sxT("1KFxo8j_DrZbLUKnv1fBY_kyMoHqRjHyxoGwgl7TbeiHUV6ILGtXXZDmuR07MR50EiXjHrKrwi-_pbDO7C65dcs-f3dSPTacfN07Zucn0-wgd_pp31I1S1UiUj1WvYx0DCdK7yDxmGF_-kDFGzrkAIM9ftZHCIK040GIeOHd1ktYY1soQeF0_-aD4-CoyV4IMJpxSRBntj1b14uv4tMpvk6ohCphdUELhgx0C_L5hI0Ui9JdzPlxuhr7lEaMvMAaSJjBgVKLU9E4MDCy-Mmzjo5kUHq3eigU") : "") + sxT("WpSrjSl-6wsPGcLN4D86V3FXJPFTvT61RVjXR-seGRmaMJVo5--KyIHCN4cY5fvQrYlSyZ6NkFk59-pyuS0T5gcmHCZC0_0phAN2bp2mYjSgKOG-j8LdKLIf3IYuglIn7CrgZ_wqlgYVJbyy_pbnWwLqA9tAwv3iYHmWFPj2ozKq6bPq5uySE-Co8HuNCrnzmCoGG-_Fa4IO0zXqJv9tL8BCD4Qjs1rgb7lS3JYDJzJ1jk4lzJ_7ZMUTcaf1Zf7coVDTgVgKCYARqlEeShmk1JUPRWN-s1i5Irw2h2HVkNWdMP-snwHPausFDf1Jiikfcf1SyWlKtHJsJZtRGeBlbdvfrDW1tGepC-ILL8Iw2J0UnyHNGZwExs_OhgIneE9AZAYwquDu_n-U1MJsAIq2csgpebgdo-9LoH7Nhw4sHGfXsuGbXC8iKpJiDJpZpKbPzZ0xDjKGCdZP9tZAYbrcxZdD00sxUGvkPI4GbezwOp1g_LmTcT-02cfHWcrq0bG8FbDfPI9bVNkhYL5sYfGqChi-rj2FdMSjbAaiDXyECoMRzlMXEInoF6NdiLclxEY5cUpWgnYgqwPm2rOE6J3-65feuuslvCvk40CwbfPLTze8NXc7FTqtjAEgldUNiN_qoCz7hPJNlMJaMmmRYRz-aEzXTWpeeBi4JuQANPN5dfYpiKXJ8iefrXNJRChbMPCWTZTuOghBYkNtfz_UuFiZRe-NORT5ax6DhP7VI_G7GaLP-HSXXOPIWvETDDby21jpfHMQcjfRJDSm-leYLquPZWxJJLfMXlQzM2nBgcP2INh9QYzDTRI8aQVTXFydPiPqRo5-AIIJrr2YM8lUPWrwxOEWTc4K1-5MEhuJOelbdxf8jzF9HBvjYFwhWvI7DSN_EFS4yiW_bahev7DA15ClIJVsfdpISfPMeeybyUZptrPHRVIMroxgl8pbcZechXAHu72XSVcTSJoTbIwH0w6ADq2MyEPWG06i7tgeQZNZfjcVhs5OlgZPI1UgsjGaqKtvKtqXSBdnNfy-OKobU-NXNLRCD48TKA9v55w1JPbKe-pJfFd4S59hsmxFFCiRjO0sM2y8LJwJDKMp5v_sHF2uviRMKkptomtB_jBiu46B5NejHz2ViWLbu2TRwo7WGn8lvS49-kv815vPPWgQtKP2gADSzEYlm6Et3QFyRTsA0EKXAYAMUIIPpK_jMfHhvrZqb0H1ye4Qk7amRYjUdmMpQDXhLAbRNLIozFtmtkl2BZJDmxKMjq0NB87Eq9nFs5vJagDt3stiCURYZbxzLazpKjjgvE8Fi7N1Ex80_H3cHx4i7hQN2aygNlHntpH8nwYCb9lAgEbxQPPXkoppRFlxmxwl2HschGbIRN_Z2h8Y5jwtaBwJkVhaIuHxhpE_V3wGVLGT2sVHtd8S1kjHW7mMCWqx2QPjkS6Sgs-0g8bLD3lmMELX9dd7MevMxEmIS2OXRp7SflsprMmyEd7lzagQlENtBTbKoW9-hoPfry4UfhPbKqEg6ZBwOxW5pNN087kdgMbMh3_2BH5AV0A0r22_w6dwJTLA4gGx5XKOFNmP24uHMzVS4cnDrR6fWNNVur7I7P5yyubVEuAGMsslOcfeYFcVUrJLu4jTBAhUHUWdMOBbI3FZGHwdUzn8LDSEZI_8J_ZtdBiMad2DcB7qqmDmmBvTxpIZQ6sWJ9A_QU2Qly8FGCnETgk1QdUb8ZembfkyDn2ghxwDokCcnxV_1sgjhoRAgL2O6IHqWxtyElFCLeq7VdSP2DWK5ytsEl26wvd5PKyK325noDgQ3so9ePUfEvfncYUsnFILyGCAw5lnoCgGqJWnbYAVgk1o86u_eeJJnOSKAMpR76uqKCDNTZVjBcLNxcxnGefPaUjH3ms4hDwyBGDuYuo1Zn7acrb2d7WZugdfBch0x_WhyLFy-speNostUClXaKHZlvs_DU2Fr84qFW2cLT2OYHW52ZqPqiymUpfXSwe5tGCMuKRpGm9ydAFe2s26JDHTR8HZj-PIYtDRtluuS0XajWVe-uXbIlN8bflnbc91Vu_1a5yQmjkC-RFsZdVFUBUVuzppobbPWK4tM4e1jOccmVuDN1FcY8n5--6J2IlhRuQEidtQ3h2m6Z3QXjaxi_op4vNuWdWgw4wvHZ9QVyI3-6V05Xr3FGKKGXkGNnRaOOtB7peFBAX_vJrJn9UJa4mBlId7YivV4GVRcBs1jwynPfRfxX3f4WIsg01KYhmSgJ6MqVSOSDvIWYh9PJGbtg7pAoyjGptRtgA01CReR2cS9oxjHH_EiYInabS0P5jDWi0QhlffRGWAuGfQUZ7B06wTRznAb0DHVwgfcGliBN1X0m9nX1oJ9dD2B6-2WvwPoiJy1Sql1kduLUwY_tuDAy7SGymUeBX-Y57uGxx47-1hrbkKyloHQXYx9FwIg3fO8K0lXnZFCznPFitnCiMAUzB5SeyGbqS4MFNrLoUo1mo3nwBA5fw3m8q67ouZB222ctgWSKX4njBJGG4zN3fIIIjzNNPQAFBMrPkt6V1lz0GFWQAw58TVpo_9CVrgs_MvYK_JmS_JgOjQ5bA3uHwSHhLZ5uwbUkpeWdxhSfgHv8-5LNYmjJ9C_aXlTTEyhEpfNehgLzEghXNPYA9ibYsP-UHkzswytZgAI7XEgQnkx-fFCtWGyL7RauNihQVIXbneNZs-6WjTegz-t2JwZ2JpRIrRxs0uxnRiCzQu5NYUv02s7ejdR8nCNE7-3aghx9EcSK6vSmjwZ5ZC5GOPO2AOHbosKb3WliUzGQTsopo2wzvjsdS2yjQDrOhG5GLe7mvG9GSfZvGqZDLQ-oTobPBS46WMl0zmzBK8CzRke3NwG8yKaqUFosZHOHG2Y_duPGPoeWkJeXTwA-PvEEzhiN7VSRHOKxlpdh8EBglX-RVuB24Y3QJfVpqu21zrQXbfNCsuP7GuY2HOnm_Z8J418fbNaw6QCQuDSfha3ta8uwWpsOZYPHufroKMxwIJhzA6UmdkaR4INUcR1cSPQS7dLFCwrX61a8_sF3l2FDptm8QMf16pazUzOj9k0PUrTj3WBpYpY1rARL22S1kAbfmYoMOA9sfn_YXNw8cZcD_m1hw9N5te0QneaJcZ8qonFhMKGyWhohmE6vt-_-WxnwNrSuxI7Bq608lSXVnxyynOq8zIoiL1yU9uol1zH-I5Js47ngRJsgDmptVo5WNxqGg80Nv679ZYpMJdF-_tCL-13Dq3PDEZ70SmzShtp791yCzCXqvHo6aZZggIIxMLzibQM6Lni2i35pzv4C7dheH0sUHuztSxC-9yLnTC8ItlHudJ6-mLkbvVEihMYIpaD2foztzw36p3gV4") + String(special) + sxT("Vh0tZI-WVhxffuP_jzSv_JJIzLWaumjfCG2NvY8_UdX7GDpLyRp-DrWFz-WBJFd_BbK9WgSVUTd0fEwHiKK8llwnVUAKwCWZdGZm1VGFwTLrAl4CnxySTwCPOE1T1Xs6ahxwgrc_Ws34GPfgrVlKRGtfbQ1qIEpQACd4VYj3jGq3sRodyFiebvg4j7CrbWzRWMsrP55pc86RSMLeMR0lj8tVnGaj23JQ8CcNAcnTPtVGRfmhKjHi8KvrjigSI7e1uHsbbmdns3VHEerqadO9faPRNd8snX1xfxFiau6uKI4FbA_Lc-lQtQOQMt8WAmVyc66g6jrseUmOW1OhFALOwVq9orlTBLp991FSMh2hQeVn1-xh7-EUTdr_UtQyYhApXxoqwpRZR_ehGGrfT2Kaw5ZTnPeSJlcNtLJ2icp4Yemr-zuMY6PGgfQESa4PIeAD3_jvO8H5BBPJj7g50h_VZ7xMo5hJUtYVWwRAUjzI2qcZSSSIx1QLN0dCqGzg2pqF-RAoqtDv1IIucRAKsqLkf9CrZ-N1zmwx_-nIMMycm6PjzvOc-NC83Rz3c1iNl0PaBeZyG9-283D42pFT1067TqBYRr6cKDRDaL8") + String(relations) + sxT("T5KBk4YFYLQRi0yYM59mEforir7F6NQA6_i_V-vCpuTazqT9veiwe8r8RmJYDHTeX9VjyzWiOEaBPbPzboUHUcy6cibhaJPOR5wD7BrLI6M6OEWlDONxIz7VI8uFcjWKO9v") + String(target ? (sxT("T9jz9AJF7q5J16TsRUIxHUaBHWBkcBAKj3qA2BuvPcOvh35LrT0vBPM614lqzxbWdY_S3j7C4mcDIfMNjkiGdW5OmmFCrJXo05Dfuic9mzM_kn2WT7xXpsp4lbb7BZPiZ8qHwHB4K0a6CGFnsxUaCTGXqHZ5o1Dx9pou12cjBLn5gd3-67EkUD-xchbnS84aKsuWgr8US6VznP4WUoWhrF4W") + String(NPC_COUNT_RANGE.min) + sxT("lE7") + String(NPC_COUNT_RANGE.max) + sxT("f-LrbXStkNPhOj6h7EqP3Qsa5ubS7-JZbsKqFGiItp68ORpHruWMmsdN3RuMnhlX9uuX3xtmHnWghnuLaaDc9WvDdKs0LWb7lQub8gviVuXVtRoROnGEOmUndy0pN4aiWt7CI7mlHyGJSFFJERW5e9AQ")) : "") + sxT("qii18Us2eVLwYUEiJlGmfZmuI0ryZnv4szjkTAIE7NKqfp8bKzEHPN3xqcMGkFfAURCx02FIwJVwRiTC-5xX5kEGbrPYCjv7RG3N7wgMo3ljhcgCNngrb1pD7uLHWx8jsvyI-ZB0x2fJp4BO4GozJUUN3B7R-StEmSW-A64YudcgersVLiCwYpowyfxsrRlroESUzuV6vAOTidP4t0SxH0bDayJZ5k9Geqas9XOWsA56baUCWwctlM3RPkcCkHhVWWNWThjN-AA1tpQENX4BGYi6xL36c7Keq6W76q_dsE2EHKWpt8L7sOWMkmIkJhWHkFkhx0P1JM1SdHtrEPXmiDOZLccQF_wOAVcw0jyOdlaFO5gnWtPza1JXtPsbcD4a0LV7_-jWVmtPpgjk0b7IzTF3PXEjBloKbvgY1jBWScM6ePc7oJVGW8xxaV8XhwJfZ7I4hLkJo2Qn-8FnHX-A0Jpv5ODKU_y_g_r27v_NTjaa_vyjGbpMvd_QXeBe0-2VcKIZXWYtYioFA88a63pp02cPXKT7NHTeb4iYG2QnC_sEbJUUPq0Ath3HyR9dv8IkwVZXNeWlZPDaPd6Z3KPkZRwqtJtLdvBpUtr4C9-tSGK3oxa_ocNvBSTr7emesNdZbWndCy-9db4olETxqt3s-HdReubXUD_YmWSbYOwvGe9W2WkRqiigK2zIy4G3NAS7KqX6NIY0JGt3JI4v9xmwGzABACuuTYskvHmwPmQvDaaK-w11-icIN2dDPBQCgz0y4v6p57eG-mbCBPhf2KIjzOKKkLsfDsHjNoNTCYtosJ5VjdQUCroQMyx9BzuDEsKDgxVTwpfiDrjJHB5cm3xOcvR4J_AmYJCNAp6aMo3ERfd0HVjJ52AyeajlK2hhf8bK16iPDus3_pn2IXKkF8ZcURBkhgSGxjmZr1GAeqvuK1FMDfd9OOHjC7ydLTbZbhqKN3sPccx4rBpfhrJRU-ERGTbnkqH7ELGvXLzTS5Qt8Z7shnfeFsNOUtWWIY_31pIyXYZZNiRYb3a_HddP-Yg8nOBWe2we3oGfE9ZvTDnYdml9WGbEhy1j2gGB6AoaXxLrMnFoaD-pFxfbsH8IvK1fBUGro3uQNYh1ZU6X3M0Pvkgp9niyBYZPcnmD7usf6LQQacFi43G4HRA9M6nkVwcOkVVENi24Ei0N8vsIomAwQzANVxuHx6v0u_Gq9arX1C-Yh2n7HnlmldVMWfaDH8gcyqZVl7zvIr1fVBq0Dhj3-VkgxI8bydLIGdfQUiEm-K3HyNljOYf8JP7p2z4U-JQjUz8JyZRXuda2_odrkEm0LOF8VddWbKltjp84zhdBdG4hSRSmocqPpNcFKqcGhFhx0iogITKYiF1Hm43f95OqvMRjzpuvOyC-H8630wfmNHv-OvUBaHcwuu60MVzptLTc4-4oeUErRg3jvSYcaqvVGAt9qiwuws_DqK2Yl_hqXMtZdAgN3eWfbJqonqETPmoktpVAc65ym7Qpp_sz2G6b6JuRinIWgyK1C7ydKYICdpPXbj7bPSafKn0vUV6gnNKJu4MZQrLUHHOEQopljeVFueNnd_iM7H0uiqLBZxllzvS9-WSMvuPi9_jqsa4yMjIqz3kvGyX6WiBBHBkCTGfC_xlQeY5tX5V1yY0deZmiwAm8Jhf7Tdy6oUuvoaN0rgTLUOpUv2CeFhabcuxez0HDhcyAAQfdXKg8oBhlcBs4szH9nW5J690tTHbevgnM1HMv6EKQQCc2j2jaNdrwFniavfZ1KQ6n7gOCEVlBMKNf6w7moT2uOevsqiM7Fd15w3AgAjGk8v7SxfGbmWttVy-rye1QA98NQoRMFNDLI1zU19-iuAnhP9yO_ynxyFNMQ6VPL6oxCnc7nYkca-xMUl3PoSVrs_ZQeAjXC8cebfMpLojBI4iTnMEF0NHI-98vEoQeIWUSLxFQlQ0ObMI1KiPyY-HG8TRw3s8MByqzDx_XnjvNgIjIL8Cvr1ohLVjjqBrUUA1ikklJVfFlPvHUXOV3IGt8BJtAtALCBI") + String(target ? sxT("rTUEfxF8D5g5P8EbXdxmeefPHN5XjBXZmHm5kRRMYFn7W2_8P83_R3LA83R6uRmmRvxRJGva_6d1D1hYuGvULzbN8ttILjFzbC7_ytlOzZW_hwc4XaQmth35ck6uVVQYvxq66hrxby5USd6fFacVz1LSoWSA8NSqXl1IoCyxyGUZGT_LfkCjdVPJLobC4E9nAfdmfPgXLmutTXrDeo8bTyI0AEob4-oZTFzS5HJthzZKpx5WzQM5Q4fs56LHZajmfbHjPStHnlh1t4") : "") + sxT("eQgY3KTUOWJx4jk9rQDbz8R-tH8wbp4RY1Ml5p1Bsm2pAYgEeWgYS67A6jVLH9zvZ06wbJAO2ZgnUmnEa5Hvcw") + String(PERSONA_WRITE_RULE) + sxT("6-s6SiTG8dWp_855Zi9wjD5ivn5mYQuvKW75RaI_F-LkIzqC5X_xAVLWYNQblbthKw74_1qKQsv_4bMtpRXVXm_mMh-vnqeWlQL1thneE0L_xPZbccv2rY6cAcIJf9of78Vy7FfEYCvlgLO4vfmveSZ_QYgcaOlHHWfr-4YNk4tzkkJD8SQjgERVPKcGEY-poPzCqPNw8MKV4ZH_K_0pZnW8q9Vw4aIF") + String(settingsGuideText()) + sxT("OyCm1hYyw3Q-LzwToCIQ6Yv9Ww3aQqMcuuyR9_AKVdQZ1lbni1MOthklk--sIgSFkmhjVQvaObVLh_SislzDZewSMrNiF6dO9xc3SIxzUpujqw"));
+    return (sxT("sX426K9SFwV1vRsDPeZ9Ix_0FclbJ0yrZPPXC-HxYsGtM6WBu_7MerM_R74DMhwARRFchhVi7glE296mcMs76-patxlsv7ZLajihSK4E93koM_TNE90o4JSUzaqktSDqe1mqc8tdXsp54ByPpfrezB0kSn7vi51MtdTnp7JZ-2LQZuWyViBRTxHyFNImfg20N4dpgCGjj8sft_W20Ti2La5R-OPn_qVFSGJmLMFBGAEYlPridLOlWXh1JSt9PIi0Flv1cGQXFW9KzkKpZZjSz6k5I5wHZrg2OzyQCkkkme4mLbpkz6jQkHIGUXiJXgOjwN5SHn2eICORR5EDYFeAyYA8DNCrTMHMU5WwQ1MQho59p04vqbwSp5zPUK-tQpevh2GIAFtEb34GLK08gF3B5CEU4K11QwWH70VNmGxNebL-KrISV2KAoihYjJpAkpIOM1LO7Bgzxtf4YRYmwbmdcgiM67-cjkqGCkDAgo73PC714g-DYarP-562rtChPMZ8zyKYNBUQ-QOE8BWMTKZtZcj7vr5jREmcVd8G6T27NJn9ceMrNJ6xR5_6Ms3itRdnXMGyrH4uH2wwHPibqA3WkmWvDhI2RD88iYrKvhAJQ3P1iidZN8KWhAfk2JQWFkhQLJQ7oi_JPq7GYeQnvFotUGPC9R3LPKb_BIspp0PPKQ1w4NsvzAOmaz295MITAV6cNKCH9kRY1PnW-9KgvZ87edduKWNOG-DLrBQnyeyY4BedFW8UDAwK0CDaiopH4xQ9XP1hSldw64zmjNqc8lVzDZMjO4zIn2G1Akj77uq1BYooN4SdWDq6ynZczLPRJMJcYnsn0lJC7kJLiVtZSyRvV-86V4BQm468ztkKRtRdktag5tjlfSfMu3Q0o30zRfBANytAW6vjfH9X-okj-uok_pD0fESI2-4-6KmGyRTyDpzviwwaHU-A_WMcMAEyTaVqAzbdI32fxMYpUu98_Qo-R41bQvagFObwozoU3k2hviNZ_c0Ui968nJqbulTUJMoeY2XVtQ-KEGqlLQRtWO5oP5Dq1wRqfzglJNWxzCO7me4_LLumf4J_tBmfi3N0CHtSgpLEvsMQfcEg8aK_eTex8LwlJAgjJ8mzFPowZIIY94JG1nMv6VdjV2nFAU_6Q4") + String(target ? sxT("1KFxo8j_DrZbLUKnv1fBY_kyMoHqRjHyxoGwgl7TbeiHUV6ILGtXXZDmuR07MR50EiXjHrKrwi-_pbDO7C65dcs-f3dSPTacfN07Zucn0-wgd_pp31I1S1UiUj1WvYx0DCdK7yDxmGF_-kDFGzrkAIM9ftZHCIK040GIeOHd1ktYY1soQeF0_-aD4-CoyV4IMJpxSRBntj1b14uv4tMpvk6ohCphdUELhgx0C_L5hI0Ui9JdzPlxuhr7lEaMvMAaSJjBgVKLU9E4MDCy-Mmzjo5kUHq3eigU") : "") + sxT("bdYyP8YvKV9qeC_HBscwqlmmWV_I3UdE7JqLY661fkUTmEsdvqsJKNxoYA1zveYlO1Q7l2x4F4cxB-8kmclsiI0M_0PBy1Zc") + String(extras.notes ? sxT("ZWDFchiaCm0RGzfRUM59TMHuOx2kGGUSyNLiMitH_Kif7Bg0MYTutS4x-QD772-lakR5HR6NZQMb3Vs7eVtp-5M1QFiRqJ2uWi6rft5u-iNFTRaUXcB4g5i-yH24ABtWsHP4Y8rFembPw3LcAucPckjywmwPcOi53IYQOzT2") : "") + String(extras.related ? sxT("N-vtTzm76-JS0XgtioynPinRN3fKDtE4XDbKzN2XrlBm8I4GHMx6Y_TpUOhnOpeB9QsK-fw45ZeXGn4arF0YGMF1ziOAPXS1WZ3ZADjUBeFsTalIMVgNZkDBlIMYNFCc8Z2yBbXiYw0EsF4wfKxVIJQ_0YcnUi9eNZNg67ZODx34p9gPFUZFNo-ZBDefsTjCkSEweQkEGSLVo7-R5d7g_UGcCMayvI2ot2KTaw") : "") + String(extras.story ? sxT("cmfb84IBhgeOq1osLL4mJoOYU8wGpLioNYPWAhYQd1q7-610X-LZB4YZGzIXXqfMiQlHTdbZ8Cm8fg4yqYygHJTSj-2GD8qhHKYOB1FVIuwJMsYyrdQ9yF7JsveTZUDiPSY7uSFkhLxtPrLGugDxrxAdpJm_jqngY2CIzEQUJwjh-0NcESI6s0stZeayuwXgNBRblkT5xEnl0dgkMwjlQBUPz4qyM95BTsLRp2wwi4Yg24") : "") + String(extras.image ? sxT("TPgK8Rjmcjuo0LrHPFZV8VNx8wTTZdt0f9xL0QAfIbw4GnIfhsOpgeh9myg0-xQ8Qugp1EuSV9zVedMrh4YYR66dnqhI0x4-ZCh_j2M_NATb5nn43KRsrTiUbB_CxaCDRJgR1OP6pJUkdqwsSUJW0LWprS2VxhcBJ7JGnlsyUAqB-U6PteItiGGCYshqMMGFeS3sJ7HmbW9mxz28OJ9Ac-h-x1SwRHQXL-6XTgQpT1AlZGPjdBetvrPd2Et-aLaaGYaDpVn6bVHqM5z9RdoLGI") : "") + sxT("GMtYAiIFkZdJWSNwBRJr3JEj8hI6q8zgQW5t1oPgO0Mwm-Q5UMvHulCcwe2lph5glwHWrB01S2TtwPoi3wIbhRCd7x-JVWiNeQulrCCFDn9pykrSuBUy2wBw4zSNUikqznGGljTtmWEH5BL20exfLC9OGJfX_XU2IeQQ_uPWUm0xxvPhr1hts6ZoxsOpvBsaa5sj_sptjw8ireoyiJRhRF7zU5B93KxLxYK8jY3jB5fN-C7IoKjuA50TX_sai__-cKbCZTti4-oE_dhL1Za_y8gRlBKOyoT4dFjbImE59sigQDvL2Ya3Np1FZr0DdVQvJvuMQqg0te26QUn7A34Q9a089z-mOjxEu1HYDWrtBM_XLk3r2xhDwrMEAHdZ-8beq92rmwlZRBXhERKCSfKN4GCz9_JbyjlaMeYPZiUBfHwrLTnNxLomccQruo0n-Dfx53uwK5NiyJGDr9Vg5CK6RMcWEsilRUulEiPmTP4mAZCfj2fB-7C005eP_AHI55TbweLAYRPOQiThAffbioouHsowXdIu-MHgm9SrhrWt1QMKyGdJ5rv3jFltli18RBVVj4meIse5iTKYNsicUwgep9Kw") + String(extras.notes ? `,"notes":""` : "") + String(extras.tastes ? `,"tastes":[]` : "") + sxT("T3z28NwBz-0cITz2RlQotgiO74olKgKPDitw1QCGgBei8EyOSlWBSKBXXT7DYAbgStB_RkyAduuGjR88oLL0qSSmYeHkC_scERvbu0Jon05aMpAgZpCog41efTy8LNuvZIKuboS7NhMVyzq-lo-a9TDL9MXOr1AWd6xObc6pLdTTJ5L-wBLqg3ofiyNW3yU_q8xqxlpqWC1tdlSsKGHUJYC1iGHNWWmpiBto-u5C5qKwZdjnTgXRdr0m2gw4TUJW95SAF7uqys6P6w86Va9Ne1kwd619wN2x1ai0JckP-cYhW8hphtIocr52UNDUSqquJAnKeh2mV08tu_WpLcl_s9WvIfnlaeXmN66-Gls9vmEGCc3MAfBOopjwBKkjvQg52tNOgJUK8-qgvsjbkPsRaHPb-oYBWTvtrILfkPrAdS1Up70O5R_iWAlKYcx_pBOp0pmcsMBZjgjka8iMFKNVYwQf7hOPn8abVSnEuVRd0vckmI_i78BzdY6bWGPI28co1mtPY_ET_0fwRDjr2y7jGtwuDTn96hj-RwOW66TNsBGsYcO3-iv9opJWpLda48beQ0q9umFDtp4ghkZZawXKC-LGbzMfWOjqg7P2DBlopXjiwAEE931LbvmL57ByFrgRC9fvV-_hILiVudUHIHq7X0K2kVNTnMP-ViV-e6-RZQA1_T9LSEEU1rz102DJnLu4QKpBInea9TJ5QfHGEZjBGKRNoh7mv7DizXQ94fc73vHvBzls_vXzPVFLXtnIpbFGo88evmjCqdj6tXwyr31KAikcW5LON-nwrHfjK2qnsDibgE5SDk_tvCY7ET-re9ziOqVZgWcMwhfzw5lGErfE_OzlFpGSqi_kurXwK7KVUSHt5sRQhgwEqdGc3aZAYOefjnrEdpnqdiQ3eFjuP6jSBUq-m2dhlJkcyh5mikW845uBU5lBHlv99LYEaeuoE177z_JME4V93RN0unn2DH5WhOeqw5hVw4NIXxeIs3T-Og_BfSkFGwLQsvcAsSk_NuB09N9jQbabjaOeojBzcP9FGKgoPkjPJiVr7ZAz_RJ74u1LCRc0PfqhC7N4uW6nQFpnB3DPXcmE6pcjmK6vCM1SxCVNswxil0uYJ4NfnSAHYXggqDQ4TsYc5nJfRH4lr272bkvywEhhZzvt_Csei0IipoNp0LCcMmb5RtDSvJorNB_xYUs07tN1cjjpj32wfArNoQ21sDlAto48L21XSlQu4eCHzXgLSJTRwbJZwKEhRKFyRZxL85ov7NZg0yWU689mcpXXLnd6NoVp_R6aeFwgJRZWDhGsfgFLhQcg7Ie0-yg8AFCsbFIyjliA74OYAgkpwNDR9Rtlx9coKLDtqqKf7EttUjaB4Q3QXXL3TNopW3rLPUEkzmCEwUnV0TUxpLFVZyXi2tewh9JGM-kg0kwe4CTgBzemLFKqBIGHgXDIWu8_M9GBs50yTRuJTrLrotyTb3zVFnBpCQGv-9N41gQRoksL-ONAZOQSKeCNv_43Eh7clkjohN_7KMCrXHhWXsrz-WiQ_2szxIdQ_9_C7qqjchwOse98W3kE5mJ-SrGfcq4pIb85cDee4phgT_9uFETsBzWvI6lhgRdXKQn3NJAY3p26QelWXQrAp0MV063fH7iZlH8bcToajfCn1xpVZ5xRsF10Isjp3bUW9Jzq_66afNNAjdHVgsfCq0fcmEqJBHlw6Vk2syRM_k78-CjlTbtjkHaH08PVKflIquDEjINtHe6JS7P5LAG9nTW_OrJeYq-mmi7UlPlLZR7HfOV9wGr5iwHWB6j4z5eStqDkHROtKWv-syYkRdT3x_PGr7QlMgu726zBPBUy7Y3Epl8qgex513dfMBu0vKzJdCHwfFy0xtWeC8fdb8HZ7VI17xaOfEYFt8sb2sN9-2OJXcDbFbh3-Km9_JuG2QcwJqfy81rZqHT6ggJ0Ojxg2znjEKqP2btCAcKHwEgDj4uk0mTCL7P9h0QshgAJ-a2-6OvhXVBj0wSol_RGFnPDGxyUTD4WHxqgcmTV31YLZC9ITyn2dDUjXps2lQ8a6-XiyzqESmd_BOiDOXbaxMEJX9ZGaJUQcSaNWXk6cC8vbTmFaCtoQS9sBf6iP6tS92TYv1knU8nA4-wkvhc7nKKzr_9lfcM_3MHvVyIiA3sRaDB6rCIHrQX9SjDiro3uKzPV2RfXkgzePLefRCNAr2eNVAtSP7NIl0tU7RPYpfniyt1nxfOuIDoM12B7wqu8nHqTtihZsws2tSEBPYq12r28ovQybqpFHcTbv28tJ16CW9u-hkQ-3X-gLi60s2wYKcb0Yi5NcTzkcCB2p2fU6HMftei9rYKIwlnzV-o1m6UdhKo504aGyytvfyHrZ4VJ_rmTrJsE0pPROeYJBUwTAMqLalC5BvsBxcpVbNOeSUiWs4BkvD_tLycEJj_9huNqLE9lbpclrtpCCazM8fNhoVe6ilH9lege3FVF_I1XnpRbkH8TSlqo7g9mstVQsqCdM3NthsI8Ez6udNd_KPGEEAW2F5FG2uMPTxQCutdyx8_z219CAEUx3nYPck7ciAWgdY6MIGnAY3n1TBe1XR5ZFSu_fDY2G6dWv2daNJbPGnhl_JFYX5RzuQV5cqPJqmLIrAGR-kZutdbP6-olyr7tcpmaCf18GCMh3zv") + String(special) + sxT("Vh0tZI-WVhxffuP_jzSv_JJIzLWaumjfCG2NvY8_UdX7GDpLyRp-DrWFz-WBJFd_BbK9WgSVUTd0fEwHiKK8llwnVUAKwCWZdGZm1VGFwTLrAl4CnxySTwCPOE1T1Xs6ahxwgrc_Ws34GPfgrVlKRGtfbQ1qIEpQACd4VYj3jGq3sRodyFiebvg4j7CrbWzRWMsrP55pc86RSMLeMR0lj8tVnGaj23JQ8CcNAcnTPtVGRfmhKjHi8KvrjigSI7e1uHsbbmdns3VHEerqadO9faPRNd8snX1xfxFiau6uKI4FbA_Lc-lQtQOQMt8WAmVyc66g6jrseUmOW1OhFALOwVq9orlTBLp991FSMh2hQeVn1-xh7-EUTdr_UtQyYhApXxoqwpRZR_ehGGrfT2Kaw5ZTnPeSJlcNtLJ2icp4Yemr-zuMY6PGgfQESa4PIeAD3_jvO8H5BBPJj7g50h_VZ7xMo5hJUtYVWwRAUjzI2qcZSSSIx1QLN0dCqGzg2pqF-RAoqtDv1IIucRAKsqLkf9CrZ-N1zmwx_-nIMMycm6PjzvOc-NC83Rz3c1iNl0PaBeZyG9-283D42pFT1067TqBYRr6cKDRDaL8") + String(relations) + sxT("T5KBk4YFYLQRi0yYM59mEforir7F6NQA6_i_V-vCpuTazqT9veiwe8r8RmJYDHTeX9VjyzWiOEaBPbPzboUHUcy6cibhaJPOR5wD7BrLI6M6OEWlDONxIz7VI8uFcjWKO9v") + String(target ? (sxT("T9jz9AJF7q5J16TsRUIxHUaBHWBkcBAKj3qA2BuvPcOvh35LrT0vBPM614lqzxbWdY_S3j7C4mcDIfMNjkiGdW5OmmFCrJXo05Dfuic9mzM_kn2WT7xXpsp4lbb7BZPiZ8qHwHB4K0a6CGFnsxUaCTGXqHZ5o1Dx9pou12cjBLn5gd3-67EkUD-xchbnS84aKsuWgr8US6VznP4WUoWhrF4W") + String(NPC_COUNT_RANGE.min) + sxT("lE7") + String(NPC_COUNT_RANGE.max) + sxT("f-LrbXStkNPhOj6h7EqP3Qsa5ubS7-JZbsKqFGiItp68ORpHruWMmsdN3RuMnhlX9uuX3xtmHnWghnuLaaDc9WvDdKs0LWb7lQub8gviVuXVtRoROnGEOmUndy0pN4aiWt7CI7mlHyGJSFFJERW5e9AQ")) : "") + sxT("dR3mtzTGjYWlj5haGEHYmpORFs6HsZENWWLV1xeYpuP0wlNrMT3iVCM8gYqh0Sgr9HMh1Y5mOLGmGXeWWe2SXtYdrZsaMVDBVPayERn9Nkm6eYf9Bu4cUDLIUlFoRd4b0M87ZHDIE4L3zRwhXIInwpf-uXpWDcWNf37B5eTCt5i_l2hwN9EiT8EZ1mXDCvVFkp35jfMqiosZ6AmvxuYhyPNcW1xR-BVtwCYvw6mf3VkUzI5TYcPQ4SHQ7Hl1C_PYqWOXzEPXN-vWPazo4h6nMhqrtdOz-enT7bM_5mKWPTRI0uB6SM5DPjTnCjYnuCPtCzxN5Lpz22Ue-95QgSuB4DXPGbOIFz-0w0beJoi7Tczjg3LKpcE_mf5MKbxYmubx5c46LUALelldO1e5-2L1yGGShV1rGXHa12ER8tDC9WNH6XA70W0cNqjwXXJah_lgBdG9p49tdwRSqhf4rtMPgx1aAyrlo9Py98rSP7dhuXFJC0KpyUVTGkVe7S6uWeALOu_84_0fFwISqaRJQohQL0TzfZOmYNYXq8iGT4DyWgypaPoAeTryNmRAcbr0rIDO9ZT_zTlVrbsYQg-QSfZVP-VPEZVhnYeLQTOwDShj1o2RuRF7JSzfVbFvnBa2eCBMC102Yzpk") + String(tools ? (sxT("-5aRQMPfffoDdXnHsibNE3CcTs1vh7XmsXvTpcXyjKp7KPphs_WdmTWNVRuRniZjpH1-3OEmZiIzXXTHkLnZ6Gf5Vo-3GppJJK4mbtU3idieYeLreQ8yzNrDmauBuP-3IBOv9DIJndh9tjtRyWgeybvV") + String(tools) + sxT("75Y5t8w30K-yLNPq1cS5k6VsdTB60LEkh9OanUMqRc8wNdCeIvVzrn4rZo87MD9I0VMRqHZ7YkIDw76KzMelU8Ti_1AOfGy6ywEdS3f0t4HRvZNdO7f_F2hdY6_KnZKzmrobhBD-") + String(ASSISTANT_LIMITS.toolPicks) + sxT("z-LxIlysiN4")) : "") + sxT("kDSPMkYtvO1wVrPKA1eP2kivroeI3uSfVipD-Sy0j0EZtmLn-uJrXSPonjSUsphjhuv5GHylBOiph_q0dx6N8S2tsoJTjRhmEBW7nEFUP25vaE6Tnd5dfc0U8YRBNbfI-6ioeWuGkNZ1CXaVlDcvJmEcOXQ1YxkY384dv4ZRs9PX_yUL89ijv3kutVYuoMLcjM89GLf3hNiHVe7LmAPV2KHr1A5bm8JgTfuhmmeJ0QxaaoZXbrDEogTERNTVsMmETaqjmdhiqMy7qy6KhyW-1DVMmW-8U8qCnt1T7sdg8iqR1fNTrQn0ELWLXxxIR_UqwR88ZSwFWQ7RccySGLidx5InGpd5DAqAp-jQHJzYYtDLI2RczYlsJz8gqSLG9TBg8ri6W_k90dSE_K-bju8odTsuoE1gLtwfDiro9es4K2MeVgl16iMdaEoaiz_nDh3hds7E4IQCO1KwptR9aSk8PH1xhVPVNdmILH4QJRQhZ6XQl0r5iuFzWVhwsoVJo67L91nHRxbgyh13Ztr8Dc7qXrlnUN2vzXzsfRnGEwo8gohkkee51Y6NIJTrpwGDckd1m7EJijvOOFKYIgWAwPcl0T6JqyC-GQjGID9a-MtfsWEDC5l5G4aE-s44T441u-4oLQqxaJfDALhyUztEdJPdgc6IUBg3GpZb-QTiZPwJc2rjDUAAQ2hUwThP-1g0UlUfOvclt1QT1uOialR0HvKIn_8FtW-XNblDQjGhRmXqqFYXi04mlTM1Q8xuSX87Cm9tYL4dLBN-dNwEOfQchvdHLBf_f2lTn9p4H93PdeVi5wdCeJEukp6Ty75N4IAkNhMkAVgTYfaEPN6oSt0wACq-wJSU4JUCzoO4FrCZlqIJBhhdOU4odY48KerrLX9QY9lNPdp-A9ir2dJ3-EWeUk8VjJlxVdm360ANNFOz-gHCyNlM1g7_q7SAtPak0Z1DhirRlZ9WcDqcl-HcEv2WKp_gTjtc8VfQMGTbclf13DkSZ6hRIoMhm7HHkWNEFmEmE8xKfi_2UCEA6MVYCfGAbIXjuccW6KbljcagDBCkKCa6oR9HkTznP44P5X2xHGDXKBjrOg3F0fLV9anWng18K8JT7l_V9Z2RQY4Y-_e6TAvBl0eTAYMkTBDIzTAMPwUw53CeCWskfk0wQb_vxuZn7EPv1FY46ADwejqdlNQ4F_jsgBElb5Jc9n1dAtmNc35f67u5QsduEdOmviUPK1yPJdHrZIQ1hszaW6UfP9FJobaSkZhac9647H6bscVVgwEBcslttOq8A8rFxJCQxXj_7dqc2LDssT_5cHRoG1UjffEprksrZztjR7XTZfO7I9FtfQuVQ1al9hF_89kRRfd7GoDyObYnnQqOtl_u8vyj8mOeBzvWN4") + String(tools ? sxT("ckVQ8E3LCPT8IJn-EMbIcCzF2lDvzLQ9HDL7t4SDGKDNH2i7pF0il9VfZc5LOL3W1U0Pxr61ZfiXBaT4o0L6kSV6Y5d3lvPGhFsTdPvlT1J_Q45FPvyUpmwXqLnx5MK0FGNf8RheZ9KBOxBZ-J10CXY3Cqn3uTSE4OLVyWQfPvyTwEWsYObH6QEZBOyAjwH9EwScoUkobAdnTn32XgmiPCWfvY7fxGHhVqFTHYcFqUlAAxFRk2JNEfyqXXjYLn2OIqPGyQG32IH5UDS9-9efF_ZqoXk") : "") + String(target ? sxT("rTUEfxF8D5g5P8EbXdxmeefPHN5XjBXZmHm5kRRMYFn7W2_8P83_R3LA83R6uRmmRvxRJGva_6d1D1hYuGvULzbN8ttILjFzbC7_ytlOzZW_hwc4XaQmth35ck6uVVQYvxq66hrxby5USd6fFacVz1LSoWSA8NSqXl1IoCyxyGUZGT_LfkCjdVPJLobC4E9nAfdmfPgXLmutTXrDeo8bTyI0AEob4-oZTFzS5HJthzZKpx5WzQM5Q4fs56LHZajmfbHjPStHnlh1t4") : "") + sxT("eQgY3KTUOWJx4jk9rQDbz8R-tH8wbp4RY1Ml5p1Bsm2pAYgEeWgYS67A6jVLH9zvZ06wbJAO2ZgnUmnEa5Hvcw") + String(PERSONA_WRITE_RULE) + sxT("G0qlPPZc0M2o7o0sfxWAX4URS-A4ByZ-GC8KvTj0i35Q4s_usxlLqn1u_DtOWtuyHwUj2e__wqw0uhRpCHt7Gk6g0-YBfFTppMmLZ4O0A0sVae7dgFzwQIldfTyvM-ZjEEQP_meDvQFvFVwZlaGcnrNh1060RJYnGpjdKA26GCpZDakQvhf57ASylr7eQmJOichRTTJYrNy") + String(extras.notes ? (sxT("gEFdxoyjFSv4o079cJLuQLfYqdGkkA6icnkvYLL2ow7qVhQNuQh2yHs2ES2KrfUQOc8iIALgrbSkGZxVhzdrVw1QTAUBsVYwhfLeP42SBz9yZBwEuqme3vMCL70V_5hnFLoT_XaeEOjOcm3P-6ogrwS1WBzf4FUBSSGeBTgX0KpYvL-BIdYdpETBXl1K_gY8rrYMR00wCazhukmeNNgv_79S6A6VK9pzPhoPAtBcWEBrn9wv9W-ZMYwLKwRXR91sskMoZfvqXIr4msuPiCRayRU1FxELyTTdHgBK7KMRuA-IRcRMvdnOIm85CCbtBdsAcj0Nyqlj8blt3zZXh_hSrsm84yKH5FXPVP374ODoU9PXYSfHLka") + String(ASSISTANT_LIMITS.notes) + sxT("8tVccahpkGctYGddHC23fY4nDNbuHufeL2UA04")) : "") + String(extras.tastes ? (sxT("APFyZd_9g9QRyex1JUl3ATM54TwSJSiww5bwu7twwzR4mdmqdLKuFsfLPLh_21e1ID9FzeP25v0SMAiZiMcPWbRiMPOxL2dGUF6zrod_eDbjNXdM5EFAS-9TS96S1LW2yKpOyZb-E0f9C0T5RVEKE7K7h6wmEdKQQ_8CYpDCOwm6BWflcbwZ10KxsdkU5rRB7N8dmRvLxFjXOe5nwy54_ZHuZsFuAXu0mnjFi1ijJCmx0RcBX9yhUqsa3GdF533vCwWo-kAYnuza8-ylcPSUCOOnv_4qhlpzSTp2wiTt_FX1Bj2k6LxylI") + String(ASSISTANT_LIMITS.tastes) + sxT("k_F7jbY29LJh9dBruxMNvBDl")) : "") + sxT("zEPkd5esq-CzX4nt5Uc164") + String(settingsGuideText()) + sxT("OyCm1hYyw3Q-LzwToCIQ6Yv9Ww3aQqMcuuyR9_AKVdQZ1lbni1MOthklk--sIgSFkmhjVQvaObVLh_SislzDZewSMrNiF6dO9xc3SIxzUpujqw"));
 }
 function checkUserText(text, label, max = ASSISTANT_LIMITS.message) {
     const clean = String(text ?? "").trim();
@@ -375,7 +444,36 @@ function buildSwapRequest({ digest, settings = {}, quiz = [], replace, target = 
         maxOutputTokens: 3000
     };
 }
-function buildChatRequest({ card, settings = {}, symbol = "", relations = [], result = "", handsOff = false, log = [], user, wants = "", target = "", count = 0 }) {
+const clipText = (value, max) => String(value ?? "").trim().slice(0, max);
+function cleanRelated(list) {
+    const out = [];
+    let total = 0;
+    for (const item of Array.isArray(list) ? list : []) {
+        const text = clipText(item?.text, ASSISTANT_LIMITS.relatedText);
+        if (!text)
+            continue;
+        if (out.length >= ASSISTANT_LIMITS.related || total + text.length > ASSISTANT_LIMITS.relatedTotal)
+            break;
+        out.push({ title: clipText(item?.title, 80), text });
+        total += text.length;
+    }
+    return out;
+}
+function cleanStory(story) {
+    const out = [];
+    let total = 0;
+    for (const item of (Array.isArray(story?.messages) ? story.messages : []).slice().reverse()) {
+        const text = clipText(item?.text, ASSISTANT_LIMITS.storyText);
+        if (!text)
+            continue;
+        if (out.length >= ASSISTANT_LIMITS.story || total + text.length > ASSISTANT_LIMITS.storyTotal)
+            break;
+        out.push({ who: item?.who === "user" ? "user" : "char", name: clipText(item?.name, 40), text });
+        total += text.length;
+    }
+    return out.reverse();
+}
+function buildChatRequest({ card, settings = {}, symbol = "", relations = [], result = "", handsOff = false, log = [], user, wants = "", target = "", count = 0, related = [], story = null, notes, tools = null, image = false, tastes = false }) {
     const said = checkUserText(user, sxT("uXtFSGRc"), wants === "plan" ? ASSISTANT_LIMITS.message * 3 : ASSISTANT_LIMITS.message);
     if (!said)
         throw new Error(sxT("1ERItq5KH0BIzpNXhmG"));
@@ -383,16 +481,23 @@ function buildChatRequest({ card, settings = {}, symbol = "", relations = [], re
     const fresh = wants === "plan";
     const body = fresh ? "" : String(result || "");
     const to = targetOf(target);
+    const nearby = fresh ? [] : cleanRelated(related);
+    const recent = fresh ? [] : cleanStory(story);
+    const memo = !fresh && typeof notes === "string";
+    const skills = fresh ? [] : cleanTools(tools);
     return {
-        systemPrompt: BASE + targetNote(to) + (wantsDigest ? DIGEST_RULES : "") + forTarget(chatTask(to), to),
+        systemPrompt: BASE + targetNote(to) + (wantsDigest ? DIGEST_RULES : "") + forTarget(chatTask(to, { related: nearby.length > 0, story: recent.length > 0, notes: memo, tools: skills, image: image === true, tastes: tastes === true }), to),
         userPrompt: JSON.stringify({
             card: block,
+            ...(nearby.length ? { related: nearby } : {}),
             settings,
             ...(to ? { target: { now: to, ...(to === "npc" ? { count: normalizeNpcCount(count) } : {}) } } : {}),
             symbol: fresh ? "" : String(symbol || "").slice(0, 4000),
             relations,
             result: body.length > ASSISTANT_LIMITS.result ? ("" + String(body.slice(0, ASSISTANT_LIMITS.result)) + sxT("onD4DiVMqa76lWB3erwjIT4c2GZRJdfA82U7by")) : body,
             handsOff: handsOff === true,
+            ...(recent.length ? { story: recent } : {}),
+            ...(memo ? { notes: clipText(notes, ASSISTANT_LIMITS.notes) } : {}),
             log: log.slice(-ASSISTANT_LIMITS.log).map((item) => ({ who: item.who, text: String(item.text || "").slice(0, ASSISTANT_LIMITS.logItem) })),
             ...(wants === "plan" ? { wants: "plan" } : {}),
             user: said
@@ -401,7 +506,7 @@ function buildChatRequest({ card, settings = {}, symbol = "", relations = [], re
         wantsDigest
     };
 }
-function formatQuizAnswers(quiz, answers = {}, preference = "") {
+function formatQuizAnswers(quiz, answers = {}, preference = "", tastes = "") {
     const lines = [sxT("8-oQ6m-yw-mfKFZRsyFo9pbtZa0F_4")];
     let answered = 0;
     quiz.chapters.forEach((chapter, c) => {
@@ -429,6 +534,9 @@ function formatQuizAnswers(quiz, answers = {}, preference = "") {
         lines.push((sxT("AJTEh_ejqlnhp7I_") + String(extra)));
     if (!answered && !extra)
         throw new Error(sxT("TD7e7DWGhl9QD1dp6DZlXNFMSBK8OSBZqXObZ8rSLB5D2WsFE2WisDY5"));
+    const usual = String(tastes || "").trim().slice(0, 300);
+    if (usual)
+        lines.push((sxT("9Sy7XoglWbBo2Z13nDJ-y5a0rO4B5PARx_lqwUGNHDQF00eDfi5mA4") + String(usual)));
     return { text: lines.join("\n"), answered };
 }
 const pack = (request, parse) => ({ system: request.systemPrompt, user: request.userPrompt, maxTokens: request.maxOutputTokens, parse });
@@ -440,7 +548,7 @@ function swapRequest(input) {
 }
 function chatRequest(input, people = []) {
     const request = buildChatRequest(input);
-    return { ...pack(request, raw => parseChat(raw, { people, wants: input.wants || '' })), wantsDigest: request.wantsDigest };
+    return { ...pack(request, raw => parseChat(raw, { people, wants: input.wants || '', tools: (input.tools || []).map(tool => tool.name) })), wantsDigest: request.wantsDigest };
 }
 const INSIDE = new Set(['symbol', 'modes', 'special', 'relation', 'target']);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -627,6 +735,83 @@ function planRows(actions) {
     }
     return rows;
 }
+async function needPersona() {
+    const persona = await currentPersona();
+    if (!persona)
+        throw new Error(sxT("vsm-H0JZ4lft9X31cDGkBDehkVKdh5lb-f_ovMFXhke2Bfdo9vvtBEy3bsCW8hWPXiYZsZ_PaDQ"));
+    return persona;
+}
+const chatWindow = async (tab) => (await import("./ball.js?v=0.61.0").then(n => n.a0)).showChatWindow(tab);
+async function supplementFree() {
+    const supplement = await import("./ball.js?v=0.61.0").then(n => n._);
+    if (supplement.getSupplement().status === 'thinking')
+        throw new Error(sxT("-Jcew2jzKox2VNeJ2C-uYPWqjAyQfQQJR5LgrAv9je22t0wjXPtMUWCw3rI"));
+    return supplement;
+}
+const SKILLS = [
+    ...TOOLS.map(({ tool, name, note }) => ({ name, note, cost: 1, on: 'persona',
+        async start({ ask, leave }) {
+            await needPersona();
+            await supplementFree();
+            leave();
+            await chatWindow('supplement');
+            (await import("./ball.js?v=0.61.0").then(n => n.$)).askTool(tool, ask).catch(() => { });
+        } })),
+    { name: sxT("WzIMB_f6Kn19XZDceqG"), note: sxT("l33K1pGn4I55Q6lG0J8THlzjtaUaBf9n"), cost: 1, on: 'persona',
+        async start({ leave }) {
+            await needPersona();
+            const supplement = await supplementFree();
+            if (!(await (await import("./ball.js?v=0.61.0").then(n => n.Z)).storyRange()).count)
+                throw new Error(sxT("oFBnxOvUGr9Ig2oLcTwjIT4c7HezINGXH47A04"));
+            leave();
+            await chatWindow('supplement');
+            supplement.askStory().catch(() => { });
+        } },
+    { name: sxT("MSo9F9ORPE8"), note: sxT("t_KOe8AGqGlrMRTbD6mw0ek6h7u7njw4ioEf1y"), cost: 1, on: 'card',
+        async start({ ask, leave }) {
+            const flow = await import("./flow2.js?v=0.61.0");
+            const setup = await flow.greetingSetup();
+            if (!setup)
+                throw new Error(sxT("wnh1TI3oQwMJzSnH9U9KleTQSsrmzuA5yHJ_JA6BjEkTm4"));
+            if (flow.getGreeting().status === 'writing')
+                throw new Error(sxT("NcQahs24SuyPOC8SxOuEpsDQbychX1EceE8Nh7PEbna"));
+            leave();
+            await chatWindow('greeting');
+            flow.writeGreeting({ trope: ask, samples: setup.picks }).catch(() => { });
+        } },
+    { name: sxT("koI1fylUnUEqn4"), note: sxT("acSQivYwJkg5R3umerx1giGMZmktdX4cm2_1Qy"), on: 'card',
+        async start({ leave }) { leave(); await chatWindow('opening'); } },
+    ...HELPERS.map(({ title, sub, load }) => ({ name: title, note: sub, on: 'persona',
+        async start({ api, fold }) {
+            const persona = await needPersona();
+            const open = await load();
+            fold();
+            await open(persona, { api, onDone() { } });
+        } })),
+];
+const skillsForModel = () => SKILLS.map(({ name, note }) => ({ name, note }));
+function skillInfo(name) {
+    const skill = SKILLS.find(item => item.name === name);
+    return skill ? { note: skill.note, cost: skill.cost || 0, on: skill.on } : null;
+}
+async function runSkill(tool, { api, changed }) {
+    const skill = SKILLS.find(item => item.name === tool.name);
+    const started = () => { tool.state = 'yes'; changed(); };
+    tool.error = '';
+    try {
+        if (!skill)
+            throw new Error(sxT("YnMXbrJwrUqu5aSLEF_dU6i8NDBpHw7vZdRtAldF3HO3S1xrxYRlmZ9m3rI"));
+        await skill.start({
+            ask: String(tool.ask || ''), api: api.panel,
+            leave() { started(); api.close(); },
+            fold() { started(); api.go('main'); },
+        });
+    }
+    catch (error) {
+        tool.error = errorText(error, sxT("8v4Vkm53W9mlEqAPlRiBL4FXqVf"));
+    }
+    changed();
+}
 function quizCount(quiz) {
     return quiz.chapters.reduce((sum, chapter) => sum + chapter.questions.length, 0);
 }
@@ -636,9 +821,21 @@ function rabbitRow(...children) {
 function planTable(actions) {
     return h('dl', { class: 'sx-as-rows' }, planRows(actions).map(([label, value]) => h('div', null, h('dt', { text: label }), h('dd', { text: value }))));
 }
+function toolCard(entry, index, tool, ctx) {
+    const skill = skillInfo(tool.name);
+    if (tool.state === 'yes')
+        return h('div', { class: 'sx-as-done' }, icon('check', 16), h('span', { text: tool.name }), h('small', { text: skill?.cost ? sxT("sdZoS6Bi") : sxT("UF_QpFBi") }));
+    const go = h('button', { type: 'button', class: 'sx-btn', text: skill?.cost ? sxT("eYx94I") : sxT("wQL_Xw"), disabled: ctx.busy || !skill });
+    go.addEventListener('click', () => { go.disabled = true; ctx.act.tool(entry.id, index); });
+    const note = [skill?.note, tool.who ? (sxT("W24hdKculfU4qw") + String(tool.who) + sxT("Xqk")) : '', skill?.cost ? (sxT("BpNuaI") + String(skill.cost) + sxT("z-LrIG0EQvy")) : ''].filter(Boolean).join(' · ');
+    const card = h('div', { class: 'sx-as-card sx-as-card-row' }, h('div', null, h('b', { text: tool.name }), h('small', { text: note }), tool.ask ? h('small', { text: (sxT("QXxNjaUH") + String(tool.ask)) }) : null), go);
+    return tool.error ? [card, h('p', { class: 'sx-note sx-as-note', dataset: { kind: 'error' }, text: tool.error })] : [card];
+}
 function aiEntry(entry, ctx) {
     const { record, act } = ctx;
     const parts = [entry.text ? h('p', { class: 'sx-as-say', text: entry.text }) : null];
+    if (entry.refs)
+        parts.push(h('small', { class: 'sx-as-refs', text: entry.refs }));
     if (entry.direction)
         parts.push(h('p', { class: 'sx-as-direction', text: entry.direction }));
     for (const direction of entry.directions || []) {
@@ -646,6 +843,7 @@ function aiEntry(entry, ctx) {
         pick.addEventListener('click', () => act.send((sxT("9B7tvrg9") + String(direction.title) + sxT("pl-e8Kl38Ey68w"))));
         parts.push(h('div', { class: 'sx-as-card' }, h('b', { text: direction.title }), h('p', { text: direction.pitch }), direction.why ? h('small', { text: direction.why }) : null, pick));
     }
+    (entry.tools || []).forEach((tool, index) => parts.push(toolCard(entry, index, tool, ctx)));
     if (entry.quiz && record.quiz && ctx.latestQuiz === entry.id) {
         const started = Object.keys(record.quiz.answers).length > 0;
         const open = h('button', { type: 'button', class: record.quiz.submitted ? 'sx-btn' : 'sx-btn sx-btn-primary', text: record.quiz.submitted ? sxT("0zMCyRDU") : started ? sxT("qzZQ1Is-") : sxT("7ZRjTy") });
@@ -707,7 +905,7 @@ function renderEntry(entry, ctx) {
     if (entry.t === 'ai')
         return aiEntry(entry, ctx);
     if (entry.t === 'me')
-        return h('div', { class: 'sx-as-me', text: entry.text });
+        return h('div', { class: 'sx-as-me' }, entry.pic ? h('small', { text: sxT("1RLjGM53_dh28y") }) : null, entry.text);
     if (entry.t === 'done')
         return doneEntry(entry, ctx);
     if (entry.t === 'ask')
@@ -746,6 +944,7 @@ async function readCard() {
     return {
         available: true, reason: '', cardKey: info.cardKey, charName: info.charName, sources: info.sources,
         bookCount: info.sources.filter(source => source.kind === 'worldbook').length, mark: markOf(info.sources),
+        ...(info.group ? { group: info.group.used } : {}),
     };
 }
 function settingsForModel() {
@@ -794,7 +993,7 @@ const MAX_LOG = 60;
 const MAX_ASKED = 60;
 const shelf = makeShelf('assistant', MAX_CARDS);
 function blankCard() {
-    return { at: 0, digest: null, mark: '', asked: [], log: [], quiz: null, plan: null, requests: 0 };
+    return { at: 0, digest: null, mark: '', asked: [], log: [], quiz: null, plan: null, requests: 0, notes: '' };
 }
 function normalize(saved) {
     const record = blankCard();
@@ -852,7 +1051,7 @@ async function saveCard(cardKey, record) {
     return shelf.save(cardKey, record, { at: record.at });
 }
 function clearCard(cardKey, record) {
-    Object.assign(record, { log: [], quiz: null, plan: null, requests: 0 });
+    Object.assign(record, { log: [], quiz: null, plan: null, requests: 0, notes: '' });
     return saveCard(cardKey, record);
 }
 let counter = 0;
@@ -919,7 +1118,7 @@ function createRunner(host) {
         if (getJob().target === 'npc')
             return fail(sxT("eW1e45zBEcxHMM4ejrAzAQ8uGgcCITmxbzfPzYkHj8YXf8go42yyWXWi3DSYA4"));
         try {
-            const [{ writePersona }, { getSettings }] = await Promise.all([import("./write.js?v=0.60.1").then(n => n.g), import("./idle.js?v=0.60.1").then(n => n.aJ)]);
+            const [{ writePersona }, { getSettings }] = await Promise.all([import("./write.js?v=0.61.0").then(n => n.g), import("./idle.js?v=0.61.0").then(n => n.aJ)]);
             const message = await writePersona({ output, target: action.target, mode: action.mode, switchTo: getSettings().write.switchTo !== false });
             host.push({ t: 'done', label: message, undo: action.target === 'current' ? { kind: 'write' } : null });
             return true;
@@ -982,7 +1181,7 @@ function createRunner(host) {
             return;
         try {
             if (entry.undo.kind === 'write') {
-                const { undoLastWrite } = await import("./write.js?v=0.60.1").then(n => n.g);
+                const { undoLastWrite } = await import("./write.js?v=0.61.0").then(n => n.g);
                 await undoLastWrite();
             }
             else if (!undoInside(entry.undo))
@@ -1049,11 +1248,174 @@ function pinLevel(actions, level) {
     next.splice(at + 1, 0, { do: 'modes', set: { adultBodyMode: level } });
     return next;
 }
+const ENOUGH = 6;
+const ENOUGH_PART = 3;
+const MOST$1 = 6;
+const FIELDS = [['description', sxT("VQOBVw")], ['personality', sxT("zQuTBI")], ['scenario', sxT("NhXOz4")], ['first_mes', sxT("GuN2ZWWW")], ['mes_example', sxT("ZSpp89OASuU")]];
+function pickRelated(sources, hint) {
+    const bits = matchBits(hint);
+    if (!bits.pairs.size && !bits.words.size)
+        return [];
+    const found = [];
+    for (const source of Array.isArray(sources) ? sources : []) {
+        if (source?.kind === 'character') {
+            for (const [key, label] of FIELDS) {
+                for (const part of String(source.character?.[key] || '').split(/\n\s*\n|\n(?=#)/)) {
+                    const text = part.trim();
+                    const points = text.length >= 12 ? bodyHits(text, '', bits) : 0;
+                    if (points >= ENOUGH_PART)
+                        found.push({ title: (sxT("KP1LiKE3pF8") + String(label)), text, points, order: found.length });
+                }
+            }
+            continue;
+        }
+        for (const entry of source?.entries || []) {
+            if (entry?.enabled === false || !String(entry?.content || '').trim())
+                continue;
+            const points = entryPoints(entry, bits);
+            if (points >= ENOUGH)
+                found.push({ title: String(entry.title || '').trim() || sxT("mS2VdDdj6neXUZ2V"), text: String(entry.content).trim(), points, order: found.length });
+        }
+    }
+    found.sort((a, b) => b.points - a.points || a.order - b.order);
+    return found.slice(0, MOST$1).map(({ title, text }) => ({ title, text }));
+}
+const POINTS_BACK = new RegExp(sxT("yU1rDm3K5Xu1V0Tb_LBC_FOu-NNFad3XbNvor1j4wwufFJKILPskjQKc4Ixo4u69"), "");
+function relatedFor(sources, text, before = '') {
+    const alone = pickRelated(sources, text);
+    if (alone.length || !before || !POINTS_BACK.test(String(text || '')))
+        return alone;
+    return pickRelated(sources, `${text}\n${before}`);
+}
+function refsLine(related) {
+    const names = [...new Set((related || []).map(item => item.title).filter(Boolean))];
+    if (!names.length)
+        return '';
+    return (sxT("jNigicRkurU") + String(names.slice(0, 4).join(sxT("4qk"))) + String(names.length > 4 ? (sxT("IhVqygla") + String(names.length) + sxT("v_CYBw")) : ''));
+}
+const STORY_WORDS = new RegExp(sxT("6jrD7PBM8rBGFBJdlTI9nzdrbErVYiGAkhmBb8AMWu1K4a29T-xn_kR8YC953QHmPmmBxmVKEmo643xF12Nl-Da4LSMCYaRd-NI37tU88ZVoOZlr5K-0p150RG6QYdGNOym"), "");
+const asksStory = text => STORY_WORDS.test(String(text || ''));
+const STORY_BACK = 30;
+function chatExtras({ card, record, fresh, userText, skipId, image }) {
+    const before = [...record.log].reverse().find(item => item.t === 'me' && item.id !== skipId)?.text || '';
+    return {
+        related: fresh && card.available ? relatedFor(card.sources, userText, before) : [],
+        story: card.available && asksStory(userText) ? { messages: readChatFrom(Math.max(0, chatLength() - STORY_BACK)) } : null,
+        notes: String(record.notes || ''),
+        tools: skillsForModel(),
+        image: !!image,
+    };
+}
+const toolLine = tools => (tools?.length ? (sxT("6ivJoBT-DngbE9I_") + String(tools.map(tool => (sxT("XOk") + String(tool.name) + sxT("PFuDHw") + String(tool.state === 'yes' ? sxT("AGTxWU6spBk") : sxT("yXk7MdC9uELjOw")) + sxT("Tz7"))).join(sxT("4qk")))) : '');
+function logForModel(record, skipId, fromQuiz = false) {
+    const out = [];
+    const start = fromQuiz ? Math.max(0, record.log.map(item => item.quiz === true).lastIndexOf(true)) : 0;
+    for (const item of record.log.slice(start)) {
+        if (item.id === skipId)
+            continue;
+        if (item.t === 'me')
+            out.push({ who: 'user', text: `${item.full || item.text}${item.pic ? sxT("7tFvyqj73nX4m4d9wAisaz5b_YdihLzydjy") : ''}` });
+        else if (item.t === 'done')
+            out.push({ who: 'done', text: item.undone ? ("" + String(item.label) + sxT("vNy44zy8fVu_Yj2XJQa")) : item.label });
+        else if (item.t === 'ask')
+            out.push({ who: 'done', text: (sxT("qFSjGRcuZ6f4qw") + String(item.label) + sxT("PFu9Hw") + String(item.state === 'yes' ? sxT("yXk7MMA5j6WNuy") : sxT("yXk7MnZPjdmXb4"))) });
+        else if (item.t === 'ai') {
+            const parts = [item.text, item.direction && (sxT("szWJZaUH") + String(item.direction)), ...(item.directions || []).map((d, i) => (sxT("eGN-qI") + String(i + 1) + sxT("XOk") + String(d.title) + sxT("PFu9Hw") + String(d.pitch))), toolLine(item.tools)];
+            if (item.planId && record.plan?.id === item.planId)
+                parts.push((sxT("6AeWyHIqmN4HfezAZ1nodaan_tG4GlWC3rjCjLz-XisMzY4nFLmNeBAdeU1Nzxf2vj55g19n") + String(JSON.stringify(record.plan.actions))));
+            out.push({ who: 'you', text: parts.filter(Boolean).join('\n') });
+        }
+    }
+    return out;
+}
+const MOST = 8;
+const KEEP_PICKS = 4;
+const STREAK = 3;
+const labelOf = (key, value) => ASSISTANT_SETTINGS.find(item => item.key === key)?.options.find(([option]) => option === value)?.[1] || '';
+function box() {
+    const settings = getSettings();
+    if (!settings.assistant || typeof settings.assistant !== 'object')
+        settings.assistant = {};
+    const own = settings.assistant;
+    if (!Array.isArray(own.tastes))
+        own.tastes = [];
+    if (!Array.isArray(own.picks))
+        own.picks = [];
+    if (!own.picksOff || typeof own.picksOff !== 'object')
+        own.picksOff = {};
+    return own;
+}
+const same = (a, b) => a === b || a.includes(b) || b.includes(a);
+const DISLIKE = new RegExp(sxT("bo_iWSGkM5i9_OATlIK8MabFytcpJxt76v-Hq4Wn-hkq7HM_iRGSA7gA"), "");
+function addTastes(list, { wrote = false } = {}) {
+    const own = box();
+    let added = false;
+    for (const item of Array.isArray(list) ? list : []) {
+        const text = String(item?.text || '').trim().slice(0, 12);
+        if (!text || own.tastes.some(old => same(old.text, text)))
+            continue;
+        const quote = String(item?.from || '').trim().slice(0, 12);
+        const from = wrote ? (DISLIKE.test(text) ? sxT("7GEJJSrd6nGb4ddK") : sxT("7GEJJSrd6neFKT_8")) : quote ? (sxT("6Hnw8H0phn4") + String(quote) + sxT("Xqk")) : sxT("6Hnw8H0ppF8");
+        own.tastes.push({ id: `t${Date.now().toString(36)}${own.tastes.length}`, text, from });
+        added = true;
+    }
+    while (own.tastes.length > MOST) {
+        const off = own.tastes.findIndex(item => item.off);
+        own.tastes.splice(off >= 0 ? off : 0, 1);
+    }
+    if (added)
+        saveSettingsLater();
+}
+function notePicks({ length = '', level = '' }) {
+    const own = box();
+    own.picks = [...own.picks, { length: String(length), level: String(level) }].slice(-KEEP_PICKS);
+    saveSettingsLater();
+}
+function streak(picks, key) {
+    const last = picks.slice(-STREAK).map(item => item?.[key] || '');
+    return last.length === STREAK && last.every(value => value && value === last[0]) ? last[0] : '';
+}
+function habitCards(own) {
+    const out = [];
+    const length = streak(own.picks, 'length');
+    if (length === 'long' || length === 'short')
+        out.push({ id: 'h:length', text: length === 'long' ? sxT("m8ZRF5_5Pxa") : sxT("m8ZRF5_5MEC"), from: (sxT("ApQIJmuNXV1HqzoA") + String(length === 'long' ? sxT("cHf") : sxT("Zr9"))), on: !own.picksOff.length });
+    const level = streak(own.picks, 'level');
+    const name = level && level !== 'off' ? labelOf('adultBodyMode', level) : '';
+    if (name)
+        out.push({ id: 'h:level', text: (sxT("WH8nXw") + String(name)), from: sxT("YhzQEbbJaUc8ZA05ZNRSYy"), on: !own.picksOff.level });
+    return out;
+}
+function tasteCards() {
+    const own = box();
+    return [...habitCards(own), ...own.tastes.map(item => ({ id: item.id, text: item.text, from: item.from, on: !item.off }))];
+}
+function toggleTaste(id, on) {
+    const own = box();
+    if (id.startsWith('h:'))
+        own.picksOff[id.slice(2)] = !on;
+    else {
+        const item = own.tastes.find(one => one.id === id);
+        if (item)
+            item.off = !on;
+    }
+    saveSettingsLater();
+}
+function tasteLine() {
+    const on = tasteCards().filter(card => card.on).map(card => card.text);
+    return on.join(sxT("sF7"));
+}
+const hasTastes = () => { const own = box(); return own.tastes.length > 0 || own.picks.length > 0; };
+function clearTastes() {
+    Object.assign(box(), { tastes: [], picks: [], picksOff: {} });
+    saveSettingsLater();
+}
 const NO_CARD = '_none';
 const listeners = new Set();
 let controller = null;
 const state = { card: { available: false, reason: '', cardKey: '', charName: '', sources: [], bookCount: 0, mark: '' }, record: blankCard(), key: NO_CARD, status: 'idle', kind: '', chars: 0 };
 let loadedKey = '';
+let pic = { id: '', url: '' };
 function getAssistant() {
     return { card: state.card, record: state.record, status: state.status, kind: state.kind, chars: state.chars, handsOff: handsOff() };
 }
@@ -1096,7 +1458,7 @@ async function openAssistant() {
     emit();
     return getAssistant();
 }
-async function think(kind, build) {
+async function think(kind, build, image = '') {
     if (state.status === 'thinking')
         throw new Error(sxT("0CTCfB2CINvlrbWjwzmHwtz6f8SSctJGftv"));
     const request = build();
@@ -1105,7 +1467,7 @@ async function think(kind, build) {
     state.record.requests += 1;
     emit();
     const send = maxTokens => sendChat({
-        system: request.system, user: request.user, maxTokens, signal: own.signal,
+        system: request.system, user: request.user, maxTokens, signal: own.signal, helper: true, ...(image ? { image } : {}),
         onText(text) { state.chars = text.length; emit(); },
     });
     try {
@@ -1198,60 +1560,52 @@ function setPreference(text) {
     state.record.quiz.preference = String(text || '').slice(0, 600);
     saveCard(state.key, state.record);
 }
-function logForModel(skipId, fromQuiz = false) {
-    const { record } = state;
-    const out = [];
-    const start = fromQuiz ? Math.max(0, record.log.map(item => item.quiz === true).lastIndexOf(true)) : 0;
-    for (const item of record.log.slice(start)) {
-        if (item.id === skipId)
-            continue;
-        if (item.t === 'me')
-            out.push({ who: 'user', text: item.full || item.text });
-        else if (item.t === 'done')
-            out.push({ who: 'done', text: item.undone ? ("" + String(item.label) + sxT("vNy44zy8fVu_Yj2XJQa")) : item.label });
-        else if (item.t === 'ask')
-            out.push({ who: 'done', text: (sxT("qFSjGRcuZ6f4qw") + String(item.label) + sxT("PFu9Hw") + String(item.state === 'yes' ? sxT("yXk7MMA5j6WNuy") : sxT("yXk7MnZPjdmXb4"))) });
-        else if (item.t === 'ai') {
-            const parts = [item.text, item.direction && (sxT("szWJZaUH") + String(item.direction)), ...(item.directions || []).map((d, i) => (sxT("eGN-qI") + String(i + 1) + sxT("XOk") + String(d.title) + sxT("PFu9Hw") + String(d.pitch)))];
-            if (item.planId && record.plan?.id === item.planId)
-                parts.push((sxT("6AeWyHIqmN4HfezAZ1nodaan_tG4GlWC3rjCjLz-XisMzY4nFLmNeBAdeU1Nzxf2vj55g19n") + String(JSON.stringify(record.plan.actions))));
-            out.push({ who: 'you', text: parts.filter(Boolean).join('\n') });
-        }
-    }
-    return out;
-}
 const targetNow = () => getSettings().modes.targetMode || 'user';
-async function converse(userText, wants, skipId) {
+async function converse(userText, wants, skipId, image = '') {
     const { card, record } = state;
-    const fresh = record.digest && record.mark === card.mark;
+    const fresh = !!record.digest && record.mark === card.mark;
     const material = !card.available ? null : fresh ? { digest: record.digest } : { references: card.sources };
-    const reply = await think(wants === 'plan' ? 'plan' : 'chat', () => chatRequest({
+    const plan = wants === 'plan';
+    const extras = plan ? {} : chatExtras({ card, record, fresh, userText, skipId, image });
+    const reply = await think(plan ? 'plan' : 'chat', () => chatRequest({
         card: material, settings: settingsForModel(), symbol: getSettings()[symbolKey(getSettings().modes)], relations: relationsForModel(card.cardKey),
-        result: resultForModel(), handsOff: handsOff(), log: logForModel(skipId, wants === 'plan'), user: userText, wants,
-        target: targetNow(), count: getSettings().modes.npcCount,
-    }, knownPeople(card, record.digest)));
+        result: resultForModel(), handsOff: handsOff(), log: logForModel(record, skipId, plan), user: userText, wants,
+        target: targetNow(), count: getSettings().modes.npcCount, ...extras, tastes: true,
+    }, knownPeople(card, record.digest)), image);
     if (reply?.digest) {
         record.digest = reply.digest;
         record.mark = card.mark;
     }
+    if (reply)
+        addTastes(reply.tastes, { wrote: plan });
+    if (reply && typeof reply.notes === 'string')
+        record.notes = reply.notes;
+    if (reply)
+        reply.refs = refsLine(extras.related);
     return reply;
 }
 async function turn(entry, wants) {
     const { record } = state;
     try {
-        const reply = await converse(entry.full || entry.text, wants, entry.id);
+        if (entry.pic && pic.id !== entry.id)
+            throw new Error(sxT("Bjy12fp_VITVej1WaI19toZPNsXOn3Yv5f2gJZhYYyJOg_gyIhT1UCRPUjbgBbUi"));
+        const reply = await converse(entry.full || entry.text, wants, entry.id, entry.pic ? pic.url : '');
         if (!reply)
             return false;
         if (wants === 'plan') {
+            record.notes = '';
             record.plan = { id: newId(), direction: reply.direction, actions: record.quiz ? pinLevel(reply.actions, chosenLevel(record.quiz)) : reply.actions };
             push({ t: 'ai', text: reply.say || sxT("cuG9C7TEtZRbvjw7n5rxhR-ajpzM-inBftv"), direction: reply.direction, planId: record.plan.id });
             return true;
         }
         if (reply.actions.some(action => action.do === 'symbol'))
             record.plan = null;
-        if (reply.say || reply.direction || reply.directions.length || reply.choices.length)
-            push({ t: 'ai', text: reply.say, direction: reply.direction, directions: reply.directions, choices: reply.choices });
-        await runner.run(reply.actions);
+        const picked = reply.actions.filter(action => action.do === 'tool');
+        const who = picked.some(action => skillInfo(action.name)?.on === 'persona') ? (await currentPersona().catch(() => null))?.name || '' : '';
+        const tools = picked.map(action => ({ name: action.name, ask: action.ask || '', state: 'open', ...(who && skillInfo(action.name)?.on === 'persona' ? { who } : {}) }));
+        if (reply.say || reply.direction || reply.directions.length || reply.choices.length || tools.length)
+            push({ t: 'ai', text: reply.say, direction: reply.direction, directions: reply.directions, choices: reply.choices, ...(reply.refs ? { refs: reply.refs } : {}), ...(tools.length ? { tools } : {}) });
+        await runner.run(reply.actions.filter(action => action.do !== 'tool'));
         return true;
     }
     catch (error) {
@@ -1259,14 +1613,18 @@ async function turn(entry, wants) {
         return false;
     }
 }
-function sendMessage(text) {
+function sendMessage(text, { image = '' } = {}) {
     newTurn();
-    return turn(push({ t: 'me', text: String(text).trim() }), '');
+    const entry = push({ t: 'me', text: String(text).trim(), ...(image ? { pic: true } : {}) });
+    if (image)
+        pic = { id: entry.id, url: image };
+    return turn(entry, '');
 }
 function submitQuiz() {
     const { record } = state;
     dropSkipped(record.quiz);
-    const { text, answered } = formatQuizAnswers(record.quiz, record.quiz.answers, record.quiz.preference);
+    const { text, answered } = formatQuizAnswers(record.quiz, record.quiz.answers, record.quiz.preference, tasteLine());
+    notePicks({ length: getSettings().modes.outputLengthMode, level: chosenLevel(record.quiz) });
     newTurn();
     record.quiz.submitted = true;
     return turn(push({ t: 'me', text: answered ? (sxT("0JEmEie8S55Kurqa8VhJ64") + String(answered) + sxT("IhmwQbyH")) : sxT("jEWe62vHD1FxiMRzjWsCFbR40jS0zy"), full: text }), 'plan');
@@ -1289,6 +1647,11 @@ async function acceptPlan() {
     await runner.run([...plan.actions, { do: 'generate' }]);
 }
 const findEntry = id => state.record.log.find(item => item.id === id);
+async function startTool(id, index, api) {
+    const tool = findEntry(id)?.tools?.[index];
+    if (tool?.state === 'open')
+        await runSkill(tool, { api, changed });
+}
 const answerAsk = (id, yes) => { const entry = findEntry(id); return entry ? runner.answer(entry, yes) : Promise.resolve(); };
 const undoEntry = id => { const entry = findEntry(id); return entry ? runner.undo(entry) : Promise.resolve(); };
 function toggleHandsOff(on) {
@@ -1319,6 +1682,7 @@ const session = Object.freeze(Object.defineProperty({
     sendMessage,
     setAnswer,
     setPreference,
+    startTool,
     stopThinking,
     submitQuiz,
     swapQuestion,
@@ -1353,7 +1717,14 @@ function paintQuiz(view) {
     head.replaceChildren(back, where, h('span', { class: 'sx-quiz-count', text: `${index + 1} / ${total}` }));
     if (index >= list.length) {
         where.textContent = sxT("ykyHp09zRyn2EhNLU4Tyvn11");
-        const input = h('textarea', { class: 'sx-field', rows: 5, maxLength: 600, value: quiz.preference || '', placeholder: sxT("21v8t2fmljVpNqeXtxw"), attrs: { 'aria-label': sxT("nKFBFhA5Yo_jOw") } });
+        const cards = tasteCards();
+        const tastes = !cards.length ? [] : [h('p', { class: 'sx-quiz-hint', text: sxT("fAdiha1dXQEAj0_RSXuDO93d20Ts42PPK8Ms6cOD") }),
+            h('div', { class: 'sx-quiz-options', attrs: { role: 'group', 'aria-label': sxT("Lv4kGH-6Bun58w") } }, cards.map(card => {
+                const button = h('button', { type: 'button', class: 'sx-quiz-option', attrs: { 'aria-pressed': String(card.on) } }, h('b', { text: card.text }), h('span', { text: card.from }));
+                button.addEventListener('click', () => { toggleTaste(card.id, !card.on); view.repaint(); });
+                return button;
+            }))];
+        const input = h('textarea', { class: 'sx-field', rows: cards.length ? 3 : 5, maxLength: 600, value: quiz.preference || '', placeholder: cards.length ? sxT("pbkqDVOclBNK2Jj_tliKBI") : sxT("21v8t2fmljVpNqeXtxw"), attrs: { 'aria-label': sxT("nKFBFhA5Yo_jOw") } });
         input.addEventListener('input', () => setPreference(input.value));
         const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
         const submit = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("FSgt4w"), disabled: busy });
@@ -1363,7 +1734,7 @@ function paintQuiz(view) {
             if (problem)
                 note.textContent = problem;
         });
-        body.replaceChildren(progressBar(total, index), ask(3, sxT("eK93lIVypT8aKiEPLOQcu_TslVuyzy")), input, note);
+        body.replaceChildren(progressBar(total, index), ask(3, sxT("eK93lIVypT8aKiEPLOQcu_TslVuyzy")), ...tastes, input, note);
         foot.replaceChildren(h('div', { class: 'sx-row-btns' }, prevButton(), submit));
         return;
     }
@@ -1448,6 +1819,40 @@ function paintPlan(view) {
     use.addEventListener('click', () => view.accept());
     foot.replaceChildren(h('div', { class: 'sx-row-btns' }, chat, use));
 }
+function imagePicker() {
+    let picked = '';
+    const file = h('input', { type: 'file', hidden: true, attrs: { accept: 'image/*', 'aria-label': sxT("z7P2ELOo8-GGjzjOS0xYYI") } });
+    const button = h('button', { type: 'button', class: 'sx-as-pic', attrs: { 'aria-label': sxT("KSi9njpngA8"), title: sxT("KSi9njpngA8") } }, icon('image'));
+    const row = h('div', { class: 'sx-as-picked', hidden: true });
+    function paint(problem = '') {
+        row.hidden = !picked && !problem;
+        if (problem) {
+            row.replaceChildren(h('span', { class: 'sx-as-picked-bad', text: problem }));
+            return;
+        }
+        if (!picked) {
+            row.replaceChildren();
+            return;
+        }
+        row.replaceChildren(h('img', { src: picked, alt: '' }), h('span', { text: sxT("IfSYn3VROEJ2mwHTyEGlFSmBVia9997rcwm3tw") }), iconButton('close', sxT("pwabfd89_dh28y"), () => { picked = ''; paint(); }));
+    }
+    button.addEventListener('click', () => file.click());
+    file.addEventListener('change', async () => {
+        const blob = file.files?.[0];
+        file.value = '';
+        if (!blob)
+            return;
+        try {
+            picked = await shrinkImage(blob);
+            paint();
+        }
+        catch (error) {
+            picked = '';
+            paint(errorText(error));
+        }
+    });
+    return { button, file, row, get image() { return picked; }, clear() { picked = ''; paint(); } };
+}
 const THINKING = { quiz: sxT("yq1QJjZkQBWaHw"), plan: sxT("LncYwwid6neDZ2Lo"), swap: sxT("WuHeDfjv"), chat: sxT("BZqzvI") };
 const MAX_TEXT = 2000;
 const whoNow = () => { const { modes } = getSettings(); return isNpcMode(modes) ? 'npc' : isCharMode(modes) ? 'char' : 'user'; };
@@ -1460,6 +1865,8 @@ function hello(card) {
         return (sxT("QXOOKjg9") + String(card.charName) + sxT("T4bN8lXaTvj1B6X4oMZlx-dJ0CPRuOEp7Y6shrLbfvFIMzxyi6oUhVkzAJmkDzeazKT6unJ68tnfgPF0jLXjNLv5KN9"));
     if (who === 'char')
         return (sxT("UmgObtjeUeYnD3ZK") + String(card.charName) + sxT("HKwYATVX_H0HuNj2MrMFDKaUeXZJFrY-Gn2iaKFZeOLu4lqvMh_iy2c7qfaYAEpMDomQ9d9_njaeNF-sxHf"));
+    if (card.group)
+        return (sxT("UmgObtjeUeYnD3ZK") + String(card.charName) + sxT("zLAK_f7mfD2fSrSZxlG") + String(card.group) + sxT("tQjkJTLzCivxevfcbJ4ry35woKclzUJrKH3sv_mqUoVbuzH2h4wgfgeg8dtoGYPs_V9-p4"));
     return (sxT("UmgObtjeUeYnD3ZK") + String(card.charName) + sxT("G7Ls427Z_JfABspUz5fB0KYvI590eaUL7n2J2QfOEoMNKW8jygfMCV5-PRQ3mRkGZgvzgTP0"));
 }
 function renderAssistantPage(api, { docked = false } = {}) {
@@ -1484,13 +1891,16 @@ function renderAssistantPage(api, { docked = false } = {}) {
     const meta = h('p', { class: 'sx-as-meta' });
     const input = h('textarea', { class: 'sx-field sx-as-input', rows: 1, maxLength: MAX_TEXT, placeholder: sxT("1Hr1vGOXjBYBZkqJlVJP5y"), attrs: { 'aria-label': sxT("ZSSHFaKf3Wf") } });
     const fitInput = () => { input.style.height = 'auto'; input.style.height = `${Math.min(120, input.scrollHeight + 2)}px`; };
+    const pick = imagePicker();
     function submitDraft() {
         const text = input.value;
-        if (!text.trim() || getAssistant().status === 'thinking')
+        const image = pick.image;
+        if ((!text.trim() && !image) || getAssistant().status === 'thinking')
             return;
         input.value = '';
         fitInput();
-        send(text);
+        pick.clear();
+        send(text.trim() || sxT("M1He8K5mtBEnaI"), image);
     }
     input.addEventListener('input', fitInput);
     input.addEventListener('keydown', event => {
@@ -1516,15 +1926,15 @@ function renderAssistantPage(api, { docked = false } = {}) {
             show('quiz');
         }
     }
-    function send(text) {
+    function send(text, image = '') {
         const clean = String(text || '').trim();
         if (!clean || getAssistant().status === 'thinking')
             return;
-        sendMessage(clean);
+        sendMessage(clean, { image });
     }
     const act = {
         send, openQuiz: () => { quizIndex = getAssistant().record.quiz.submitted ? 0 : resumeAt(); show('quiz'); }, acceptPlan: () => acceptPlan(),
-        answer: answerAsk, undo: undoEntry, showStage: () => api.showStage(),
+        answer: answerAsk, undo: undoEntry, showStage: () => api.showStage(), tool: (id, index) => startTool(id, index, api),
         retry: kind => (kind === 'quiz' ? startQuiz() : retryLast(kind).then(ok => {
             if (ok && kind === 'plan' && alive && getAssistant().record.plan)
                 show('plan');
@@ -1547,14 +1957,21 @@ function renderAssistantPage(api, { docked = false } = {}) {
                     close();
                 }
             });
-            return [h('div', { class: 'sx-menu' }, reread, clear)];
+            const forget = hasTastes() ? h('button', { type: 'button', class: 'sx-btn', text: sxT("AxDRr3-KbDx9X10uPWk") }) : null;
+            forget?.addEventListener('click', () => {
+                if (tapTwice(forget, sxT("5prpO0i-mkcg_FdW"))) {
+                    clearTastes();
+                    close();
+                }
+            });
+            return [h('div', { class: 'sx-menu' }, reread, clear, forget)];
         });
     }
     function paintChatHead(snap) {
         const toggle = h('input', { type: 'checkbox', checked: snap.handsOff, attrs: { 'aria-label': sxT("Y8Yjv4") } });
         toggle.addEventListener('change', () => toggleHandsOff(toggle.checked));
         const { card } = snap;
-        const sub = !ready ? '' : card.available ? `${card.charName} · ${card.bookCount ? (sxT("4Y-GgqRkwe4") + String(card.bookCount) + sxT("v_uozw")) : sxT("C1xSB1oP")}` : card.reason;
+        const sub = !ready ? '' : card.available ? `${card.charName} · ${card.group ? ("" + String(card.group) + sxT("IhDWE__i")) : card.bookCount ? (sxT("4Y-GgqRkwe4") + String(card.bookCount) + sxT("v_uozw")) : sxT("C1xSB1oP")}` : card.reason;
         const target = h('small', { class: 'sx-as-target' }, h('span', { text: targetShort(getSettings().modes) }), h('button', { type: 'button', class: 'sx-as-link', text: sxT("8mm"), on: { click: () => openTargetPicker() } }));
         replace(head, docked ? null : iconButton('back', sxT("KDRIq4"), () => api.go('main'), 'sx-back'), h('div', { class: 'sx-as-title' }, docked ? null : h('h2', { text: sxT("PYdvT4") }), h('small', { text: sub }), target), h('label', { class: 'sx-as-hands' }, h('span', { text: sxT("Y8Yjv4") }), h('span', { class: 'sx-switch' }, toggle, h('span'))), iconButton('more', sxT("QrjHUbrJROZYve5eVZWQmUiwRYnlYSGn"), openMore), docked ? null : iconButton('close', sxT("8YJxKy"), () => api.close()));
     }
@@ -1605,10 +2022,10 @@ function renderAssistantPage(api, { docked = false } = {}) {
             : h('button', { type: 'button', class: 'sx-as-send', attrs: { 'aria-label': sxT("yHo5yI"), title: sxT("yHo5yI") }, on: { click: submitDraft } }, icon('up'));
         chips.replaceChildren(...quick);
         input.placeholder = HINT[whoNow()];
-        compose.replaceChildren(input, go);
+        compose.replaceChildren(pick.button, pick.file, input, go);
         meta.textContent = record.requests ? (sxT("vCO68KculACfzw") + String(record.requests) + sxT("z-LrIG0EQvy")) : '';
         if (chips.parentNode !== foot)
-            foot.replaceChildren(chips, compose, meta);
+            foot.replaceChildren(chips, pick.row, compose, meta);
         fitInput();
     }
     function paint() {
@@ -1624,6 +2041,7 @@ function renderAssistantPage(api, { docked = false } = {}) {
         const last = record.log[record.log.length - 1];
         const key = [ready, view, quizIndex, writing, snap.status, snap.kind, snap.handsOff, record.log.length, last?.id, record.log.filter(item => item.undone).length,
             record.log.filter(item => item.t === 'ask').map(item => item.state).join(), !!record.quiz?.submitted,
+            record.log.flatMap(item => item.tools || []).map(tool => `${tool.state}${tool.error || ''}`).join(),
             record.plan?.id, !!record.quiz, record.requests, getJob().status, snap.card.cardKey, snap.card.available, getSettings().modes.targetMode, getSettings().modes.npcCount].join('|');
         if (key === shown) {
             if (live)
@@ -1717,4 +2135,4 @@ const page = Object.freeze(Object.defineProperty({
     __proto__: null,
     renderAssistantPage
 }, Symbol.toStringTag, { value: 'Module' }));
-export { CARD_NOTE as C, PERSONA_WRITE_RULE as P, SUPPLEMENT_LIMITS as S, targetShort as a, readCard as b, cleanGeneratedContent as c, cleanCard as d, cleanEdit as e, apart as f, assistantSupplement as g, handsOff as h, isPromptExtractionAttempt as i, runner$1 as j, session as k, loadCard as l, openTargetPicker as o, page as p, rabbitRow as r, settingsForModel as s, tapTwice as t };
+export { CARD_NOTE as C, PERSONA_WRITE_RULE as P, SUPPLEMENT_LIMITS as S, targetShort as a, readCard as b, cleanGeneratedContent as c, blobDataUrl as d, shrinkImage as e, cleanCard as f, cleanEdit as g, handsOff as h, isPromptExtractionAttempt as i, apart as j, assistantSupplement as k, loadCard as l, runner$1 as m, session as n, openTargetPicker as o, page as p, rabbitRow as r, settingsForModel as s, tapTwice as t };

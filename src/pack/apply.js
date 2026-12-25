@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.60.1";
-import { a0 as HEADING } from "./idle.js?v=0.60.1";
+import { sxT } from "../textTable.js?v=0.61.0";
+import { a0 as HEADING } from "./idle.js?v=0.61.0";
 const BODY_RULE = 'cliche_body_words';
 const LOOKS = 'cliche_body_words.looks';
 const STORY$1 = 'story';
@@ -116,7 +116,7 @@ const QUOTED = new RegExp(sxT("SydIzmevk_D-4yGL1CxLu901X3qTHYyBEUKxPNpm0tpJ84mDG
 const HOLD = /\uE000[\uE100-\uF000]\uE001/g;
 const HOLD_MAX = 3800;
 let loading = null;
-const loadEngine = () => (loading ||= import("./engine.js?v=0.60.1").then(module => module.flavor));
+const loadEngine = () => (loading ||= import("./engine.js?v=0.61.0").then(module => module.flavor));
 function ownWordsOf(input) {
     const out = [];
     (function walk(node) {
