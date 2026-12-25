@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.65.0";
-import { j as errorText } from "./chat.js?v=0.65.0";
-import { h as chatNow, g as getContext } from "./boot.js?v=0.65.0";
-import { P as currentPersona } from "./idle.js?v=0.65.0";
-import { D as sendWhole, B as cutSuffix, N as cardReference } from "./ball.js?v=0.65.0";
+import { sxT } from "../textTable.js?v=0.65.1";
+import { j as errorText } from "./chat.js?v=0.65.1";
+import { j as chatNow, g as getContext } from "./boot.js?v=0.65.1";
+import { P as currentPersona } from "./idle.js?v=0.65.1";
+import { z as sendWhole, B as cutSuffix, D as cardReference } from "./ball.js?v=0.65.1";
 const listeners = new Set();
 const state = { busy: '', chars: 0, presses: 0, pressing: '', rounds: [], error: '', news: false, draft: '', done: 0 };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("./assistantCheat.js?v=0.65.0"));
+const loadCore = () => (core ??= import("./assistantCheat.js?v=0.65.1"));
 const getCheat = () => state;
 function watchCheat(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 function notify() {

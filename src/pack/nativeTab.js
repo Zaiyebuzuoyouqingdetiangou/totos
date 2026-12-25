@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.65.0";
-import { h as listPersonas, a1 as seenOf, m as currentPersonaId, a2 as branchTitles, a3 as whenText, a4 as cardNow, z as chatList, a5 as parseStamp, x as stripExt, p as personaById, a6 as rememberMany, a7 as setBranchNames, q as chatNow, a8 as switchPersona, N as h, a9 as personaAvatarUrl, R as icon, aa as pageOpen } from "./idle.js?v=0.65.0";
-import { r as requestHeaders, g as getContext, Q as lastSpeaker, c as loadScriptModule, t as toast } from "./boot.js?v=0.65.0";
-import { T as setAutoLock, U as autoLockOn } from "./chat.js?v=0.65.0";
+import { sxT } from "../textTable.js?v=0.65.1";
+import { h as listPersonas, a1 as seenOf, m as currentPersonaId, a2 as branchTitles, a3 as whenText, a4 as cardNow, z as chatList, a5 as parseStamp, x as stripExt, p as personaById, a6 as rememberMany, a7 as setBranchNames, q as chatNow, a8 as switchPersona, N as h, a9 as personaAvatarUrl, R as icon, aa as pageOpen } from "./idle.js?v=0.65.1";
+import { r as requestHeaders, g as getContext, Q as lastSpeaker, c as loadScriptModule, t as toast } from "./boot.js?v=0.65.1";
+import { T as setAutoLock, U as autoLockOn } from "./chat.js?v=0.65.1";
 function resolvePersona(branch, facts) {
     const ok = id => (typeof id === 'string' && id && facts.exists(id) ? id : '');
     if (branch.name === facts.current)

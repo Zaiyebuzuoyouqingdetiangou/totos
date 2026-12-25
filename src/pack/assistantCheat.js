@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.65.0";
-import { d as readReply, C as CUT_REPLY } from "./ball.js?v=0.65.0";
-import { g as cleanEdit } from "./helper.js?v=0.65.0";
-import "./idle.js?v=0.65.0";
-import "./boot.js?v=0.65.0";
-import "./chat.js?v=0.65.0";
-import "./panel.js?v=0.65.0";
+import { sxT } from "../textTable.js?v=0.65.1";
+import { d as readReply, C as CUT_REPLY } from "./ball.js?v=0.65.1";
+import { g as cleanEdit } from "./helper.js?v=0.65.1";
+import "./idle.js?v=0.65.1";
+import "./boot.js?v=0.65.1";
+import "./chat.js?v=0.65.1";
+import "./panel.js?v=0.65.1";
 const CHEAT_LIMITS = Object.freeze({ user: 1000, screens: 4, screen: 8000, vars: 300, varsTotal: 14000, value: 120, messages: 4, message: 4000, rolls: 6, want: 8, word: 40, sets: 12, texts: 6,
     switches: 12, name: 16, note: 40, write: 300, paths: 8, persona: 3000, card: 6000, entry: 800, have: 40, lists: 60, listItems: 8, listsTotal: 9000, groups: 12, groupPaths: 60, options: 40, items: 60, item: 40 });
 const CHEAT_KINDS = Object.freeze(["keep", "up", "down", "times", "full"]);

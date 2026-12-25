@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.65.0";
-import { a as writePersonaDescription, Z as setPersonaTitle, _ as renamePersona, $ as refreshPersonaList, a0 as HEADING, N as h, R as icon, P as currentPersona } from "../pack/idle.js?v=0.65.0";
-import { o as openSheet } from "../pack/panel.js?v=0.65.0";
-import { d as readUi, w as writeUi } from "../pack/boot.js?v=0.65.0";
-import { readWholePersona } from "../pack/whole.js?v=0.65.0";
-import { k as snapPersona, S as setSectionBodies, m as formatCount, j as errorText } from "../pack/chat.js?v=0.65.0";
-import "../pack/ball.js?v=0.65.0";
+import { sxT } from "../textTable.js?v=0.65.1";
+import { a as writePersonaDescription, Z as setPersonaTitle, _ as renamePersona, $ as refreshPersonaList, a0 as HEADING, N as h, R as icon, P as currentPersona } from "../pack/idle.js?v=0.65.1";
+import { o as openSheet } from "../pack/panel.js?v=0.65.1";
+import { d as readUi, w as writeUi } from "../pack/boot.js?v=0.65.1";
+import { readWholePersona } from "../pack/whole.js?v=0.65.1";
+import { k as snapPersona, S as setSectionBodies, m as formatCount, j as errorText } from "../pack/chat.js?v=0.65.1";
+import "../pack/ball.js?v=0.65.1";
 function changesOf(before, draft) {
     const changes = [];
     if (draft.name.trim() !== before.name)

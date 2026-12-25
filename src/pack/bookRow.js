@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.65.0";
-import { w as worldBookNames, c as readWorldBook, ao as reloadBookPage, N as h, R as icon } from "./idle.js?v=0.65.0";
-import { c as splitGreeting } from "./charTarget.js?v=0.65.0";
-import { p as planWrite, w as writeIntoBook } from "./write.js?v=0.65.0";
-import { aJ as SECTION_FIELDS, ap as freeBookName, a4 as writeMarkedEntries, M as MARK, a as currentCharacter, e as characterBookNames } from "./chat.js?v=0.65.0";
-import { r as requestHeaders, g as getContext } from "./boot.js?v=0.65.0";
-import { o as sectionKeys, q as speakerNames } from "./ball.js?v=0.65.0";
+import { sxT } from "../textTable.js?v=0.65.1";
+import { w as worldBookNames, c as readWorldBook, ao as reloadBookPage, N as h, R as icon } from "./idle.js?v=0.65.1";
+import { c as splitGreeting } from "./charTarget.js?v=0.65.1";
+import { p as planWrite, w as writeIntoBook } from "./write.js?v=0.65.1";
+import { aL as SECTION_FIELDS, ap as freeBookName, a4 as writeMarkedEntries, M as MARK, a as currentCharacter, e as characterBookNames } from "./chat.js?v=0.65.1";
+import { r as requestHeaders, g as getContext } from "./boot.js?v=0.65.1";
+import { o as sectionKeys, q as speakerNames } from "./ball.js?v=0.65.1";
 async function createCard({ name, description, firstMes = '', world = '' }) {
     const form = new FormData();
     const fields = {

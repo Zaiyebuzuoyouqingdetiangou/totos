@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.65.0";
-import { N as h } from "./idle.js?v=0.65.0";
-import { o as openSheet } from "./panel.js?v=0.65.0";
-import { bu as changedParts, bv as restoreVersion, j as errorText, bw as listVersions, bx as KEEP } from "./chat.js?v=0.65.0";
-import { t as tapTwice } from "./helper.js?v=0.65.0";
-import "./boot.js?v=0.65.0";
-import "./ball.js?v=0.65.0";
+import { sxT } from "../textTable.js?v=0.65.1";
+import { N as h } from "./idle.js?v=0.65.1";
+import { o as openSheet } from "./panel.js?v=0.65.1";
+import { bv as changedParts, bw as restoreVersion, j as errorText, bx as listVersions, by as KEEP } from "./chat.js?v=0.65.1";
+import { t as tapTwice } from "./helper.js?v=0.65.1";
+import "./boot.js?v=0.65.1";
+import "./ball.js?v=0.65.1";
 const two = n => String(n).padStart(2, '0');
 function when(at) {
     const date = new Date(at);
