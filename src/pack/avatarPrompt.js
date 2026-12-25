@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.60.0";
+import { sxT } from "../textTable.js?v=0.60.1";
 const AVATAR_TITLE = sxT("VqYU-B5QkvXq-I");
 const AVATAR_FORMATS = Object.freeze(["nai5-natural", "nai45-tags"]);
 function normalizeAvatarFormat(value) {

@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.60.0";
-import { M as h, S as iconButton, Q as icon, g as getSettings, j as saveSettingsNow } from "./idle.js?v=0.60.0";
-import { V as VERSION } from "./boot.js?v=0.60.0";
-import { r as radioGroup, a7 as versionState } from "./panel.js?v=0.60.0";
-import { B as connectionSummary } from "./chat.js?v=0.60.0";
-import { T as THEME_CHOICES, x as hostTheme, y as themeChoice, z as setThemeChoice } from "./ball.js?v=0.60.0";
-import { s as switchRow } from "./parts.js?v=0.60.0";
-import { B as BACKENDS, a as backendStatus } from "./backends.js?v=0.60.0";
+import { sxT } from "../textTable.js?v=0.60.1";
+import { N as h, T as iconButton, R as icon, g as getSettings, j as saveSettingsNow } from "./idle.js?v=0.60.1";
+import { V as VERSION } from "./boot.js?v=0.60.1";
+import { r as radioGroup, a7 as versionState } from "./panel.js?v=0.60.1";
+import { B as connectionSummary } from "./chat.js?v=0.60.1";
+import { T as THEME_CHOICES, x as hostTheme, y as themeChoice, z as setThemeChoice } from "./ball.js?v=0.60.1";
+import { s as switchRow } from "./parts.js?v=0.60.1";
+import { B as BACKENDS, a as backendStatus } from "./backends.js?v=0.60.1";
 function renderSettingsPage(api) {
     const head = h('header', { class: 'sx-head' }, iconButton('back', sxT("KDRIq4"), () => api.back(), 'sx-back'), h('h2', { text: sxT("HL1wYw") }), h('span', { class: 'sx-head-gap' }), iconButton('close', sxT("8YJxKy"), () => api.close()));
     const summary = connectionSummary();
@@ -29,7 +29,7 @@ function renderSettingsPage(api) {
         version.replaceChildren(h('span', { class: 'sx-set-text' }, h('b', { text: (sxT("7CSIZgla") + String(VERSION)) })), h('small', { class: 'sx-set-hint', dataset: { hot: String(state.available || state.updated) } }, hint), icon('right', 18));
     }
     async function openUpdates() {
-        const { openUpdateSheet } = await import("./sheet5.js?v=0.60.0");
+        const { openUpdateSheet } = await import("./sheet5.js?v=0.60.1");
         openUpdateSheet(paintVersion);
     }
     paintVersion();

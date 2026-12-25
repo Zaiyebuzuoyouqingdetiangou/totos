@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.60.0";
-import { ah as readFacts, e as listPersonas, al as personaSummary, am as tagsOf, ai as resolveGroup, aA as tagSizes, M as h, aC as TAG_MAX, aD as cleanTag, aF as deletePersona, i as forgetPersona, _ as refreshPersonaList, aI as applyMany } from "./idle.js?v=0.60.0";
-import { $ as trackTask, o as openSheet } from "./panel.js?v=0.60.0";
-import { t as tapTwice } from "./helper.js?v=0.60.0";
-import { l as listCharacters, L as sendChat, g as errorText, i as formatCount } from "./chat.js?v=0.60.0";
-import { j as rabbitFace } from "./boot.js?v=0.60.0";
-import { f as findTwins } from "./twins.js?v=0.60.0";
-import "./ball.js?v=0.60.0";
+import { sxT } from "../textTable.js?v=0.60.1";
+import { ah as readFacts, e as listPersonas, al as personaSummary, am as tagsOf, ai as resolveGroup, aA as tagSizes, N as h, aC as TAG_MAX, aD as cleanTag, aF as deletePersona, i as forgetPersona, $ as refreshPersonaList, aI as applyMany } from "./idle.js?v=0.60.1";
+import { $ as trackTask, o as openSheet } from "./panel.js?v=0.60.1";
+import { t as tapTwice } from "./helper.js?v=0.60.1";
+import { l as listCharacters, L as sendChat, g as errorText, i as formatCount } from "./chat.js?v=0.60.1";
+import { j as rabbitFace } from "./boot.js?v=0.60.1";
+import { f as findTwins } from "./twins.js?v=0.60.1";
+import "./ball.js?v=0.60.1";
 function tidySnapshot() {
     const facts = readFacts();
     const personas = listPersonas().map(persona => ({
@@ -23,7 +23,7 @@ function tidySnapshot() {
     };
 }
 async function askTidy(snapshot, { signal, onText } = {}) {
-    const { buildTidyRequest, parseTidyReply, TIDY_LIMITS } = await import("./assistantTidy.js?v=0.60.0");
+    const { buildTidyRequest, parseTidyReply, TIDY_LIMITS } = await import("./assistantTidy.js?v=0.60.1");
     const request = buildTidyRequest({
         personas: snapshot.personas.map(({ id, name, title, card, tags, links, summary }) => ({ id, name, title, card, tags, links, summary })),
         cards: snapshot.cards, tags: snapshot.tags,

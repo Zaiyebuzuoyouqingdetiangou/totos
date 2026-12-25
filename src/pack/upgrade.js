@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.60.0";
-import { g as getSettings, w as worldBookNames, e as listPersonas, b as bookTask, l as loadRawWorldBook, s as saveWorldBook, d as saveSettings } from "./idle.js?v=0.60.0";
-import { g as getContext } from "./boot.js?v=0.60.0";
-import { aH as SECTION_FIELDS, M as MARK } from "./chat.js?v=0.60.0";
-import { E as sectionOf, m as freshKeys, k as speakerNames } from "./ball.js?v=0.60.0";
+import { sxT } from "../textTable.js?v=0.60.1";
+import { g as getSettings, w as worldBookNames, e as listPersonas, b as bookTask, l as loadRawWorldBook, s as saveWorldBook, d as saveSettings } from "./idle.js?v=0.60.1";
+import { g as getContext } from "./boot.js?v=0.60.1";
+import { aH as SECTION_FIELDS, M as MARK } from "./chat.js?v=0.60.1";
+import { E as sectionOf, m as freshKeys, k as speakerNames } from "./ball.js?v=0.60.1";
 const VERSION = 2;
 let running = null;
 function upgradeEntries(data, skip = []) {

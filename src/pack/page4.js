@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.60.0";
-import { M as h, U as replace, Q as icon, C as saveSettingsLater, S as iconButton, g as getSettings } from "./idle.js?v=0.60.0";
-import { o as openSheet, g as getRelations, a4 as MAX_TARGETS, h as saveRelations, R as RELATIONS, a5 as removeTarget, a6 as UNSET, j as readCurrentReferences, e as ensureCardRow, f as addTarget } from "./panel.js?v=0.60.0";
-import { b7 as listCandidates } from "./chat.js?v=0.60.0";
-import "./boot.js?v=0.60.0";
-import "./ball.js?v=0.60.0";
+import { sxT } from "../textTable.js?v=0.60.1";
+import { N as h, V as replace, R as icon, D as saveSettingsLater, T as iconButton, g as getSettings } from "./idle.js?v=0.60.1";
+import { o as openSheet, g as getRelations, a4 as MAX_TARGETS, h as saveRelations, R as RELATIONS, a5 as removeTarget, a6 as UNSET, j as readCurrentReferences, e as ensureCardRow, f as addTarget } from "./panel.js?v=0.60.1";
+import { b7 as listCandidates } from "./chat.js?v=0.60.1";
+import "./boot.js?v=0.60.1";
+import "./ball.js?v=0.60.1";
 function openPicker({ cardKey, candidates, onDone }) {
     openSheet(sxT("ERm_BSCACbDfSzz6j1w"), close => {
         const bag = getRelations(cardKey);

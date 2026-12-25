@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.60.0";
-import { w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, g as getSettings, c as splitSections, d as saveSettings, f as fieldValue, e as listPersonas, h as forgetPersonas, i as forgetPersona, j as saveSettingsNow, k as currentPersonaId, m as readWorldBook, p as personaById, o as cardKeyNow, q as chatNow, t as lockPersonaToChat, u as remember, v as forgetBranchNames, x as renameBranch, y as stripExt, z as forgetBranch, A as renameCard, B as forgetCard } from "./idle.js?v=0.60.0";
-import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, c as loadScriptModule, e as loadReasoningModule, f as startPlayAs, s as saveHostSettings, p as personaFromMessage } from "./boot.js?v=0.60.0";
+import { sxT } from "../textTable.js?v=0.60.1";
+import { w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, g as getSettings, c as splitSections, d as saveSettings, f as fieldValue, e as listPersonas, h as forgetPersonas, i as forgetPersona, j as saveSettingsNow, k as currentPersonaId, m as readWorldBook, p as personaById, o as cardKeyNow, q as chatNow, t as lockPersonaToChat, u as remember, v as forgetBranchNames, x as stripExt, y as renameBranch, z as chatList, A as forgetBranch, B as renameCard, C as forgetCard } from "./idle.js?v=0.60.1";
+import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, c as loadScriptModule, e as loadReasoningModule, f as startPlayAs, s as saveHostSettings, p as personaFromMessage, F as FREE } from "./boot.js?v=0.60.1";
 function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
@@ -2101,7 +2101,7 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
     if (flavor?.on === false || !String(text || '').trim())
         return text;
     try {
-        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.60.0").then(n => n.c);
+        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.60.1").then(n => n.c);
         const options = { before, own: ownWordsOf(input), world: String(input?.worldMode || ''), rules: flavor?.rules };
         return (await (kind === 'story' ? polishStory : polishPersona)(text, options)).text;
     }
@@ -2166,7 +2166,7 @@ async function startJob(kind, input, { task, scene } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("./request.js?v=0.60.0");
+        const { buildRequest } = await import("./request.js?v=0.60.1");
         request = buildRequest(kind, input);
     }
     finally {
@@ -2288,9 +2288,9 @@ async function forgetGone(ids) {
         return 0;
     const settings = getSettings();
     if (gone.some(id => settings.statusBars[id]))
-        await quiet(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.60.0")).retireStatuses(gone));
+        await quiet(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.60.1")).retireStatuses(gone));
     await quiet(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$2)).dropHistories(gone));
-    await quiet(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.60.0")).forgetOldAvatars(gone));
+    await quiet(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.60.1")).forgetOldAvatars(gone));
     let touched = forgetPersonas(gone) > 0;
     for (const id of gone) {
         if (id in settings.verses) {
@@ -3126,7 +3126,7 @@ async function pickLook(code, look) {
         return;
     busy = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.60.0");
+        const { switchLook } = await import("./install.js?v=0.60.1");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -3150,7 +3150,7 @@ async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.60.0");
+            const { setTod } = await import("./install.js?v=0.60.1");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
@@ -3593,7 +3593,8 @@ async function onMessageSent(index) {
     const spoke = personaFromMessage(message, listPersonas());
     if (!spoke)
         return;
-    if (autoLockOn() && lockNow() !== spoke && await currentPersonaId() === spoke && cardKeyNow() === card && chatNow() === chat)
+    const free = !!getContext()?.chatMetadata?.[FREE];
+    if (autoLockOn() && !free && lockNow() !== spoke && await currentPersonaId() === spoke && cardKeyNow() === card && chatNow() === chat)
         await lockPersonaToChat();
     if (cardKeyNow() === card && chatNow() === chat)
         remember(card, chat, lockNow() || spoke);
@@ -3602,11 +3603,34 @@ function onSeen(card, chat, id) {
     if (personaById(id))
         remember(card, chat, id);
 }
-function onChatRenamed(data) {
+async function onChatRenamed(data) {
     const card = data?.groupId ? `group:${data.groupId}` : String(data?.avatarId || '');
     forgetBranchNames();
-    if (card)
-        renameBranch(card, stripExt(data?.oldFileName), stripExt(data?.newFileName));
+    if (!card)
+        return;
+    const from = stripExt(data?.oldFileName);
+    const asked = stripExt(data?.newFileName);
+    renameBranch(card, from, await realChatName(data, card, from, asked));
+}
+const cleaned = name => name.replace(/[/?<>\\:*|"]/g, '').replace(/[\u0000-\u001f\u0080-\u009f]/g, '');
+async function realChatName(data, card, from, asked) {
+    const bare = cleaned(asked);
+    if (bare === asked)
+        return asked;
+    const pick = names => [asked, bare].find(name => names.includes(name)) || '';
+    const now = chatNow();
+    if (card === cardKeyNow() && now && pick([now]))
+        return now;
+    try {
+        if (data?.groupId)
+            return pick((getContext()?.groups || []).find(group => group?.id === data.groupId)?.chats || []) || asked;
+        const response = await fetch('/api/characters/chats', { method: 'POST', headers: requestHeaders(), cache: 'no-cache', body: JSON.stringify({ avatar_url: data.avatarId, simple: true }) });
+        const list = response.ok ? chatList(await response.json()) : null;
+        return (list && pick(list.map(item => stripExt(item?.file_name)).filter(Boolean))) || asked;
+    }
+    catch {
+        return asked;
+    }
 }
 function onChatDeleted(name) {
     forgetBranchNames();
