@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.61.1";
-import { N as h } from "./idle.js?v=0.61.1";
-import { o as openSheet } from "./panel.js?v=0.61.1";
-import { m as formatCount, j as errorText } from "./chat.js?v=0.61.1";
-import { t as tapTwice } from "./helper.js?v=0.61.1";
-import { Q as countTokens } from "./boot.js?v=0.61.1";
-import "./ball.js?v=0.61.1";
+import { sxT } from "../textTable.js?v=0.61.2";
+import { N as h } from "./idle.js?v=0.61.2";
+import { o as openSheet } from "./panel.js?v=0.61.2";
+import { m as formatCount, j as errorText } from "./chat.js?v=0.61.2";
+import { t as tapTwice } from "./helper.js?v=0.61.2";
+import { Q as countTokens } from "./boot.js?v=0.61.2";
+import "./ball.js?v=0.61.2";
 const DEFAULT_TARGET = 1500;
 function check(input, title, sub, extra) {
     const node = h('label', { class: 'sx-tool-check', dataset: { on: String(input.checked) } }, input, h('span', null, h('b', { text: title }), h('small', { text: sub }), extra));
@@ -18,7 +18,7 @@ function openSlimSheet(persona, { api, onDone }) {
     openSheet((sxT("2n028I") + String(name) + sxT("HQDd15pi")), close => {
         const host = h('div', { class: 'sx-tool-stack' }, h('p', { class: 'sx-note', text: sxT("WueX1gAm") }));
         async function build() {
-            const slim = await import("./slim.js?v=0.61.1");
+            const slim = await import("./slim.js?v=0.61.2");
             const plan = await slim.slimPlan(persona.id);
             if (!alive)
                 return;

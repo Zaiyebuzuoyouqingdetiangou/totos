@@ -1,15 +1,17 @@
-import { sxT } from "../textTable.js?v=0.61.1";
-import { g as getSettings, N as h, e as saveSettings, P as currentPersona, R as icon, D as saveSettingsLater, T as iconButton, V as replace, S as revealNewest } from "./idle.js?v=0.61.1";
-import { N as NPC_COUNT_RANGE, z as normalizeNpcCount, a as currentCharacter, j as errorText, C as getJob, P as makeShelf, Q as once, o as oldLocal, d as dropOldLocal, b as report, H as startJob, I as watchJob, m as formatCount, R as sendChat } from "./chat.js?v=0.61.1";
-import { i as isNpcMode, a as isCharMode, o as openSheet, c as countPicker, n as notifyTarget, r as radioGroup, m as momaLabel, M as MAX_INPUT_CHARS, s as symbolKey, T as TARGET_OPTIONS, b as specialState, d as specialLabel, e as ensureCardRow, f as addTarget, g as getRelations, h as saveRelations, R as RELATIONS, j as readCurrentReferences, k as isSolo, l as freshInput, p as nextInput, t as trackHelper, w as watchTarget } from "./panel.js?v=0.61.1";
-import { j as rabbitFace, y as rabbitSurvey } from "./boot.js?v=0.61.1";
-import { d as readReply, C as CUT_REPLY, S as SPECIAL_WORLDS, e as settingsGuideText, p as parseQuiz, f as parseSwap, g as parseChat, h as settingLabel, i as settingOptionLabel, T as TOOLS, H as HELPERS, A as ASSISTANT_SETTINGS, m as matchBits, j as bodyHits, k as entryPoints, l as readChatFrom, n as chatLength } from "./ball.js?v=0.61.1";
+import { sxT } from "../textTable.js?v=0.61.2";
+import { g as getSettings, N as h, e as saveSettings, P as currentPersona, R as icon, D as saveSettingsLater, T as iconButton, V as replace, S as revealNewest } from "./idle.js?v=0.61.2";
+import { N as NPC_COUNT_RANGE, z as normalizeNpcCount, a as currentCharacter, j as errorText, C as getJob, P as makeShelf, Q as once, o as oldLocal, d as dropOldLocal, b as report, H as startJob, I as watchJob, m as formatCount, R as sendChat } from "./chat.js?v=0.61.2";
+import { i as isNpcMode, a as isCharMode, o as openSheet, c as countPicker, n as notifyTarget, r as radioGroup, m as momaLabel, M as MAX_INPUT_CHARS, s as symbolKey, T as TARGET_OPTIONS, b as specialState, d as specialLabel, e as ensureCardRow, f as addTarget, g as getRelations, h as saveRelations, R as RELATIONS, j as readCurrentReferences, k as isSolo, l as freshInput, p as nextInput, t as trackHelper, w as watchTarget } from "./panel.js?v=0.61.2";
+import { j as rabbitFace, y as rabbitSurvey } from "./boot.js?v=0.61.2";
+import { d as readReply, C as CUT_REPLY, S as SPECIAL_WORLDS, e as settingsGuideText, p as parseQuiz, f as parseSwap, g as parseChat, h as settingLabel, i as settingOptionLabel, T as TOOLS, H as HELPERS, A as ASSISTANT_SETTINGS, m as matchBits, j as bodyHits, k as entryPoints, l as readChatFrom, n as chatLength } from "./ball.js?v=0.61.2";
 const PERSONA_WRITE_RULE = sxT("nnW-8coHdROUIncJ_CPZftB0mG4IVlU9TQ67Hwillw8BaGeGf98OgNd_V4NsQPgQv20hJReS6F6U1gh72OPJsSDQpZoYx96Jr22XP5A5M1Ie0c0AS3la4DmCvgXWNJ2nSe5WuXGLNPidvQY0bgeMrmD-RfjmLnptyJbk3ZkdGEstLMraS4QlGgUpQRqTav3bFGQhrI64WTzYXTyWBfJBI2pUYl16_UnP3dJ9sDpphEKTiv977NYTPJpMNV3IEZDoRTunx4FEBYi7TDcYDdjsMtqO_sJ68mihbuuudHYjwbBzhV5xO6K1VHK-TGJ3ynIW1zqZSaLx770EWbvf2-WVpsf_xc5cpQN7mitGy10bmUtwVEOcOZ2lAGFXfoXuHuJ_dozBZ3VSNyGrJJoe5W9G3CV8eD9d85Li9raImYy83FN-rRO2oRpjLF7cc8h1Ruvum4L1Q9xeY_-Yz_r_AIW5F5JRLQUbdmH7lG23Q27L");
 const SUPPLEMENT_LIMITS = Object.freeze({ parts: 24, partText: 30000, total: 80000, message: 1000, log: 10, logItem: 1200, snippet: 2000, storyMessages: 200, storyItem: 6000, storyTotal: 60000, edits: 6, fixEdits: 8, cardDescription: 6000, cardEntries: 40, cardEntry: 3000, cardTotal: 12000, cardParts: 60, cardPart: 8000, cardPartsTotal: 30000 });
 const SYSTEM = (sxT("7y7-lay1Cnr98LIfPVIELrRx57MBc-JOD_qrfSwCMuOanJJVS0u2Hjz5kGZCJSDinEt9Q75556nvj0QK-yJ_RElH1Ei5z1QWY0byvtXMr749On9k-Fn7gmNFp65f1ZuWon5Da4IY-sQY9UZcgguRph6sWYQNBwPrXpLlONemgHlvA1f5GuuBZWoz46BKnqg7cxrNnmJzbOg7y47X62VHuS5pKecFXXvaoOho2K9C2-fxdUhGSFgWIgKeC8HxADwVafQYCvjPUSghJc7-xP7sIJoIXbZS-j-N3JzAu6rhu9OnX_Vzo_gs9JKMYlO7qw8-VSK3sOY6AR9_mNlENY6oflVf3l6BenkWht6BHadScTRlylk05Q9zzkoVAPkWX9nLsafJ0aIb5S-FZCgq0XpKMItpVYOegZfkYxoWx5e8zEPvq28vWMywC5WWgHmZ202Tr2IxeVYlvi2YNBNgNK1b8ReRjbqLXsmDJADh7gS34o48-dqRU9tnvEjw2o_knkS6nSqhsbVtpFGOS3sA3fGN3hnwisH6aF-0WHK75_3hcj0H3VIeFIE96K_2TghG7z1A3tXNoopt4CU1Y7iDYU9erHqPwxrlAVj98ElrcNXyH5dIR48g-5wm3Kvf3AnfnCI68f6Wk3Y9blSPzTm3zOs83IstYjbwNFRP6yt7iSx8XEaESZM5TdOBuL1hvm4RzORgA71_bYutJGK_jVZg79KT1ioEgrMNzbkF2egoXkhlsXIGOUaqEdXRG0R1fbjBB4kbMJSXzJYahoG5J1ioktw43HA3mCSa7ZI-SOe-V9vWsG2rS8rwGy1i1rWltOvN7XKbOON2mPLP_j3K0gWEOHkz12X-OM1JvsTPt1xyo-uupFkQ81i0sBKmpUaY9WtMzuixLYdY6W18vDghAtafXIoTVEsD11L6ooqrg9qPd4Z_-ObVedj7r6Hu54yJ4N9tHSFHijhLumt9VM0-CDfPn_NHBeFrPzyaofkzOTmtzL72q47My5uxMjXOsrd1db5EDgE_AwnAY1xaOf3fX5GYVhVqXBhPVGuPSQhZEH8wyvJEXbAPBLqxHlgmfW7XjqxFG0LXbY6u7sawVpLSsKuT3JQM5YTI627nwH8fnI7ff2f8D_Nz7XvMJgB3cFb6oEi_1hbW2z5oguAbPtuLcfcV-5Qc6hbw8WbyvVhq7Qs1A3eoEiUE1rCyIitXOYgVnZtomAhtrLWBsJJdh5ImOxujDS4LpeHhkiI_0jDQyikr3xM7gAZYWs0rmiJsvUtjlq_cVKA7RMXyePrrf_ZLPfTyked1Ayucqxu4xk9DVnTsYKDmRlpPIxL17M4ZO7O01VajLtTCqGIaJfqMxNsYuCJZSGQupMY0vJc-SkycsFUAI_7iNJrRERXqipdiMb75b0UUSL7tjVQI9lFpIlZu4TIoGLE7b8yj-Veikng3ztAe1sIOgVJ6M2uHQW4Z52Re6Yz8qQpNVvSwGFoXDUqJVg-StjOdRv6v5y7-cjxnItQCSstjM4KLDP9Er0FctebkUF1N6fSA196FZBn0sPNgxfr9V4U3dAIWAYrAWchc52wVqMEEZyxapXmmIAfBw0hrdbwm1Q7OJUpKYI_NiQQE6xOJGSFtnkqcERtahYdciAkgwFkUyv3DCvChm7TRFy_qKK_eRSGRHqPHqIr-DGd7O0cID6a0pFEexArDPdbvRDDMfgBH6DpYZtuPuyqPrNCXEbiziL2CY5FqijTNs5HdXB8EZ7WU49lg3_M3L4aSg9lJQiTRIKCLaDEwf-HXh7xip_HgcvZocqfIPxX1VvLIKjQ077_ZCn74IjBShy29dMsKehzHHCwY8aTSOMH70eSkWytn1EZQ-M6iD7OOTthS_XfwlT1BwkuK9AAzW9lhJnnTUOqzu2IhG_XPR-Mg2dyEP2RuvrBNYiNpY76icevwnGx1OobbYY6N_mhBhDJcAX4mN3ppijiaXzWZKTY-v-gGM9fNyK-ToiM9Vo8bqeqWxcSCZ_NLYdah159uaDAIzTKf-bUf9L5htBZUXkltx-VFrwUiuiM3Fz0hUVYvz7mwooe0Kr7SyCATRbbgjRUOGZGcJ6PJ4nj934og8hbxNPD6ElHTtFjjhxfWvzSBQemNjLaWX0oLsGnyvZSpGf83F2PJX0JGxiooxOVi3hlnRGhMq_nGgtvnpKQ9Bd6RTFcNisEHK_DuBzAIf7rGVrfEYrefym01AkjbaHHk4g7hAKtOJr6skwdalTxJ0ky0XTmydd85aJXv_E1GgOuPSbBQauv9RjCyrf6ttBMl8NI1NemubdHw7UWLNp0KkwqvoLW8vWAuQNDfPwrSOFqvqI98vd6KGjrzMYbm5TqRa7EicczQRWA8L3YuKKEeiinG6H1VJhbden3v79LhaWe9SqNMoyenXPO5Fkw4CdmNWDR0wtmUAe2Hb6j8952ya9mOhAtJqjz7MOURNZ2ZsxugggLwhhyaRPYj3g7A7NXggvsRfBmX9ywa0X9ofN_lvy") + String(PERSONA_WRITE_RULE) + sxT("h1QfR6xu07cMUa5b0fqRTpeqYioN6SmFo5wMjgno19yao7RPkwFwt0qzqbkddBdu9yrwmIbkESTk2s2sqpkwWjkC_txstwEYBHXdW8aOMBfGOgWqSIaJNr1RScqka0qQSKF7WtXujXQ1cU5Rk6El2rwe5151jlqDSm_1JqwTvwtWBW5UO7krLsfnZxrw3u4ZfSmlirW1BnodZOsltruzJgWXnMszfWo8P14Do8el76pblg_hezMWpK433H_Gj1Sg08wrMd3hY192R7bGccRhflMdtvTjQymq9Yjmdzr2xz51cy0-_UBdEp141YL4YS5NLmYy-9J8NJO6hOHXNU7hlPwsjsVx7Ts8k4iptPGQABtv0XezinpbUaOxGa7yySBLPMSvvmXQFGQdN1KxmhGLAzJhBsRmhnzhVT5bGms2uk74mm5NEVUxkcuayBNzRdk9cyPKVJSRV-5K6qQqMopDTYPx1DbIsavpBrvjrmw_1C6Shph8vNDNf9cKuW-ZgHwtH6mrhI-Xgn_TLBaOvt0Ip7DZQeuzcbn6KqKiB435ie_XY5ftwwVv3B8QiIny1605N87ZSQmdfwKH8rvHa9xBObp5fQ8VSh5bWiXgUimWZch6KMuVPiFhe2h54WH-AIljrgeeExOlrBujhA5aD-a8WxyyYQA86LBFGqiOwlNDbYlgosu3PAmOjvL4M_Q9waiohCBbtWYGDiEnjAp5AGsuml2VkQKJniiscHV_VIAyVTjPcjSTNLla34g3fbLqPdMNcPUNH5Icr4IJbGCi0bGCrUFhADcWFdtWg3o7GaLpCpcSwaIAoXD1AuOHKg2otI"));
-const CARD_NOTE = (sxT("M9cN086SEiZzF7MSY4CBL-duZkbitv9cDiMMypXXGIPqpXcukDFrlXK8iVkDIlI8JqguKxxA7UIyVsWi9cnKaaaN_-l-UqVoG17hE2NxC3_wCM0jcDWknOl0_16LV8yZD2_Au8xpiHtYg_FOR7p-r4oLl6b083wVQkgSjZNNSUbOi8WmfzZANksSf-Mmknhb53KrSTME5ap0Lmf-Pm3puZ6V6wNp4yQtj5sgqyUENJLsL7CvB9_hPpWnGp44I_AJvQDh5ZeaVSE7sTChhZl9oGWcteEVF3kNR40z4XHUfI8sh-AuqHc9Epik8q6T3ahYDBFklGAw9d7uEYEgM85xYdCWTM25wm1u3kTLD34MqEieRoaFT2W8OsdurDoQH3YxCVGmWo4PHdhJwEzgXOlt-BRiCVcAyTkluL9qymmQP764EYSh_MW5ojEt9d42teT8xuZyD63uVyvnxpwfvCTTyD63Fde-cXU-_B-8xXfLJ8iG7sxjqeZvy0lp-PiGDY25189u00FUyUnxhg63als5wi3u2lpZl4kpTM6jfUzpqT3qPon4W_rgb-88dOz70EUs0gPvc0dci_fjW6zYc15qgbPQba5Eu4"));
-const CARD_EDIT_NOTE = (sxT("JinKTtd4wZ0n8BwxbvZbguvPNNxLgcmHf4eEuNJnlP2HsfiJ_CcqgjOLXVscwyjEl9VN17I7f_ZBx8skNVSqjv8BfLJjzuA0E7DMVDjX5iN3O30ulQp-q58WyQ-lDPpOtG71d6wjoqSK6ytRltxJZ5fwegVin-NzkO7oawjfD0GQ-8CCqvlmNnuUusmow-uIC7dmrwccFm2PPI8YL8dF1KrriZf2f7km8eCSKpqqjEk7fbzcZpfGWcABa5gT8rfRyZkO9huE4iJjgG-xrOEswNiuIzuI1H4qI6wARnDUOJyPxcfBwGs19IF5ugIQSbD1xeqhuLo11PNV9bPGjdHvi5O3dkbJ_H09K3kYm3iPZaBPHhaLVI9QL9bKoC72fveATfEFh7qoj_RCZDS1TiVy9LW2e6AFQR4kVTMgtvXGM3fARlh1VxhwjYZRTDDjg1pgiBG28GNbVcPzDvq8sJNlZ33OQwz9Aqo6cnXCvp8n7_jYmJhkeYZv3rUMPsDVSnQFSx_UvAvJC5mg-j0XzE-ewo9C6C6fVLm0ocSQg3tG34jK8p5v2NSK10jTLHIZJkZhS3XJlENQJMNtjA-ePnudNWXk9aXPjlPh0dteJgQOQZGkMN_EZ952Nfr0s7JNfAD5AvAUu9acvNaksGIz_KVY-qlWToUzOQvCpKcbOrsLRAGUA5SdTaifUbuod0keKGysIOIydVKU6fhE4MUPAeiLhR1zkjH9ay59dWGB8Whc1LKXR89l32kb_jOo7jDhQ_ahUdDahMqxMA5iQvzbtPe7i2LEIakL_JMOe9bl45M_Y6iDDqnXp4Qo4oegbqR1v7d15agiapItZO8Ubgp01a3dS2jLKXfet78U16IrhLhKKix0G6AO2VU2Nh22P9xTnn7e4P2kd3vTpSrCCUcoUsNe4YMdIERCgFJsNRRosTFV9rVDxT0dro9pwyw47F6YnXV0QI7neY0XriyS0CSaCUnkTV4bOeGKhhREhmU7_e23LvGaR4TabvSPJj023C82UnoB7oE3KR1V_uE5c4FeG_Vf41sWsFpOgZD7KiM3Krrr5T_UT4eeoN7NyQEBUAsTb1M49dB1pDIBUU0JQh5askMmu-TIJX20jOWnQz-ID57Noj4ihqDtLkcBpRr-7yD0jywFgYPN1P0TSctqf2iIzzCumQolLVYCTD-5Php5KHcrrGeRG7ORGMTbh4cMEIgABxM0Wl-KfTDa2eTCwy5NOOiQwfjnTWjNqmDUmRXbXmxvNHB0htbyUBPJX1SwCUILYWMMs6UnUE8yJ7AcCv5HlNXw_klG8g-kE2rKcHGLl-J-kyj7X8RDIBd70UR7lQnDmyuyqIcpaT5ls4XKjenZXM-fa8ab"));
-const CARD_CAN_NOTE = sxT("dfREckIrb9epcvJ_62BOd3UzNPUrIpiN51W5rCo60nHIl3H9BS93QnF3JbDbJGz_MOl0Jb8BoRuIf7fPIPkhDunHA_LbL3KvPfuspcI9H6GrVWT43dsU3JM4MpZvyXOCDnoToOH159oO8Kz4VaxK5nR16Ru99I3C");
+const CARD_NOTE = (sxT("HuDzbqUZdfGm_SLN-gGo8KSNbrLBoZAnzmcFlbMRFCY-XdvZQPkAISHTIJx-e7XeoyDdHptmAXSmMBHaj4QKNYs18zxrNNYslwe4TzF1YZtVwk-_-TLRDZYfMXWznt1cv2pk5b6Yw38sFqWIYWpHxuIHYQVCStj7hEePfVTLm-2lZnfUwUdEr-TkqpgdCS5GeXECyZlO06MqnuiZmL-fMW0GgX7AI9hlqJgVdgsshW0as9x2NAFIlUzbQ7-DFp_Vg5oP0hAx30elu6qNOKfy0Fm27IpMyQPe2L8lIN_6t4te-vga5EflVK1abIdh0Cpynghyw0iKi2vYGPnLJ_yRAY_qx_19fx8KNyf-dDSjrLaZW7fQ6RyAKuh5HB-NRLW63LXjegJ0mMIU27fzQfFwcy7IyuUXwchTKzgme5Kv4WAkd9M70Gt6AdWgcjnjkjA6jxz2piMetw3LV6BpLl5HpsfcJ0D4I4qeEMSaGs2NsmbhDIdukgWvak34FbykrJsPT2YNXK9eh8yAFARo5B95p_eEOtdYoEw5ojqdM8cBbJPUWNbcZg9-J8vDMS3SahdxMKJjslC_bGzQQgYtUT8_QhlgIhSP1_ssfpnkak5eYCJz6ylxWK2rzljue4VHSXqHeRzH0ZFZxTCnrRga51iaI7u3YEhBt-_Z9WbB1vXOQSeO57xrKKDYWRSVBgx1Y2m-MiNmtH_15AgtyuARaUOvNXakW-lnvtF61-BTlOSuM97"));
+const CARD_EDIT_NOTE = (sxT("jItSCbcyCiMn8rYi-wAQNuCvCnTi1NcofgadG_-DtmEoFQBMSMfBnDQ3PyL16A3DJpK9s68mIaz5KRvRZaemX9UN-pzeQqWwS7UevKOlAXtwMdU7aKy-eHVBLPvFJwcSmbdG5pj8axG6EALUHBsq4tIjcN33sCyP5WS-XQTI8866CXYkNv0ykN8HlBtdJPbqdLsgsA0Yivs8QeyxKMHt6xk3_PbnxWl0ns5OFiMRDUG0WjYFTe8uJWILTeNRKgNNM4dDY7z9d3gCtZqZymdpWwuCf7cPyb9_qdRzqUxlV4wRdB2ap6rYyYjwTwLywXQH_IPY34IgIYDurbVlmloUyR4FsLG_wNA53LFOdMTe9Y9e80QtlikNhwdauzHCBACJnOH5W37iZvAvpcjOJUZ_g9-7Z-SHG-eI3FI9DH2qaJy2MA5eCBWwNuYubTK3JitRdK2Enxs-22pp1ZkXJdLI6KfItyvPEJH82aF0rw-OQLmKOc1WLk8AqXqFIInc9FpltJwo6AzcFwRu-OGSu5wWDk6_1ZDbpfe4xToAXhrY2sC2-0WTTPu7fitRPOCEXSpuFBv06Wbw1VMVf88GLsr3YoUHi3XRDf5YNXhgexTAhUwsCd2qpjX93O0GnzXWobVjbZHEty9lbGyhmbhgLOXfjCTxdGEv2okMUKBmp0V6WDVfGAZRCmqnC9uKhMj4E5aldJYQI-LgtWcJv0u7Rp9cQTp5oWUor3-S48-BrXdnDBA98qQYP2_gBfwvEsUTBDlaUAQhZJZtPGpz6ej0WjxCYzvm8NQJXib6UcEune9Z0yqODfhQrGNaya1RbLMSS4oHBFly6R_X_KoYpdygv74PCa33jVrxqTJS4nJY8gTfvsVr_HucZpXz3-xhQks8ooUtLVm-C4lDjKXCrIYAxjDcrYIl0UhDepi4Jqb5JkVkDbNybpYWIUOZFdAyCian2DMwjUd5mWQARlkmw-8dgDJsIkRMCS4HVZb-W_zz1eVT8JNbGH8PZxNNDvSC4UXmMerc5M6F9hHYsQten7ddpdC3CW8t85cV_BkTH3YpOAxSZy9iAxNN4CEs2NrmyWm0y8VOeW6-J2zILD7nsFwH5gNifHoWTVWhdN5UxJDNdLNnsL63lLZrTUCQ8T3e8n0vvbUdN5Ikp-GMQd3WeKSaIOHcwjFWXBTL-Lj9NbppiVQrsNYbrTzXK_TGcvcsYGCRi6rcC2H50PhcxoszY8E6_9RUggxunka-ymaeOzs9bnO2v9KT4HA7VRbzxhxdgI6J3s5o3O0GiqZB-KcctJvByx_e9J5rb9LKLptA910XvLWH5i3RW_8-SKWr7jbAmhUb3wVHK6qImvZKKl3G25dDTE4U0w2Rw9ozZt16yVwGVUAPXYgExoDzH1q3CuxhYGqgQdKKL0P2Bsu3qXLXZooauiDgzupVyW7CstDyQuWcby"));
+const CARD_LEAD = sxT("71cTTGo5l8YN_AFoGlgVvlXGY6t4QO2AwjSD6w8ujfcAmd-Of0qIuL7rTxL3hhndRX54MYJR2QtlK0KmU3vzQsmJcnm-a9MacvahLytM1---lZyuyryXb8hh51PFUCbgJtrr4CB1J2xjUqHU3hNpt2ADkbeIJ2g4RDZ86gccMmDbyTjxXs8m1FQyUB89Cxohee1KsXSQHt0XC1MWOgbyKl4ZjBt4ZcywztDY1lAOjA5Uig6Hoom");
+const LEAD_AT = SYSTEM.indexOf("\n\n");
+const CARD_NUDGE = sxT("PH33Rb244qyeVn4rldw1uTZ8sdE7Yvx9CwHymWPxgzbE2g2Aoa8FA44T2aLnnLofq2ALcF3HByMndResvDM8peBRp2hDLAi8re_cS81JRmlHfZ71wGOOIgzspp8wTYPSQO_Yz_Gxg3e39IJNDHrWpdRhzahtS4uR7FWRqWLhLfS0EfT0ihC");
 function toolsNote(tools) {
     const list = (Array.isArray(tools) ? tools : []).map(tool => ({ name: clip(String(tool?.name ?? "").trim(), 20), note: clip(String(tool?.note ?? "").trim(), 60), where: clip(String(tool?.where ?? "").trim(), 40) })).filter(tool => tool.name).slice(0, 20);
     if (!list.length)
@@ -33,7 +35,7 @@ function storyWindow(story) {
     }
     return items;
 }
-function buildSupplementRequest({ parts, user, log = [], story = null, card = null, tools = null, cardParts = null }) {
+function buildSupplementRequest({ parts, user, log = [], story = null, card = null, tools = null, cardParts = null, nudge = false }) {
     const list = (Array.isArray(parts) ? parts : [])
         .filter(part => part && typeof part.id === "string" && typeof part.text === "string" && part.text.trim())
         .slice(0, SUPPLEMENT_LIMITS.parts)
@@ -58,7 +60,8 @@ function buildSupplementRequest({ parts, user, log = [], story = null, card = nu
     }
     if (!said)
         throw new Error(sxT("684svY6F_ooUjfORHlhZO4"));
-    return { systemPrompt: SYSTEM + (editable.length ? CARD_EDIT_NOTE : ref ? CARD_NOTE + CARD_CAN_NOTE : "") + toolsNote(tools), userPrompt: JSON.stringify({ parts: list, ...withCard, log: recent, user: said }) };
+    const system = editable.length ? SYSTEM.slice(0, LEAD_AT) + CARD_LEAD + SYSTEM.slice(LEAD_AT) + CARD_EDIT_NOTE : SYSTEM + (ref ? CARD_NOTE : "");
+    return { systemPrompt: system + toolsNote(tools) + (nudge && editable.length ? CARD_NUDGE : ""), userPrompt: JSON.stringify({ parts: list, ...withCard, log: recent, user: said }) };
 }
 function cleanCardParts(cardParts) {
     const kept = [];
@@ -742,9 +745,9 @@ async function needPersona() {
         throw new Error(sxT("vsm-H0JZ4lft9X31cDGkBDehkVKdh5lb-f_ovMFXhke2Bfdo9vvtBEy3bsCW8hWPXiYZsZ_PaDQ"));
     return persona;
 }
-const chatWindow = async (tab) => (await import("./ball.js?v=0.61.1").then(n => n.a0)).showChatWindow(tab);
+const chatWindow = async (tab) => (await import("./ball.js?v=0.61.2").then(n => n.a0)).showChatWindow(tab);
 async function supplementFree() {
-    const supplement = await import("./ball.js?v=0.61.1").then(n => n._);
+    const supplement = await import("./ball.js?v=0.61.2").then(n => n._);
     if (supplement.getSupplement().status === 'thinking')
         throw new Error(sxT("-Jcew2jzKox2VNeJ2C-uYPWqjAyQfQQJR5LgrAv9je22t0wjXPtMUWCw3rI"));
     return supplement;
@@ -756,13 +759,13 @@ const SKILLS = [
             await supplementFree();
             leave();
             await chatWindow('supplement');
-            (await import("./ball.js?v=0.61.1").then(n => n.$)).askTool(tool, ask).catch(() => { });
+            (await import("./ball.js?v=0.61.2").then(n => n.$)).askTool(tool, ask).catch(() => { });
         } })),
     { name: sxT("WzIMB_f6Kn19XZDceqG"), note: sxT("l33K1pGn4I55Q6lG0J8THlzjtaUaBf9n"), cost: 1, on: 'persona',
         async start({ leave }) {
             await needPersona();
             const supplement = await supplementFree();
-            if (!(await (await import("./ball.js?v=0.61.1").then(n => n.Z)).storyRange()).count)
+            if (!(await (await import("./ball.js?v=0.61.2").then(n => n.Z)).storyRange()).count)
                 throw new Error(sxT("oFBnxOvUGr9Ig2oLcTwjIT4c7HezINGXH47A04"));
             leave();
             await chatWindow('supplement');
@@ -781,7 +784,7 @@ const SKILLS = [
         } },
     { name: sxT("MSo9F9ORPE8"), note: sxT("t_KOe8AGqGlrMRTbD6mw0ek6h7u7njw4ioEf1y"), cost: 1, on: 'card',
         async start({ ask, leave }) {
-            const flow = await import("./flow2.js?v=0.61.1");
+            const flow = await import("./flow2.js?v=0.61.2");
             const setup = await flow.greetingSetup();
             if (!setup)
                 throw new Error(sxT("wnh1TI3oQwMJzSnH9U9KleTQSsrmzuA5yHJ_JA6BjEkTm4"));
@@ -1130,7 +1133,7 @@ function createRunner(host) {
         if (getJob().target === 'npc')
             return fail(sxT("eW1e45zBEcxHMM4ejrAzAQ8uGgcCITmxbzfPzYkHj8YXf8go42yyWXWi3DSYA4"));
         try {
-            const [{ writePersona }, { getSettings }] = await Promise.all([import("./write.js?v=0.61.1").then(n => n.g), import("./idle.js?v=0.61.1").then(n => n.aJ)]);
+            const [{ writePersona }, { getSettings }] = await Promise.all([import("./write.js?v=0.61.2").then(n => n.g), import("./idle.js?v=0.61.2").then(n => n.aJ)]);
             const message = await writePersona({ output, target: action.target, mode: action.mode, switchTo: getSettings().write.switchTo !== false });
             host.push({ t: 'done', label: message, undo: action.target === 'current' ? { kind: 'write' } : null });
             return true;
@@ -1193,7 +1196,7 @@ function createRunner(host) {
             return;
         try {
             if (entry.undo.kind === 'write') {
-                const { undoLastWrite } = await import("./write.js?v=0.61.1").then(n => n.g);
+                const { undoLastWrite } = await import("./write.js?v=0.61.2").then(n => n.g);
                 await undoLastWrite();
             }
             else if (!undoInside(entry.undo))

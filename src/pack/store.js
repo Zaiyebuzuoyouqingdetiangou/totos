@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.61.1";
-import { P as makeShelf, aB as verseOf } from "./chat.js?v=0.61.1";
-import { f as fieldValue, g as getSettings } from "./idle.js?v=0.61.1";
-import "./boot.js?v=0.61.1";
+import { sxT } from "../textTable.js?v=0.61.2";
+import { P as makeShelf, aB as verseOf } from "./chat.js?v=0.61.2";
+import { f as fieldValue, g as getSettings } from "./idle.js?v=0.61.2";
+import "./boot.js?v=0.61.2";
 const records = makeShelf('avatar', 24);
 const olds = makeShelf('avatarold', 40);
 function hash(text) {

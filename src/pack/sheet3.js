@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.61.1";
-import { N as h, ac as personaAvatarUrl, $ as refreshPersonaList, R as icon } from "./idle.js?v=0.61.1";
-import { o as openSheet } from "./panel.js?v=0.61.1";
-import { t as tapTwice } from "./helper.js?v=0.61.1";
-import { j as errorText, m as formatCount } from "./chat.js?v=0.61.1";
-import { J as changeView } from "./ball.js?v=0.61.1";
-import { getLooks, clearLooks, startLooks, stopLooks, undoLooks, writeLooks, watchLooks } from "./job.js?v=0.61.1";
-import "./boot.js?v=0.61.1";
-import "./avatarImage.js?v=0.61.1";
+import { sxT } from "../textTable.js?v=0.61.2";
+import { N as h, ac as personaAvatarUrl, $ as refreshPersonaList, R as icon } from "./idle.js?v=0.61.2";
+import { o as openSheet } from "./panel.js?v=0.61.2";
+import { t as tapTwice } from "./helper.js?v=0.61.2";
+import { j as errorText, m as formatCount } from "./chat.js?v=0.61.2";
+import { J as changeView } from "./ball.js?v=0.61.2";
+import { getLooks, clearLooks, startLooks, stopLooks, undoLooks, writeLooks, watchLooks } from "./job.js?v=0.61.2";
+import "./boot.js?v=0.61.2";
+import "./avatarImage.js?v=0.61.2";
 function openLooksSheet(persona, { onDone } = {}) {
     const now = getLooks();
     if (now.personaId !== persona.id && now.status !== 'running')

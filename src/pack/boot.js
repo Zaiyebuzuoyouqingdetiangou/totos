@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.61.1";
+import { sxT } from "../textTable.js?v=0.61.2";
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const W = 64;
 const H = 52;
@@ -112,7 +112,7 @@ function buildBallButton({ onDrop, onOpen, onClosed }) {
     });
     return node;
 }
-const VERSION = '0.61.1';
+const VERSION = '0.61.2';
 const WAIT_MS = 4000;
 let pending$1 = null;
 function styleVersion() {
@@ -330,7 +330,7 @@ function drop(event, start) {
     schedule();
 }
 async function openWindow() {
-    opening ??= import("./ball.js?v=0.61.1").then(n => n.a0);
+    opening ??= import("./ball.js?v=0.61.2").then(n => n.a0);
     try {
         const { toggleSupplement } = await opening;
         toggleSupplement(ball);
@@ -573,7 +573,7 @@ async function open(view) {
         checkRabbit();
     }
     catch { }
-    loading ??= import("./panel.js?v=0.61.1").then(n => n.aq);
+    loading ??= import("./panel.js?v=0.61.2").then(n => n.aq);
     try {
         const { openFromEntry } = await loading;
         await openFromEntry(view);
@@ -764,7 +764,7 @@ async function onReceived(id, type) {
     if (!ctx.chatMetadata?.[KEEP_KEY])
         return;
     try {
-        (await import("./idle.js?v=0.61.1").then(n => n.aK)).restoreGreeting(ctx, first);
+        (await import("./idle.js?v=0.61.2").then(n => n.aK)).restoreGreeting(ctx, first);
     }
     catch (error) {
         console.error(sxT("M1fIUYAwr8Ehbjw_RY1m3LNoyNbyQf1K"), error);
@@ -806,7 +806,7 @@ const KEY$1 = 'totos';
 const LORE_BUTTON = '#persona_lore_button';
 function watchPersonaLore() {
     let lore = null;
-    const load = () => (lore ||= import("./idle.js?v=0.61.1").then(n => n.aM));
+    const load = () => (lore ||= import("./idle.js?v=0.61.2").then(n => n.aM));
     document.addEventListener('pointerdown', event => {
         if (!event.target?.closest?.(LORE_BUTTON))
             return;
@@ -834,7 +834,7 @@ function watchPersonaGone() {
         timer = setTimeout(() => {
             const ids = waiting;
             waiting = [];
-            import("./chat.js?v=0.61.1").then(n => n.bE).then(module => module.forgetGone(ids)).catch(error => console.warn(sxT("Zu1XCX8gnUQsoDlAUPo5eMa_8beN5TMvS4nEEYyckCrohSbZ"), error));
+            import("./chat.js?v=0.61.2").then(n => n.bE).then(module => module.forgetGone(ids)).catch(error => console.warn(sxT("Zu1XCX8gnUQsoDlAUPo5eMa_8beN5TMvS4nEEYyckCrohSbZ"), error));
         }, 60);
     });
 }
@@ -852,7 +852,7 @@ function scheduleNative() {
                     return;
                 if (!document.getElementById('user_avatar_block'))
                     return;
-                const { startNative } = await import("./idle.js?v=0.61.1").then(n => n.aN);
+                const { startNative } = await import("./idle.js?v=0.61.2").then(n => n.aN);
                 await startNative();
             }
             catch (error) {
@@ -903,14 +903,14 @@ function loadStyles() {
                 throw new Error(sxT("OiMAiwpnV8e8ZFiV"));
             applyStyle(record.code, String(data.css), record.style);
         })
-            .catch(() => import("./install.js?v=0.61.1").then(module => module.rebuildStyle(record.code)).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmB3hCseLyEiyQPpI"), error)));
+            .catch(() => import("./install.js?v=0.61.2").then(module => module.rebuildStyle(record.code)).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmB3hCseLyEiyQPpI"), error)));
     }
 }
 function flipTod(box, code) {
     const night = (box.querySelector(':scope > details')?.getAttribute('data-night') || '') === '' ? sxT("PlC") : '';
     for (const details of document.querySelectorAll(`#chat [data-sxcode="${code}"] > details`))
         details.setAttribute('data-night', night);
-    import("./chat.js?v=0.61.1").then(n => n.bI).then(module => module.pickTod(code, night ? 'night' : 'day')).catch(error => console.warn(sxT("NtJE8xlQULRZ3x6Za20Z3SuhZagNHy"), error));
+    import("./chat.js?v=0.61.2").then(n => n.bI).then(module => module.pickTod(code, night ? 'night' : 'day')).catch(error => console.warn(sxT("NtJE8xlQULRZ3x6Za20Z3SuhZagNHy"), error));
 }
 const each = (scope, selector, run) => {
     for (const node of scope.querySelectorAll(selector))
@@ -960,7 +960,7 @@ function onClick(event) {
         return;
     }
     const look = Number(dot.getAttribute('data-sxlook'));
-    import("./chat.js?v=0.61.1").then(n => n.bI).then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
+    import("./chat.js?v=0.61.2").then(n => n.bI).then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
 }
 function onRendered(messageId) {
     foldOlder();
@@ -972,18 +972,18 @@ function onRendered(messageId) {
     const block = document.querySelector(`#chat .mes[mesid="${id}"] .mes_text`);
     if (!block || block.querySelector('[data-sxcode]'))
         return;
-    import("./chat.js?v=0.61.1").then(n => n.bI).then(module => module.rescue(id)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
+    import("./chat.js?v=0.61.2").then(n => n.bI).then(module => module.rescue(id)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
 }
 function onChatChanged() {
     if (checkedOld)
         return;
     checkedOld = true;
-    import("./chat.js?v=0.61.1").then(n => n.bH).then(store => store.hasOldInstalls() && import("./install.js?v=0.61.1").then(install => install.upgradeOldInstalls()))
+    import("./chat.js?v=0.61.2").then(n => n.bH).then(store => store.hasOldInstalls() && import("./install.js?v=0.61.2").then(install => install.upgradeOldInstalls()))
         .catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
 }
 function startStatusBars() {
     if (Object.values(records()).some(record => record?.store === 'mvu'))
-        import("./chat.js?v=0.61.1").then(n => n.bJ).then(module => module.startMvuStatus()).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmBuG1sJDyEiyQPpI"), error));
+        import("./chat.js?v=0.61.2").then(n => n.bJ).then(module => module.startMvuStatus()).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmBuG1sJDyEiyQPpI"), error));
     if (started$2 || !Object.keys(records()).length)
         return;
     const context = ctx();
@@ -1023,14 +1023,14 @@ function watchCardDelete() {
             if (!mine?.box.checked || payload?.character?.avatar !== mine.avatar)
                 return;
             try {
-                const { removeBackup } = await import("./chat.js?v=0.61.1").then(n => n.bC);
+                const { removeBackup } = await import("./chat.js?v=0.61.2").then(n => n.bC);
                 await removeBackup(mine.avatar);
             }
             catch { }
         });
 }
 async function offer(avatar) {
-    const { hasBackup } = await import("./chat.js?v=0.61.1").then(n => n.bC);
+    const { hasBackup } = await import("./chat.js?v=0.61.2").then(n => n.bC);
     if (!await hasBackup(avatar))
         return;
     const add = native => {
@@ -1085,10 +1085,10 @@ function watchNativeEdits() {
 }
 async function snapLater(ids, why) {
     try {
-        const list = (await ids(await import("./idle.js?v=0.61.1").then(n => n.aL))).filter(Boolean);
+        const list = (await ids(await import("./idle.js?v=0.61.2").then(n => n.aL))).filter(Boolean);
         if (!list.length)
             return;
-        const { snapPersonas } = await import("./chat.js?v=0.61.1").then(n => n.bA);
+        const { snapPersonas } = await import("./chat.js?v=0.61.2").then(n => n.bA);
         await snapPersonas(list, why);
     }
     catch { }
@@ -1105,7 +1105,7 @@ function startPlayAs() {
     started$1 = true;
     ctx.eventSource.on(type, async (lore) => {
         try {
-            (await import("./chat.js?v=0.61.1").then(n => n.bL)).hideOwn(lore, await (await import("./idle.js?v=0.61.1").then(n => n.aL)).currentPersonaId());
+            (await import("./chat.js?v=0.61.2").then(n => n.bL)).hideOwn(lore, await (await import("./idle.js?v=0.61.2").then(n => n.aL)).currentPersonaId());
         }
         catch (error) {
             console.warn(sxT("Zu1XCX8gnUQso2xBF8iWMbh5EJEnKScmXOdA1sYS-oDG8SbZ"), error);
@@ -1158,7 +1158,7 @@ const KEY = 'totos';
 let started = false;
 let entered = '';
 let ahead = false;
-const later = name => (...args) => { import("./chat.js?v=0.61.1").then(n => n.bM).then(module => module[name](...args)).catch(error => console.warn(sxT("wJfbJ12EYfvELjSn0c89uTUnHiGhl9NHdBm"), error)); };
+const later = name => (...args) => { import("./chat.js?v=0.61.2").then(n => n.bM).then(module => module[name](...args)).catch(error => console.warn(sxT("wJfbJ12EYfvELjSn0c89uTUnHiGhl9NHdBm"), error)); };
 const note = later('onSeen');
 function look() {
     const ctx = globalThis.SillyTavern.getContext();
