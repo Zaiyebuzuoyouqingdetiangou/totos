@@ -1,5 +1,5 @@
-async function openAvatarSheet(persona, { api } = {}) {
-    await api?.avatarFor?.(persona);
+async function openStatusSheet(persona, { api } = {}) {
+    await api?.statusFor?.(persona);
     api?.showStage?.();
 }
-export { openAvatarSheet };
+export { openStatusSheet };

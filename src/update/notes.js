@@ -1,5 +1,14 @@
-import { sxT } from "../textTable.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
 export const NOTES = Object.freeze([
+    { version: '0.68.0', date: '2026-12-26', items: [
+            sxT("-Ryw2w9hWr7XOHzpxp13Adn4QVMGQTWqLyx0L831RGOIQq2K8O3iorLqULjZHb52nznJro5Mz2LB4H6-pkTFs3hOQPfNyn76rr1xz50kTG9TjYTo3UbqdxQ3Q0btBVFOWFyksAM3SjaPQ7lUuszLN9w1PVrZsPxDayo_ILxZDfi2g1OQb4ry-b_QP5dmd5lHcXOZ1iejxAX69Kx1wR-04EZF"),
+            sxT("P4mDnIJUEs11nJS90dwLpZ7pOnL4jc4nsda_NdyChQvPcOfAUJ8ZJ9qcCpRvu1gFOFgvpC2jlaMpIOMF1n-UULwjjuXcykqUFxDi5HvAU3UhQ1TlHwIxKPA-klyruR96c1LgqT350j56Ybr6nhAAcnmK9sMR76RJoDsXw7pEtqzOnlE5DGuUasMK5-CYbyVyFAIvrcQckC5PVufoJ8qhFopy-AcXCEUwxxNx78k1Kk4332VXDFV0BxXwwplsdXFCIZ7zQy"),
+            sxT("kEtz_NKk7aGuMQVbuXU4zkxSPJZYspz0tuJOmohCFmkNlJ8GDdQzWlQ_YzGNBmKjuGlB0y-Wy32UKN4eX-YGkjmKx0ygLb-wUBdhBWngdggzxcvNa9K49PSLyng2VVxYstv4-tLAeYeU4FIRtyzskAUPq5cdjUF1_KNmQZaIlozHm0_F-gYsvEm2T7DDhYUHowvSi108zyGgJjslXRMjQv2uZESvMv6PZSG0m2weCwYg24"),
+            sxT("A-9AR7oscXDxhZLpCw1UrICo8NhLB_MOWv8kX4sJrL5kLqddB4LIDC7hVYR_dNf7QD-0O8lRw9cNXSwGkvk09_-Vh8xjtkuHlwd1mXb5tgqJv85wU6xOvoQQhugEA5ZC1BXJy_0hvQFz90GfrRNuyuxFZr6tn6ygytmLrbHt3CFQCxUr-kNs57d_A48hQwKRpBfiQj6grNy"),
+            sxT("r0YmOBSp2uZeVScVFuYFm1GGrbXcIRJkRXIFPukHmhUdYrNw9mGtf0SK7JSGh6BAB1QgK9gqmoT_BWA9YxK8Jr_Ep8kfKMZc"),
+            sxT("-if5ZIQHV5nU_SRxq_v63PRTG-v9DMY-q_Ja-Sm0OEi-uwfuGVHaoGopOXTYi3TWmA_gkucYTAiOlu2o87Ylrf-0TTn7V-ZOZJqajGb3fVLgOF4Bj0XhGV_poBcT1mbHIvOq-Sx3iZ8mKUHh_rADYBDaI9a"),
+            sxT("JmtMUFI49p1RdUAMfJwHmXG5hQW54XvXmlNWPgzWEb1jsxHErHKa3K5Un_Db0OhaXUvp-ng9FbCKCI"),
+        ] },
     { version: '0.67.2', date: '2026-12-26', items: [
             sxT("Bg6Ih2kqmdMy0zzhpBWrHQqbDpV5olxlgmfRI-b4YWfGmzfaljEkghjgzWOn2jMd7P7oOOgut2THNW9_KF16f3zlgbeGAPbacomhEEmdjB3A2vlTf7HbNuVNLLuMiU6yBG9ekIZtRmYub0RGJqeojvWOSuC2rGPhtpI"),
             sxT("O8ftd1qa4sx2640YDmwKS6SuKMJS_pc93c3NqcmebcufgT4ScAK13Zjc-PtD-1ekszx3iAkZUnjZSV_AtYDPNc5BhD6XUeT5e43GsioE74qeKxvWCIGzJvdBC9MgbLgBzSGPzmzUdnFPtIxAtqdNcrfjFkYtqujXbvvw-C72AgQi0TNAx9Vp6WxZ4mxjfNyc9vm_0me_mjxD8Yny43tutYxUJ--h24"),

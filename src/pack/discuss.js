@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { e as errorText } from "./idle.js?v=0.67.2";
-import { y as cutSuffix, x as sendWhole } from "./ball.js?v=0.67.2";
-import { V as makeShelf, W as once, D as oldLocal, G as dropOldLocal, H as report, k as getJob } from "./chat.js?v=0.67.2";
-import { b as readCard, l as loadCard, s as settingsForModel } from "./helper.js?v=0.67.2";
-export { h as handsOff } from "./helper.js?v=0.67.2";
-import "./boot.js?v=0.67.2";
-import "./panel.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { e as errorText } from "./idle.js?v=0.68.0";
+import { V as makeShelf, W as once, D as oldLocal, G as dropOldLocal, k as getJob, bM as textKey, H as report } from "./chat.js?v=0.68.0";
+import { z as cutSuffix, y as sendWhole } from "./ball.js?v=0.68.0";
+import { a as readCard, l as loadCard, s as settingsForModel } from "./helper.js?v=0.68.0";
+export { h as handsOff } from "./helper.js?v=0.68.0";
+import "./boot.js?v=0.68.0";
+import "./panel.js?v=0.68.0";
 const OLD_KEY = 'totos_discuss_v1';
 const MAX_THREADS = 8;
 const MAX_LOG = 40;
@@ -14,13 +14,6 @@ const listeners = new Set();
 const state = { status: 'idle', chars: 0, key: '' };
 const thread = { key: '', log: [], loaded: false, loading: null };
 let controller = null;
-function profileKey(text) {
-    const value = String(text || '');
-    let hash = 2166136261;
-    for (let i = 0; i < value.length; i += 1)
-        hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
-    return `${value.length}:${(hash >>> 0).toString(36)}`;
-}
 const moveOld = once(async () => {
     const old = oldLocal(OLD_KEY);
     if (old === null)
@@ -40,6 +33,20 @@ const moveOld = once(async () => {
     if (ok)
         dropOldLocal(OLD_KEY);
 });
+async function fromBefore(key) {
+    const job = getJob();
+    if (key !== textKey(job.output))
+        return [];
+    for (const old of job.was) {
+        const saved = await shelf.get(old);
+        if (!saved?.log?.length)
+            continue;
+        saveThread(key, saved.log);
+        shelf.remove(old);
+        return saved.log;
+    }
+    return [];
+}
 function loadThread(key) {
     if (thread.key === key && (thread.loaded || thread.loading))
         return thread.loading || Promise.resolve(thread.log);
@@ -49,8 +56,7 @@ function loadThread(key) {
         try {
             await moveOld();
             const saved = await shelf.get(key);
-            if (Array.isArray(saved?.log))
-                log = saved.log;
+            log = Array.isArray(saved?.log) ? saved.log : await fromBefore(key);
         }
         catch (error) {
             report(error);
@@ -67,10 +73,10 @@ function saveThread(key, log) {
     return shelf.save(key, { log: log.slice(-MAX_LOG) }, { at: Date.now() });
 }
 function loadThreadFor(text) {
-    return loadThread(profileKey(text));
+    return loadThread(textKey(text));
 }
 function threadFor(text) {
-    const key = profileKey(text);
+    const key = textKey(text);
     if (thread.key === key && thread.loaded)
         return thread.log;
     loadThread(key);
@@ -107,7 +113,7 @@ async function askDiscuss(text, quote = '') {
     if (problem)
         throw new Error(problem);
     const profile = getJob().output;
-    const key = profileKey(profile);
+    const key = textKey(profile);
     Object.assign(state, { status: 'thinking', chars: 0, key });
     const own = controller = new AbortController();
     const log = await loadThread(key);
@@ -120,7 +126,7 @@ async function askDiscuss(text, quote = '') {
     try {
         const card = await readCard();
         const digest = card.available ? (await loadCard(card.cardKey)).digest || null : null;
-        const { buildDiscussRequest, parseDiscussReply } = await import("./assistantDiscuss.js?v=0.67.2");
+        const { buildDiscussRequest, parseDiscussReply } = await import("./assistantDiscuss.js?v=0.68.0");
         const request = buildDiscussRequest({ profile, settings: settingsForModel(), digest, log: before, user: said, quote });
         const whole = await sendWhole({
             system: request.systemPrompt, user: request.userPrompt, maxTokens: 4000, signal: own.signal, helper: true,
@@ -130,7 +136,7 @@ async function askDiscuss(text, quote = '') {
         const reply = parseDiscussReply(whole.text);
         log.push({ id: `x${Date.now()}`, who: 'xiaowa', text: reply.say, ...(reply.revise ? { revise: reply.revise } : {}) });
         if (reply.cut)
-            log.push({ id: `n${Date.now()}`, who: 'note', text: (await import("./ball.js?v=0.67.2").then(n => n.K)).CUT_NOTE + cutSuffix(why), retry: { text: said, quote } });
+            log.push({ id: `n${Date.now()}`, who: 'note', text: (await import("./ball.js?v=0.68.0").then(n => n.L)).CUT_NOTE + cutSuffix(why), retry: { text: said, quote } });
     }
     catch (error) {
         if (own.signal.aborted)
@@ -143,7 +149,13 @@ async function askDiscuss(text, quote = '') {
     finally {
         if (controller === own)
             controller = null;
-        saveThread(key, log);
+        const now = textKey(getJob().output);
+        const follow = now !== key && getJob().was.includes(key);
+        saveThread(follow ? now : key, log);
+        if (follow) {
+            shelf.remove(key);
+            Object.assign(thread, { key: now, log, loaded: true, loading: null });
+        }
         Object.assign(state, { status: 'idle', chars: 0 });
         emit();
     }
@@ -153,7 +165,7 @@ function stopDiscuss() {
     controller?.abort();
 }
 async function clearDiscuss() {
-    const key = profileKey(getJob().output);
+    const key = textKey(getJob().output);
     if (thread.key === key)
         Object.assign(thread, { log: [], loaded: true, loading: null });
     emit();
@@ -161,7 +173,7 @@ async function clearDiscuss() {
     return shelf.remove(key);
 }
 async function reviseWith(how) {
-    const { startSpend } = await import("./helper.js?v=0.67.2").then(n => n.m);
+    const { startSpend } = await import("./helper.js?v=0.68.0").then(n => n.k);
     await startSpend({ do: 'rewrite', how });
 }
-export { askDiscuss, cannotDiscuss, clearDiscuss, getDiscuss, loadThreadFor, profileKey, reviseWith, stopDiscuss, threadFor, watchDiscuss };
+export { askDiscuss, cannotDiscuss, clearDiscuss, getDiscuss, loadThreadFor, textKey as profileKey, reviseWith, stopDiscuss, threadFor, watchDiscuss };

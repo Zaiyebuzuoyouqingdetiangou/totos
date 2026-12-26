@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { L as h, O as icon, e as errorText, V as formatCount, X as revealNewest } from "./idle.js?v=0.67.2";
-import { r as rabbitRow, t as tapTwice } from "./helper.js?v=0.67.2";
-import { k as getJob, u as watchJob } from "./chat.js?v=0.67.2";
-import { getDiscuss, askDiscuss, stopDiscuss, reviseWith, cannotDiscuss, threadFor, clearDiscuss, watchDiscuss } from "./discuss.js?v=0.67.2";
-import "./boot.js?v=0.67.2";
-import "./panel.js?v=0.67.2";
-import "./ball.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { L as h, O as icon, e as errorText, V as formatCount, Z as revealNewest } from "./idle.js?v=0.68.0";
+import { t as tapTwice } from "./panel.js?v=0.68.0";
+import { k as getJob, u as watchJob } from "./chat.js?v=0.68.0";
+import { r as rabbitRow } from "./helper.js?v=0.68.0";
+import { getDiscuss, askDiscuss, stopDiscuss, reviseWith, cannotDiscuss, threadFor, clearDiscuss, watchDiscuss } from "./discuss.js?v=0.68.0";
+import "./boot.js?v=0.68.0";
+import "./ball.js?v=0.68.0";
 const MAX_TEXT = 2000;
 const STARTERS = [sxT("7k5MDxn-kfpPXtpmbD3kXI"), sxT("jka_Nn2T8oKIjftOplJ4q4"), sxT("f8aIvMiA5cU4VtzyZVhdQ4")];
 function renderDiscussRoom(api) {
@@ -102,7 +102,7 @@ function renderDiscussRoom(api) {
                 chip.addEventListener('click', () => ask(text));
                 return chip;
             }));
-            rows.push(rabbitRow(h('p', { class: 'sx-as-say', text: sxT("TfGBLrY__7J4xDNiCqdRju7FFogwLjn_bLYNH1XPz-0jf4EvOga4YclDFhhxxyzIHVlK90gocavt5k5yI7DtLpBTBi8MSXRpisYL7GNQJxwIMuTfw5936xrrCbWAgSB1hhfYVJmtGeb8c2WRayUk8ZKkj_D0OYSzxwmAu7bJG0U") }), chips));
+            rows.push(rabbitRow(h('p', { class: 'sx-as-say', text: sxT("TfGBLrY__7J4xDNiCqdRju7FFogwLjn_bLYNH1XPz-0jf4EvOga4YclDFhhxxyzIHVlK90gocavt5k5yI7DtLpBTBi8MSQWJOLtMz1fCptGIMuTfw5936xrrCbWAgSB1hhfYVJmtGeb8c2WRayUk8ZKkj_D0OYSzxwmAu7bJG0U") }), chips));
         }
         const entries = problem ? [] : log.map(item => entryView(item, busy));
         rows.push(...entries);

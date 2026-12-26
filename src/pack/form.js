@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { aI as controlsIn, aJ as screenRoots, aK as panelRoots, aL as commitLabel, aM as optionFor, aN as itemFor, aO as shownIn, aP as named, aQ as bare, aR as holds, aS as fitsText, aT as litIn, aU as itemText, aV as press, aW as pickOption, aX as addOption, aY as write } from "./chat.js?v=0.67.2";
-import { p as pressUntil, w as watchAi } from "./roll.js?v=0.67.2";
-import "./idle.js?v=0.67.2";
-import "./boot.js?v=0.67.2";
-import "./job2.js?v=0.67.2";
-import "./ball.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { aI as controlsIn, aJ as screenRoots, aK as panelRoots, aL as commitLabel, aM as optionFor, aN as itemFor, aO as shownIn, aP as named, aQ as bare, aR as holds, aS as fitsText, aT as litIn, aU as itemText, aV as press, aW as pickOption, aX as addOption, aY as write } from "./chat.js?v=0.68.0";
+import { p as pressUntil, w as watchAi } from "./roll.js?v=0.68.0";
+import "./idle.js?v=0.68.0";
+import "./boot.js?v=0.68.0";
+import "./job2.js?v=0.68.0";
+import "./ball.js?v=0.68.0";
 const PASSES = 3;
 const DICE_MOST = 6;
 const OWN = new RegExp(sxT("CqRY-3wOcYLczmldBGHhzReX3GzGdt1ucSjxgdZQgUdnUdR6yrxmen7KrbmKgdCqFDteVu4dEk1picM4tB4I6zc_KWz6Qw"), "");

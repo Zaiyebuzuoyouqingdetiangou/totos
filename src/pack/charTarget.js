@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
 const GREETING_TITLE = sxT("GuN2ZWWW");
 function normalizeTarget(value) {
     return value === "char" ? "char" : "user";
@@ -68,4 +68,4 @@ function settleTargetSelf(text, target, { previous = "", continues = false } = {
         return SELF_ONLY.has(module) ? line.replaceAll("{{user}}", "{{char}}") : line;
     }).join("\n");
 }
-export { GREETING_TITLE as G, applyTarget as a, buildTargetPrompt as b, splitGreeting as c, normalizeTarget as n, settleTargetSelf as s, targetUserLine as t };
+export { GREETING_TITLE, applyTarget, buildTargetPrompt, normalizeTarget, settleTargetSelf, splitGreeting, targetUserLine };

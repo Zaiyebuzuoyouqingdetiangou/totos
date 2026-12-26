@@ -1,5 +1,34 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { g as getContext, l as loadWorldInfoModule, K as KEEP_KEY, i as inGroupChat, a as loadPersonasModule, s as saveHostSettingsNow, b as saveHostSettings, c as loadScriptModule, r as requestHeaders, t as toast, d as saveDraft, e as getSettings, f as saveSettings, w as writeUi, h as readUi } from "./boot.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { g as getContext, l as loadWorldInfoModule, K as KEEP_KEY, i as inGroupChat, a as loadPersonasModule, s as saveHostSettingsNow, b as saveHostSettings, c as loadScriptModule, r as requestHeaders, d as saveDraft, e as getSettings, f as saveSettings, t as toast, w as writeUi, h as readUi } from "./boot.js?v=0.68.0";
+const MOST = 40;
+const freezes = [];
+const errors = [];
+function clean$1(text) {
+    return String(text ?? '')
+        .replace(/https?:\/\/\S+/g, sxT("PIHj3MpRijU"))
+        .replace(new RegExp(sxT("wx6T1C1yzRXkv_RvTQDD5icHv3GW6ysRitgtsdiAtnwKfDyjWZz4xd-GWcdAf9DF53JsWvK4LaVDAgZa7MPIhKKRgR1zo-bdri9-8oeC0uTbzw"), "g"), quoted => `${quoted[0]}…${quoted[quoted.length - 1]}`)
+        .replace(/[A-Za-z0-9_-]{24,}/g, '…')
+        .replace(/\s+/g, ' ').trim().slice(0, 160);
+}
+const push = (list, item) => {
+    list.push(item);
+    if (list.length > MOST)
+        list.shift();
+};
+function noteFreeze(ms, what) {
+    push(freezes, { ms: Math.round(ms), what: String(what || ''), at: Date.now() });
+}
+function noteError(text) {
+    const words = clean$1(text);
+    if (!words)
+        return;
+    const last = errors[errors.length - 1];
+    if (last?.text === words)
+        last.at = Date.now();
+    else
+        push(errors, { text: words, at: Date.now() });
+}
+const readTrouble = () => ({ freezes: freezes.map(item => ({ ...item })), errors: errors.map(item => ({ ...item })) });
 const plainLines = value => (typeof value === 'string' ? value.replace(/\r\n?/g, '\n') : '');
 function formatCount(n) {
     return Math.max(0, Math.round(Number(n) || 0)).toLocaleString('en-US');
@@ -13,6 +42,7 @@ function errorText(error, fallback = sxT("B5VrtLPpW9mlEqAPlRiBL4FXqVf")) {
             text = String(message);
         current = current?.cause;
     }
+    noteError(text || fallback);
     return (text || fallback).slice(0, 600);
 }
 async function copyText(text) {
@@ -856,77 +886,57 @@ function summaryLine(text) {
     const parts = [pick(sxT("zQub44")), pick(sxT("JZ9S1w")), pick(sxT("6zv2BUFSBqz4ulrX9Xw"), sxT("lDu9P4"), sxT("ds3XP4"))].filter(Boolean);
     return parts.map(part => part.split(new RegExp(sxT("0BfnxLazN5bnE6XncQ3Z8hNg"), ""))[0].trim().slice(0, 16)).filter(Boolean).join(' · ');
 }
-const WAITS = [300, 600, 1200];
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-function loreName() {
-    const power = getContext()?.powerUserSettings;
-    return typeof power?.persona_description_lorebook === 'string' ? power.persona_description_lorebook : '';
-}
-let refreshing = null;
-const tried = new Set();
-async function ensureListed(name = loreName()) {
-    if (!name)
-        return false;
-    if (worldBookNames().includes(name))
-        return true;
-    if (tried.has(name) && !refreshing)
-        return false;
-    tried.add(name);
-    refreshing ||= refreshWorldList(name, { sure: false }).finally(() => { refreshing = null; });
-    await refreshing;
-    return worldBookNames().includes(name);
-}
-const shown = node => !!node?.isConnected && node.getClientRects().length > 0;
-function selectedName() {
-    const select = document.getElementById('world_editor_select');
-    return select?.isConnected ? String(select.selectedOptions?.[0]?.textContent || '').trim() : '';
-}
-async function openBook(name) {
-    const module = await loadWorldInfoModule();
-    if (typeof module?.openWorldInfoEditor === 'function') {
-        module.openWorldInfoEditor(name);
-        return;
-    }
-    const select = document.getElementById('world_editor_select');
-    const option = [...(select?.options || [])].find(item => item.textContent.trim() === name);
-    if (!option)
-        return;
-    const $ = globalThis.jQuery;
-    if ($)
-        $(select).val(option.value).trigger('change');
-    else {
-        select.value = option.value;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-}
-async function checkLoreOpened() {
-    const name = loreName();
-    if (!name)
-        return;
-    if (!(await ensureListed(name))) {
-        toast('warning', (sxT("sTAD53VpBX9K4OHIg6AT8mK0Tlf") + String(name) + sxT("T4lZJytryrx-eBDWJVXyosQG8aWHoOJ2or5gFK2kZd6dI6hQVfSA4mmwB4rlyxi1D1DiJLRf18bkC2FoZ9jv43kvKN9")));
-        return;
-    }
-    let relisted = false;
-    for (const wait of WAITS) {
-        await sleep(wait);
-        if (selectedName() === name)
-            return;
-        const select = document.getElementById('world_editor_select');
-        if (!shown(document.getElementById('WorldInfo')) || !select?.isConnected)
+const cache = new Map();
+const MAX_CACHE = 400;
+const PREVIEW = 80;
+const FIELDS = [[sxT("zQub44")], [sxT("JZ9S1w")], [sxT("nvfnGRTHCxcKuy"), sxT("lDu9P4"), sxT("ds3XP4")]];
+const clean = raw => raw.replace(/^[\s#>*\-•·+]+/, '').replace(/\*\*|__/g, '').replace(new RegExp(sxT("xcLmDLUsAS4"), "g"), '').trim();
+function looseSummary(text) {
+    const found = [];
+    for (const raw of text.split(new RegExp(sxT("Jrzs6J6SxqvCu882vPG"), ""))) {
+        const line = clean(raw);
+        const at = line.search(new RegExp(sxT("xcL_r9wDAS4"), ""));
+        if (at <= 0)
             continue;
-        if (!relisted && ![...select.options].some(option => option.textContent.trim() === name)) {
-            relisted = true;
-            await refreshWorldList(name, { sure: false });
-        }
-        await openBook(name);
+        const label = line.slice(0, at).replace(/\s/g, '');
+        const value = line.slice(at + 1).trim();
+        if (!value)
+            continue;
+        FIELDS.forEach((names, index) => {
+            if (!found[index] && names.includes(label))
+                found[index] = value;
+        });
     }
+    const parts = found.filter(Boolean).map(value => value.split(new RegExp(sxT("0BfnxLazN5bnE6XncQ3Z8hNg"), ""))[0].trim().slice(0, 16)).filter(Boolean);
+    return parts.length >= 2 ? parts.join(' · ') : '';
 }
-const nativeLore = Object.freeze(Object.defineProperty({
-    __proto__: null,
-    checkLoreOpened,
-    ensureListed
-}, Symbol.toStringTag, { value: 'Module' }));
+const isHeading = (raw, line) => /^\s*#/.test(raw) || (line.length <= 12 && !new RegExp(sxT("lkjTKPZuCiAr_C3RRFZee40XwZ1V2QYm7dH_cxjVN7pSU1zFjkVH4KZnbZHlNOOVlIjyj4"), "").test(line.replace(new RegExp(sxT("Csi5w48CGBQsoh43pWbbACxIyQVQN5IhNYw_uo_ID18TP_x9w0nCmjd07b-66iXTMOZVRYU-TJEOvUMUwMtvSTQ3J8pIJH_wGBf"), ""), '')));
+function preview(text) {
+    const lines = String(text || '').split('\n').map(raw => ({ raw, line: clean(raw) })).filter(item => item.line);
+    const body = lines.filter((item, index) => !(isHeading(item.raw, item.line) && index < lines.length - 1));
+    let out = '';
+    for (const { line } of body.length ? body : lines) {
+        out = out ? `${out} ${line}` : line;
+        if (out.length >= PREVIEW)
+            break;
+    }
+    return out.length > PREVIEW ? `${out.slice(0, PREVIEW)}…` : out;
+}
+function personaSummary(id, description) {
+    const text = String(description || '');
+    const hit = cache.get(id);
+    if (hit && hit.text === text)
+        return hit.line;
+    const line = text.trim() ? (summaryLine(text) || looseSummary(text) || preview(text)) : '';
+    if (cache.size >= MAX_CACHE)
+        cache.clear();
+    cache.set(id, { text, line });
+    return line;
+}
+const LONG_PERSONA = 3000;
+function isLongPersona(persona) {
+    return String(persona?.description || '').trim().length > LONG_PERSONA;
+}
 const UNGROUPED = '';
 const UNGROUPED_LABEL = sxT("FpgDF9p945v");
 const UNTAGGED_LABEL = sxT("Fp0FMg3uPzf");
@@ -1144,6 +1154,77 @@ function setNativeEnabled(on) {
     library().native = !!on;
     saveDraft('library');
 }
+const WAITS = [300, 600, 1200];
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+function loreName() {
+    const power = getContext()?.powerUserSettings;
+    return typeof power?.persona_description_lorebook === 'string' ? power.persona_description_lorebook : '';
+}
+let refreshing = null;
+const tried = new Set();
+async function ensureListed(name = loreName()) {
+    if (!name)
+        return false;
+    if (worldBookNames().includes(name))
+        return true;
+    if (tried.has(name) && !refreshing)
+        return false;
+    tried.add(name);
+    refreshing ||= refreshWorldList(name, { sure: false }).finally(() => { refreshing = null; });
+    await refreshing;
+    return worldBookNames().includes(name);
+}
+const shown = node => !!node?.isConnected && node.getClientRects().length > 0;
+function selectedName() {
+    const select = document.getElementById('world_editor_select');
+    return select?.isConnected ? String(select.selectedOptions?.[0]?.textContent || '').trim() : '';
+}
+async function openBook(name) {
+    const module = await loadWorldInfoModule();
+    if (typeof module?.openWorldInfoEditor === 'function') {
+        module.openWorldInfoEditor(name);
+        return;
+    }
+    const select = document.getElementById('world_editor_select');
+    const option = [...(select?.options || [])].find(item => item.textContent.trim() === name);
+    if (!option)
+        return;
+    const $ = globalThis.jQuery;
+    if ($)
+        $(select).val(option.value).trigger('change');
+    else {
+        select.value = option.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+}
+async function checkLoreOpened() {
+    const name = loreName();
+    if (!name)
+        return;
+    if (!(await ensureListed(name))) {
+        toast('warning', (sxT("sTAD53VpBX9K4OHIg6AT8mK0Tlf") + String(name) + sxT("T4lZJytryrx-eBDWJVXyosQG8aWHoOJ2or5gFK2kZd6dI6hQVfSA4mmwB4rlyxi1D1DiJLRf18bkC2FoZ9jv43kvKN9")));
+        return;
+    }
+    let relisted = false;
+    for (const wait of WAITS) {
+        await sleep(wait);
+        if (selectedName() === name)
+            return;
+        const select = document.getElementById('world_editor_select');
+        if (!shown(document.getElementById('WorldInfo')) || !select?.isConnected)
+            continue;
+        if (!relisted && ![...select.options].some(option => option.textContent.trim() === name)) {
+            relisted = true;
+            await refreshWorldList(name, { sure: false });
+        }
+        await openBook(name);
+    }
+}
+const nativeLore = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    checkLoreOpened,
+    ensureListed
+}, Symbol.toStringTag, { value: 'Module' }));
 const STAMP = '(\\d{4})-(\\d{1,2})-(\\d{1,2})\\s?@\\s?(\\d{1,2})h\\s?(\\d{1,2})m\\s?(\\d{1,2})s(?:\\s?\\d{1,3}ms)?';
 const stripExt = name => String(name ?? '').replace(/\.jsonl$/i, '');
 const two = value => String(value).padStart(2, '0');
@@ -1654,7 +1735,7 @@ function createBranchGlue(block, repaint) {
             }
             if (!on || coming)
                 return;
-            coming = import("./nativeTab.js?v=0.67.2").then(module => {
+            coming = import("./nativeTab.js?v=0.68.0").then(module => {
                 tab = module.createBranchTab();
                 block.before(tab.node);
                 tab.show(wanted);
@@ -1780,57 +1861,6 @@ function createScopeSwitch(repaint, onShown) {
         },
     };
 }
-const cache = new Map();
-const MAX_CACHE = 400;
-const PREVIEW = 80;
-const FIELDS = [[sxT("zQub44")], [sxT("JZ9S1w")], [sxT("nvfnGRTHCxcKuy"), sxT("lDu9P4"), sxT("ds3XP4")]];
-const clean = raw => raw.replace(/^[\s#>*\-•·+]+/, '').replace(/\*\*|__/g, '').replace(new RegExp(sxT("xcLmDLUsAS4"), "g"), '').trim();
-function looseSummary(text) {
-    const found = [];
-    for (const raw of text.split(new RegExp(sxT("Jrzs6J6SxqvCu882vPG"), ""))) {
-        const line = clean(raw);
-        const at = line.search(new RegExp(sxT("xcL_r9wDAS4"), ""));
-        if (at <= 0)
-            continue;
-        const label = line.slice(0, at).replace(/\s/g, '');
-        const value = line.slice(at + 1).trim();
-        if (!value)
-            continue;
-        FIELDS.forEach((names, index) => {
-            if (!found[index] && names.includes(label))
-                found[index] = value;
-        });
-    }
-    const parts = found.filter(Boolean).map(value => value.split(new RegExp(sxT("0BfnxLazN5bnE6XncQ3Z8hNg"), ""))[0].trim().slice(0, 16)).filter(Boolean);
-    return parts.length >= 2 ? parts.join(' · ') : '';
-}
-const isHeading = (raw, line) => /^\s*#/.test(raw) || (line.length <= 12 && !new RegExp(sxT("lkjTKPZuCiAr_C3RRFZee40XwZ1V2QYm7dH_cxjVN7pSU1zFjkVH4KZnbZHlNOOVlIjyj4"), "").test(line.replace(new RegExp(sxT("Csi5w48CGBQsoh43pWbbACxIyQVQN5IhNYw_uo_ID18TP_x9w0nCmjd07b-66iXTMOZVRYU-TJEOvUMUwMtvSTQ3J8pIJH_wGBf"), ""), '')));
-function preview(text) {
-    const lines = String(text || '').split('\n').map(raw => ({ raw, line: clean(raw) })).filter(item => item.line);
-    const body = lines.filter((item, index) => !(isHeading(item.raw, item.line) && index < lines.length - 1));
-    let out = '';
-    for (const { line } of body.length ? body : lines) {
-        out = out ? `${out} ${line}` : line;
-        if (out.length >= PREVIEW)
-            break;
-    }
-    return out.length > PREVIEW ? `${out.slice(0, PREVIEW)}…` : out;
-}
-function personaSummary(id, description) {
-    const text = String(description || '');
-    const hit = cache.get(id);
-    if (hit && hit.text === text)
-        return hit.line;
-    const line = text.trim() ? (summaryLine(text) || looseSummary(text) || preview(text)) : '';
-    if (cache.size >= MAX_CACHE)
-        cache.clear();
-    cache.set(id, { text, line });
-    return line;
-}
-const LONG_PERSONA = 3000;
-function isLongPersona(persona) {
-    return String(persona?.description || '').trim().length > LONG_PERSONA;
-}
 const LOCKS = Object.freeze([
     { id: 'lock_persona_default', title: sxT("WXJWECQM1kV7U-NkZW7"), note: () => sxT("R6JhUIDhj29cmdmwAhFYXFDmYAM8sadeavCshELOXRUShk_9YUnFnpt6gTfhkzVPgPO4pv4vXjIwQ2FIFd-ccw") },
     { id: 'lock_persona_to_char', title: () => (sxT("1se28I") + String(currentCardName() || sxT("uXNGpMoP")) + sxT("c5TNF9_kXV1Nk6si")), note: () => sxT("0kluI3NVYM9hhjFpc64PLP_QHuVTuXq0XLRjQx_pJ8EIQdIjqxI"), needs: 'card' },
@@ -1861,7 +1891,7 @@ function watchLocks(onChange) {
     return () => observer.disconnect();
 }
 async function openLockSheet() {
-    const { openSheet } = await import("./panel.js?v=0.67.2").then(n => n.av);
+    const { openSheet } = await import("./panel.js?v=0.68.0").then(n => n.aF);
     let stop = () => { };
     openSheet(sxT("CjbihhEdDNt8DdKN"), () => {
         const rows = LOCKS.filter(usable).map(lock => {
@@ -1923,12 +1953,12 @@ async function openMore() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openNativeMenu } = await import("./nativeMenu.js?v=0.67.2");
+    const { openNativeMenu } = await import("./nativeMenu.js?v=0.68.0");
     await openNativeMenu(id, { onNative: showNative });
 }
 async function edit() {
     try {
-        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.67.2");
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.68.0");
         await openPersonaEditor({ onNative: showNative });
     }
     catch (error) {
@@ -1968,7 +1998,7 @@ async function readAll() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openSearchRead } = await import("./readSheet.js?v=0.67.2");
+    const { openSearchRead } = await import("./readSheet.js?v=0.68.0");
     const search = document.getElementById('persona_search_bar');
     await openSearchRead(id, { query: String(search?.value || '').trim(), onClose: () => {
             if (search?.value.trim())
@@ -1977,7 +2007,7 @@ async function readAll() {
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("./ball.js?v=0.67.2").then(n => n.Q);
+        const { showChatWindow } = await import("./ball.js?v=0.68.0").then(n => n.U);
         await showChatWindow('supplement');
     }
     catch (error) {
@@ -2144,7 +2174,7 @@ function createPick(block, redraw) {
     async function remove() {
         const all = new Map(listPersonas().map(persona => [persona.id, persona]));
         const chosen = [...picked].map(id => all.get(id)).filter(Boolean);
-        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.67.2");
+        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.68.0");
         confirmBulkDelete(chosen, { onDone(message) { set(false); toast('success', message); } });
     }
     function paintBar() {
@@ -2250,7 +2280,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const go = items.length ? h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("ceOvu8rw4vv") }) : null;
         go?.addEventListener('click', async () => {
             const query = word;
-            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.67.2");
+            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.68.0");
             openReplaceSheet(items, query, {
                 only: cardScope(),
                 async onDone(result) {
@@ -2271,7 +2301,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const query = word;
         const look = h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("stTjtw") });
         look.addEventListener('click', async () => {
-            const { openCardRead } = await import("./cardRead.js?v=0.67.2");
+            const { openCardRead } = await import("./cardRead.js?v=0.68.0");
             await openCardRead({ query, onClose: run });
         });
         return h('span', { class: 'sx-native-findcard' }, h('span', null, (sxT("KP1LiKE3hn4") + String(card.character.name || sxT("WEHjZbW4")) + sxT("pl-5cLX3mEkfzw")), h('b', { text: String(card.count) }), (sxT("IhDvkrg9") + String(query) + sxT("Xqk"))), look);
@@ -2287,7 +2317,7 @@ function createNativeSearch(block, { cardScope, mount }) {
             card = null;
         }
         else {
-            const { searchPersonas, searchCard } = await import("./gather.js?v=0.67.2");
+            const { searchPersonas, searchCard } = await import("./gather.js?v=0.68.0");
             const list = await searchPersonas(listPersonas(), next);
             const inCard = await searchCard(next).catch(() => null);
             if (mine !== ticket)
@@ -2386,7 +2416,7 @@ function setMore(row, persona) {
     button.addEventListener('click', async (event) => {
         event.stopPropagation();
         event.preventDefault();
-        const { openNativeMenu } = await import("./nativeMenu.js?v=0.67.2");
+        const { openNativeMenu } = await import("./nativeMenu.js?v=0.68.0");
         await openNativeMenu(row.getAttribute('data-avatar-id'));
     });
     row.append(button);
@@ -2578,4 +2608,4 @@ const native = Object.freeze(Object.defineProperty({
     startNative,
     stopNative
 }, Symbol.toStringTag, { value: 'Module' }));
-export { HEADING as $, cardKeyNow as A, chatNow as B, lockPersonaToChat as C, remember as D, forgetBranchNames as E, stripExt as F, renameBranch as G, chatList as H, forgetBranch as I, renameCard as J, forgetCard as K, h as L, iconButton as M, isMachineEntry as N, icon as O, replace as P, currentPersona as Q, appendAll as R, growing as S, autoGrow as T, copyText as U, formatCount as V, writeCurrentDescription as W, revealNewest as X, setPersonaTitle as Y, renamePersona as Z, refreshPersonaList as _, writePersonaDescription as a, bindCurrentLorebook as a0, personaAvatarUrl$1 as a1, refreshWorldList as a2, createPersona as a3, assignGroup as a4, switchPersona as a5, seenOf as a6, labelsOf as a7, branchTitles as a8, hasName as a9, toggleCollapsed as aA, nativeEnabled as aB, setNativeEnabled as aC, currentCardName as aD, tagSizes as aE, TAGS_EACH as aF, TAG_MAX as aG, cleanTag as aH, setTags as aI, deletePersona as aJ, sameGreeting as aK, greetingRecord as aL, applyMany as aM, greetingSwipes as aN, personas as aO, nativeLore as aP, native as aQ, whenText as aa, cardNow as ab, parseStamp as ac, rememberMany as ad, setBranchNames as ae, personaAvatarUrl as af, LABEL_MAX as ag, pageOpen as ah, setLabel as ai, writePersonaDescriptions as aj, readFacts as ak, resolveGroup as al, UNGROUPED_LABEL as am, deletePersonas as an, personaSummary as ao, tagsOf as ap, summaryLine as aq, reloadBookPage as ar, UNTAGGED_LABEL as as, viewBy as at, isLongPersona as au, buildTagGroups as av, buildGroups as aw, setViewBy as ax, UNGROUPED as ay, isCollapsed as az, bookTask as b, swipeTexts as c, samePlain as d, errorText as e, plainText as f, addSwipe as g, hasSwipes as h, extraGreetings as i, swipeNow as j, showSwipe as k, loadRawWorldBook as l, keepGreeting as m, nextEntryUid as n, readWorldBook as o, plainLines as p, splitSections as q, readPersona as r, saveWorldBook as s, fieldValue as t, listPersonas as u, forgetPersonas as v, worldBookNames as w, forgetPersona as x, currentPersonaId as y, personaById as z };
+export { setPersonaTitle as $, cardKeyNow as A, chatNow as B, lockPersonaToChat as C, remember as D, forgetBranchNames as E, stripExt as F, renameBranch as G, chatList as H, forgetBranch as I, renameCard as J, forgetCard as K, h as L, iconButton as M, isMachineEntry as N, icon as O, replace as P, HEADING as Q, appendAll as R, growing as S, autoGrow as T, copyText as U, formatCount as V, noteFreeze as W, currentPersona as X, writeCurrentDescription as Y, revealNewest as Z, noteError as _, writePersonaDescription as a, renamePersona as a0, refreshPersonaList as a1, resolveGroup as a2, personaAvatarUrl as a3, personaSummary as a4, readFacts as a5, bindCurrentLorebook as a6, personaAvatarUrl$1 as a7, refreshWorldList as a8, createPersona as a9, UNGROUPED as aA, isCollapsed as aB, toggleCollapsed as aC, nativeEnabled as aD, setNativeEnabled as aE, currentCardName as aF, tagSizes as aG, TAGS_EACH as aH, TAG_MAX as aI, cleanTag as aJ, setTags as aK, deletePersona as aL, sameGreeting as aM, greetingRecord as aN, applyMany as aO, readTrouble as aP, greetingSwipes as aQ, personas as aR, nativeLore as aS, native as aT, assignGroup as aa, switchPersona as ab, seenOf as ac, labelsOf as ad, branchTitles as ae, hasName as af, whenText as ag, cardNow as ah, parseStamp as ai, rememberMany as aj, setBranchNames as ak, LABEL_MAX as al, pageOpen as am, setLabel as an, writePersonaDescriptions as ao, UNGROUPED_LABEL as ap, deletePersonas as aq, tagsOf as ar, summaryLine as as, reloadBookPage as at, UNTAGGED_LABEL as au, viewBy as av, isLongPersona as aw, buildTagGroups as ax, buildGroups as ay, setViewBy as az, bookTask as b, swipeTexts as c, samePlain as d, errorText as e, plainText as f, addSwipe as g, hasSwipes as h, extraGreetings as i, swipeNow as j, showSwipe as k, loadRawWorldBook as l, keepGreeting as m, nextEntryUid as n, readWorldBook as o, plainLines as p, splitSections as q, readPersona as r, saveWorldBook as s, fieldValue as t, listPersonas as u, forgetPersonas as v, worldBookNames as w, forgetPersona as x, currentPersonaId as y, personaById as z };

@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { e as errorText, L as h, O as icon, M as iconButton } from "./idle.js?v=0.67.2";
-import { e as getSettings, r as requestHeaders, d as saveDraft, f as saveSettings } from "./boot.js?v=0.67.2";
-import { bH as backendPayload, X as sendChat, bI as DEFAULT_PARAMS, bJ as EFFORTS, bK as EXCLUDABLE, bL as COMMON_EXCLUDED, bM as readParams, bN as readExtra, bO as effortClash, bP as listProfiles, bQ as currentConnectionInfo, bR as cleanUrl, bS as cleanKey, bT as normalizeAntiAuditMode } from "./chat.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { e as errorText, L as h, O as icon, M as iconButton } from "./idle.js?v=0.68.0";
+import { e as getSettings, r as requestHeaders, d as saveDraft, f as saveSettings } from "./boot.js?v=0.68.0";
+import { bN as backendPayload, X as sendChat, bO as DEFAULT_PARAMS, bP as EFFORTS, bQ as EXCLUDABLE, bR as COMMON_EXCLUDED, bS as readParams, bT as readExtra, bU as effortClash, bV as listProfiles, bW as currentConnectionInfo, bX as cleanUrl, bY as cleanKey, bZ as normalizeAntiAuditMode } from "./chat.js?v=0.68.0";
 async function fetchModels() {
     const { connection } = getSettings();
     if (connection.source === 'profile')

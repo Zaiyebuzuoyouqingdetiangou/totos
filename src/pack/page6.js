@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { y as currentPersonaId, e as errorText, L as h, O as icon, V as formatCount } from "./idle.js?v=0.67.2";
-import { t as tapTwice } from "./helper.js?v=0.67.2";
-import { g as getContext, u as cheatsOf, x as saveCheats, v as notStarted, q as chatNow, ab as pickingRolls, ac as setPickingRolls } from "./boot.js?v=0.67.2";
-import { state, notify, busy, loadCore, around, roundsHere, getCheat, stopCheat, seenCheat, watchCheat } from "./job2.js?v=0.67.2";
-import { m as matchBits, i as bodyHits } from "./ball.js?v=0.67.2";
-import { E as readJsonOr, F as updateJson, H as report, c0 as copy, c1 as strayRule, c2 as planVars, c3 as setVars, c4 as redraw, c5 as sourceNow, c6 as unsetVar, c7 as showValue, c8 as screens, c9 as recentMessages, ca as readVars, cb as screenText, cc as isBox, cd as dig, ce as castLike, cf as editText, cg as fitRule, ch as undoText, ci as readOwners, bm as readCard, cj as knownOptions, b9 as cardLists, ck as fieldText, cl as alike } from "./chat.js?v=0.67.2";
-import { fillForm, outOfStep, hasForm, restoreForm } from "./form.js?v=0.67.2";
-import { r as roll } from "./roll.js?v=0.67.2";
-import { o as openSheet } from "./panel.js?v=0.67.2";
-import { CHEAT_LIMITS, cleanSteps } from "./assistantCheat.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { y as currentPersonaId, e as errorText, L as h, O as icon, V as formatCount } from "./idle.js?v=0.68.0";
+import { o as openSheet, t as tapTwice } from "./panel.js?v=0.68.0";
+import { g as getContext, u as cheatsOf, x as saveCheats, v as notStarted, q as chatNow, ad as pickingRolls, ae as setPickingRolls } from "./boot.js?v=0.68.0";
+import { state, notify, busy, loadCore, around, roundsHere, getCheat, stopCheat, seenCheat, watchCheat } from "./job2.js?v=0.68.0";
+import { m as matchBits, i as bodyHits } from "./ball.js?v=0.68.0";
+import { E as readJsonOr, F as updateJson, H as report, c6 as copy, c7 as strayRule, c8 as planVars, c9 as setVars, ca as redraw, cb as sourceNow, cc as unsetVar, cd as showValue, ce as screens, cf as recentMessages, cg as readVars, ch as screenText, ci as isBox, cj as dig, ck as castLike, cl as editText, cm as fitRule, cn as undoText, co as readOwners, bm as readCard, cp as knownOptions, b9 as cardLists, cq as fieldText, cr as alike } from "./chat.js?v=0.68.0";
+import { fillForm, outOfStep, hasForm, restoreForm } from "./form.js?v=0.68.0";
+import { r as roll } from "./roll.js?v=0.68.0";
+import { CHEAT_LIMITS, cleanSteps } from "./assistantCheat.js?v=0.68.0";
+import "./helper.js?v=0.68.0";
 const FILE = 'cheats';
 const MOST_KEYS = 120;
 const MOST = 24;
@@ -88,14 +88,14 @@ async function dropSwitches(names) {
 }
 async function goStep(name, index) {
     await saveCheats(own => { own.at[name] = index; own.on = own.on.map(item => (item.name === name ? atStep(item, own.at) : item)); });
-    (await (await import("./boot.js?v=0.67.2").then(n => n.ae)).goLive()).tellStory();
+    (await (await import("./boot.js?v=0.68.0").then(n => n.ag)).goLive()).tellStory();
 }
 async function setSteps(name, steps) {
     const swap = item => (item.name === name ? { ...item, steps, write: steps[0] } : item);
     shelf.list = shelf.list.map(swap);
     await writeSwitches(shelf.key, shelf.list);
     await saveCheats(own => { own.on = own.on.map(item => (item.name === name ? atStep(swap(item), own.at) : item)); });
-    (await (await import("./boot.js?v=0.67.2").then(n => n.ae)).goLive()).tellStory();
+    (await (await import("./boot.js?v=0.68.0").then(n => n.ag)).goLive()).tellStory();
 }
 async function turn(items, on) {
     const names = items.map(item => item.name);
@@ -107,7 +107,7 @@ async function turn(items, on) {
         }
     }
     await saveCheats(own => { own.on = [...own.on.filter(item => !names.includes(item.name)), ...(on ? items.map(item => atStep(bare(item), own.at)) : [])]; });
-    const live = await (await import("./boot.js?v=0.67.2").then(n => n.ae)).goLive();
+    const live = await (await import("./boot.js?v=0.68.0").then(n => n.ag)).goLive();
     live.look();
     live.tellStory();
     if (on)
@@ -121,7 +121,7 @@ async function setLock({ keys, path, value }, on) {
         if (on)
             own.locks.push({ keys, path, value: copy(value) });
     });
-    (await (await import("./boot.js?v=0.67.2").then(n => n.ae)).goLive()).look();
+    (await (await import("./boot.js?v=0.68.0").then(n => n.ag)).goLive()).look();
 }
 const isLocked = keys => cheatsOf().locks.some(item => JSON.stringify(item.keys) === JSON.stringify(keys));
 const sameKeys = keys => item => JSON.stringify(item.keys) === JSON.stringify(keys);
@@ -205,7 +205,7 @@ async function wake() {
     const own = cheatsOf();
     if (!own.on.length && !own.locks.length && !own.once.length)
         return null;
-    const live = await (await import("./boot.js?v=0.67.2").then(n => n.ae)).goLive();
+    const live = await (await import("./boot.js?v=0.68.0").then(n => n.ag)).goLive();
     live.look();
     return live;
 }

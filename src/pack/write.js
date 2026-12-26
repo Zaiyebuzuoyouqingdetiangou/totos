@@ -1,98 +1,11 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { t as fieldValue, q as splitSections, a2 as refreshWorldList, w as worldBookNames, e as errorText, a3 as createPersona, a4 as assignGroup, a5 as switchPersona, C as lockPersonaToChat, r as readPersona, Q as currentPersona, a as writePersonaDescription, y as currentPersonaId, Z as renamePersona, z as personaById } from "./idle.js?v=0.67.2";
-import { ap as VERSE_TITLE, aq as unfoldVerse, ar as cleanVerse, W as once, F as updateJson, as as readJson, H as report, at as freeBookName, au as writeSectionsToBook, d as currentCharacter, av as rememberVerse, I as chatKey, R as snapPersona, ae as newBookName, aw as setSectionsEnabled, ax as removeSections } from "./chat.js?v=0.67.2";
-import { n as sectionKeys, o as speakerNames } from "./ball.js?v=0.67.2";
-import { linkCard } from "./personaLinks.js?v=0.67.2";
-import { y as isPanelOpen, z as watchPanel } from "./panel.js?v=0.67.2";
-import { A as AVATAR_TITLE } from "./avatarPrompt.js?v=0.67.2";
-import { e as getSettings, f as saveSettings } from "./boot.js?v=0.67.2";
-const WARDROBE_TITLE = sxT("Cs5_tw");
-const CLOTHING = new RegExp(sxT("xYMAXe0k2eDVwus4mU_kQ2-EIAKTyBLf3ZHzyImtdM13l0xFybCEG9PK4XtozIe6lWX22QK1Rukd4taBbp0unieyFLj3rVfK6j2eIxqZ_x7wiV9GH2QfWa4T1LMkvGdK-TO-IXjYKBBOuStUq1Mktw"), "");
-const OTHER = new RegExp(sxT("jb29gE_IoHXKQVq3mWq6XsQOdg8jM1sETYuNKKRaKepAG0OULyprLKFZ2pu9id8QLy1aZxWC_b4VHMXgbirjmYoiOYKnQGWE71BbHAqD4J0osCPD9H2Va-b_oC_Wd7TWIwn1kafuwwxo2xYqMSpXxoOMSVP8DlkZeQ7SLtiTTDnINEKBKWIrxjdi8uWO25MH9wD0J3KoL-sM8Lq1PuXkFKInZl64B8NSlCYgS1nREoljZCWJdnB5oF8wBXLWPlzmIgubzBANx_o7lV2Y_hSRwylrjUvDxI9KZGDYp6ias8TEOV2IcUPat37tmLE8oXV0Ww_6UmzS1z2lbuaCvorN5FFKh0Xbx4"), "");
-const HASHES = /^ {0,3}(#{1,6})[ \t]*(.+?)[ \t]*#*[ \t]*$/;
-const BOLD = new RegExp(sxT("fsJRE1n8ts76vlFlVzOvPV2F3hitKH3EOIPsZiS_UdztLEUzenrwQ60hsQa6kfjPdQRxs_5YrJXP_zZfGzoC2aeZc_nFwrfkHW9zjj10C_kwS_MOQ8JFM8T-c3Gt9-dlFCAM3_jlh0bQtif34ut4OTMwldFYTZtDvlUG7F6LqDZANTrPZjZDTExq7-7XtSPQir2sBAppKZQQkbiCk6eVDiDO1Xzax-weJ4zyBJZ3aw0Knzi660_cncW8iLm"), "");
-const PLAIN = new RegExp(sxT("NgYD2dKdqODDw1X6pf8Shl78HgbbQI3aWb4tuJVJKRLRhtqs874uneB050QEyWsnDbAbDMI9Wv-1x9EhWmEWKBwQmcAa_WsMxprwhwhtQzTt_XXq4qwSry5VJUjv9JqTFmiC9rv9UA0V2xquNgp83_SyeVo_xX_oUfVNE4"), "");
-const tidy = label => label.replace(/\*\*/g, '').replace(new RegExp(sxT("xcLmDLUsAS4"), "g"), '').replace(new RegExp(sxT("JFPGOPkzyi23RVC-11M664"), ""), '').trim();
-function labelOf(line) {
-    let match = line.match(HASHES);
-    if (match)
-        return { label: tidy(match[2]), level: match[1].length };
-    match = line.match(BOLD);
-    if (match && (match[3] || match[4] || !match[5].trim()))
-        return { label: tidy(match[2]), level: match[1] ? 8 : 7 };
-    match = line.match(PLAIN);
-    if (match)
-        return { label: tidy(match[1]), level: 7 };
-    return null;
-}
-const squeeze = lines => lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-function carveWardrobe(body) {
-    const keep = [];
-    const wardrobe = [];
-    let start = 0;
-    for (const line of String(body || '').replace(/\r\n?/g, '\n').split('\n')) {
-        const found = labelOf(line);
-        if (found) {
-            if (CLOTHING.test(found.label))
-                start = start ? Math.min(start, found.level) : found.level;
-            else if (start && (found.level < start || OTHER.test(found.label)))
-                start = 0;
-        }
-        (start ? wardrobe : keep).push(line);
-    }
-    const text = squeeze(wardrobe);
-    if (text.split('\n').length < 2 && !new RegExp(sxT("0Bf5xlvzhwGBEiPJlg8A8h2g"), "").test(text))
-        return { keep: String(body || '').trim(), wardrobe: '' };
-    return { keep: squeeze(keep), wardrobe: text };
-}
-const CORE_TITLES = Object.freeze([sxT("ZNY99OjuNfI"), sxT("4N2v-RKn42y"), sxT("zQuTBI")]);
-const SKIP_TITLES = Object.freeze([sxT("OSjCgpD5UfC"), VERSE_TITLE, AVATAR_TITLE]);
-function withWardrobe(sections) {
-    const out = [];
-    for (const section of sections) {
-        if (section.title !== sxT("4N2v-RKn42y")) {
-            out.push(section);
-            continue;
-        }
-        const { keep, wardrobe } = carveWardrobe(section.body);
-        out.push(wardrobe ? { ...section, body: keep } : section);
-        if (wardrobe)
-            out.push({ title: WARDROBE_TITLE, body: wardrobe });
-    }
-    return out;
-}
-function joinSections(sections) {
-    return sections.map(section => (sxT("zcLPSbkDCn4") + String(section.title) + sxT("4FumaI") + String(section.body))).join('\n\n').trim();
-}
-const personaName = text => fieldValue(text, sxT("yYS1qI")).split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim().slice(0, 40);
-function planWrite(output, { skip = [] } = {}) {
-    const name = personaName(output);
-    const avoid = [...skip, name];
-    const all = splitSections(unfoldVerse(output));
-    const verse = cleanVerse(all.find(section => section.title === VERSE_TITLE && section.body)?.body);
-    const whole = all.filter(section => section.title && section.body && !SKIP_TITLES.includes(section.title));
-    const sections = withWardrobe(whole);
-    const core = sections.filter(section => CORE_TITLES.includes(section.title));
-    const rest = sections.filter(section => !CORE_TITLES.includes(section.title))
-        .map(section => ({ ...section, keys: sectionKeys(section.title, section.body, { skip: avoid }) }));
-    return {
-        name,
-        verse,
-        core,
-        rest,
-        fullText: joinSections(whole) || String(output || '').trim(),
-        coreText: joinSections(core),
-    };
-}
-function planSlim(description, { skip = [] } = {}) {
-    const leaves = section => !!section.title && !!section.body && !CORE_TITLES.includes(section.title) && !SKIP_TITLES.includes(section.title);
-    const avoid = [...skip, personaName(description)];
-    const sections = withWardrobe(splitSections(description));
-    const rest = sections.filter(leaves).map(section => ({ ...section, keys: sectionKeys(section.title, section.body, { skip: avoid }) }));
-    const keep = sections.filter(section => !leaves(section));
-    const keepText = keep.map(section => (section.title ? (sxT("zcLPSbkDCn4") + String(section.title) + sxT("4FumaI") + String(section.body)).trim() : section.body)).filter(Boolean).join('\n\n').trim();
-    return { rest, keepText, canSplit: rest.length > 0 && keep.some(section => CORE_TITLES.includes(section.title)) };
-}
+import { sxT } from "../textTable.js?v=0.68.0";
+import { a8 as refreshWorldList, w as worldBookNames, e as errorText, a9 as createPersona, aa as assignGroup, ab as switchPersona, C as lockPersonaToChat, r as readPersona, X as currentPersona, a as writePersonaDescription, y as currentPersonaId, a0 as renamePersona, z as personaById } from "./idle.js?v=0.68.0";
+import { W as once, F as updateJson, ap as readJson, H as report, aq as freeBookName, ar as writeSectionsToBook, d as currentCharacter, as as rememberVerse, I as chatKey, R as snapPersona, ae as newBookName, at as setSectionsEnabled, au as removeSections } from "./chat.js?v=0.68.0";
+import { n as speakerNames } from "./ball.js?v=0.68.0";
+import { linkCard } from "./personaLinks.js?v=0.68.0";
+import { A as isPanelOpen, B as watchPanel } from "./panel.js?v=0.68.0";
+import { planWrite, personaName } from "./split.js?v=0.68.0";
+import { e as getSettings, f as saveSettings } from "./boot.js?v=0.68.0";
 const NAME = 'backups';
 const MAX_BACKUPS = 3;
 const MAX_CHARS = 60000;
@@ -205,7 +118,7 @@ async function writeIntoBook(bookName, write) {
 }
 async function playAfter(output, personaId) {
     try {
-        return await (await import("./chat.js?v=0.67.2").then(n => n.dd)).linkAfterWrite(output, personaId);
+        return await (await import("./chat.js?v=0.68.0").then(n => n.di)).linkAfterWrite(output, personaId);
     }
     catch {
         return '';
@@ -213,7 +126,7 @@ async function playAfter(output, personaId) {
 }
 async function avatarAfter(output, personaId, isNew) {
     try {
-        const { afterWrite } = await import("./apply2.js?v=0.67.2");
+        const { afterWrite } = await import("./apply2.js?v=0.68.0");
         return await afterWrite({ output, personaId, isNew });
     }
     catch {
@@ -232,7 +145,7 @@ async function linkAfter(personaId, linkTo) {
         return (sxT("uMERLnFRYsAoK3ZK") + String(linkTo.name) + sxT("HQDTEmUH") + String(errorText(error)) + sxT("Tz7"));
     }
 }
-async function writePersona({ output, target, mode, switchTo, card = false, lockChat = '', personaId = '', group = '', linkTo = null, keepBook = false, made = null }) {
+async function writePersona({ output, target, mode, switchTo, card = false, lockChat = '', personaId = '', group = '', linkTo = null, keepBook = false, rename = false, made = null }) {
     const wantsSplit = mode === 'split';
     const plan = planWrite(output, wantsSplit ? { skip: speakerNames() } : {});
     const split = wantsSplit && plan.core.length > 0 && plan.rest.length > 0;
@@ -284,13 +197,13 @@ async function writePersona({ output, target, mode, switchTo, card = false, lock
             retired = -1;
         }
     }
-    const renamedFrom = target === 'current' ? await followName(persona, plan.name) : '';
+    const renamedFrom = target === 'current' || rename ? await followName(persona, plan.name) : '';
     const linked = await linkAfter(persona.id, linkTo);
     const where = persona.id === await currentPersonaId() ? sxT("OiHndUOkVTf") : sxT("ei94Dw");
     const old = retired > 0 ? (sxT("pYw3GgAu-AC4qw") + String(persona.lorebook) + sxT("zLA9pB7mrjmGTjSZxlG") + String(retired) + sxT("27dKhfVDRd99w4")) : retired < 0 ? (sxT("pYw3GgAu-AC4qw") + String(persona.lorebook) + sxT("_WCAWDFDn5m_DTs1sUT7QcsSDRKuHeGWcaxhmC_t1aJzp3-72mFsUumKPyf")) : '';
-    const rename = renamedFrom ? (sxT("pYw_dsMyrAC4qw") + String(renamedFrom) + sxT("plfNWo5tlAC4qw") + String(plan.name) + sxT("Xqk")) : '';
+    const renamed = renamedFrom ? (sxT("pYw_dsMyrAC4qw") + String(renamedFrom) + sxT("plfNWo5tlAC4qw") + String(plan.name) + sxT("Xqk")) : '';
     const face = `${await avatarAfter(output, persona.id, false)}${await playAfter(output, persona.id)}`;
-    return (sxT("a_4OSXTr") + String(where) + sxT("XOk") + String(renamedFrom ? plan.name : persona.name) + sxT("Xqk") + String(rename) + String(split ? (sxT("sIHodT6pwe4") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("Xqk")) : '') + String(old) + String(linked) + String(face) + sxT("4Kk"));
+    return (sxT("a_4OSXTr") + String(where) + sxT("XOk") + String(renamedFrom ? plan.name : persona.name) + sxT("Xqk") + String(renamed) + String(split ? (sxT("sIHodT6pwe4") + String(plan.rest.length) + sxT("srBeEUvF4bmfXY2X8aG") + String(book) + sxT("Xqk")) : '') + String(old) + String(linked) + String(face) + sxT("4Kk"));
 }
 async function followName(persona, name) {
     const before = personaName(persona.description);
@@ -352,4 +265,4 @@ const write = Object.freeze(Object.defineProperty({
     writeIntoBook,
     writePersona
 }, Symbol.toStringTag, { value: 'Module' }));
-export { undoLastWrite as a, writePersona as b, planSlim as c, backupFor as d, addBackup as e, undoWriteOf as f, write as g, planWrite as p, refreshWorldListLater as r, undoInfo as u, writeIntoBook as w };
+export { undoInfo as a, backupFor as b, undoLastWrite as c, writePersona as d, addBackup as e, write as f, refreshWorldListLater as r, undoWriteOf as u, writeIntoBook as w };

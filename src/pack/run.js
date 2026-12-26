@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { b as currentCardAvatar, k as getJob, bx as CARD_SYMBOL, t as startJob, r as readGreetings, w as wholeNpcText, U as isFreshChat } from "./chat.js?v=0.67.2";
-import { X as setGuided, a5 as collectInput, s as symbolKey, i as isNpcMode, a6 as targetInput, U as getGuided, a7 as isOurs, a8 as sameTemplate, a9 as targetOfJob, p as nextInput, l as freshInput, _ as sceneGreeting } from "./panel.js?v=0.67.2";
-import { g as getContext, e as getSettings, d as saveDraft } from "./boot.js?v=0.67.2";
-import { al as resolveGroup, ak as readFacts, z as personaById } from "./idle.js?v=0.67.2";
-import { linkedCards } from "./personaLinks.js?v=0.67.2";
-import "./ball.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { b as currentCardAvatar, k as getJob, bB as CARD_SYMBOL, t as startJob, r as readGreetings, w as wholeNpcText, U as isFreshChat } from "./chat.js?v=0.68.0";
+import { $ as setGuided, aa as collectInput, s as symbolKey, i as isNpcMode, ab as targetInput, Y as getGuided, ac as isOurs, ad as sameTemplate, ae as targetOfJob, q as nextInput, p as freshInput, a3 as sceneGreeting } from "./panel.js?v=0.68.0";
+import { g as getContext, e as getSettings, d as saveDraft } from "./boot.js?v=0.68.0";
+import { a2 as resolveGroup, a5 as readFacts, z as personaById } from "./idle.js?v=0.68.0";
+import { linkedCards } from "./personaLinks.js?v=0.68.0";
+import "./ball.js?v=0.68.0";
 const SCENE = 'scene';
 const NO_CARD = sxT("wVSiVvunvDE3tM2I6w79ypqKhRkeWZEbw9FejGIrxB_xkk3-4MJJ2LY5");
 function cardHere() {
@@ -23,7 +23,7 @@ async function begin(last, run) {
     const card = cardHere();
     if (!card)
         throw new Error(NO_CARD);
-    const { connectionSummary } = await import("./chat.js?v=0.67.2").then(n => n.d1);
+    const { connectionSummary } = await import("./chat.js?v=0.68.0").then(n => n.d6);
     if (!connectionSummary().ready)
         throw new Error(sxT("oDDNZPvd87Z4ExEzLzuhkiAynE7nsgEwDdYfjEmb6nIX9FruPxAfUy"));
     await run(card);
@@ -65,7 +65,7 @@ async function startOpeningPath(index, extra = '') {
 async function startPlayPath(who, extra = '') {
     setGuided({ who, extra: String(extra || '') });
     await begin('play', async () => {
-        const { playFields } = await import("./panel.js?v=0.67.2").then(n => n.ax);
+        const { playFields } = await import("./panel.js?v=0.68.0").then(n => n.aI);
         const play = await playFields(who);
         const input = await collectInput({ forceReference: true });
         await startJob('generate', { ...input, ...play, symbol: String(extra || '').trim(), opening: null });
@@ -79,7 +79,7 @@ async function startAdaptPath(extra = '') {
     const picked = snap.adaptScene ? await pickedGreeting(snap.greeting) : null;
     setGuided({ extra: String(extra || ''), scene: picked?.scene || '' });
     await begin('adapt', async (card) => {
-        const { startAdapt } = await import("./adapt.js?v=0.67.2");
+        const { startAdapt } = await import("./adapt.js?v=0.68.0");
         const { dropped } = await startAdapt({ persona, card, sameCard: belongsTo(persona, card), extra, opening: picked ? { text: picked.greeting.raw } : null });
         if (dropped)
             globalThis.toastr?.info?.((sxT("XOk") + String(card.name) + sxT("1tK8K-Pp2fusvhxAE4WTSozAtaf") + String(dropped) + sxT("afTRaCuzjYYGD3XK")), sxT("wHEst4"));
@@ -124,7 +124,7 @@ async function rewriteGuided() {
     return begin('quiz', async () => { await startJob('generate', await freshInput()); });
 }
 async function linkLine(id, card, who) {
-    const { linkCard } = await import("./personaLinks.js?v=0.67.2");
+    const { linkCard } = await import("./personaLinks.js?v=0.68.0");
     const { taken } = await linkCard(id, card.avatar);
     const from = [...new Set(taken.map(item => item.from).filter(Boolean))];
     return (sxT("UZde-isZhn4") + String(card.name) + sxT("c5TNF9_kssjNKgem") + String(who) + String(from.length ? (sxT("uMEcJwBsYsBWkEiV") + String(from.map(item => (sxT("XOk") + String(item) + sxT("Xqk"))).join('')) + sxT("dpT9F-RkijU")) : ''));
@@ -160,7 +160,7 @@ async function useGuided({ link, newChat }) {
         else {
             if (!isOurs(job) || !String(job.output || '').trim() || job.status === 'running')
                 throw new Error(sxT("sDo7V9qeebf-Hri-1MMFSdDl"));
-            const { writePersona } = await import("./write.js?v=0.67.2").then(n => n.g);
+            const { writePersona } = await import("./write.js?v=0.68.0").then(n => n.f);
             const made = {};
             lines.push((await writePersona({ output: job.output, target: 'new', mode: settings.write.mode, switchTo: false, group: card.name, made })).replace(new RegExp(sxT("76uiaI"), ""), ''));
             ({ id, name } = made);
@@ -170,12 +170,12 @@ async function useGuided({ link, newChat }) {
             lines.push(await linkLine(id, card, sxT("Iga")));
     }
     if (newChat) {
-        const { startNewChat } = await import("./chatGreeting.js?v=0.67.2");
+        const { startNewChat } = await import("./chatGreeting.js?v=0.68.0");
         await startNewChat();
     }
     const fresh = newChat || isFreshChat();
     if (keep || link || newChat) {
-        const { switchPersona, lockPersonaToChat } = await import("./idle.js?v=0.67.2").then(n => n.aO);
+        const { switchPersona, lockPersonaToChat } = await import("./idle.js?v=0.68.0").then(n => n.aR);
         const switched = await switchPersona(id);
         const locked = switched && newChat && !link ? await lockPersonaToChat() : false;
         if (!switched)
@@ -186,7 +186,7 @@ async function useGuided({ link, newChat }) {
             lines.push(keep && !link ? (sxT("56-l5MkkHA2e5ZcAScSu6NK0Tlf") + String(name) + sxT("Xqk")) : sxT("56-l5MkkHA2e5ZcAjzAf6oq0Iya"));
         const scene = keep ? null : sceneGreeting(snap);
         if (switched && scene !== null && fresh) {
-            const { switchGreeting } = await import("./chat.js?v=0.67.2").then(n => n.d2);
+            const { switchGreeting } = await import("./chat.js?v=0.68.0").then(n => n.d7);
             try {
                 if (await switchGreeting(scene))
                     lines.push((sxT("Cn5S8OdlDn30kgDg") + String(snap.scene || sxT("k6dV0nyZD-6FaI"))));

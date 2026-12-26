@@ -1,15 +1,21 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { L as h, e as errorText } from "../pack/idle.js?v=0.67.2";
-import { o as openSheet, u as fillList, C as CUSTOM_GENDER_HINT, v as CUSTOM_GENDER_MAX, r as radioGroup, x as MODE_FIELDS } from "../pack/panel.js?v=0.67.2";
-import { e as getSettings, d as saveDraft } from "../pack/boot.js?v=0.67.2";
-import { Q as listCharacters, b as currentCardAvatar, $ as openCharacter } from "../pack/chat.js?v=0.67.2";
-import "../pack/ball.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { L as h, a2 as resolveGroup, a3 as personaAvatarUrl, a4 as personaSummary, a5 as readFacts, e as errorText } from "../pack/idle.js?v=0.68.0";
+import { o as openSheet, x as fillList, C as CUSTOM_GENDER_HINT, y as CUSTOM_GENDER_MAX, r as radioGroup, z as MODE_FIELDS } from "../pack/panel.js?v=0.68.0";
+import { e as getSettings, d as saveDraft } from "../pack/boot.js?v=0.68.0";
+import { Q as listCharacters, b as currentCardAvatar, $ as openCharacter } from "../pack/chat.js?v=0.68.0";
+import "../pack/ball.js?v=0.68.0";
 function avatarOf(url, name, round = false) {
     const letter = h('span', { class: `sx-gd-av${round ? ' sx-gd-av-round' : ''}`, attrs: { 'aria-hidden': 'true' }, text: (name || sxT("PF7")).trim().slice(0, 1) });
     const image = h('img', { class: `sx-gd-av${round ? ' sx-gd-av-round' : ''}`, alt: '', loading: 'lazy', decoding: 'async', width: 40, height: 40 });
     image.addEventListener('error', () => image.replaceWith(letter), { once: true });
     image.src = url;
     return image;
+}
+function personaRow(persona, { onPick, picked = false, facts = readFacts(), tag = '' }) {
+    const aside = persona.title || resolveGroup(persona, facts) || '';
+    const row = h('button', { type: 'button', class: 'sx-gd-row', attrs: { 'aria-current': String(!!picked) } }, avatarOf(personaAvatarUrl(persona.id), persona.name, true), h('span', { class: 'sx-gd-row-text' }, h('b', null, persona.name || sxT("WEHjZbW4"), aside ? h('em', { text: aside }) : null), h('small', { text: personaSummary(persona.id, persona.description) })), tag ? h('span', { class: 'sx-tag', text: tag }) : null);
+    row.addEventListener('click', () => onPick(persona, row));
+    return row;
 }
 const cardAvatarUrl = avatar => `/thumbnail?type=avatar&file=${encodeURIComponent(avatar)}`;
 function openCardPicker(onDone) {
@@ -73,4 +79,4 @@ function openGenderPicker(onDone) {
         return [group.node, custom];
     });
 }
-export { avatarOf, openCardPicker, openGenderPicker };
+export { avatarOf, openCardPicker, openGenderPicker, personaRow };

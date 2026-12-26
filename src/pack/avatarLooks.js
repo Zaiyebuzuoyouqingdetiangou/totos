@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.67.2";
-import { S as SUPPLEMENT_LIMITS, j as apart, g as cleanEdit } from "./helper.js?v=0.67.2";
-import "./idle.js?v=0.67.2";
-import "./boot.js?v=0.67.2";
-import "./chat.js?v=0.67.2";
-import "./panel.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.68.0";
+import { S as SUPPLEMENT_LIMITS, g as apart, f as cleanEdit } from "./helper.js?v=0.68.0";
+import "./idle.js?v=0.68.0";
+import "./boot.js?v=0.68.0";
+import "./chat.js?v=0.68.0";
+import "./panel.js?v=0.68.0";
 const LOOKS_EDITS = 10;
 const LOOKS_BLOCKED = Object.freeze({
     photo: sxT("78In1uJ_LhdhyGz6yPC8aGbT9Ou0F1Ue3WDRPaWpCpYvkm329H6nQM6hFl_yiQjHmKw"),

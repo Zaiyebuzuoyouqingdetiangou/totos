@@ -1,5 +1,5 @@
-import { L as h, S as growing } from "./idle.js?v=0.67.2";
-import { S as rabbitSurvey } from "./boot.js?v=0.67.2";
+import { L as h, S as growing } from "./idle.js?v=0.68.0";
+import { T as rabbitSurvey } from "./boot.js?v=0.68.0";
 const progress = step => h('div', { class: 'sx-quiz-bar', attrs: { 'aria-hidden': 'true' } }, [1, 2, 3].map(at => h('i', { dataset: { on: String(at <= step) } })));
 const ask = (text, ticks = 0) => h('div', { class: 'sx-quiz-ask' }, rabbitSurvey(ticks), h('p', { text, attrs: { role: 'status' } }));
 function option(title, hint, onPick, pressed = false) {

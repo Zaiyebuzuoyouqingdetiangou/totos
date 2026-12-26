@@ -1,9 +1,8 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { L as h, V as formatCount, e as errorText } from "./idle.js?v=0.67.2";
-import { t as tapTwice } from "./helper.js?v=0.67.2";
-import { o as openSheet, J as templatePicked, K as pickTemplate } from "./panel.js?v=0.67.2";
-import { NAME_MAX, nameFrom, listTemplates, addTemplates, editTemplate, dropTemplate } from "./store2.js?v=0.67.2";
-import { T as TEMPLATE_MAX, t as templateTrouble } from "./template2.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { L as h, V as formatCount, e as errorText } from "./idle.js?v=0.68.0";
+import { o as openSheet, L as templatePicked, N as pickTemplate, t as tapTwice } from "./panel.js?v=0.68.0";
+import { NAME_MAX, nameFrom, listTemplates, addTemplates, editTemplate, dropTemplate } from "./store2.js?v=0.68.0";
+import { T as TEMPLATE_MAX, t as templateTrouble } from "./template2.js?v=0.68.0";
 const troubleText = line => (sxT("KZZwPtKcFhRvpNToLMIvDMdDhAOWCAiGqXxkV4DJwdLZpM3_94VE-L15") + String(line) + sxT("Xqk"));
 function openTemplateEditor(item, onSave) {
     const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
@@ -173,7 +172,7 @@ function openTemplates() {
             failed ? h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: failed, attrs: { role: 'status' } }) : null,
             list ? h('div', { class: 'sx-radio-group', attrs: { role: 'radiogroup', 'aria-label': sxT("jNigibECPCC") } }, [{ id: '', name: sxT("Pe0Lty") }, ...list].map(row))
                 : h('p', { class: 'sx-note', text: failed ? '' : sxT("r88tvqKLVzFEUobr035cb4") }),
-            h('div', { class: 'sx-duo' }, tile(sxT("MG0wJPpkg_k"), sxT("FZBoEvqZ-CiskXTWAHuC7y"), () => openTemplateEditor(null, item => saveNew([item]))), tile(sxT("ERVXN-xe2abFQqJCcq9"), sxT("LkgrkxS4bLVLIkDlTRx7AF5j"), async () => { const { openQuickPick } = await import("./quickSheet.js?v=0.67.2"); openQuickPick(saveNew); })),
+            h('div', { class: 'sx-duo' }, tile(sxT("MG0wJPpkg_k"), sxT("FZBoEvqZ-CiskXTWAHuC7y"), () => openTemplateEditor(null, item => saveNew([item]))), tile(sxT("ERVXN-xe2abFQqJCcq9"), sxT("LkgrkxS4bLVLIkDlTRx7AF5j"), async () => { const { openQuickPick } = await import("./quickSheet.js?v=0.68.0"); openQuickPick(saveNew); })),
             h('p', { class: 'sx-quiz-hint', text: sxT("FlOT6oU6ftzra79eMbkw4SP7GVua0zUPFEd_AOmTQ_v5RE8HsJVCHkbhQwDYA4") }),
         ].filter(Boolean));
     }

@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { o as readWorldBook, L as h, p as plainLines, N as isMachineEntry, l as loadRawWorldBook, s as saveWorldBook, Q as currentPersona, e as errorText, u as listPersonas, W as writeCurrentDescription, b as bookTask, O as icon, M as iconButton, V as formatCount, X as revealNewest } from "./idle.js?v=0.67.2";
-import { e as getSettings, d as saveDraft, h as readUi, z as clamp, J as viewH, L as topEdge, w as writeUi, M as viewW, N as modalOpen, O as lift, g as getContext, V as VERSION, i as inGroupChat, P as rabbitFace, Q as setBallMood, R as tuckBall, m as restoreDraft, G as settleDraft } from "./boot.js?v=0.67.2";
-import { z as cleanCustomGender, N as NPC_COUNT_RANGE, A as sendReply, B as finishKind, C as cleanGreeting, D as oldLocal, E as readJsonOr, F as updateJson, G as dropOldLocal, H as report, I as chatKey, d as currentCharacter, c as characterBookNames, J as cardParts, K as cardPartText, L as ensureBackup, M as writeCardParts, O as touchCard, P as MARK, Q as listCharacters, R as snapPersona, b as currentCardAvatar, S as noteOf, T as catchUp, U as isFreshChat } from "./chat.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { o as readWorldBook, L as h, p as plainLines, N as isMachineEntry, l as loadRawWorldBook, s as saveWorldBook, X as currentPersona, e as errorText, u as listPersonas, Y as writeCurrentDescription, b as bookTask, O as icon, M as iconButton, V as formatCount, Z as revealNewest, W as noteFreeze, _ as noteError } from "./idle.js?v=0.68.0";
+import { e as getSettings, d as saveDraft, h as readUi, z as clamp, J as viewH, L as topEdge, w as writeUi, M as viewW, N as modalOpen, O as lift, g as getContext, V as VERSION, i as inGroupChat, P as rabbitFace, Q as setBallMood, R as openPlugin, S as tuckBall, m as restoreDraft, G as settleDraft } from "./boot.js?v=0.68.0";
+import { z as cleanCustomGender, N as NPC_COUNT_RANGE, A as sendReply, B as finishKind, C as cleanGreeting, D as oldLocal, E as readJsonOr, F as updateJson, G as dropOldLocal, H as report, I as chatKey, d as currentCharacter, c as characterBookNames, J as cardParts, K as cardPartText, L as ensureBackup, M as writeCardParts, O as touchCard, P as MARK, Q as listCharacters, R as snapPersona, b as currentCardAvatar, S as noteOf, T as catchUp, U as isFreshChat } from "./chat.js?v=0.68.0";
 const THEME_CHOICES = Object.freeze([['host', sxT("2lM9gW2gpX9")], ['light', sxT("rHFwg1Fh7TQ")], ['dark', sxT("rHFwgkEh7TQ")]]);
 function themeChoice() {
     const value = getSettings().theme;
@@ -195,7 +195,7 @@ function makeMovable(node, head, onMoved) {
     apply();
     return { apply, undo() { listen(false); window.removeEventListener('resize', apply); } };
 }
-const LEAST = 40;
+const LEAST$1 = 40;
 const MOST = 20;
 const inLayer = node => {
     try {
@@ -209,7 +209,7 @@ function seen$1(node) {
     if (!node.isConnected)
         return false;
     const box = node.getBoundingClientRect();
-    return Math.min(box.right, viewW()) - Math.max(box.left, 0) >= LEAST && Math.min(box.bottom, viewH()) - Math.max(box.top, 0) >= LEAST;
+    return Math.min(box.right, viewW()) - Math.max(box.left, 0) >= LEAST$1 && Math.min(box.bottom, viewH()) - Math.max(box.top, 0) >= LEAST$1;
 }
 function guardWindow(node, { place, close }) {
     let done = false;
@@ -1035,7 +1035,7 @@ async function storyRange() {
     const mark = Number((await marks())[chat]?.at);
     const start = Number.isInteger(mark) && mark <= total ? mark : Math.max(0, total - FIRST);
     const all = readChatFrom(start);
-    const { storyWindow } = await import("./helper.js?v=0.67.2").then(n => n.k);
+    const { storyWindow } = await import("./helper.js?v=0.68.0").then(n => n.j);
     const messages = storyWindow({ messages: all });
     const count = messages.length;
     const rest = all.length - count;
@@ -1349,6 +1349,13 @@ async function writeCardPart(target, part, next) {
     }
     touchCard(target.avatar);
 }
+const cardWrite = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    EMPTIED,
+    readCardPart,
+    sameCard,
+    writeCardPart
+}, Symbol.toStringTag, { value: 'Module' }));
 function fitReply(core, reply, textOf) {
     let lost = 0;
     const fit = edit => {
@@ -1399,14 +1406,14 @@ const TOOLS = Object.freeze([
 const ASKS = Object.freeze(TOOLS.flatMap(item => item.tabs || (item.page ? [] : [item])));
 const PAGES = Object.freeze(TOOLS.filter(item => item.page));
 const HELPERS = [
-    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.67.2").then(n => n.aA)).openGuidedFor },
-    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet7.js?v=0.67.2")).openStatusSheet },
-    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet8.js?v=0.67.2")).openAvatarSheet },
-    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("rBC884Yd3wj-14zzx940M7KgAkImRI"), load: async () => (await import("./sheet6.js?v=0.67.2")).openLooksSheet },
-    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("./moveSheet.js?v=0.67.2")).openMoveSheet },
-    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.67.2")).openLinkSheet },
-    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), load: async () => (await import("./sheet9.js?v=0.67.2")).openCopySheet },
-    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.67.2")).openSlimSheet },
+    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.68.0").then(n => n.aL)).openGuidedFor },
+    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet8.js?v=0.68.0")).openStatusSheet },
+    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet9.js?v=0.68.0")).openAvatarSheet },
+    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("rBC884Yd3wj-14zzx940M7KgAkImRI"), load: async () => (await import("./sheet7.js?v=0.68.0")).openLooksSheet },
+    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("./moveSheet.js?v=0.68.0")).openMoveSheet },
+    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.68.0")).openLinkSheet },
+    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), load: async () => (await import("./sheet10.js?v=0.68.0")).openCopySheet },
+    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.68.0")).openSlimSheet },
 ];
 const BUTTONS = [
     ...[...ASKS, ...PAGES].map(({ name, about }) => ({ name, note: about, where: sxT("mKYF6_lcI8-Bg5RYQzD8VT899QlfeZG4JrPqBw") })),
@@ -1417,7 +1424,7 @@ const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("./helper.js?v=0.67.2").then(n => n.k));
+const loadCore = () => (core ??= import("./helper.js?v=0.68.0").then(n => n.j));
 function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -1940,7 +1947,7 @@ async function ownBook(item) {
     const part = item.keys?.part || item.edit?.part || '';
     if (part === 'desc' || !item.book)
         return true;
-    const { checkShared } = await import("./sharedGuard.js?v=0.67.2");
+    const { checkShared } = await import("./sharedGuard.js?v=0.68.0");
     const book = await checkShared(item.personaId, item.book);
     if (!book)
         return false;
@@ -1987,7 +1994,7 @@ async function writeKeys(item) {
 async function writeGroup(item) {
     await guarded(item, async () => {
         await samePersona(item);
-        const { addGroup } = await import("./book.js?v=0.67.2");
+        const { addGroup } = await import("./book.js?v=0.68.0");
         const done = await addGroup({ book: item.book, personaName: item.personaName, group: item.group });
         if (done.book !== item.book)
             for (const other of personaLog(item.personaId))
@@ -2036,7 +2043,7 @@ async function undoSupplement(itemId) {
     if (item.group) {
         await guarded(item, async () => {
             await samePersona(item);
-            const { removeGroup } = await import("./book.js?v=0.67.2");
+            const { removeGroup } = await import("./book.js?v=0.68.0");
             await removeGroup(item.book, item.undo);
             item.status = 'undone';
         });
@@ -2094,7 +2101,7 @@ function toolIcon(name, size = 24) {
     return node;
 }
 let toolsCore = null;
-const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.67.2"));
+const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.68.0"));
 async function askTool(tool, ask = '') {
     const info = ASKS.find(item => item.tool === tool);
     if (!info || getSupplement().status === 'thinking')
@@ -2620,6 +2627,114 @@ function supplementRoom(body, foot, onPage) {
         },
     };
 }
+const LEAST = 200;
+const AFTER = 3000;
+const STEP = 100;
+const LONGTASK = 'longtask';
+const HOME = new URL("../trouble/watch.js", import.meta.url).href.replace(/(\/third-party\/[^/]+\/).*$/, '$1');
+const listens = () => typeof PerformanceObserver === 'function' && !!PerformanceObserver.supportedEntryTypes?.includes(LONGTASK);
+const SPOKEN = '.sx-btn, .sx-as-link, .sx-duo-tile, .sx-seg button, .sx-nav button, .sx-tabs button, .sx-chat-tab, .sx-dock-item, .sx-set-row, .sx-chat-tool';
+const LABELED = '.sx-group:not(.sx-lib-group, .sx-rule), .sx-output-rows, .sx-head, .sx-sheet-head, .sx-tabs, .sx-dock-bar, .sx-chat-head, .sx-ref, .sx-op-switch, .sx-rd-page, .sx-part-foot, .sx-compose';
+const SHEETS = [sxT("ERm_BSCACbDfSzz6j1w"), sxT("ERjttWcHqgqIz5TXj1w"), sxT("ERVXN-xe2abFQqJCcq9"), sxT("MSxqdvOkVTf"), sxT("BBKOKjO8"), sxT("COHG82g33fKeuy"), sxT("LwqlZLCdfgrpZsnsBTa"), sxT("jNigibECPCC"), sxT("_uh5zXT1"), sxT("PYdvT4"), sxT("zyUiYDUv8VJ0XoTxy57"), sxT("x_TIZH_4"), sxT("zQub44"), sxT("G20h-n5pD-C0uy"), sxT("6ti9njpn45v"), sxT("pks9Ty"), sxT("GX9cW1P3YF_Ua4"), sxT("4QGjJfOkVTf"), sxT("ZlpB-lpkg_k"), sxT("RlnudYRQkTQ"), sxT("XhO61jVGqAG6slU1Bnm1HljjG8SsQj5l"), sxT("Vg8g4y"), sxT("hTykV4_7"), sxT("CjbihhEdDNt8DdKN")];
+const bare = text => String(text || '').replace(new RegExp(sxT("vusndKGz9J29R2k-S4Ms64"), "g"), '…').replace(/\s+/g, ' ').trim().slice(0, 18);
+const quote = text => (text ? (sxT("XOk") + String(text) + sxT("Xqk")) : '');
+const kindOf = node => (String(node.closest('[class*="sx-"]')?.getAttribute('class') || '').split(' ').filter(name => name.startsWith('sx-')).pop() || node.tagName.toLowerCase());
+function nameOf(target, typing = false) {
+    if (!target?.closest?.('.sx-root, .sx-native'))
+        return '';
+    const node = target.closest('button, summary, select, input, textarea, label, a, [role="button"]');
+    if (!node)
+        return '';
+    const title = target.closest('dialog.sx-sheet')?.querySelector('.sx-sheet-head h3')?.textContent || '';
+    const where = SHEETS.includes(title) ? (sxT("eaNIZ3g9") + String(title) + sxT("HQj7NryH")) : '';
+    const labeled = node.closest(LABELED) ? bare(node.getAttribute('aria-label')) : '';
+    const words = labeled || (node.id === 'sx-symbol' ? sxT("aP8") : '') || (node.matches(SPOKEN) ? bare(node.querySelector('b')?.textContent || node.textContent) : '');
+    return `${typing ? sxT("0PU") : sxT("drk")}${quote(words) || ` ${kindOf(node)}`}${where}`;
+}
+let last = { what: '', at: -AFTER };
+let ticking = 0;
+function tick(before) {
+    ticking = setTimeout(() => {
+        const now = performance.now();
+        const late = now - before - STEP;
+        if (late >= LEAST && document.visibilityState === 'visible')
+            noteFreeze(late, last.what);
+        ticking = 0;
+        if (now - last.at < AFTER)
+            tick(now);
+    }, STEP);
+}
+function start() {
+    const act = typing => event => {
+        const what = nameOf(event.target, typing);
+        if (!what)
+            return;
+        last = { what, at: performance.now() };
+        if (!observer && !ticking)
+            tick(last.at);
+    };
+    const onClick = act(false);
+    const onInput = act(true);
+    const ours = (file, stack) => String(file || '').startsWith(HOME) || String(stack || '').includes(HOME);
+    const place = (file, line, column) => (file ? (sxT("T67") + String(String(file).split('/').pop().split('?')[0]) + ":" + String(line) + ":" + String(column) + sxT("Tz7")) : '');
+    const onError = event => {
+        if (ours(event.filename, event.error?.stack))
+            noteError(`${event.message}${place(event.filename, event.lineno, event.colno)}`);
+    };
+    const onReject = event => {
+        const stack = String(event.reason?.stack || '');
+        if (!ours('', stack))
+            return;
+        const [, file, line, column] = stack.match(/([^\s(@]+?):(\d+):(\d+)/) || [];
+        noteError(`${event.reason?.message || event.reason}${place(file, line, column)}`);
+    };
+    let observer = null;
+    if (listens()) {
+        observer = new PerformanceObserver(list => {
+            for (const { startTime, duration } of list.getEntries()) {
+                if (duration < LEAST || startTime + duration < last.at || startTime - last.at > AFTER)
+                    continue;
+                noteFreeze(duration, last.what);
+            }
+        });
+        try {
+            observer.observe({ entryTypes: [LONGTASK] });
+        }
+        catch {
+            observer = null;
+        }
+    }
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('input', onInput, true);
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onReject);
+    return () => {
+        observer?.disconnect();
+        clearTimeout(ticking);
+        ticking = 0;
+        document.removeEventListener('click', onClick, true);
+        document.removeEventListener('input', onInput, true);
+        window.removeEventListener('error', onError);
+        window.removeEventListener('unhandledrejection', onReject);
+    };
+}
+let users = 0;
+let stop = null;
+function watchTrouble() {
+    users += 1;
+    stop ??= start();
+    let done = false;
+    return () => {
+        if (done)
+            return;
+        done = true;
+        users -= 1;
+        if (!users) {
+            stop?.();
+            stop = null;
+        }
+    };
+}
 const BIG_KEY = 'totos_chatwin_big_v1';
 const TABS = [['supplement', sxT("CVVRdvOkVTf")], ['opening', sxT("koI1fylUnUEqn4")], ['greeting', sxT("MSo9F9ORPE8")]];
 let open = null;
@@ -2645,7 +2760,7 @@ watchSupplement(mood);
 async function loadFlow() {
     if (flow)
         return;
-    flow = await import("./flow2.js?v=0.67.2");
+    flow = await import("./flow2.js?v=0.68.0");
     flow.watchOpening(mood);
 }
 async function toggleSupplement() {
@@ -2687,7 +2802,8 @@ function build(startTab) {
     const tabs = h('div', { class: 'sx-chat-tabs', attrs: { role: 'tablist' } });
     let big = readUi('chatBig', BIG_KEY) === true;
     const sizeButton = h('button', { type: 'button', class: 'sx-icon-btn' });
-    const head = h('header', { class: 'sx-chat-head', title: sxT("uSBAuhEdAgmcrQoM") }, h('i', { class: 'sx-chat-grip', attrs: { 'aria-hidden': 'true' } }), tabs, h('span', { class: 'sx-head-gap' }), sizeButton, iconButton('minimize', sxT("QtXxJPreaAG"), () => close()));
+    const seal = h('button', { type: 'button', class: 'sx-icon-btn', title: sxT("OJu9FWEd0F8"), attrs: { 'aria-label': sxT("OJu9FWEd0F8") }, on: { click: () => openPlugin() } }, h('span', { class: 'sx-seal', text: sxT("aP8") }));
+    const head = h('header', { class: 'sx-chat-head', title: sxT("uSBAuhEdAgmcrQoM") }, h('i', { class: 'sx-chat-grip', attrs: { 'aria-hidden': 'true' } }), tabs, h('span', { class: 'sx-chat-icons' }, seal, sizeButton, iconButton('minimize', sxT("QtXxJPreaAG"), () => close())));
     const node = h('section', { class: 'sx-root sx-chat-win', attrs: { 'aria-label': sxT("PYdvT4") } }, head, body, foot);
     applyTheme(node);
     document.body.append(node);
@@ -2695,6 +2811,7 @@ function build(startTab) {
     node.toggleAttribute('data-big', big);
     const movable = makeMovable(node, head, () => room.fit());
     const room = makeRoom(node);
+    const unwatchTrouble = watchTrouble();
     const guard = guardWindow(node, { place() { movable.apply(); room.fit(); }, close });
     tuckBall(guard);
     let tab = '';
@@ -2743,17 +2860,17 @@ function build(startTab) {
         }
         if (tab === 'cheat') {
             if (!cheats) {
-                cheats = await import("./job2.js?v=0.67.2");
+                cheats = await import("./job2.js?v=0.68.0");
                 cheats.watchCheat(mood);
             }
-            const { cheatRoom } = await import("./page6.js?v=0.67.2");
+            const { cheatRoom } = await import("./page6.js?v=0.68.0");
             if (tab !== 'cheat' || !open)
                 return;
             current = cheatRoom(body);
             return;
         }
         if (tab === 'version') {
-            const { versionRoom } = await import("./page7.js?v=0.67.2");
+            const { versionRoom } = await import("./page7.js?v=0.68.0");
             if (tab !== 'version' || !open)
                 return;
             current = versionRoom(body);
@@ -2761,16 +2878,16 @@ function build(startTab) {
         }
         if (tab === 'greeting') {
             if (!greet) {
-                greet = await import("./flow3.js?v=0.67.2");
+                greet = await import("./flow3.js?v=0.68.0");
                 greet.watchGreeting(mood);
             }
-            const { greetingRoom } = await import("./chatTab.js?v=0.67.2");
+            const { greetingRoom } = await import("./chatTab.js?v=0.68.0");
             if (tab !== 'greeting' || !open)
                 return;
             current = greetingRoom(body, foot);
             return;
         }
-        const [{ openingRoom }] = await Promise.all([import("./chatTab2.js?v=0.67.2"), restoreDraft()]);
+        const [{ openingRoom }] = await Promise.all([import("./chatTab2.js?v=0.68.0"), restoreDraft()]);
         if (tab !== 'opening' || !open)
             return;
         current = openingRoom(body, foot);
@@ -2789,6 +2906,7 @@ function build(startTab) {
             console.warn(sxT("M1fIUYAwr8EhbjfENJs5RHO1TNbatLkV"), error);
         }
         document.removeEventListener('keydown', onKey);
+        unwatchTrouble();
         movable.undo();
         room.undo();
         guard.undo();
@@ -2806,4 +2924,4 @@ const window$1 = Object.freeze(Object.defineProperty({
     showChatWindow,
     toggleSupplement
 }, Symbol.toStringTag, { value: 'Module' }));
-export { ASKS as A, hostTheme as B, CUT_REPLY as C, themeChoice as D, setThemeChoice as E, changeView as F, personaParts as G, HELPERS as H, sectionOf as I, extractJson as J, assistantParse as K, story as L, MAX_TRAIT_CHARS as M, supplement as N, tools as O, PAGES as P, window$1 as Q, SPECIAL_WORLDS as S, THEME_CHOICES as T, applyTheme as a, SPECIAL_RULE_SOURCES as b, MAX_RULES_CHARS as c, parseSwap as d, parseChat as e, settingLabel as f, settingOptionLabel as g, ASSISTANT_SETTINGS as h, bodyHits as i, entryPoints as j, readChatFrom as k, chatLength as l, matchBits as m, sectionKeys as n, speakerNames as o, parseQuiz as p, freshKeys as q, readReply as r, settingsGuideText as s, cleanCustomLength as t, normalizeSpecialWorld as u, buildSpecialWorldPrompt as v, specialWorldUserLine as w, sendWhole as x, cutSuffix as y, cardReference as z };
+export { ASKS as A, cardReference as B, CUT_REPLY as C, hostTheme as D, themeChoice as E, setThemeChoice as F, changeView as G, HELPERS as H, personaParts as I, sectionOf as J, extractJson as K, assistantParse as L, MAX_TRAIT_CHARS as M, story as N, cardWrite as O, PAGES as P, supplement as Q, tools as R, SPECIAL_WORLDS as S, THEME_CHOICES as T, window$1 as U, applyTheme as a, SPECIAL_RULE_SOURCES as b, MAX_RULES_CHARS as c, parseSwap as d, parseChat as e, settingLabel as f, settingOptionLabel as g, ASSISTANT_SETTINGS as h, bodyHits as i, entryPoints as j, readChatFrom as k, chatLength as l, matchBits as m, speakerNames as n, sectionKeys as o, parseQuiz as p, freshKeys as q, readReply as r, settingsGuideText as s, cleanCustomLength as t, normalizeSpecialWorld as u, buildSpecialWorldPrompt as v, watchTrouble as w, specialWorldUserLine as x, sendWhole as y, cutSuffix as z };

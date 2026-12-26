@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { L as h, M as iconButton, O as icon } from "./idle.js?v=0.67.2";
-import { e as getSettings, d as saveDraft, V as VERSION } from "./boot.js?v=0.67.2";
-import { r as radioGroup, am as versionState } from "./panel.js?v=0.67.2";
-import { p as connectionSummary } from "./chat.js?v=0.67.2";
-import { T as THEME_CHOICES, B as hostTheme, D as themeChoice, E as setThemeChoice } from "./ball.js?v=0.67.2";
-import { s as switchRow } from "./parts.js?v=0.67.2";
-import { B as BACKENDS, a as backendStatus } from "./backends.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { L as h, M as iconButton, O as icon } from "./idle.js?v=0.68.0";
+import { e as getSettings, d as saveDraft, V as VERSION } from "./boot.js?v=0.68.0";
+import { r as radioGroup, aw as versionState } from "./panel.js?v=0.68.0";
+import { p as connectionSummary } from "./chat.js?v=0.68.0";
+import { T as THEME_CHOICES, D as hostTheme, E as themeChoice, F as setThemeChoice } from "./ball.js?v=0.68.0";
+import { s as switchRow } from "./parts.js?v=0.68.0";
+import { B as BACKENDS, a as backendStatus } from "./backends.js?v=0.68.0";
 function renderSettingsPage(api) {
     const head = h('header', { class: 'sx-head' }, iconButton('back', sxT("KDRIq4"), () => api.back(), 'sx-back'), h('h2', { text: sxT("HL1wYw") }), h('span', { class: 'sx-head-gap' }), iconButton('close', sxT("8YJxKy"), () => api.close()));
     const summary = connectionSummary();
@@ -29,12 +29,13 @@ function renderSettingsPage(api) {
         version.replaceChildren(h('span', { class: 'sx-set-text' }, h('b', { text: (sxT("7CSIZgla") + String(VERSION)) })), h('small', { class: 'sx-set-hint', dataset: { hot: String(state.available || state.updated) } }, hint), icon('right', 18));
     }
     async function openUpdates() {
-        const { openUpdateSheet } = await import("./sheet2.js?v=0.67.2");
+        const { openUpdateSheet } = await import("./sheet2.js?v=0.68.0");
         openUpdateSheet(paintVersion);
     }
     paintVersion();
+    const trouble = h('button', { type: 'button', class: 'sx-card sx-link-row sx-set-row', on: { click: async () => (await import("./sheet12.js?v=0.68.0")).openTroubleSheet() } }, h('span', { class: 'sx-set-text' }, h('b', { text: sxT("LwqlZLCdfgrpZsnsBTa") }), h('small', { text: sxT("Im-6M1uPEKWuHVS07PKA-juct6MPksTnsZshr0bh3bgBsFCe4dI") })), icon('right', 18));
     const section = (title, ...children) => h('section', { class: 'sx-set-group', attrs: { 'aria-label': title } }, h('h3', { class: 'sx-set-title', text: title }), children);
-    const body = h('div', { class: 'sx-body sx-set-body' }, section(sxT("zfoLM1P3_EBP8I"), connection), section(sxT("qhpUDy"), theme.node), section(sxT("Xtt4q4"), h('p', { class: 'sx-set-sub', text: sxT("AGqB-bOkL6a") }), backends.node, h('p', { class: 'sx-set-sub', text: sxT("VqYU-B5QkvXq-I") }), formats.node), section(sxT("EkgzqI"), flavorRow), section(sxT("MSxJftFkhAw"), clashRow, h('p', { class: 'sx-set-sub', text: sxT("wRm_hE6tiPTQWygKg0ulRBb7gyLBP6DpcS4B3yuKkUwlHMFR5P03UKO1OnBv4SnbAj-sBVy5nVP63crSoUnm1Bus") })), section(sxT("GX9cW1P3YF_Ua4"), version));
+    const body = h('div', { class: 'sx-body sx-set-body' }, section(sxT("zfoLM1P3_EBP8I"), connection), section(sxT("qhpUDy"), theme.node), section(sxT("Xtt4q4"), h('p', { class: 'sx-set-sub', text: sxT("AGqB-bOkL6a") }), backends.node, h('p', { class: 'sx-set-sub', text: sxT("VqYU-B5QkvXq-I") }), formats.node), section(sxT("EkgzqI"), flavorRow), section(sxT("MSxJftFkhAw"), clashRow, h('p', { class: 'sx-set-sub', text: sxT("wRm_hE6tiPTQWygKg0ulRBb7gyLBP6DpcS4B3yuKkUwlHMFR5P03UKO1OnBv4SnbAj-sBVy5nVP63crSoUnm1Bus") })), section(sxT("GX9cW1P3YF_Ua4"), version), section(sxT("7pzsuscOTYVZ46oA"), trouble));
     return { node: h('div', { class: 'sx-page', style: { display: 'contents' } }, head, body), dispose() { } };
 }
 export { renderSettingsPage };

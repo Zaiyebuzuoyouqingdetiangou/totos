@@ -1,13 +1,14 @@
-import { sxT } from "../textTable.js?v=0.67.2";
-import { bw as TASK_LIMITS, ae as newBookName, R as snapPersona, cR as addSectionsToBook, k as getJob, cS as slimTarget, t as startJob, cT as buildSlimInstruction } from "./chat.js?v=0.67.2";
-import { r as readPersona, a as writePersonaDescription, V as formatCount } from "./idle.js?v=0.67.2";
-import { c as planSlim, d as backupFor, w as writeIntoBook, e as addBackup, f as undoWriteOf } from "./write.js?v=0.67.2";
-import { o as speakerNames } from "./ball.js?v=0.67.2";
-import { taskInput } from "./taskInput.js?v=0.67.2";
-import "./boot.js?v=0.67.2";
-import "./personaLinks.js?v=0.67.2";
-import "./panel.js?v=0.67.2";
-import "./avatarPrompt.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
+import { bA as TASK_LIMITS, ae as newBookName, R as snapPersona, cW as addSectionsToBook, k as getJob, cX as slimTarget, t as startJob, cY as buildSlimInstruction } from "./chat.js?v=0.68.0";
+import { r as readPersona, a as writePersonaDescription, V as formatCount } from "./idle.js?v=0.68.0";
+import { planSlim } from "./split.js?v=0.68.0";
+import { b as backupFor, w as writeIntoBook, e as addBackup, u as undoWriteOf } from "./write.js?v=0.68.0";
+import { n as speakerNames } from "./ball.js?v=0.68.0";
+import { taskInput } from "./taskInput.js?v=0.68.0";
+import "./boot.js?v=0.68.0";
+import "./avatarPrompt.js?v=0.68.0";
+import "./personaLinks.js?v=0.68.0";
+import "./panel.js?v=0.68.0";
 const SLIM_LIMITS = TASK_LIMITS;
 async function slimPlan(personaId) {
     const persona = await readPersona(personaId);

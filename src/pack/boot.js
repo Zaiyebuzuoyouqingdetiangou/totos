@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.67.2";
+import { sxT } from "../textTable.js?v=0.68.0";
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const W = 64;
 const H = 52;
@@ -114,7 +114,7 @@ function buildBallButton({ onDrop, onOpen, onClosed }) {
     });
     return node;
 }
-const VERSION = '0.67.2';
+const VERSION = '0.68.0';
 const WAIT_MS = 4000;
 let pending$1 = null;
 function styleVersion() {
@@ -362,7 +362,7 @@ function drop(event, start) {
     schedule();
 }
 async function openWindow() {
-    opening ??= import("./ball.js?v=0.67.2").then(n => n.Q);
+    opening ??= import("./ball.js?v=0.68.0").then(n => n.U);
     try {
         const { toggleSupplement } = await opening;
         await toggleSupplement();
@@ -616,12 +616,12 @@ let label = null;
 let unfinished = false;
 let peeked = false;
 let opened = false;
-async function open(view) {
+async function openPlugin(view = 'side') {
     try {
         checkRabbit();
     }
     catch { }
-    loading ??= import("./panel.js?v=0.67.2").then(n => n.aC);
+    loading ??= import("./panel.js?v=0.68.0").then(n => n.aN);
     try {
         const { openFromEntry } = await loading;
         await openFromEntry(view);
@@ -683,7 +683,7 @@ function buildWandEntry() {
     entry.append(iconHolder, label);
     entry.addEventListener('click', () => {
         label.textContent = sxT("wHEst4");
-        open(unfinished && !opened ? 'stage' : 'side');
+        openPlugin(unfinished && !opened ? 'stage' : 'side');
         opened = true;
     });
     entry.addEventListener('keydown', event => {
@@ -822,7 +822,7 @@ async function onReceived(id, type) {
     if (!ctx.chatMetadata?.[KEEP_KEY])
         return;
     try {
-        (await import("./idle.js?v=0.67.2").then(n => n.aN)).restoreGreeting(ctx, first);
+        (await import("./idle.js?v=0.68.0").then(n => n.aQ)).restoreGreeting(ctx, first);
     }
     catch (error) {
         console.error(sxT("M1fIUYAwr8Ehbjw_RY1m3LNoyNbyQf1K"), error);
@@ -864,7 +864,7 @@ const KEY$3 = 'totos';
 const LORE_BUTTON = '#persona_lore_button';
 function watchPersonaLore() {
     let lore = null;
-    const load = () => (lore ||= import("./idle.js?v=0.67.2").then(n => n.aP));
+    const load = () => (lore ||= import("./idle.js?v=0.68.0").then(n => n.aS));
     document.addEventListener('pointerdown', event => {
         if (!event.target?.closest?.(LORE_BUTTON))
             return;
@@ -892,7 +892,7 @@ function watchPersonaGone() {
         timer = setTimeout(() => {
             const ids = waiting;
             waiting = [];
-            import("./chat.js?v=0.67.2").then(n => n.d7).then(module => module.forgetGone(ids)).catch(error => console.warn(sxT("Zu1XCX8gnUQsoDlAUPo5eMa_8beN5TMvS4nEEYyckCrohSbZ"), error));
+            import("./chat.js?v=0.68.0").then(n => n.dc).then(module => module.forgetGone(ids)).catch(error => console.warn(sxT("Zu1XCX8gnUQsoDlAUPo5eMa_8beN5TMvS4nEEYyckCrohSbZ"), error));
         }, 60);
     });
 }
@@ -910,7 +910,7 @@ function scheduleNative() {
                     return;
                 if (!document.getElementById('user_avatar_block'))
                     return;
-                const { startNative } = await import("./idle.js?v=0.67.2").then(n => n.aQ);
+                const { startNative } = await import("./idle.js?v=0.68.0").then(n => n.aT);
                 await startNative();
             }
             catch (error) {
@@ -961,14 +961,14 @@ function loadStyles() {
                 throw new Error(sxT("OiMAiwpnV8e8ZFiV"));
             applyStyle(record.code, String(data.css), record.style);
         })
-            .catch(() => import("./install.js?v=0.67.2").then(module => module.rebuildStyle(record.code)).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmB3hCseLyEiyQPpI"), error)));
+            .catch(() => import("./install.js?v=0.68.0").then(module => module.rebuildStyle(record.code)).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmB3hCseLyEiyQPpI"), error)));
     }
 }
 function flipTod(box, code) {
     const night = (box.querySelector(':scope > details')?.getAttribute('data-night') || '') === '' ? sxT("PlC") : '';
     for (const details of document.querySelectorAll(`#chat [data-sxcode="${code}"] > details`))
         details.setAttribute('data-night', night);
-    import("./chat.js?v=0.67.2").then(n => n.db).then(module => module.pickTod(code, night ? 'night' : 'day')).catch(error => console.warn(sxT("NtJE8xlQULRZ3x6Za20Z3SuhZagNHy"), error));
+    import("./chat.js?v=0.68.0").then(n => n.dg).then(module => module.pickTod(code, night ? 'night' : 'day')).catch(error => console.warn(sxT("NtJE8xlQULRZ3x6Za20Z3SuhZagNHy"), error));
 }
 const each = (scope, selector, run) => {
     for (const node of scope.querySelectorAll(selector))
@@ -1018,7 +1018,7 @@ function onClick(event) {
         return;
     }
     const look = Number(dot.getAttribute('data-sxlook'));
-    import("./chat.js?v=0.67.2").then(n => n.db).then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
+    import("./chat.js?v=0.68.0").then(n => n.dg).then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
 }
 function onRendered(messageId) {
     foldOlder();
@@ -1030,18 +1030,18 @@ function onRendered(messageId) {
     const block = document.querySelector(`#chat .mes[mesid="${id}"] .mes_text`);
     if (!block || block.querySelector('[data-sxcode]'))
         return;
-    import("./chat.js?v=0.67.2").then(n => n.db).then(module => module.rescue(id)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
+    import("./chat.js?v=0.68.0").then(n => n.dg).then(module => module.rescue(id)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
 }
 function onChatChanged() {
     if (checkedOld)
         return;
     checkedOld = true;
-    import("./chat.js?v=0.67.2").then(n => n.da).then(store => store.hasOldInstalls() && import("./install.js?v=0.67.2").then(install => install.upgradeOldInstalls()))
+    import("./chat.js?v=0.68.0").then(n => n.df).then(store => store.hasOldInstalls() && import("./install.js?v=0.68.0").then(install => install.upgradeOldInstalls()))
         .catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
 }
 function startStatusBars() {
     if (Object.values(records()).some(record => record?.store === 'mvu'))
-        import("./chat.js?v=0.67.2").then(n => n.dc).then(module => module.startMvuStatus()).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmBuG1sJDyEiyQPpI"), error));
+        import("./chat.js?v=0.68.0").then(n => n.dh).then(module => module.startMvuStatus()).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmBuG1sJDyEiyQPpI"), error));
     if (started$3 || !Object.keys(records()).length)
         return;
     const context = ctx();
@@ -1081,8 +1081,8 @@ function watchCardDelete() {
             if (!mine?.box.checked || payload?.character?.avatar !== mine.avatar)
                 return;
             try {
-                const { removeBackup } = await import("./chat.js?v=0.67.2").then(n => n.d3);
-                const { dropVersions } = await import("./chat.js?v=0.67.2").then(n => n.d4);
+                const { removeBackup } = await import("./chat.js?v=0.68.0").then(n => n.d8);
+                const { dropVersions } = await import("./chat.js?v=0.68.0").then(n => n.d9);
                 await removeBackup(mine.avatar);
                 await dropVersions(mine.avatar);
             }
@@ -1090,10 +1090,10 @@ function watchCardDelete() {
         });
 }
 async function offer(avatar) {
-    const { hasBackup } = await import("./chat.js?v=0.67.2").then(n => n.d3);
+    const { hasBackup } = await import("./chat.js?v=0.68.0").then(n => n.d8);
     if (!await hasBackup(avatar))
         return;
-    const { noteOf } = await import("./chat.js?v=0.67.2").then(n => n.d4);
+    const { noteOf } = await import("./chat.js?v=0.68.0").then(n => n.d9);
     const add = native => {
         const host = native.closest('label') || native;
         if (host.parentElement?.querySelector('.sx-del-backup'))
@@ -1146,10 +1146,10 @@ function watchNativeEdits() {
 }
 async function snapLater(ids, why) {
     try {
-        const list = (await ids(await import("./idle.js?v=0.67.2").then(n => n.aO))).filter(Boolean);
+        const list = (await ids(await import("./idle.js?v=0.68.0").then(n => n.aR))).filter(Boolean);
         if (!list.length)
             return;
-        const { snapPersonas } = await import("./chat.js?v=0.67.2").then(n => n.d0);
+        const { snapPersonas } = await import("./chat.js?v=0.68.0").then(n => n.d5);
         await snapPersonas(list, why);
     }
     catch { }
@@ -1166,7 +1166,7 @@ function startPlayAs() {
     started$2 = true;
     ctx.eventSource.on(type, async (lore) => {
         try {
-            (await import("./chat.js?v=0.67.2").then(n => n.de)).hideOwn(lore, await (await import("./idle.js?v=0.67.2").then(n => n.aO)).currentPersonaId());
+            (await import("./chat.js?v=0.68.0").then(n => n.dj)).hideOwn(lore, await (await import("./idle.js?v=0.68.0").then(n => n.aR)).currentPersonaId());
         }
         catch (error) {
             console.warn(sxT("Zu1XCX8gnUQso2xBF8iWMbh5EJEnKScmXOdA1sYS-oDG8SbZ"), error);
@@ -1219,7 +1219,7 @@ const KEY$2 = 'totos';
 let started$1 = false;
 let entered = '';
 let ahead = false;
-const later$1 = name => (...args) => { import("./chat.js?v=0.67.2").then(n => n.df).then(module => module[name](...args)).catch(error => console.warn(sxT("wJfbJ12EYfvELjSn0c89uTUnHiGhl9NHdBm"), error)); };
+const later$1 = name => (...args) => { import("./chat.js?v=0.68.0").then(n => n.dk).then(module => module[name](...args)).catch(error => console.warn(sxT("wJfbJ12EYfvELjSn0c89uTUnHiGhl9NHdBm"), error)); };
 const note = later$1('onSeen');
 function look$1() {
     const ctx = globalThis.SillyTavern.getContext();
@@ -1347,7 +1347,7 @@ function notStarted() {
     return Array.isArray(chat) && chat.length > 0 && !chat.some(message => message?.is_user);
 }
 let live = null;
-const goLive = () => (live ??= import("./chat.js?v=0.67.2").then(n => n.dg).then(module => { module.startLive(); return module; }).catch(error => { live = null; throw error; }));
+const goLive = () => (live ??= import("./chat.js?v=0.68.0").then(n => n.dl).then(module => { module.startLive(); return module; }).catch(error => { live = null; throw error; }));
 function onEnter$1() {
     if (live || !getContext()?.chatMetadata?.[KEY$1])
         return;
@@ -1425,6 +1425,7 @@ const DEFAULTS = Object.freeze({
 function clone(value) {
     return JSON.parse(JSON.stringify(value));
 }
+const defaultOf = key => clone(DEFAULTS[key]);
 const isPlain = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const fits = (value, base) => (isPlain(base) ? isPlain(value) : Array.isArray(base) ? Array.isArray(value) : true);
 function getSettings() {
@@ -1452,7 +1453,7 @@ function saveSettings() {
     saveHostSettings();
 }
 let draft = null;
-const loadDraft = () => (draft ??= import("./chat.js?v=0.67.2").then(n => n.dh).catch(error => { draft = null; throw error; }));
+const loadDraft = () => (draft ??= import("./chat.js?v=0.68.0").then(n => n.dm).catch(error => { draft = null; throw error; }));
 function saveDraft(...keys) {
     const { drafted } = getSettings();
     const now = Date.now();
@@ -1472,6 +1473,7 @@ const settings = Object.freeze(Object.defineProperty({
     DEFAULT_MODES,
     SETTINGS_KEY,
     VERSION,
+    defaultOf,
     getSettings,
     restoreDraft,
     saveDraft,
@@ -1483,7 +1485,7 @@ const pickingRolls = () => getSettings().pickRoll === true;
 async function setPickingRolls(on) {
     getSettings().pickRoll = !!on;
     saveSettings();
-    const { startWatch, stopWatch } = await import("./chat.js?v=0.67.2").then(n => n.di);
+    const { startWatch, stopWatch } = await import("./chat.js?v=0.68.0").then(n => n.dn);
     if (on)
         startWatch();
     else
@@ -1492,7 +1494,7 @@ async function setPickingRolls(on) {
 function startPickRoll() {
     if (!getContext() || !pickingRolls())
         return;
-    import("./chat.js?v=0.67.2").then(n => n.di).then(({ startWatch }) => startWatch()).catch(error => console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error));
+    import("./chat.js?v=0.68.0").then(n => n.dn).then(({ startWatch }) => startWatch()).catch(error => console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error));
 }
 const KEY = 'totos';
 const CHAT_KEY = 'totosCard';
@@ -1503,7 +1505,7 @@ function look() {
     const note = avatar ? ctx.extensionSettings?.[KEY]?.cardVersions?.[avatar] : null;
     return note && typeof note === 'object' && typeof ctx.chatMetadata === 'object' && ctx.chatMetadata ? { ctx, avatar, note } : null;
 }
-const later = name => (...args) => { import("./chat.js?v=0.67.2").then(n => n.dj).then(module => module[name](...args)).catch(error => console.warn(sxT("M1fIUYAwr8Ehb1a2BnVq9u_JlSKK_lVf"), error)); };
+const later = name => (...args) => { import("./chat.js?v=0.68.0").then(n => n.dp).then(module => module[name](...args)).catch(error => console.warn(sxT("M1fIUYAwr8Ehb1a2BnVq9u_JlSKK_lVf"), error)); };
 function onSent() {
     const at = look();
     if (!at || at.note.perChat || at.ctx.chatMetadata[CHAT_KEY] === String(at.note.id || ''))
@@ -1526,4 +1528,4 @@ function startCardVersions() {
         if (types[type])
             ctx.eventSource.on(types[type], run);
 }
-export { watchNativeEdits as $, nearestEdge as A, rabbitState as B, styleVersion as C, DEFAULT_MODES as D, setChatBall as E, FREE as F, settleDraft as G, checkRabbit as H, ensureStyle as I, viewH as J, KEEP_KEY as K, topEdge as L, viewW as M, modalOpen as N, lift as O, rabbitFace as P, setBallMood as Q, tuckBall as R, rabbitSurvey as S, mountEntry as T, scheduleNative as U, VERSION as V, watchPersonaLore as W, scheduleChatBall as X, watchFirstMessage as Y, startStatusBars as Z, watchCardDelete as _, loadPersonasModule as a, watchPersonaGone as a0, startBranches as a1, startCheats as a2, startPickRoll as a3, startCardVersions as a4, applyStyle as a5, foldOlder as a6, dropStyle as a7, lastSpeaker as a8, sxNav as a9, countTokens as aa, pickingRolls as ab, setPickingRolls as ac, loadUtilsModule as ad, start as ae, settings as af, saveHostSettings as b, loadScriptModule as c, saveDraft as d, getSettings as e, saveSettings as f, getContext as g, readUi as h, inGroupChat as i, loadReasoningModule as j, loadRegexModule as k, loadWorldInfoModule as l, restoreDraft as m, saveSettingsNow as n, startPlayAs as o, personaFromMessage as p, chatNow as q, requestHeaders as r, saveHostSettingsNow as s, toast as t, cheatsOf as u, notStarted as v, writeUi as w, saveCheats as x, rabbitPeek as y, clamp as z };
+export { watchCardDelete as $, nearestEdge as A, rabbitState as B, styleVersion as C, DEFAULT_MODES as D, setChatBall as E, FREE as F, settleDraft as G, checkRabbit as H, ensureStyle as I, viewH as J, KEEP_KEY as K, topEdge as L, viewW as M, modalOpen as N, lift as O, rabbitFace as P, setBallMood as Q, openPlugin as R, tuckBall as S, rabbitSurvey as T, mountEntry as U, VERSION as V, scheduleNative as W, watchPersonaLore as X, scheduleChatBall as Y, watchFirstMessage as Z, startStatusBars as _, loadPersonasModule as a, watchNativeEdits as a0, watchPersonaGone as a1, startBranches as a2, startCheats as a3, startPickRoll as a4, startCardVersions as a5, applyStyle as a6, foldOlder as a7, dropStyle as a8, lastSpeaker as a9, defaultOf as aa, sxNav as ab, countTokens as ac, pickingRolls as ad, setPickingRolls as ae, loadUtilsModule as af, start as ag, settings as ah, saveHostSettings as b, loadScriptModule as c, saveDraft as d, getSettings as e, saveSettings as f, getContext as g, readUi as h, inGroupChat as i, loadReasoningModule as j, loadRegexModule as k, loadWorldInfoModule as l, restoreDraft as m, saveSettingsNow as n, startPlayAs as o, personaFromMessage as p, chatNow as q, requestHeaders as r, saveHostSettingsNow as s, toast as t, cheatsOf as u, notStarted as v, writeUi as w, saveCheats as x, rabbitPeek as y, clamp as z };
