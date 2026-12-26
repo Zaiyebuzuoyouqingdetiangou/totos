@@ -1,88 +1,119 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { N as h } from "./idle.js?v=0.65.1";
-import { o as openSheet } from "./panel.js?v=0.65.1";
-import { bv as changedParts, bw as restoreVersion, j as errorText, bx as listVersions, by as KEEP } from "./chat.js?v=0.65.1";
-import { t as tapTwice } from "./helper.js?v=0.65.1";
-import "./boot.js?v=0.65.1";
-import "./ball.js?v=0.65.1";
-const two = n => String(n).padStart(2, '0');
-function when(at) {
-    const date = new Date(at);
-    const now = new Date();
-    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const time = `${two(date.getHours())}:${two(date.getMinutes())}`;
-    if (at >= day)
-        return (sxT("i5BRkPla") + String(time));
-    if (at >= day - 86400000)
-        return (sxT("W6dRkPla") + String(time));
-    return ("" + String(date.getMonth() + 1) + sxT("Ta9") + String(date.getDate()) + sxT("EGNuaI") + String(time));
-}
-const entryCount = version => Object.keys(version.entries || {}).length;
-const sizeLine = version => (version.book ? (sxT("2Qp_-i0T40zdyPYq") + String(entryCount(version)) + sxT("27FoW2g33fKeuy")) : sxT("HYfi8Hrb9WU"));
-function fullText(version) {
-    const entries = Object.values(version.entries || {}).sort((a, b) => (Number(a?.displayIndex ?? a?.uid) || 0) - (Number(b?.displayIndex ?? b?.uid) || 0));
-    return h('div', { class: 'sx-hist-full' }, h('section', { class: 'sx-find-part' }, h('h4', { text: sxT("HYfi8Hrb9WU") }), h('div', { class: 'sx-find-line', text: version.description || sxT("PIHu95n4ijU") })), entries.map(entry => h('section', { class: 'sx-find-part' }, h('h4', { text: (sxT("JQSvwyT-mdKb3PYq") + String(String(entry?.comment || (entry?.key || [])[0] || (sxT("Ap2uaI") + String(entry?.uid) + sxT("v_cczw"))).replace(new RegExp(sxT("8EPWWKbbJzHGFjI-3MMx64"), ""), '')) + String(entry?.disable ? sxT("PIHldXpqijU") : '')) }), h('div', { class: 'sx-find-line', text: String(entry?.content || '') }))));
-}
-function openHistory(persona, { onRestored } = {}) {
-    openSheet(("" + String(persona.name || sxT("ei94Dw")) + sxT("srBc6CFS9aToNnN5wOm")), () => {
-        const list = h('div', { class: 'sx-hist-list' }, h('p', { class: 'sx-note', text: sxT("Wun1vgAm") }));
-        const status = h('div', { attrs: { role: 'status' } });
-        let open = -1;
-        let versions = [];
-        async function detail(version) {
-            const box = h('div', { class: 'sx-hist-detail' }, h('p', { class: 'sx-as-meta', text: sxT("WunCmgAm") }));
-            changedParts(persona.id, version).then(n => {
-                const look = h('button', { type: 'button', class: 'sx-btn', text: sxT("efHUVNWi") });
-                const back = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("WWMFdd89D-67Oy"), disabled: n === 0 });
-                const full = h('div');
-                look.addEventListener('click', () => { const shown = !!full.firstChild; full.replaceChildren(shown ? '' : fullText(version)); look.textContent = shown ? sxT("efHUVNWi") : sxT("t8YtVy"); });
-                back.addEventListener('click', async () => {
-                    if (!tapTwice(back, sxT("FwNOqufmzgITsIohjW9")))
-                        return;
-                    back.disabled = look.disabled = true;
-                    try {
-                        const { book } = await restoreVersion(persona.id, version);
-                        status.replaceChildren(h('p', { class: 'sx-note', text: book === 'gone' ? (sxT("Q-pLCqM9kJMuYG3onBlCg-Iste9cdQ79X2Uq04") + String(version.book) + sxT("rSdD8IdjcGmjXzSjd0KNlcVqcHFjaLDnftv")) : sxT("y7cJ3L1qcY3aq-BamjKnkjlJTybc6oXSE3-GgmO6dRlnstEk8HUvQGp89TVR2F09EMT393vPwa40ECyMxHf") }));
-                        open = 0;
-                        onRestored?.();
-                        await load();
-                    }
-                    catch (error) {
-                        status.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error) }));
-                        back.disabled = look.disabled = false;
-                    }
-                });
-                box.replaceChildren(h('p', { class: 'sx-as-meta', text: n ? (sxT("Jq_XgKcUXFQL2I") + String(n) + sxT("27dsR1Y3D-CZlw")) : sxT("F4u8qfvFrjjq7EeXLRQ") }), h('div', { class: 'sx-row-btns' }, look, back), full);
-            }).catch(error => box.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error) })));
-            return box;
+import { sxT } from "../textTable.js?v=0.66.0";
+import { g as getSettings, C as personaById, P as h, V as formatCount, R as currentPersona, e as errorText, t as saveSettings } from "./idle.js?v=0.66.0";
+import { o as openSheet, r as radioGroup } from "./panel.js?v=0.66.0";
+import { n as currentCardAvatar, l as listCharacters } from "./chat.js?v=0.66.0";
+import { personasLinkedTo, linkedCards } from "./personaLinks.js?v=0.66.0";
+import { p as planWrite, u as undoInfo, a as undoLastWrite, b as writePersona } from "./write.js?v=0.66.0";
+import { t as tapTwice } from "./helper.js?v=0.66.0";
+import "./boot.js?v=0.66.0";
+import "./ball.js?v=0.66.0";
+import "./avatarPrompt.js?v=0.66.0";
+function openWriteSheet(output, say, task = null) {
+    const settings = getSettings();
+    const plan = planWrite(output);
+    const canSplit = plan.core.length > 0 && plan.rest.length > 0;
+    const slim = task?.kind === 'slim' && personaById(task.personaId) ? task : null;
+    const toCard = (task?.kind === 'move' || task?.kind === 'adapt') && !!task.cardAvatar;
+    const cardAvatar = toCard ? task.cardAvatar : slim ? '' : currentCardAvatar();
+    const card = cardAvatar ? { avatar: cardAvatar, name: listCharacters().find(item => item.avatar === cardAvatar)?.name || task?.cardName || '' } : null;
+    openSheet(sxT("MSxqdvOkVTf"), close => {
+        const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
+        const preview = h('div', { class: 'sx-split' });
+        const targetHost = h('div');
+        const undoHost = h('div');
+        const modeLabel = h('span', { class: 'sx-label', text: sxT("HEV4EU2r") });
+        let target = null;
+        let currentId = '';
+        const mode = radioGroup(sxT("HEV4EU2r"), [
+            { value: 'full', title: sxT("sn7Gn-_yNLz8DdKN"), sub: (sxT("FJ0uaI") + String(formatCount(plan.fullText.length)) + sxT("apJZ8frq8yvSU3n1QqXgiyjczjodL4")) },
+            ...(canSplit ? [{ value: 'split', title: sxT("ZrB2Ep4nUfPrVrWu2YHwHqRKSQZW4OPf"), sub: (sxT("HYfi8FRQwe4") + String(formatCount(plan.coreText.length)) + sxT("k_F2SL9zRyn2EColB4vjYU_g") + String(plan.rest.length) + sxT("v_cczw")) }] : []),
+        ], canSplit && settings.write.mode === 'split' ? 'split' : 'full', paintPreview);
+        function chips(sections, kind) {
+            return h('div', { class: 'sx-chips' }, sections.map(section => h('span', { class: 'sx-chip', dataset: { kind }, text: section.title })));
         }
-        async function paint() {
-            if (!versions.length) {
-                list.replaceChildren(h('p', { class: 'sx-note', text: sxT("lwJN_kTNKcYKqq3rtYNhXxjuV10csaE-pHAdfhWC6wvD-xs-6IxHn5rErNt7ksm8LmDK0UwA6acUZar74f5afI") }));
+        const back = () => target?.value === 'persona';
+        function paintPreview() {
+            modeLabel.hidden = mode.node.hidden = back();
+            const split = !back() && mode.value === 'split';
+            preview.hidden = !split;
+            if (!split)
                 return;
-            }
-            const rows = [];
-            for (const [index, version] of versions.entries()) {
-                const row = h('button', { type: 'button', class: 'sx-btn sx-hist-row', attrs: { 'aria-expanded': String(index === open) } }, h('b', { text: when(version.at) }), h('small', { text: ("" + String(version.why) + sxT("Gyb_-R_Hhh9fzw") + String(sizeLine(version))) }));
-                row.addEventListener('click', () => { open = open === index ? -1 : index; paint(); });
-                rows.push(row);
-                if (index === open)
-                    rows.push(await detail(version));
-            }
-            list.replaceChildren(...rows);
+            preview.replaceChildren(h('div', { class: 'sx-split-row' }, h('span', { text: sxT("ei94Dw") }), chips(plan.core, 'core')), h('div', { class: 'sx-split-row' }, h('span', { text: sxT("F5A71XBi") }), chips(plan.rest, 'rest')));
         }
-        async function load() {
+        paintPreview();
+        const linkBox = h('input', { type: 'checkbox', checked: card ? (typeof settings.write.link === 'boolean' ? settings.write.link : !personasLinkedTo(card.avatar).length) : false });
+        let linkTouched = false;
+        linkBox.addEventListener('change', () => { linkTouched = true; });
+        const linkRow = card?.name ? h('label', { class: 'sx-switch-row' }, h('span', { text: (sxT("UZde-isZhn4") + String(card.name) + sxT("zLzWECQM5JYQN5NkZW7")) }), h('span', { class: 'sx-switch' }, linkBox, h('span'))) : null;
+        const paintLink = () => {
+            if (!linkRow)
+                return;
+            const id = target?.value === 'current' ? currentId : '';
+            linkRow.hidden = back() || (!!id && linkedCards(id).includes(card.avatar));
+        };
+        currentPersona().then(async (persona) => {
+            currentId = persona?.id || '';
+            const sameAsSlim = slim && persona?.id === slim.personaId;
+            const options = [
+                ...(slim ? [{ value: 'persona', title: (sxT("BBKLZjg9") + String(slim.personaName || sxT("WEHjZbW4")) + sxT("Xqk")), sub: sxT("Njmx2kxrd4qVevf2BZGydT35bnNnY8Hf") }] : []),
+                ...(persona && !sameAsSlim ? [{ value: 'current', title: (sxT("dKO_-Gl3JXQ4qw") + String(persona.name || sxT("WEHjZbW4")) + sxT("Xqk")), sub: sxT("Njmx2kxrd4qVevf2BZGydT35bnNnY8Hf") }] : []),
+                { value: 'new', title: (sxT("LTZtfGl3JXQ4qw") + String(plan.name || sxT("76I2E_Fc")) + sxT("Xqk")), sub: '' },
+            ];
+            const first = slim ? 'persona' : toCard ? 'new' : persona && settings.write.target !== 'new' ? 'current' : 'new';
+            target = radioGroup(sxT("MSoadpOWHM7"), options, first, () => { paintPreview(); paintLink(); });
+            targetHost.replaceChildren(target.node);
+            paintPreview();
+            paintLink();
+            const undo = await undoInfo();
+            if (!undo)
+                return;
+            const button = h('button', { type: 'button', class: 'sx-btn', text: (sxT("gXcDQ_7mzgMpNY_C8aG") + String(undo.persona.name) + sxT("Xqk")) });
+            button.addEventListener('click', async () => {
+                if (!tapTwice(button, sxT("5prpO0i-mk6sUQ2l")))
+                    return;
+                try {
+                    const message = await undoLastWrite();
+                    close();
+                    say(message, 'ok');
+                }
+                catch (error) {
+                    note.textContent = errorText(error);
+                }
+            });
+            undoHost.replaceChildren(button);
+        });
+        const confirm = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("uQm48d6gq57") });
+        confirm.addEventListener('click', async () => {
+            if (!target)
+                return;
+            note.textContent = '';
+            confirm.disabled = true;
+            if (!task)
+                settings.write.target = target.value;
+            if (!back())
+                settings.write.mode = mode.value;
+            if (linkTouched)
+                settings.write.link = linkBox.checked;
+            saveSettings();
             try {
-                versions = await listVersions(persona.id);
+                const message = await writePersona({
+                    output, target: target.value, mode: back() ? 'full' : mode.value, switchTo: settings.write.switchTo !== false,
+                    personaId: slim?.personaId || '', keepBook: back(), group: toCard ? card?.name || '' : '',
+                    linkTo: linkRow && !linkRow.hidden && linkBox.checked ? card : null,
+                });
+                close();
+                say(message, 'ok');
             }
             catch (error) {
-                list.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error) }));
-                return;
+                note.textContent = errorText(error, sxT("COnL-wZ251wBqw"));
+                confirm.disabled = false;
             }
-            await paint();
-        }
-        load();
-        return [h('p', { class: 'sx-note', text: (sxT("PRsOwdUC5lE-WZNAUhElgi90Yfxv4HzBnN8rlzpyvAIxHIKH7VO95Wb20rYZPsbbQ8BuYGynRTHCt7TcCAR6VvLD") + String(KEEP) + sxT("lfd8n4IeYrJZ9PFGbAsQLxp5W7fPX9DkVSQHzOSPV0BaBd9Gd8v")) }), status, list];
+        });
+        return [
+            h('span', { class: 'sx-label', text: sxT("MSoadpOWHM7") }), targetHost,
+            modeLabel, mode.node,
+            preview, linkRow, note, confirm, undoHost,
+        ];
     });
 }
-export { openHistory };
+export { openWriteSheet };

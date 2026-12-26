@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { g as getSettings, c as readWorldBook, O as isMachineEntry, N as h, e as saveSettings, R as icon } from "./idle.js?v=0.65.1";
-import { g as getContext } from "./boot.js?v=0.65.1";
-import { aE as currentGroup, x as characterByAvatar, e as characterBookNames, n as characterFields } from "./chat.js?v=0.65.1";
-import { z as skippedEntriesOf, A as loadBooks, B as MAX_ENTRIES, D as toEntries, E as packBooks, F as MAX_SOURCES, o as openSheet, G as bookRow } from "./panel.js?v=0.65.1";
-import "./ball.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { g as getSettings, q as readWorldBook, Q as isMachineEntry, P as h, t as saveSettings, T as icon } from "./idle.js?v=0.66.0";
+import { g as getContext } from "./boot.js?v=0.66.0";
+import { aJ as currentGroup, E as characterByAvatar, h as characterBookNames, x as characterFields } from "./chat.js?v=0.66.0";
+import { A as skippedEntriesOf, B as loadBooks, D as MAX_ENTRIES, E as toEntries, F as packBooks, G as MAX_SOURCES, o as openSheet, H as bookRow } from "./panel.js?v=0.66.0";
+import "./ball.js?v=0.66.0";
 const MOST_MEMBERS = 5;
 const offList = groupId => { const map = getSettings().reference.skippedMembers; return Array.isArray(map?.[groupId]) ? map[groupId] : []; };
 function bookInfo(book, skippedBooks) {

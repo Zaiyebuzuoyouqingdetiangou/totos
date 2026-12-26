@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { N as h } from "./idle.js?v=0.65.1";
-import { o as openSheet } from "./panel.js?v=0.65.1";
-import { l as listCharacters, y as currentCardAvatar, j as errorText } from "./chat.js?v=0.65.1";
-import { t as toast } from "./boot.js?v=0.65.1";
-import { c as cardPicker } from "./cardPicker.js?v=0.65.1";
-import "./ball.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { P as h, e as errorText } from "./idle.js?v=0.66.0";
+import { o as openSheet } from "./panel.js?v=0.66.0";
+import { t as toast } from "./boot.js?v=0.66.0";
+import { l as listCharacters, n as currentCardAvatar } from "./chat.js?v=0.66.0";
+import { c as cardPicker } from "./cardPicker.js?v=0.66.0";
+import "./ball.js?v=0.66.0";
 const CHOICES = [
     ['keepName', sxT("PHAnTw"), [[true, sxT("1eMgty")], [false, sxT("koWXWog33fKZd4")]]],
     ['keepIdentity', sxT("ds3XP4"), [[false, sxT("koWXWog33fKdbI")], [true, sxT("1eMgty")]]],
@@ -42,7 +42,7 @@ function openMoveSheet(persona, { api } = {}) {
             start.disabled = true;
             start.textContent = sxT("LnCZ-CbKmHBXKVxR");
             try {
-                const { startMove } = await import("./move.js?v=0.65.1");
+                const { startMove } = await import("./move.js?v=0.66.0");
                 const { dropped } = await startMove({ persona, card, ...picked, extra: extra.value });
                 close();
                 if (dropped)

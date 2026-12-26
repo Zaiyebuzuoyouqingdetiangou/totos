@@ -1,367 +1,188 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { N as h, R as icon } from "./idle.js?v=0.65.1";
-import { J as compareVersions, K as pinnedAt, o as openSheet } from "./panel.js?v=0.65.1";
-import { j as errorText } from "./chat.js?v=0.65.1";
-import { NOTES } from "../update/notes.js?v=0.65.1";
-import { ask, installed, updatedFrom, markSeen, lastCheck, runUpdate, checkUpdate } from "./check.js?v=0.65.1";
-import { V as VERSION, w as writeUi, a as saveHostSettingsNow } from "./boot.js?v=0.65.1";
-import "./ball.js?v=0.65.1";
-const HOME = 'Zaiyebuzuoyouqingdetiangou/totos';
-const FILES = ['src/update/notes.js', 'src/textTable.js'];
-const MAX_BYTES = 2 * 1024 * 1024;
-function repoOf(remote) {
-    const match = String(remote || '').match(/github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/i);
-    return match ? `${match[1]}/${match[2]}` : HOME;
-}
-function sourcesFor({ remote, branch } = {}) {
-    const repo = repoOf(remote);
-    const ref = /^[\w.-]{1,80}$/.test(String(branch || '')) ? branch : 'main';
-    return [`https://raw.githubusercontent.com/${repo}/${ref}/`, `https://cdn.jsdelivr.net/gh/${repo}@${ref}/`];
-}
-function decoderFrom(tableText) {
-    const alphabet = String(tableText).match(/const A = "([A-Za-z0-9_-]{64})";/)?.[1];
-    const key = Number(String(tableText).match(/const K = (\d+);/)?.[1]);
-    if (!alphabet || new Set(alphabet).size !== 64 || !Number.isInteger(key))
-        return null;
-    const index = new Map([...alphabet].map((char, i) => [char, i]));
-    return encoded => {
-        const units = Math.floor(encoded.length * 6 / 16);
-        let s = (key ^ Math.imul(units, 0x9e3779b1)) >>> 0 || key;
-        let acc = 0;
-        let bits = 0;
-        let low = -1;
-        let out = '';
-        for (let i = 0; i < encoded.length && out.length < units; i += 1) {
-            const value = index.get(encoded[i]);
-            if (value === undefined)
-                return null;
-            acc = ((acc << 6) | value) & 0xffffff;
-            bits += 6;
-            if (bits < 8)
-                continue;
-            bits -= 8;
-            const byte = (acc >>> bits) & 255;
-            if (low < 0) {
-                low = byte;
-                continue;
-            }
-            s = (s ^ (s << 13)) >>> 0;
-            s = (s ^ (s >>> 17)) >>> 0;
-            s = (s ^ (s << 5)) >>> 0;
-            out += String.fromCharCode(((low | (byte << 8)) ^ s) & 0xffff);
-            low = -1;
-        }
-        return out;
+import { sxT } from "../textTable.js?v=0.66.0";
+import { P as h, V as formatCount, e as errorText } from "./idle.js?v=0.66.0";
+import { t as tapTwice } from "./helper.js?v=0.66.0";
+import { o as openSheet, I as templatePicked, J as pickTemplate } from "./panel.js?v=0.66.0";
+import { NAME_MAX, nameFrom, listTemplates, addTemplates, editTemplate, dropTemplate } from "./store2.js?v=0.66.0";
+import { T as TEMPLATE_MAX, t as templateTrouble } from "./template2.js?v=0.66.0";
+const troubleText = line => (sxT("KZZwPtKcFhRvpNToLMIvDMdDhAOWCAiGqXxkV4DJwdLZpM3_94VE-L15") + String(line) + sxT("Xqk"));
+function openTemplateEditor(item, onSave) {
+    const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
+    const area = h('textarea', { class: 'sx-field sx-tpl-text', value: item?.text || '', placeholder: sxT("vzcho8UZApEoUxiUtuWo1qol20PmNnxXii00WHs7"), attrs: { 'aria-label': sxT("vGVqzw") } });
+    const dirty = () => area.value.trim() !== (item?.text || '');
+    let warned = 0;
+    const canClose = () => {
+        if (!dirty() || Date.now() - warned < 6000)
+            return true;
+        warned = Date.now();
+        note.textContent = sxT("n9OKd30BYrJAfCtLPvDWOaJJioPTu4zGAgO4sOSPfaZYp6wjd8v");
+        return false;
     };
+    openSheet(item ? item.name : sxT("MG0wJPpkg_k"), close => {
+        const name = item ? null : h('input', { type: 'text', class: 'sx-field', maxLength: NAME_MAX, placeholder: sxT("auJZoYwHX1ZsZ-F5eMErDSokSmlPKcvOxNGGlgxe"), attrs: { 'aria-label': sxT("2orvWZ-6j_jhhI") } });
+        const count = h('small', { class: 'sx-quiz-hint' });
+        const ok = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: item ? sxT("0zMjkzBi") : sxT("fqqBFxzaUf2AhI") });
+        const check = () => {
+            const size = area.value.trim().length;
+            const over = size - TEMPLATE_MAX;
+            count.textContent = ("" + String(formatCount(size)) + sxT("v_cnTw") + String(over > 0 ? (sxT("sIe9M0O-we4") + String(formatCount(TEMPLATE_MAX)) + sxT("srz5Ydur09t4NjBdxlG") + String(formatCount(over)) + sxT("v_cnTw")) : ''));
+            ok.disabled = !size || over > 0 || !dirty();
+        };
+        area.addEventListener('input', () => { warned = 0; note.textContent = ''; check(); });
+        ok.addEventListener('click', async () => {
+            const line = templateTrouble(area.value);
+            if (line) {
+                note.textContent = troubleText(line);
+                return;
+            }
+            ok.disabled = true;
+            note.textContent = '';
+            try {
+                await onSave({ name: item ? item.name : name.value.trim() || nameFrom(area.value), text: area.value });
+                close();
+            }
+            catch (error) {
+                note.textContent = errorText(error, sxT("8vT7S_VpW9mlEqAPlRiBL4FXqVf"));
+                check();
+            }
+        });
+        check();
+        return [name, area, count, note, ok];
+    }, { canClose });
 }
-const garbled = text => /[\u0000-\u0008\u000b\u000c\u000e-\u001f-￾￿]/.test(text) || /[\ud800-\udfff]/.test(text.replace(/[\ud800-\udbff][\udc00-\udfff]/g, ''));
-const ESCAPES = { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' };
-function readString(text, at) {
-    const quote = text[at];
-    let out = '';
-    for (let i = at + 1; i < text.length; i += 1) {
-        const char = text[i];
-        if (char === quote)
-            return { value: out, end: i + 1 };
-        if (char === '\n')
-            return null;
-        if (char !== '\\') {
-            out += char;
-            continue;
-        }
-        const next = text[++i];
-        const hex = next === 'u' ? (text[i + 1] === '{' ? text.slice(i + 2, text.indexOf('}', i)) : text.slice(i + 1, i + 5)) : next === 'x' ? text.slice(i + 1, i + 3) : null;
-        if (hex === null) {
-            out += ESCAPES[next] ?? next;
-            continue;
-        }
-        const code = /^[0-9a-f]{1,6}$/i.test(hex) ? parseInt(hex, 16) : NaN;
-        if (!(code <= 0x10ffff))
-            return null;
-        out += String.fromCodePoint(code);
-        i += next === 'x' ? 2 : text[i + 1] === '{' ? hex.length + 2 : 4;
-    }
-    return null;
-}
-function readItems(text, from, plain) {
-    const items = [];
-    for (let i = from; i < text.length;) {
-        const char = text[i];
-        if (char === ']')
-            return items;
-        if (/[\s,]/.test(char)) {
-            i += 1;
-            continue;
-        }
-        const coded = text.startsWith('sxT(', i);
-        const read = coded ? readString(text, i + 4) : char === "'" || char === '"' ? readString(text, i) : null;
-        if (!read)
-            return null;
-        const value = coded ? plain(read.value) : read.value;
-        if (value === null)
-            return null;
-        items.push(value);
-        i = read.end;
-        if (coded) {
-            if (text[i] !== ')')
-                return null;
-            i += 1;
-        }
-    }
-    return null;
-}
-const ENTRY = /\{\s*version:\s*(['"])(\d+(?:\.\d+){1,3})\1\s*,\s*date:\s*(['"])([^'"\n]{0,20})\3\s*,\s*items:\s*\[/g;
-function parseRemoteNotes(notesText, tableText) {
-    const decode = decoderFrom(tableText);
-    if (!decode)
-        return null;
-    const plain = encoded => { const text = decode(encoded); return text === null || garbled(text) ? null : text; };
-    const text = String(notesText || '');
-    const notes = [];
-    for (const match of text.matchAll(ENTRY)) {
-        const items = readItems(text, match.index + match[0].length, plain);
-        if (!items?.length)
-            return null;
-        notes.push({ version: match[2], date: match[4], items });
-    }
-    return notes.length ? notes : null;
-}
-async function fetchText(fetchImpl, url) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
-    try {
-        const response = await fetchImpl(url, { cache: 'no-store', signal: controller.signal });
-        if (!response.ok)
-            throw new Error(`HTTP ${response.status}`);
-        const text = await response.text();
-        if (text.length > MAX_BYTES)
-            throw new Error(sxT("W_o-kzBi"));
-        return text;
-    }
-    finally {
-        clearTimeout(timer);
-    }
-}
-async function loadNewNotes({ remote, branch, current = VERSION, fetchImpl = globalThis.fetch?.bind(globalThis) } = {}) {
-    for (const base of sourcesFor({ remote, branch })) {
+function openTemplates() {
+    let list = null;
+    let failed = '';
+    let naming = '';
+    let busy = false;
+    let alive = true;
+    const host = h('div', { class: 'sx-stack' });
+    async function load() {
         try {
-            const [notes, table] = await Promise.all(FILES.map(file => fetchText(fetchImpl, base + file)));
-            const fresh = (parseRemoteNotes(notes, table) || []).filter(note => compareVersions(note.version, current) > 0);
-            if (fresh.length)
-                return fresh;
+            list = await listTemplates();
+            failed = '';
+        }
+        catch (error) {
+            failed = errorText(error, sxT("m-HlfMc-2wEliWLbwIGaHpnqvk2F_4"));
+        }
+        const picked = list && templatePicked();
+        const now = picked && list.find(item => item.id === picked.id);
+        if (now && now.name !== picked.name)
+            pickTemplate(now);
+        if (picked && !now)
+            failed = (sxT("W24hdKculfU4qw") + String(picked.name) + sxT("qRE4j3nsdYWqkB0vuiPnP4niFw68OUJFqXObZ8rS2TZSFv0y94VeC0Y5"));
+        if (alive)
+            paint();
+    }
+    async function act(run) {
+        if (busy)
+            return;
+        busy = true;
+        failed = '';
+        paint();
+        try {
+            await run();
+        }
+        catch (error) {
+            failed = errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl"));
+        }
+        await refresh();
+    }
+    async function refresh() {
+        try {
+            list = await listTemplates();
         }
         catch { }
+        busy = false;
+        if (alive)
+            paint();
     }
-    throw new Error(sxT("8v4gBEc3zFuGXhYKX_FSgoOBqVf"));
-}
-const SINCE = '0.55.0';
-const versionOf = name => String(name || '').trim().match(/^(?:remotes\/)?(?:origin\/)?v(\d{1,3}\.\d{1,4}\.\d{1,4})$/)?.[1] || '';
-function pickPrevious(branches, current = VERSION) {
-    const list = Array.isArray(branches) ? branches : [];
-    const [version = ''] = list.map(item => versionOf(item?.name)).filter(found => found && compareVersions(found, current) < 0 && compareVersions(found, SINCE) >= 0).sort(compareVersions).reverse();
-    const now = String(list.find(item => item?.current)?.name || '').trim();
-    return { version, home: versionOf(now) ? '' : now };
-}
-async function why(response, doing) {
-    if (response.status === 401 || response.status === 403)
-        return (sxT("hmqmQ93XzoCITTpRyZaBty") + String(doing) + sxT("4MRpr93-NTrtzZjeJxVCoHEawYP6faPmmsQLx603jEkTm4"));
-    if (response.status === 404)
-        return sxT("WVzR5y8aD8b_xZcfv3AjVUvJ61r8dTWyVMFjOtENxrrUiCNmRU_Sf_gzYlWuRW5693m3KC39ZglGdr2_BCkpxolpjdcSKQPE5WJcRWGao9n9PA7JkgQbwyfMU0Q");
-    let detail = '';
-    try {
-        detail = (await response.text()).trim().slice(0, 200);
+    const saveNew = async (items) => {
+        const [first] = await addTemplates(items);
+        if (first)
+            pickTemplate(first);
+        failed = '';
+        await refresh();
+    };
+    const saveEdit = async (item, change) => { await editTemplate(item.id, change); failed = ''; await refresh(); };
+    function links(item) {
+        const look = h('button', { type: 'button', class: 'sx-as-link', text: sxT("k1Kh-hMBDk9ja4") });
+        look.addEventListener('click', () => openTemplateEditor(item, change => saveEdit(item, change)));
+        const name = h('button', { type: 'button', class: 'sx-as-link', text: sxT("NGN1qI") });
+        name.addEventListener('click', () => { naming = item.id; paint(); const field = host.querySelector('.sx-cv-name'); field?.focus(); field?.select(); });
+        const drop = h('button', { type: 'button', class: 'sx-as-link', text: sxT("vZaVvw") });
+        drop.addEventListener('click', () => {
+            if (tapTwice(drop, sxT("5prpO0i-mkcTKFdW")))
+                act(() => dropTemplate(item.id));
+        });
+        return h('div', { class: 'sx-cv-links' }, look, name, drop);
     }
-    catch { }
-    return ("" + String(doing) + sxT("d56alCImQn-3Y8qm0cawchcjQleSczbaftv") + String(detail ? (sxT("QrrsH_NlhhU5PmI_") + String(detail)) : sxT("YYM45QSTv7OQddDQ_ousSdDl")));
-}
-async function remember(pinned) {
-    writeUi('pinned', pinned);
-    try {
-        await saveHostSettingsNow();
-    }
-    catch { }
-}
-async function post(path, body, ms, doing) {
-    const response = await ask(path, body, ms, doing);
-    if (!response.ok)
-        throw new Error(await why(response, doing));
-    return response;
-}
-async function previousVersion() {
-    const response = await post('/api/extensions/branches', await installed(), 300000, sxT("v2xbEu-e2aLNY6eXtwI"));
-    return pickPrevious(await response.json());
-}
-async function goBack({ version, home }) {
-    await post('/api/extensions/switch', { ...await installed(), branch: `origin/v${version}` }, 180000, sxT("7V6Iq4"));
-    await remember({ at: version, home: pinnedAt()?.home || home || 'main', from: VERSION });
-}
-async function returnLatest() {
-    const place = await installed();
-    await post('/api/extensions/switch', { ...place, branch: `origin/${pinnedAt()?.home || 'main'}` }, 180000, sxT("WWMFdM5viFK7Oy"));
-    await remember(null);
-    const response = await ask('/api/extensions/update', place, 180000, sxT("pk7Bzy"));
-    if (!response.ok)
-        throw Object.assign(new Error(sxT("qZvZd-pWZe0Zl-UastuQeJazBBELaw74rpJUX6J8ixowW6XSoQa2R0c-IFbtBscghM2MTU61iVmzaL-7")), { switched: true });
-}
-function noteCard(note, { open = false, chip = '', side = '' } = {}) {
-    return h('details', { class: 'sx-card sx-group sx-rule', open }, h('summary', null, h('span', { class: 'sx-group-title', text: note.version }), chip ? h('span', { class: 'sx-chip', dataset: { kind: 'core' }, text: chip }) : null, side ? h('small', { class: 'sx-ver-side', text: side }) : null, icon('right', 16)), h('ul', { class: 'sx-note-list' }, note.items.map(item => h('li', { text: item }))));
-}
-function openUpdateSheet(onChange) {
-    const from = updatedFrom();
-    markSeen();
-    onChange?.();
-    let alive = true;
-    openSheet(sxT("GX9cW1P3YF_Ua4"), () => {
-        const status = h('p', { class: 'sx-note', attrs: { role: 'status' } });
-        const action = h('button', { type: 'button', class: 'sx-btn' });
-        const fresh = h('div', { class: 'sx-stack sx-ver-list sx-ver-new', hidden: true });
-        const installed = h('div', { class: 'sx-stack sx-ver-list' });
-        const pinned = pinnedAt();
-        let mode = 'check';
-        let newest = '';
-        let reading = false;
-        function show(text, kind = '') {
-            status.dataset.kind = kind;
-            status.textContent = text;
-        }
-        function setMode(next) {
-            mode = next;
-            action.disabled = false;
-            action.className = next === 'check' ? 'sx-btn' : 'sx-btn sx-btn-primary';
-            action.textContent = next === 'latest' ? (sxT("zRmX-M5viFK7Oy") + String(newest ? (sxT("T67") + String(newest) + sxT("Tz7")) : '')) : next === 'update' ? (newest ? (sxT("knvaM7p9we4") + String(newest)) : sxT("pk7Bzy")) : next === 'reload' ? sxT("QiCaM4dd4XC") : sxT("jnjqMGnwmfa");
-            if (next === 'reload')
-                back.hidden = true;
-        }
-        function paintInstalled() {
-            installed.replaceChildren(...NOTES.slice(0, 12).map((note, index) => noteCard(note, {
-                open: !newest && index === 0,
-                chip: !!from && compareVersions(note.version, from) > 0 ? sxT("faf") : '',
-                side: newest && note.version === VERSION ? sxT("yFiIZgDR") : '',
-            })));
-        }
-        async function readNew() {
-            if (reading)
+    function nameField(item) {
+        const input = h('input', { type: 'text', class: 'sx-field sx-cv-name', value: item.name, maxLength: NAME_MAX, attrs: { 'aria-label': sxT("k61bBUGwiPoYNReXtxw"), enterkeyhint: 'done' } });
+        let over = false;
+        const finish = save => {
+            if (over)
                 return;
-            reading = true;
-            if (!pinned)
-                show(sxT("ocGkw_-roZPtY90nMAK-JSGM0ZeAd4mcQoUHW4"), 'ok');
-            try {
-                const notes = await loadNewNotes(pinned ? { ...lastCheck(), branch: pinned.home } : lastCheck() || {});
-                if (!alive)
-                    return;
-                newest = notes[0].version;
-                fresh.replaceChildren(...notes.map(note => noteCard(note, { open: true, chip: sxT("76M42V01") })));
-                fresh.hidden = false;
-                paintInstalled();
-                if (mode === 'update') {
-                    show((sxT("ko2XWlcJEFkfzw") + String(newest) + sxT("4Kk")), 'ok');
-                    setMode('update');
-                }
-                if (mode === 'latest')
-                    setMode('latest');
-            }
-            catch {
-                if (alive && mode === 'update')
-                    show(sxT("0GLhpulxO0cMHKbDdivoyUhDt1fvKYEwVWxfjpINda2IdcdVTXlfUy"), 'ok');
-            }
-        }
-        action.addEventListener('click', async () => {
-            if (mode === 'reload') {
-                location.reload();
+            over = true;
+            naming = '';
+            if (save && input.value.trim() && input.value.trim() !== item.name)
+                act(() => editTemplate(item.id, { name: input.value }));
+            else
+                paint();
+        };
+        input.addEventListener('keydown', event => {
+            if (event.isComposing || event.keyCode === 229)
                 return;
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                finish(true);
             }
-            action.disabled = true;
-            try {
-                if (mode === 'latest') {
-                    show(sxT("FjqJ52gr3F3ZvBw7En0rPXOjUZHgXjsT"));
-                    await returnLatest();
-                    onChange?.();
-                    show(sxT("uAWiiisfE8mOns_nq-hb3-mjEes3OEbXftv"), 'ok');
-                    setMode('reload');
-                    return;
-                }
-                if (mode === 'update') {
-                    show(sxT("GQ4zphjHIsEuTWbouwyisf0P"));
-                    const changed = await runUpdate();
-                    onChange?.();
-                    if (changed) {
-                        show(sxT("Z-VmLH0oE8mOns_nq-hb3-mjEes3OEbXftv"), 'ok');
-                        setMode('reload');
-                    }
-                    else {
-                        show(sxT("1kyEKLFHgvFtkGqJ8VhZO4"), 'ok');
-                        setMode('check');
-                    }
-                    return;
-                }
-                show(sxT("W24hd55XAEkerw"));
-                const result = await checkUpdate({ force: true });
-                onChange?.();
-                if (result.available) {
-                    show(sxT("ko2XWlcJEFkBqw"), 'ok');
-                    setMode('update');
-                    readNew();
-                }
-                else {
-                    show(sxT("1kyEKLFHgvFtkGqJ8VhZO4"), 'ok');
-                    setMode('check');
-                }
-            }
-            catch (error) {
-                show(errorText(error), 'error');
-                setMode(error?.switched ? 'reload' : ['update', 'latest'].includes(mode) ? mode : 'check');
+            else if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                finish(false);
             }
         });
-        const back = h('button', { type: 'button', class: 'sx-lib-del', text: sxT("Sz-FdMl3D-67Oy"), hidden: compareVersions(VERSION, SINCE) <= 0 });
-        let target = null;
-        back.addEventListener('click', async () => {
-            back.disabled = action.disabled = true;
-            try {
-                if (!target) {
-                    show(sxT("QnTHP5ozQ68FYpNDkwlELdhVY0dqof8tyaj1JNstkl40y4"));
-                    target = await previousVersion();
-                    if (target.version) {
-                        show((sxT("SVL9uiqIwe4") + String(target.version) + sxT("wem2iqmUJdhxgDiVyda8dtc11NXmJf4cyxvA04")));
-                        back.textContent = (sxT("GojLZVla") + String(target.version));
-                    }
-                    else {
-                        show(sxT("8vXbjKGVRWQ_NOHIy__WCiK0qVf"));
-                        back.hidden = true;
-                    }
-                }
-                else {
-                    show((sxT("W24hd1UZqBUfzw") + String(target.version) + "\u2026"));
-                    await goBack(target);
-                    onChange?.();
-                    show((sxT("GojLZVla") + String(target.version) + sxT("apie6Urq01HHUNusYuCaHyR3H0NF_4")), 'ok');
-                    setMode('reload');
-                    return;
-                }
-            }
-            catch (error) {
-                show(errorText(error), 'error');
-            }
-            back.disabled = action.disabled = false;
+        input.addEventListener('blur', () => finish(true));
+        return input;
+    }
+    function row(item) {
+        const on = (templatePicked()?.id || '') === item.id;
+        const box = (...inside) => h('div', { class: 'sx-tpl-one', dataset: { on: String(on) } }, ...inside);
+        if (naming && naming === item.id)
+            return box(nameField(item));
+        const note = item.id ? [("" + String(formatCount(item.text.length)) + sxT("v_cnTw")), item.from ? (sxT("Vi028I") + String(item.from) + sxT("HQDJDFsW")) : sxT("5PObF7eZpF8")].join(' · ') : sxT("jkNb2RbbJzGxq-b28aSC7y");
+        const pick = h('button', { type: 'button', class: 'sx-radio', disabled: busy, attrs: { role: 'radio', 'aria-checked': String(on) } }, h('span', null, h('span', { text: item.name }), h('small', { text: note })));
+        pick.addEventListener('click', () => {
+            if (on)
+                return;
+            failed = '';
+            pickTemplate(item.id ? item : null);
+            paint();
         });
-        const known = lastCheck();
-        paintInstalled();
-        if (pinned) {
-            show((sxT("prZ2EwK5fUHprEnpIrEE4I") + String(pinned.from ? (sxT("eatsEVla") + String(pinned.from) + sxT("Tz7")) : '') + sxT("cD93lgVhpqnVUGjwwMk4Fv616tiF_4")));
-            setMode('latest');
-            readNew();
-        }
-        else if (known?.available) {
-            setMode('update');
-            readNew();
-        }
-        else {
-            show(from ? (sxT("a_qsEVla") + String(from) + sxT("27-PWG5BSdffzw") + String(VERSION) + sxT("4Kk")) : '', 'ok');
-            setMode('check');
-        }
-        return [
-            h('div', { class: 'sx-ver-line' }, h('span', { text: sxT("OiHnd1J7xfC") }), h('b', { text: VERSION })),
-            status, action, back, fresh, installed,
-        ];
-    }, { onClose() { alive = false; } });
+        return box(pick, on && item.id ? links(item) : null);
+    }
+    const tile = (name, note, run) => {
+        const button = h('button', { type: 'button', class: 'sx-btn sx-cv-fork', disabled: busy || !list }, h('b', { text: name }), h('small', { text: note }));
+        button.addEventListener('click', run);
+        return button;
+    };
+    function paint() {
+        if (naming && host.contains(document.activeElement) && document.activeElement.classList.contains('sx-cv-name'))
+            return;
+        host.replaceChildren(...[
+            failed ? h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: failed, attrs: { role: 'status' } }) : null,
+            list ? h('div', { class: 'sx-radio-group', attrs: { role: 'radiogroup', 'aria-label': sxT("jNigibECPCC") } }, [{ id: '', name: sxT("Pe0Lty") }, ...list].map(row))
+                : h('p', { class: 'sx-note', text: failed ? '' : sxT("r88tvqKLVzFEUobr035cb4") }),
+            h('div', { class: 'sx-duo' }, tile(sxT("MG0wJPpkg_k"), sxT("FZBoEvqZ-CiskXTWAHuC7y"), () => openTemplateEditor(null, item => saveNew([item]))), tile(sxT("ERVXN-xe2abFQqJCcq9"), sxT("LkgrkxS4bLVLIkDlTRx7AF5j"), async () => { const { openQuickPick } = await import("./quickSheet.js?v=0.66.0"); openQuickPick(saveNew); })),
+            h('p', { class: 'sx-quiz-hint', text: sxT("FlOT6oU6ftzra79eMbkw4SP7GVua0zUPFEd_AOmTQ_v5RE8HsJVCHkbhQwDYA4") }),
+        ].filter(Boolean));
+    }
+    paint();
+    load();
+    openSheet(sxT("jNigibECPCC"), () => [host], { onClose() { alive = false; } });
 }
-export { openUpdateSheet };
+const sheet = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    openTemplates
+}, Symbol.toStringTag, { value: 'Module' }));
+export { sheet as s, troubleText as t };

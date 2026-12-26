@@ -1,272 +1,166 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { g as getSettings, N as h, e as saveSettings, R as icon, T as iconButton } from "./idle.js?v=0.65.1";
-import { aU as backendPayload, R as sendChat, j as errorText, aV as DEFAULT_PARAMS, aW as EFFORTS, aX as EXCLUDABLE, aY as COMMON_EXCLUDED, aZ as readParams, a_ as readExtra, a$ as effortClash, b0 as listProfiles, b1 as currentConnectionInfo, b2 as cleanUrl, b3 as cleanKey, b4 as normalizeAntiAuditMode } from "./chat.js?v=0.65.1";
-import { r as requestHeaders } from "./boot.js?v=0.65.1";
-async function fetchModels() {
-    const { connection } = getSettings();
-    if (connection.source === 'profile')
-        throw new Error(sxT("9Chvbp-GoGULf20HKsvmRYh3fRQ4t864eJcUczRNFqfoybVPKi6uTIiyGpzAPc3xIYNFYimzYRh6M2LcZTMoV_us"));
-    const payload = backendPayload();
-    delete payload.model;
-    const response = await fetch('/api/backends/chat-completions/status', {
-        method: 'POST',
-        headers: requestHeaders(),
-        cache: 'no-cache',
-        body: JSON.stringify(payload),
-    });
+import { sxT } from "../textTable.js?v=0.66.0";
+import { P as h, T as icon, e as errorText } from "./idle.js?v=0.66.0";
+import { t as tapTwice } from "./helper.js?v=0.66.0";
+import { g as getContext } from "./boot.js?v=0.66.0";
+import { bF as readKey, bG as CARD_FIELDS, bH as hunks, bI as lookVersions, bJ as deleteVersion, bK as NAME_MAX, bL as renameVersion, bM as useVersion, bN as forkVersion, bO as setPerChat, bP as watchVersions } from "./chat.js?v=0.66.0";
+import { F as changeView } from "./ball.js?v=0.66.0";
+import "./panel.js?v=0.66.0";
+function titleOf(key, books) {
+    const at = readKey(key);
+    if (at.kind === 'f')
+        return CARD_FIELDS.find(item => item.field === at.field)?.title || at.field;
+    if (at.kind === 'g')
+        return (sxT("reeu-Iz4we4") + String(at.index + 2));
+    const title = books.find(book => book.name === at.book)?.titles?.[at.uid];
+    return (sxT("JQSvwyT-mdKb3PYq") + String(title || at.book));
+}
+function changesView(base, parts, books, opened) {
+    const keys = Object.keys(parts);
+    if (keys.length === 1)
+        opened.add(keys[0]);
+    return h('div', { class: 'sx-cv-changes' }, keys.map(key => {
+        const list = hunks(base[key] ?? '', parts[key]);
+        const more = h('div', { class: 'sx-cv-hunks', hidden: !opened.has(key) }, list.map(item => changeView(item, '')[1]));
+        const button = h('button', { type: 'button', class: 'sx-cv-part', attrs: { 'aria-expanded': String(opened.has(key)) } }, h('span', { text: titleOf(key, books) }), h('small', { text: ("" + String(list.length) + sxT("v_uSTy")) }), icon(opened.has(key) ? 'up' : 'down', 14));
+        button.addEventListener('click', () => {
+            const on = more.hidden;
+            more.hidden = !on;
+            if (on)
+                opened.add(key);
+            else
+                opened.delete(key);
+            button.setAttribute('aria-expanded', String(on));
+            button.lastChild.replaceWith(icon(on ? 'up' : 'down', 14));
+        });
+        return [button, more];
+    }));
+}
+const dayOf = time => { const date = new Date(time); return Number.isFinite(date.getTime()) && time ? ("" + String(date.getMonth() + 1) + sxT("IhD4Vgla") + String(date.getDate()) + sxT("v_6hzy")) : ''; };
+function versionRoom(body) {
+    body.className = 'sx-body sx-cv-body';
+    let alive = true;
     let data = null;
-    try {
-        data = await response.json();
-    }
-    catch {
-        data = null;
-    }
-    if (!response.ok || data?.error) {
-        throw new Error(String(data?.error?.message || data?.message || sxT("eSFnTM3c4TKkY0_yWCBpjKDX4bTJHlcl2sP5cgD6uZaTm4")).slice(0, 300));
-    }
-    const list = Array.isArray(data?.data) ? data.data : Array.isArray(data?.models) ? data.models : Array.isArray(data) ? data : [];
-    const names = list.map(item => (typeof item === 'string' ? item : item?.id || item?.name)).filter(name => typeof name === 'string' && name);
-    if (!names.length)
-        throw new Error(sxT("agwIoCqaHFoWtldxrvQdjFoIq-ite8qggdMtr4dFBHo4PcyzGaz3Etvm3rI"));
-    return [...new Set(names)].sort((a, b) => a.localeCompare(b));
-}
-async function testConnection() {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 60000);
-    try {
-        await sendChat({ system: sxT("GSwNjtuT3L9J046oVow84_Dl"), user: sxT("zsXAkJ6hAbzod5WlQ2jtgnY_"), maxTokens: 64, signal: controller.signal, exact: true });
-        return { ok: true, message: sxT("zfoLMj14kdCBqw") };
-    }
-    catch (error) {
-        if (error?.reason === 'thinking')
-            return { ok: true, message: sxT("JXGuJJUBAp5XljbEfoDhmKdDUaxXPYmdwgpD_gU3") };
-        if (error?.reason === 'empty' && !controller.signal.aborted)
-            return { ok: false, message: sxT("SWeNJU1nGHSuB9SBZ3IbFXXZSFmXzISaXfo2bXFyHwPBDMbn3adueSWBo8QGpNJRKdXNWnGrK2Yw3LeDoUdA5dus") };
-        return { ok: false, message: controller.signal.aborted ? sxT("Wz6i5dcpIBq5S15SI-nwwYpDqVf") : errorText(error, sxT("zfoLMyZ251wBqw")) };
-    }
-    finally {
-        clearTimeout(timer);
-    }
-}
-function renderParams() {
-    const { connection } = getSettings();
-    const params = connection.params = { ...DEFAULT_PARAMS, ...(connection.params || {}) };
-    const note = text => h('p', { class: 'sx-note', text });
-    const errorLine = () => h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'alert' } });
-    const item = (label, control, help, error) => h('div', { class: 'sx-param' }, h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: label }), control), note(help), error);
-    const say = (line, run) => {
+    let loaded = false;
+    let failed = '';
+    let doing = null;
+    let naming = '';
+    let looking = false;
+    const opened = new Set();
+    async function load() {
         try {
-            run();
-            line.textContent = '';
+            data = await lookVersions();
+            failed = '';
         }
         catch (error) {
-            line.textContent = error.message;
+            failed = errorText(error);
         }
-    };
-    const save = () => { saveSettings(); check(); };
-    const effortError = errorLine();
-    const effort = h('select', { attrs: { 'aria-label': sxT("-niWgaOnKAk") } }, EFFORTS.map(([value, text]) => h('option', { value, text })));
-    effort.value = params.effort || '';
-    effort.addEventListener('change', () => { params.effort = effort.value; save(); });
-    const maxError = errorLine();
-    const max = h('input', { class: 'sx-field sx-num', type: 'number', placeholder: '64000', value: params.maxOutput ? String(params.maxOutput) : '',
-        attrs: { inputmode: 'numeric', min: '256', max: '131072', 'aria-label': sxT("rnNXfBDp0A7") } });
-    max.addEventListener('change', () => { params.maxOutput = max.value.trim() ? Number(max.value) : 0; save(); });
-    const tempError = errorLine();
-    const temperature = h('input', { class: 'sx-field sx-num', type: 'number', placeholder: sxT("onY7N4"), value: String(params.temperature ?? ''),
-        attrs: { inputmode: 'decimal', min: '0', max: '2', step: '0.1', 'aria-label': sxT("BG98X4") } });
-    temperature.addEventListener('change', () => { params.temperature = temperature.value.trim(); save(); });
-    const boxes = EXCLUDABLE.map(([key, label]) => {
-        const box = h('input', { type: 'checkbox', checked: params.excluded.includes(key), attrs: { 'aria-label': (sxT("HAzJS3O7") + String(label)) } });
-        box.dataset.param = key;
-        box.addEventListener('change', () => saveExcluded());
-        return h('div', { class: 'sx-check' }, h('label', null, box, h('span', { text: `${label} · ${key}` })));
-    });
-    const inputs = () => boxes.map(row => row.querySelector('input'));
-    function saveExcluded() {
-        params.excluded = inputs().filter(box => box.checked).map(box => box.dataset.param);
-        saveSettings();
-    }
-    const pick = keys => {
-        for (const box of inputs())
-            box.checked = keys.includes(box.dataset.param);
-        saveExcluded();
-    };
-    const common = h('button', { type: 'button', class: 'sx-btn', text: sxT("ujXFurS5Dn9pyWFJ") });
-    common.addEventListener('click', () => pick(COMMON_EXCLUDED));
-    const none = h('button', { type: 'button', class: 'sx-btn', text: sxT("ntzQL2iX_kFyE1Jl") });
-    none.addEventListener('click', () => pick([]));
-    const extraError = errorLine();
-    const extra = h('textarea', { class: 'sx-field', rows: 4, placeholder: sxT("49tgp6I4G5ZpVYDFmexLI6KAPviUi2UMjjNcYF9aKxEVMOBiyF9QUx_ObZBvZDBABxyo2iTeIM3BwI"),
-        attrs: { autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', 'aria-label': sxT("a0v7dZK37fa") } });
-    extra.value = params.extra || '';
-    extra.addEventListener('input', () => check());
-    extra.addEventListener('change', () => { params.extra = extra.value; save(); });
-    const clear = h('button', { type: 'button', class: 'sx-btn', text: sxT("6SSSxTtVaHkIK2N9") });
-    clear.addEventListener('click', () => { extra.value = ''; params.extra = ''; save(); });
-    function check() {
-        say(maxError, () => readParams({ maxOutput: params.maxOutput }));
-        say(tempError, () => readParams({ temperature: params.temperature }));
-        let typed = {};
-        say(extraError, () => {
-            typed = readExtra(extra.value);
-            const clash = effortClash(effort.value, typed);
-            if (clash)
-                throw new Error(clash);
-        });
-        effortError.textContent = effortClash(effort.value, typed);
-    }
-    const more = h('details', { class: 'sx-group sx-param-more' }, h('summary', null, h('span', { class: 'sx-group-title', text: sxT("FAdocZ3QEhLRO_WOjvSmZtpkIFEz8smXe1tE1w") }), icon('right', 16)), h('div', { class: 'sx-param-body' }, note(sxT("uhPoDmCI0jDNK1qfpm-qyfgpEzUwmxJwZOJHcK72rn1QMIiD9TlfUy")), h('span', { class: 'sx-label', text: sxT("m-ZffsP9rZAzYFowHdLmZqOkIFU7dqyTiA77by") })), ...boxes, h('div', { class: 'sx-param-body' }, h('div', { class: 'sx-row-btns' }, common, none), h('span', { class: 'sx-label', text: sxT("q4fG6sP9rZAzY0XTES-hZs6kHWX0nJw97Kf7by") }), extra, extraError, note(sxT("W_1O86ui-ao3kzNhq4hrZl2KDq2QjS-mpI688UgknthRmAxGAzEy546C-S0qAahz9G6Nlmv9i9ce4_PIRgkGFIR_EPq7lpBDEMqEyCDQ")), h('div', { class: 'sx-row-btns' }, clear)));
-    check();
-    return [
-        h('span', { class: 'sx-label', text: sxT("T8TmWZK37fa") }),
-        h('div', { class: 'sx-card sx-params' }, item(sxT("-niWgaOnKAk"), effort, sxT("XyyCrSqzmiyws5IS0wFsNIZeb-zLs0yNLh2laiWzWf3-a7dTQxdsFL1a5C_SWI_WymcsVuMwNvzWLo3w3HYCOgEHqFmzB0PjWzf"), effortError), item(sxT("rnNXfBDp0A7"), max, sxT("VA2OZiiY62WuDOBNw_nzu14ZtHJ3sc1uLIRLgVskBquXCISsqIIguzd8rNtFEP9bgPOLb4hJqteyQmrEcy-afI"), maxError), item(sxT("BG98X4"), temperature, sxT("lcIWwoB-GEzv0WPwL8z-Qoe1jfkwaRBsrkUmQR9GLY7R-waw18VL5q1nJ8HDjdVbFe7-p4"), tempError), more),
-    ];
-}
-function renderHelper(repaint) {
-    const { connection } = getSettings();
-    if (!connection.helper || typeof connection.helper !== 'object')
-        connection.helper = { on: false, profileId: '' };
-    const { helper } = connection;
-    const profiles = listProfiles();
-    const toggle = h('input', { type: 'checkbox', checked: helper.on === true, attrs: { 'aria-label': sxT("vGV4kituFzgp2opRBZ6Cry") } });
-    toggle.addEventListener('change', () => { helper.on = toggle.checked; saveSettings(); repaint(); });
-    const row = h('div', { class: 'sx-card' }, h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("vGV4kituFzgp2opRBZ6Cry") }), h('span', { class: 'sx-switch' }, toggle, h('span'))));
-    if (!helper.on)
-        return [h('span', { class: 'sx-label', text: sxT("PYdvT4") }), row];
-    if (!profiles.length) {
-        return [h('span', { class: 'sx-label', text: sxT("PYdvT4") }), row,
-            h('p', { class: 'sx-note', text: sxT("wnQjSCv25h0T3nvtx-v8Kg9NdXQxphRyr6htQhu2d_gdUH8E3zXxehb8n7JDD-_e-Ct2GkmTmK_l4gZF6HJ0Z0GripBn-JPOotRwIzk8e8eRsUHzGAs29dG3Z3Sl-gXAxgv") })];
-    }
-    const known = profiles.some(profile => profile.id === helper.profileId);
-    const select = h('select', { class: 'sx-field', attrs: { 'aria-label': sxT("zyUiYUvA5a6NzyOT2q9") } }, h('option', { value: '', text: sxT("vCvGBU7m2J1rsn6C4ya") }), profiles.map(profile => h('option', { value: profile.id, text: `${profile.name}${profile.model ? (sxT("T67") + String(profile.model) + sxT("Tz7")) : ''}` })));
-    select.value = known ? helper.profileId : '';
-    select.addEventListener('change', () => { helper.profileId = select.value; saveSettings(); repaint(); });
-    return [h('span', { class: 'sx-label', text: sxT("PYdvT4") }), row, select,
-        h('p', { class: 'sx-note', text: known ? sxT("SRI-i7ldzE14GvnR1bidqnYzkfWkOaT74SokIG40ZITcu7HpidI5CKeClUomwiI8hZy-p4") : sxT("m9Iqq4T6BZgSSwLZeIlkudbaUDN9OL5jIgIO-ORLEsUTm4") })];
-}
-const ANTI_AUDIT_NOTES = {
-    tool_a: sxT("LN7WrUvVG2pdFuHmmQ4cDlY1YyRqcpiooanrBwAmp4rnUdg33FsSUMRs0EGXaPq6wrCySo_NMpELDx55g-5-ucQSiVOheGBMjlfOyDcjyHBWSTb958lnQQ3D39RjM9z3QLagPigFSQa"),
-    tool_b: sxT("aUYVaz4-uYUqIYYovuPzts58y5DcMJzxZ_GPdkig-L8owOzAkeZAreZSe36ZGlk5fbstpWXPN_GjKObIFMrcUWEe93C2femSMjK3cwmGsn6a-BE-TL6hIZZb0mb-JM_UV3aQav_c"),
-    tool_c: sxT("yHoRKlASUIx76HEoRV0BTzUo50hmNoR_yvRZXPwzZ8ScHdPjCf97uZ_o1FX1x56lHLlefGdwa0DFvFNeDQ1EbtelIOTaFqXNB3O46embBvygjg8xBUO4sPo5wozJV9sW7-EPs4"),
-    off: sxT("rG7Qu8PSJigFUbys1eHGLJkOPFE4oh46sb9Am-E8I55r60gZct_cjSdcUJfzaKglM3xB4bKjT9fqUL-7"),
-};
-function renderConnectionPage(api) {
-    const { connection } = getSettings();
-    const body = h('div', { class: 'sx-body' });
-    const status = h('p', { class: 'sx-note', attrs: { role: 'status', 'aria-live': 'polite' } });
-    const say = (text, kind = '') => { status.textContent = text; status.dataset.kind = kind; };
-    let models = [];
-    const useTavern = () => connection.source !== 'manual';
-    function sourceToggle() {
-        const make = (label, pressed, pick) => {
-            const button = h('button', { type: 'button', text: label, attrs: { 'aria-pressed': String(pressed) } });
-            button.addEventListener('click', () => { pick(); models = []; say(''); saveSettings(); paint(); });
-            return button;
-        };
-        return h('div', { class: 'sx-seg', attrs: { role: 'group', 'aria-label': sxT("2PGqWf6xhcU") } }, make(sxT("QrrsHpoU_kfUs5uW"), useTavern(), () => {
-            if (!useTavern())
-                connection.source = 'current';
-        }), make(sxT("4fHTfbx1cEH-JI"), !useTavern(), () => { connection.source = 'manual'; }));
-    }
-    function tavernFields() {
-        const profiles = listProfiles();
-        const info = currentConnectionInfo();
-        if (connection.source === 'profile' && !profiles.some(profile => profile.id === connection.profileId))
-            connection.source = 'current';
-        const select = h('select', { class: 'sx-field', attrs: { 'aria-label': sxT("yXZJdql3qXinbI") } }, h('option', { value: '', text: (sxT("hGS5So60FA-OUGqJBZ6Cry") + String(info.model ? sxT("T67") + info.model + sxT("Tz7") : '')) }), profiles.map(profile => h('option', { value: profile.id, text: `${profile.name}${profile.model ? sxT("T67") + profile.model + sxT("Tz7") : ''}` })));
-        select.value = connection.source === 'profile' ? connection.profileId : '';
-        select.addEventListener('change', () => {
-            connection.source = select.value ? 'profile' : 'current';
-            connection.profileId = select.value;
-            connection.model = '';
-            models = [];
-            saveSettings();
+        loaded = true;
+        if (alive)
             paint();
-        });
-        return [
-            h('span', { class: 'sx-label', text: sxT("yXZJdql3qXinbI") }),
-            select,
-            connection.source === 'current' && !info.usable ? h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: info.reason }) : null,
-        ];
     }
-    function manualFields() {
-        const url = h('input', { class: 'sx-field', type: 'text', value: connection.manualUrl || '', placeholder: sxT("KQ0Z3UXF-i9sVrfWuOlGzQJWtH8Nbk7RYXMb5khBba11AYhEoj_xS6IA6bVOHIEvXKrWskE8yUR6csa1OtVgII"), attrs: { inputmode: 'url', autocapitalize: 'off', spellcheck: 'false', 'aria-label': sxT("vUTwzW5Rmd1oyKNL") } });
-        const key = h('input', { class: 'sx-field', type: 'password', value: connection.manualKey || '', placeholder: 'API Key', attrs: { autocomplete: 'off', 'aria-label': 'API Key' } });
-        url.addEventListener('change', () => { connection.manualUrl = url.value = cleanUrl(url.value); saveSettings(); });
-        key.addEventListener('change', () => { connection.manualKey = key.value = cleanKey(key.value); saveSettings(); });
-        return [h('span', { class: 'sx-label', text: sxT("FGO64w") }), url, key];
-    }
-    function modelFields() {
-        const manual = !useTavern();
-        const field = manual ? 'manualModel' : 'model';
-        const input = h('input', {
-            class: 'sx-field', type: 'text', value: connection[field] || '',
-            placeholder: manual ? sxT("i5BVhAWrpbDtCovHAKrpk0jPjKSBqk69HzeNXllClxa") : sxT("w_k_OcLlLZh7jPNjiqyrhlaMTiI_OYKvBcw"),
-            attrs: { autocapitalize: 'off', spellcheck: 'false', 'aria-label': sxT("IzCXZ3W4") },
-        });
-        input.addEventListener('change', () => { connection[field] = input.value.trim(); saveSettings(); });
-        const picker = models.length
-            ? h('select', { class: 'sx-field', attrs: { 'aria-label': sxT("UpUZDlOcszH8Z8EkNigyp4") } }, h('option', { value: '', text: (sxT("iz_kSVla") + String(models.length) + sxT("k_fA5sRgdjjuT0dnHc0cUB8V")) }), models.map(name => h('option', { value: name, text: name })))
-            : null;
-        picker?.addEventListener('change', () => {
-            if (picker.value) {
-                connection[field] = input.value = picker.value;
-                saveSettings();
-            }
-        });
-        const pull = h('button', { type: 'button', class: 'sx-btn', text: sxT("Vp62d3ECScC"), disabled: connection.source === 'profile' });
-        pull.addEventListener('click', async () => {
-            pull.disabled = true;
-            say(sxT("L1I4QWQ8yaqq7jsiojG"));
-            try {
-                models = await fetchModels();
-                say((sxT("iz_kSVla") + String(models.length) + sxT("27fJGRZqaukBqw")), 'ok');
+    function act(run, mark = {}) {
+        if (doing)
+            return;
+        doing = mark;
+        failed = '';
+        paint();
+        run().then(() => load(), error => load().then(() => { failed = errorText(error); })).then(() => {
+            doing = null;
+            if (alive)
                 paint();
+        });
+    }
+    function links(item) {
+        const look = h('button', { type: 'button', class: 'sx-as-link', text: looking ? sxT("t8YtVy") : sxT("uhcpa_T-sYITKbi8"), disabled: !item.count });
+        look.addEventListener('click', () => { looking = !looking; paint(); });
+        const name = h('button', { type: 'button', class: 'sx-as-link', text: sxT("NGN1qI") });
+        name.addEventListener('click', () => { naming = item.id; paint(); body.querySelector('.sx-cv-name')?.focus(); body.querySelector('.sx-cv-name')?.select(); });
+        const drop = h('button', { type: 'button', class: 'sx-as-link', text: sxT("vZaVvw") });
+        drop.addEventListener('click', () => {
+            if (tapTwice(drop, sxT("LLHQD7-GiuOhq6mTfRxGfqDG1nQKtKhK"))) {
+                looking = false;
+                act(() => deleteVersion(data.avatar, item.id));
             }
-            catch (error) {
-                say(errorText(error), 'error');
-                pull.disabled = false;
+        });
+        return h('div', { class: 'sx-cv-links' }, look, name, drop);
+    }
+    function nameField(item) {
+        const input = h('input', { type: 'text', class: 'sx-field sx-cv-name', value: item.name, maxLength: NAME_MAX, attrs: { 'aria-label': sxT("em54uTSxshUWDReA"), enterkeyhint: 'done' } });
+        let over = false;
+        const finish = save => {
+            if (over)
+                return;
+            over = true;
+            naming = '';
+            if (save)
+                act(() => renameVersion(data.avatar, item.id, input.value));
+            else
+                paint();
+        };
+        input.addEventListener('keydown', event => {
+            if (event.isComposing || event.keyCode === 229)
+                return;
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                finish(true);
+            }
+            else if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                finish(false);
             }
         });
-        const test = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("lJRK8eTpKUv") });
-        test.addEventListener('click', async () => {
-            test.disabled = true;
-            say(sxT("W24hdVxsX1Qerw"));
-            const result = await testConnection();
-            say(result.message, result.ok ? 'ok' : 'error');
-            test.disabled = false;
-        });
-        const stream = h('input', { type: 'checkbox', checked: connection.stream !== false, attrs: { 'aria-label': sxT("bpWHFdDp0A7") } });
-        stream.addEventListener('change', () => { connection.stream = stream.checked; saveSettings(); });
-        const mode = normalizeAntiAuditMode(connection.antiAuditMode);
-        const antiAuditNote = h('p', { class: 'sx-note', text: `${ANTI_AUDIT_NOTES[mode]}${connection.source === 'profile' ? sxT("6MoXWa2Pt5J7HW0V0Rn6GJqH2oLI_z88tjyiXrELDsf1ErqYf9y") : ''}` });
-        const antiAudit = h('select', { class: 'sx-field', attrs: { 'aria-label': sxT("c293FJZy8EyXiI") } }, h('option', { value: 'tool_a', text: sxT("ZPb5MsQvdvWmKZwFmdW7RsMAxEvp4WYnNzQl0yncl3ksnh2_wO-l_fdRLeBSDCH6MNvlgTGn") }), h('option', { value: 'tool_b', text: sxT("oo_oW5Jw3c8uFm5T94zxVTSnq_pkTO4MNvFKMSxS3dlL_LeRXOAI7si6") }), h('option', { value: 'tool_c', text: sxT("oT_oW5Jw3c8uFm5T94zxVTSnq_pkTO4MNvdd_qB4khZ7RBx_H2nXXNuK") }), h('option', { value: 'off', text: sxT("xG4cY912455BZEbUpNMyWy") }));
-        antiAudit.value = mode;
-        antiAudit.addEventListener('change', () => {
-            connection.antiAuditMode = normalizeAntiAuditMode(antiAudit.value);
-            antiAuditNote.textContent = `${ANTI_AUDIT_NOTES[connection.antiAuditMode]}${connection.source === 'profile' ? sxT("6MoXWa2Pt5J7HW0V0Rn6GJqH2oLI_z88tjyiXrELDsf1ErqYf9y") : ''}`;
-            saveSettings();
-        });
-        return [
-            h('span', { class: 'sx-label', text: sxT("vGmjqw") }),
-            picker, input,
-            h('div', { class: 'sx-row-btns' }, pull, test),
-            status,
-            ...renderHelper(paint),
-            h('div', { class: 'sx-card' }, h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("v-fMJ3kKbM3xi0dOjWsM6T3DVPS0zy") }), h('span', { class: 'sx-switch' }, stream, h('span')))),
-            h('span', { class: 'sx-label', text: sxT("pAwS8s13rwja2FHRVAE5efncw0L0zy") }),
-            antiAudit,
-            antiAuditNote,
-            ...renderParams(),
-        ];
+        input.addEventListener('blur', () => finish(true));
+        return input;
+    }
+    function row(item) {
+        const on = data.using === item.id;
+        const going = doing?.id === item.id;
+        const note = item.id ? [(sxT("0zIBEVla") + String(item.count) + sxT("v_uSTy")), dayOf(item.at)].filter(Boolean).join(' · ') : on ? sxT("mSKGJNrd6nHb54Ni") : sxT("d5cfhwz7EZaevyWId0yJcR1p2i0bbrTVVzy");
+        const pick = h('button', { type: 'button', class: 'sx-cv-pick', disabled: !!doing || on, attrs: { role: 'radio', 'aria-checked': String(on), ...(going ? { 'aria-busy': 'true' } : {}) } }, h('i', { attrs: { 'aria-hidden': 'true' } }), h('span', null, h('b', { text: item.name }), h('small', { text: note })), on || going ? h('em', { text: going ? sxT("6JSv-RKbOQ4") : sxT("yFiIZgDR") }) : null);
+        pick.addEventListener('click', () => { looking = false; opened.clear(); act(() => useVersion(data.avatar, item.id), { id: item.id }); });
+        if (naming === item.id && item.id)
+            return h('div', { class: 'sx-cv-row' }, nameField(item));
+        return h('div', { class: 'sx-cv-row' }, pick, on && item.id ? links(item) : null, on && item.id && looking ? changesView(data.base, item.parts, data.books, opened) : null);
     }
     function paint() {
-        const children = [sourceToggle(), ...(useTavern() ? tavernFields() : manualFields()), ...modelFields()];
-        body.replaceChildren(...children.filter(Boolean));
+        if (naming && body.contains(document.activeElement) && document.activeElement.classList.contains('sx-cv-name'))
+            return;
+        const bad = failed ? h('p', { class: 'sx-ch-bad', text: failed, attrs: { role: 'status' } }) : null;
+        if (!data) {
+            body.replaceChildren(...[bad || h('p', { class: 'sx-cv-none', text: !loaded ? sxT("lHHiZ7ESOoAJDsbUyKMcb4") : sxT("5HVqofkB_GysrTxB5LrKlN8nj2pVE09TGBjfEXkLQfpu5WkG"), attrs: { role: 'status' } })]);
+            return;
+        }
+        const fork = h('button', { type: 'button', class: 'sx-btn sx-cv-fork', disabled: !!doing }, h('b', { text: sxT("UNi9FgpkNFQ") }), h('small', { text: sxT("hh8ws2ri_v0ZT524kwbQJdhVwL62ggZ3X7TBdW2Eh9o73I") }));
+        fork.addEventListener('click', () => { looking = false; opened.clear(); act(async () => { naming = await forkVersion(data.avatar); }); });
+        const box = h('input', { type: 'checkbox', disabled: !!doing, attrs: { role: 'switch', 'aria-label': sxT("UHH8EwSzFclEm2KikLKE4I") } });
+        box.checked = data.perChat;
+        box.addEventListener('change', () => { const on = box.checked; act(() => setPerChat(data.avatar, on)); });
+        const each = h('label', { class: 'sx-card sx-cv-each' }, h('span', null, h('b', { text: sxT("UHH8EwSzFclEm2KikLKE4I") }), h('small', { text: sxT("fZ6Zp_zJTyWp_bsZZhxauEFaGjFfevxhG7AVlqRLV0EQ9I") })), h('span', { class: 'sx-switch' }, box, h('span')));
+        const list = h('div', { class: 'sx-card sx-cv-list', attrs: { role: 'radiogroup', 'aria-label': (sxT("XOk") + String(data.name) + sxT("sUaIgppgNFQ")) } }, [{ id: '', name: sxT("MYxc4w") }, ...data.list].map(row));
+        body.replaceChildren(...[bad, list, fork, data.list.length ? each : null].filter(Boolean));
+        const field = naming ? body.querySelector('.sx-cv-name') : null;
+        if (field && !doing) {
+            field.focus({ preventScroll: true });
+            field.select();
+        }
     }
+    const ctx = getContext();
+    const type = ctx?.eventTypes?.CHAT_CHANGED;
+    const reopen = () => { data = null; loaded = false; naming = ''; looking = false; opened.clear(); paint(); load(); };
+    if (type)
+        ctx.eventSource?.on?.(type, reopen);
+    const unwatch = watchVersions(() => {
+        if (alive && !doing)
+            load();
+    });
     paint();
-    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, iconButton('back', sxT("KDRIq4"), () => api.back(), 'sx-back'), h('h2', { text: sxT("zfoLM1P3_EBP8I") }), iconButton('close', sxT("8YJxKy"), () => api.close())), body);
-    return { node, dispose() { } };
+    load();
+    return { dispose() {
+            alive = false;
+            unwatch();
+            if (type)
+                ctx.eventSource?.removeListener?.(type, reopen);
+        } };
 }
-export { renderConnectionPage };
+export { versionRoom };

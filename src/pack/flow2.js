@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { x as characterByAvatar, R as sendChat, bu as polishIfOn, j as errorText, y as currentCardAvatar } from "./chat.js?v=0.65.1";
-import { r as requestHeaders, g as getContext } from "./boot.js?v=0.65.1";
-import { P as currentPersona } from "./idle.js?v=0.65.1";
-import { r as readGreetings, t as chatKey } from "./ball.js?v=0.65.1";
-import { countSavedGreeting, greetingSlot, startNewChat, putGreetingInChat } from "./chatGreeting.js?v=0.65.1";
-import { H as readCardReferences } from "./panel.js?v=0.65.1";
-import { readWholePersona } from "./whole.js?v=0.65.1";
-const listOf = character => (Array.isArray(character?.data?.alternate_greetings) ? character.data.alternate_greetings.map(item => (typeof item === 'string' ? item : '')) : []);
+import { sxT } from "../textTable.js?v=0.66.0";
+import { E as characterByAvatar, z as readGreetings, W as sendChat, bQ as polishIfOn, e as chatKey, n as currentCardAvatar } from "./chat.js?v=0.66.0";
+import { p as plainLines, R as currentPersona, e as errorText } from "./idle.js?v=0.66.0";
+import { r as requestHeaders, g as getContext } from "./boot.js?v=0.66.0";
+import { countSavedGreeting, greetingSlot, startNewChat, putGreetingInChat } from "./chatGreeting.js?v=0.66.0";
+import { K as readCardReferences } from "./panel.js?v=0.66.0";
+import { readWholePersona } from "./whole.js?v=0.66.0";
+import "./ball.js?v=0.66.0";
+const listOf = character => (Array.isArray(character?.data?.alternate_greetings) ? character.data.alternate_greetings.map(plainLines) : []);
 const whole = character => !!character && !character.shallow && !!character.data && typeof character.data === 'object';
 async function saveList(avatar, next) {
     const response = await fetch('/api/characters/merge-attributes', {
@@ -53,7 +53,7 @@ async function addCardGreeting(avatar, text) {
 async function removeCardGreeting(avatar, text) {
     const character = await cardOf(avatar);
     const list = listOf(character);
-    if (!list.length || list[list.length - 1] !== String(text || '').trim())
+    if (!list.length || list[list.length - 1] !== plainLines(text).trim())
         return false;
     await saveList(avatar, list.slice(0, -1));
     return true;
@@ -119,7 +119,7 @@ async function run(extra, { revised = false } = {}) {
             throw new Error(sxT("e9zt4Nbepeg9pudmnE6LXEFffsIwLsRqTtOXyiSm71u7q9TQU-MBsDY5"));
         const persona = await currentPersona();
         const whole = persona ? await readWholePersona(persona) : { text: '' };
-        const core = await import("./assistantGreeting.js?v=0.65.1");
+        const core = await import("./assistantGreeting.js?v=0.66.0");
         const request = core.buildGreetingRequest({
             references: reference.sources,
             persona: { name: persona?.name || '', text: whole.text },

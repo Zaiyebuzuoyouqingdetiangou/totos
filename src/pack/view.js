@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { g as getSettings, N as h, D as saveSettingsLater, ai as resolveGroup, a9 as personaAvatarUrl, al as personaSummary, h as listPersonas, am as tagsOf, ah as readFacts, p as personaById, d as splitSections, e as saveSettings, f as fieldValue, an as summaryLine, R as icon, X as autoGrow } from "./idle.js?v=0.65.1";
-import { l as listCharacters, z as normalizeNpcCount, j as errorText, aJ as TASK_LIMITS, m as formatCount, G as stopJob, K as parseNpcs, F as connectionSummary, C as getJob, I as watchJob } from "./chat.js?v=0.65.1";
-import { g as getContext } from "./boot.js?v=0.65.1";
-import { a as isCharMode, i as isNpcMode, N as genderText, O as getGuided, P as setGuided, k as isSolo, s as symbolKey, M as MAX_INPUT_CHARS, Q as greetingPicker, U as whoPicker, V as sceneGreeting, o as openSheet, W as resetGuided, X as stepNumber, Y as claimQuizJob, Z as viewOf, _ as watchGuided, w as watchTarget } from "./panel.js?v=0.65.1";
-import { startQuizPath, startSay, startOpeningPath, belongsTo, startAdaptPath, startPlayPath, rewriteGuided, continueGuided, useGuided, swapGuided, cardHere } from "./run.js?v=0.65.1";
-import { b as button, l as link, o as options, a as option, c as bigText, s as switchRow, p as pair, d as progress, e as ask } from "./parts.js?v=0.65.1";
-import { r as readGreetings } from "./ball.js?v=0.65.1";
-import { openCardPicker, openGenderPicker, avatarOf } from "../guided/pickers.js?v=0.65.1";
-import { c as confirmFirst } from "./confirm.js?v=0.65.1";
-import { a as targetShort, o as openTargetPicker } from "./helper.js?v=0.65.1";
-import "./personaLinks.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { g as getSettings, P as h, O as saveSettingsLater, e as errorText, aq as resolveGroup, ak as personaAvatarUrl, at as personaSummary, x as listPersonas, au as tagsOf, ap as readFacts, C as personaById, V as formatCount, u as splitSections, t as saveSettings, v as fieldValue, av as summaryLine, T as icon, _ as autoGrow } from "./idle.js?v=0.66.0";
+import { g as getContext } from "./boot.js?v=0.66.0";
+import { l as listCharacters, F as normalizeNpcCount, z as readGreetings, aP as TASK_LIMITS, O as stopJob, R as parseNpcs, L as connectionSummary, I as getJob, Q as watchJob } from "./chat.js?v=0.66.0";
+import { a as isCharMode, i as isNpcMode, Q as genderText, U as getGuided, V as setGuided, k as isSolo, s as symbolKey, M as MAX_INPUT_CHARS, W as greetingPicker, X as whoPicker, Y as sceneGreeting, o as openSheet, Z as resetGuided, _ as templateLine, $ as stepNumber, a0 as claimQuizJob, a1 as viewOf, a2 as watchGuided, w as watchTarget, a3 as watchTemplate } from "./panel.js?v=0.66.0";
+import { startQuizPath, startSay, startOpeningPath, belongsTo, startAdaptPath, startPlayPath, rewriteGuided, continueGuided, useGuided, swapGuided, cardHere } from "./run.js?v=0.66.0";
+import { b as button, l as link, o as options, a as option, c as bigText, s as switchRow, p as pair, d as progress, e as ask } from "./parts.js?v=0.66.0";
+import { openCardPicker, openGenderPicker, avatarOf } from "../guided/pickers.js?v=0.66.0";
+import { c as confirmFirst } from "./confirm.js?v=0.66.0";
+import { a as targetShort, o as openTargetPicker } from "./helper.js?v=0.66.0";
+import "./ball.js?v=0.66.0";
+import "./personaLinks.js?v=0.66.0";
 const SEARCH_FROM = 7;
 function confirmQuiz(kit) {
     confirmFirst(sxT("i04eZgFl2k71nWWQ0dv9v-q8"), (sxT("zyUiY57jZtRIzp668aG") + String(kit.card.name) + sxT("BfZIr1PS6GVsSNDBK-FuWAOmB-PJf2_DbSb8OX5l01h4m1oztcpTJPX4LNVKirGSNq57oilY887iZ7YVHbATWMJtjeMdqGG6AOUhEU76Ea9")), () => kit.run(() => startQuizPath(kit.api)));
@@ -60,7 +60,7 @@ function sayPage(kit) {
         onInput: value => { settings[key] = value; saveSettingsLater(); },
     });
     const go = button(sxT("GutXkv2r"), () => kit.run(() => startSay(area.value), go), true);
-    return { ask: text.ask, body: [area], foot: [kit.conn(go)] };
+    return { ask: text.ask, body: [area], foot: kit.write(go) };
 }
 function openingPage(kit) {
     const host = h('div', { class: 'sx-stack' }, h('p', { class: 'sx-note', text: sxT("LnCZ-Li_2YdckgxR") }));
@@ -87,7 +87,7 @@ function openingPage(kit) {
         if (kit.alive())
             host.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error) }));
     });
-    return { ask: sxT("1H7UEipJgBNfDwOyY0P0Wy"), body: [host, extra], foot: [kit.conn(go)] };
+    return { ask: sxT("1H7UEipJgBNfDwOyY0P0Wy"), body: [host, extra], foot: kit.write(go) };
 }
 function personaRow(persona, onPick, picked, facts) {
     const aside = persona.title || resolveGroup(persona, facts) || '';
@@ -167,7 +167,7 @@ function playPage(kit) {
     const snap = getGuided();
     const extra = bigText({ value: snap.extra, label: sxT("vvx4MYkWs-67uy"), rows: 2, max: 2000, placeholder: sxT("wRh9Vei83--uSx7OAjRWusxzjE-ZPByRwauzKkCV1tQfUu5ocbA8t2L_iCWTvkjMoiyD9Z3ImdDO6Jk5VOb2QTTQ-Ho4vy"), onInput: value => setGuided({ extra: value }) });
     const go = button(sxT("GutXkv2r"), () => kit.run(() => startPlayPath(getGuided().who, extra.value), go), true);
-    return { ask: sxT("pJLyRg_ScbU"), body: [whoPicker({ who: snap.who, onChange: who => setGuided({ who }) }), extra], foot: [kit.conn(go)] };
+    return { ask: sxT("pJLyRg_ScbU"), body: [whoPicker({ who: snap.who, onChange: who => setGuided({ who }) }), extra], foot: kit.write(go) };
 }
 const EXCERPT = 72;
 const writtenText = job => (sxT("a_4OSPla") + String(formatCount(String(job.text || '').length)) + sxT("v_cnTw"));
@@ -240,7 +240,7 @@ function savePage(kit, ask, again) {
     if (job.target === 'npc') {
         const people = parseNpcs(output).filter(npc => npc.complete && npc.name);
         const names = parseNpcs(output).map(npc => npc.name).filter(Boolean);
-        const save = button((sxT("Sp7hdlT--n07D3G_") + String(people.length) + sxT("IhDWEjyH")), async () => (await import("./sheet6.js?v=0.65.1")).openNpcSheet(people, savedTo), true);
+        const save = button((sxT("Sp7hdlT--n07D3G_") + String(people.length) + sxT("IhDWEjyH")), async () => (await import("./sheet7.js?v=0.66.0")).openNpcSheet(people, savedTo), true);
         save.disabled = !people.length;
         return {
             ask,
@@ -249,7 +249,7 @@ function savePage(kit, ask, again) {
         };
     }
     const name = fieldValue(output, sxT("yYS1qI")).split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim() || sxT("76RivT6L");
-    const save = button(sxT("_uh5zXT1"), async () => (await import("./sheet7.js?v=0.65.1")).openCardSheet(output, savedTo), true);
+    const save = button(sxT("_uh5zXT1"), async () => (await import("./sheet8.js?v=0.66.0")).openCardSheet(output, savedTo), true);
     return {
         ask,
         body: [summaryCard(name, summaryLine(output), excerptOf(output, name, kit.card?.name), () => kit.api.showStage(), true)],
@@ -272,7 +272,7 @@ function reviewPage(kit) {
     const { choice, nodes } = switches(kit, false);
     const use = button(sxT("9BsI1ziA"), () => kit.run(() => useGuided(choice), use), true);
     const clash = h('div', { class: 'sx-gd-clash' });
-    import("./card.js?v=0.65.1").then(({ clashCard }) => {
+    import("./card.js?v=0.66.0").then(({ clashCard }) => {
         const card = clashCard(job, instruction => kit.run(() => swapGuided(instruction)));
         if (card)
             clash.replaceChildren(card);
@@ -337,6 +337,7 @@ function renderGuided(api, { body, foot, onFoot }) {
             connection.dataset.ready = String(summary.ready);
             return h('div', { class: 'sx-compose-row' }, connection, action);
         },
+        write: action => [templateLine(), kit.conn(action)].filter(Boolean),
         async run(task, control) {
             note.textContent = '';
             if (control)
@@ -412,6 +413,7 @@ function renderGuided(api, { body, foot, onFoot }) {
     const unwatchGuided = watchGuided(() => paint());
     const unwatchJob = watchJob(schedule);
     const unwatchTarget = watchTarget(schedule);
+    const unwatchTemplate = watchTemplate(() => paint(true));
     const ctx = getContext();
     const chatType = ctx?.eventTypes?.CHAT_CHANGED;
     if (chatType)
@@ -427,6 +429,7 @@ function renderGuided(api, { body, foot, onFoot }) {
             unwatchGuided();
             unwatchJob();
             unwatchTarget();
+            unwatchTemplate();
             if (chatType)
                 try {
                     ctx.eventSource?.removeListener?.(chatType, schedule);

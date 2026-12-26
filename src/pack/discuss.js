@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { P as makeShelf, Q as once, o as oldLocal, d as dropOldLocal, b as report, C as getJob, j as errorText } from "./chat.js?v=0.65.1";
-import { B as cutSuffix, z as sendWhole } from "./ball.js?v=0.65.1";
-import { b as readCard, l as loadCard, s as settingsForModel } from "./helper.js?v=0.65.1";
-export { h as handsOff } from "./helper.js?v=0.65.1";
-import "./idle.js?v=0.65.1";
-import "./boot.js?v=0.65.1";
-import "./panel.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { e as errorText } from "./idle.js?v=0.66.0";
+import { y as cutSuffix, x as sendWhole } from "./ball.js?v=0.66.0";
+import { U as makeShelf, V as once, o as oldLocal, d as dropOldLocal, b as report, I as getJob } from "./chat.js?v=0.66.0";
+import { b as readCard, l as loadCard, s as settingsForModel } from "./helper.js?v=0.66.0";
+export { h as handsOff } from "./helper.js?v=0.66.0";
+import "./boot.js?v=0.66.0";
+import "./panel.js?v=0.66.0";
 const OLD_KEY = 'totos_discuss_v1';
 const MAX_THREADS = 8;
 const MAX_LOG = 40;
@@ -111,7 +111,7 @@ async function askDiscuss(text, quote = '') {
     Object.assign(state, { status: 'thinking', chars: 0, key });
     const own = controller = new AbortController();
     const log = await loadThread(key);
-    const before = log.map(item => ({ who: item.who, text: item.quote ? (sxT("XOk") + String(item.quote) + sxT("PFumaI") + String(item.text)) : item.text }));
+    const before = log.map(item => ({ who: item.who, text: [item.quote ? (sxT("XOk") + String(item.quote) + sxT("Xqk")) : '', item.text, item.revise ? (sxT("70OXJH0oEZl1rssuzKHW8nz6QPGhleOXery") + String(item.revise) + sxT("Tz7")) : ''].filter(Boolean).join('\n') }));
     log.push({ id: `u${Date.now()}`, who: 'user', text: said, ...(quote ? { quote: String(quote).slice(0, 1200) } : {}) });
     saveThread(key, log);
     emit();
@@ -120,7 +120,7 @@ async function askDiscuss(text, quote = '') {
     try {
         const card = await readCard();
         const digest = card.available ? (await loadCard(card.cardKey)).digest || null : null;
-        const { buildDiscussRequest, parseDiscussReply } = await import("./assistantDiscuss.js?v=0.65.1");
+        const { buildDiscussRequest, parseDiscussReply } = await import("./assistantDiscuss.js?v=0.66.0");
         const request = buildDiscussRequest({ profile, settings: settingsForModel(), digest, log: before, user: said, quote });
         const whole = await sendWhole({
             system: request.systemPrompt, user: request.userPrompt, maxTokens: 4000, signal: own.signal, helper: true,
@@ -130,7 +130,7 @@ async function askDiscuss(text, quote = '') {
         const reply = parseDiscussReply(whole.text);
         log.push({ id: `x${Date.now()}`, who: 'xiaowa', text: reply.say, ...(reply.revise ? { revise: reply.revise } : {}) });
         if (reply.cut)
-            log.push({ id: `n${Date.now()}`, who: 'note', text: (await import("./ball.js?v=0.65.1").then(n => n.Y)).CUT_NOTE + cutSuffix(why), retry: { text: said, quote } });
+            log.push({ id: `n${Date.now()}`, who: 'note', text: (await import("./ball.js?v=0.66.0").then(n => n.K)).CUT_NOTE + cutSuffix(why), retry: { text: said, quote } });
     }
     catch (error) {
         if (own.signal.aborted)
@@ -161,7 +161,7 @@ async function clearDiscuss() {
     return shelf.remove(key);
 }
 async function reviseWith(how) {
-    const { startSpend } = await import("./helper.js?v=0.65.1").then(n => n.m);
+    const { startSpend } = await import("./helper.js?v=0.66.0").then(n => n.m);
     await startSpend({ do: 'rewrite', how });
 }
 export { askDiscuss, cannotDiscuss, clearDiscuss, getDiscuss, loadThreadFor, profileKey, reviseWith, stopDiscuss, threadFor, watchDiscuss };

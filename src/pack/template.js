@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { parseCss, stringifyCss, cleanStatusCss } from "./statusBarClean.js?v=0.65.1";
-import { au as MAX_ITEMS } from "./chat.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { parseCss, stringifyCss, cleanStatusCss } from "./statusBarClean.js?v=0.66.0";
+import { ax as MAX_ITEMS } from "./chat.js?v=0.66.0";
 const GRAIN = { [sxT("Kj4")]: 0.9, [sxT("Ys4")]: 0.5, [sxT("33Q")]: 0.2 };
 const TILE = { [sxT("Kj4")]: 140, [sxT("Ys4")]: 170, [sxT("33Q")]: 230 };
 const DIRECTIONS = [sxT("kaf"), sxT("Nmw"), sxT("jjw")];

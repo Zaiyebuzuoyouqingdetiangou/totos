@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { N as h, T as iconButton, g as getSettings, e as saveSettings, c as readWorldBook, O as isMachineEntry, R as icon, U as DEFAULT_MODES, V as replace, D as saveSettingsLater, P as currentPersona, W as appendAll, X as autoGrow, d as splitSections, f as fieldValue, k as saveSettingsNow, Y as flushSettings } from "./idle.js?v=0.65.1";
-import { d as readUi, V as VERSION, w as writeUi, g as getContext, i as inGroupChat, v as rabbitPeek, x as rabbitState, y as styleVersion, z as setChatBall, A as checkRabbit, t as toast, B as ensureStyle } from "./boot.js?v=0.65.1";
-import { e as characterBookNames, a as currentCharacter, n as characterFields, j as errorText, p as cleanName, q as looksLikePerson, t as fitsToPlay, v as guessGender, x as characterByAvatar, y as currentCardAvatar, z as normalizeNpcCount, N as NPC_COUNT_RANGE, A as NPC_COUNTS, B as wholeNpcText, C as getJob, D as stopRevising, E as loadOutput, F as connectionSummary, G as stopJob, H as startJob, I as watchJob, J as copyText, K as parseNpcs, L as npcField, m as formatCount, O as takeInflight } from "./chat.js?v=0.65.1";
-import { a as applyTheme, s as switchGreeting, r as readGreetings, S as SPECIAL_WORLDS, b as SPECIAL_RULE_SOURCES, M as MAX_TRAIT_CHARS, c as MAX_RULES_CHARS } from "./ball.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { P as h, U as iconButton, g as getSettings, t as saveSettings, q as readWorldBook, Q as isMachineEntry, T as icon, e as errorText, X as DEFAULT_MODES, Y as replace, O as saveSettingsLater, R as currentPersona, Z as appendAll, _ as autoGrow, u as splitSections, $ as copyText, v as fieldValue, V as formatCount, A as saveSettingsNow, a0 as flushSettings } from "./idle.js?v=0.66.0";
+import { d as readUi, V as VERSION, w as writeUi, g as getContext, i as inGroupChat, y as rabbitPeek, o as clamp, z as nearestEdge, A as rabbitState, B as styleVersion, C as setChatBall, D as checkRabbit, t as toast, E as ensureStyle } from "./boot.js?v=0.66.0";
+import { h as characterBookNames, g as currentCharacter, x as characterFields, y as switchGreeting, z as readGreetings, A as cleanName, B as looksLikePerson, C as fitsToPlay, D as guessGender, E as characterByAvatar, n as currentCardAvatar, F as normalizeNpcCount, N as NPC_COUNT_RANGE, G as NPC_COUNTS, H as wholeNpcText, I as getJob, J as stopRevising, K as loadOutput, L as connectionSummary, O as stopJob, P as startJob, Q as watchJob, R as parseNpcs, S as npcField, T as takeInflight } from "./chat.js?v=0.66.0";
+import { a as applyTheme, S as SPECIAL_WORLDS, b as SPECIAL_RULE_SOURCES, M as MAX_TRAIT_CHARS, c as MAX_RULES_CHARS } from "./ball.js?v=0.66.0";
 function openSheet(title, build, { onClose, action = null, canClose = null, className = '' } = {}) {
     const inner = h('div', { class: 'sx-sheet-inner' });
     const dialog = h('dialog', { class: `sx-root sx-sheet ${className}`.trim(), attrs: { 'aria-label': title } }, inner);
@@ -313,7 +313,7 @@ function packBooks(books, room, merged) {
 async function readCurrentReferences() {
     const empty = reason => ({ available: false, reason, charName: '', cardKey: '', books: [], sources: [] });
     if (inGroupChat())
-        return (await import("./groupCard.js?v=0.65.1")).readGroupReferences(empty);
+        return (await import("./groupCard.js?v=0.66.0")).readGroupReferences(empty);
     const character = await currentCharacter();
     if (!character)
         return empty(sxT("sDo7V9qe8DRoeIqwq-w2vdDl"));
@@ -581,13 +581,13 @@ function targetInput(modes) {
     return isCharMode(modes) ? { target: 'char', greeting: modes.charGreeting !== false, opening: null } : {};
 }
 const symbolKey = modes => (isNpcMode(modes) ? 'npcSymbol' : 'symbol');
-const listeners$1 = new Set();
+const listeners$2 = new Set();
 function watchTarget(fn) {
-    listeners$1.add(fn);
-    return () => listeners$1.delete(fn);
+    listeners$2.add(fn);
+    return () => listeners$2.delete(fn);
 }
 function notifyTarget(from = '') {
-    for (const fn of [...listeners$1]) {
+    for (const fn of [...listeners$2]) {
         try {
             fn(from);
         }
@@ -845,7 +845,7 @@ function bookRow(book, onChange) {
     });
     const pick = h('button', { type: 'button', class: 'sx-check-more', disabled: !book.used || !book.count, attrs: { 'aria-label': ("" + String(book.name) + sxT("Qeypr0H1vaV9XZdeIyy")) } }, h('span', { text: book.usedCount === book.count ? ("" + String(book.count) + sxT("v_cczw")) : ("" + String(book.usedCount) + " / " + String(book.count) + sxT("v_cczw")) }), icon('right', 14));
     pick.addEventListener('click', async () => {
-        const { openEntryPicker } = await import("./entryPicker.js?v=0.65.1");
+        const { openEntryPicker } = await import("./entryPicker.js?v=0.66.0");
         openEntryPicker(book, onChange);
     });
     return h('div', { class: 'sx-check' }, h('label', null, box, h('span', { text: book.name })), pick);
@@ -866,7 +866,7 @@ function renderReferenceCard(onLoaded) {
             return;
         }
         if (info.group) {
-            const { groupRows } = await import("./groupCard.js?v=0.65.1");
+            const { groupRows } = await import("./groupCard.js?v=0.66.0");
             if (alive)
                 replace(card, groupRows(info, paint));
             return;
@@ -1002,14 +1002,14 @@ function countPicker(modes, onChange, { unit = '', small = false, label = sxT("U
     paint();
     return { seg: h('div', { class: small ? 'sx-seg sx-seg-small' : 'sx-seg', attrs: { role: 'group', 'aria-label': label } }, presets, custom), own };
 }
-function selectRow(field, modes, onChange, { disabledValues = [], shown = modes[field] } = {}) {
+function selectRow(field, modes, onChange, { disabledValues = [], shown = modes[field], note = '' } = {}) {
     const spec = MODE_FIELDS[field];
     const label = fieldLabel(field, modes);
     const scene = getSettings().opening.on && !isCharMode(modes) && !inGroupChat() && FOLLOW_FIELDS.includes(field) ? [['scene', sxT("0LB9F9ORPE8")]] : [];
     const select = h('select', { attrs: { 'aria-label': label } }, [...scene, ...spec.options].map(([value, label]) => h('option', { value, text: label, disabled: disabledValues.includes(value) })));
     select.value = shown === 'scene' && !scene.length ? modeBefore(field) : shown;
     select.addEventListener('change', () => { modes[field] = select.value; saveSettings(); onChange(); });
-    return h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: label }), select);
+    return h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label' }, label, note ? h('small', { text: note }) : null), select);
 }
 function targetRow(modes, onChange) {
     const select = h('select', { attrs: { 'aria-label': TARGET_LABEL } }, TARGET_OPTIONS.map(([value, label]) => h('option', { value, text: label })));
@@ -1036,9 +1036,7 @@ function renderModeGroups({ hasCharacter, onTarget }) {
     const modes = settings.modes;
     const world = () => worldModeFor(settings, hasCharacter);
     const personaBody = h('div');
-    const outputBody = h('div');
     const persona = group(sxT("HYfi8fTE_Af"), true, personaBody);
-    const output = group(sxT("RlnudYRQkTQ"), false, outputBody);
     const customWorld = h('textarea', {
         class: 'sx-field', rows: 3, value: modes.customWorld || '', maxLength: 12000,
         placeholder: sxT("XfJn1nvoY6HbKckwL8VbPPpq_2JITcgu4sBzeAuO9fKEOp_thIAyrF6n4fmhkskTMD8cW_kPaaIj5qtGsfHafI"),
@@ -1050,18 +1048,12 @@ function renderModeGroups({ hasCharacter, onTarget }) {
         placeholder: CUSTOM_GENDER_HINT, attrs: { 'aria-label': sxT("BitGJAbd3ZVrEP0x") },
     });
     customGender.addEventListener('input', () => { modes.customGender = customGender.value; saveSettingsLater(); paintMeta(); });
-    const customLength = h('input', {
-        type: 'number', class: 'sx-field sx-num', value: String(cleanLength(modes.customLength)),
-        attrs: { inputmode: 'numeric', min: String(CUSTOM_LENGTH.min), max: String(CUSTOM_LENGTH.max), step: '500', 'aria-label': sxT("1KNb9Wl22_bhhI") },
-    });
-    customLength.addEventListener('change', () => { modes.customLength = cleanLength(customLength.value); customLength.value = String(modes.customLength); saveSettings(); paintOutputMeta(); });
     const worldRows = () => [
         selectRow('worldMode', modes, paint, { disabledValues: hasCharacter ? [] : ['reference'], shown: world() }),
         ...(world() === 'custom' ? [h('div', { class: 'sx-row sx-row-block' }, customWorld)] : []),
     ];
     const retarget = () => { paint(); onTarget?.(); };
     function paint() {
-        output.details.hidden = isNpcMode(modes);
         if (isNpcMode(modes)) {
             personaBody.replaceChildren(targetRow(modes, retarget), ...countRows(modes, paintMeta), ...worldRows());
             paintMeta();
@@ -1072,20 +1064,85 @@ function renderModeGroups({ hasCharacter, onTarget }) {
             : []), ...worldRows(), selectRow('wealthMode', modes, paint), selectRow('villainessMode', modes, paint), switchRow(momaLabel(modes), modes.momaMode === 'on', on => { modes.momaMode = on ? 'on' : 'off'; saveSettings(); }));
         if (modes.healthMode !== 'tragic')
             modes.traumaMode = 'off';
-        outputBody.replaceChildren(selectRow('detailMode', modes, paint), selectRow('outputLengthMode', modes, paint), ...(modes.outputLengthMode === 'custom' ? [h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("1KNb9Wl22_bhhI") }), customLength)] : []), selectRow('adultBodyMode', modes, paint), selectRow('nonHumanMode', modes, paint), selectRow('analysisMode', modes, paint));
         paintMeta();
-        paintOutputMeta();
-    }
-    function paintOutputMeta() {
-        output.meta.textContent = [optionText('detailMode', modes.detailMode), lengthText(modes), optionText('adultBodyMode', modes.adultBodyMode)].join(' · ');
     }
     function paintMeta() {
         persona.meta.textContent = isNpcMode(modes) ? (sxT("nQXodyGz1N2SR2w-aMMJ64") + String(normalizeNpcCount(modes.npcCount)) + sxT("v_uaP4")) : [isCharMode(modes) ? sxT("SpPIzIlR0d2X3TXq") : '', genderText(modes), specialLabel()].filter(Boolean).join(' · ');
     }
     paint();
-    return { nodes: [persona.details, output.details] };
+    return { nodes: [persona.details] };
 }
-async function collectInput({ forceReference = false, play = true } = {}) {
+function outputText() {
+    const { modes } = getSettings();
+    return [optionText('detailMode', modes.detailMode), lengthText(modes), optionText('adultBodyMode', modes.adultBodyMode)].join(' · ');
+}
+function openOutputSheet(onChange) {
+    const { modes } = getSettings();
+    const customLength = h('input', {
+        type: 'number', class: 'sx-field sx-num', value: String(cleanLength(modes.customLength)),
+        attrs: { inputmode: 'numeric', min: String(CUSTOM_LENGTH.min), max: String(CUSTOM_LENGTH.max), step: '500', 'aria-label': sxT("1KNb9Wl22_bhhI") },
+    });
+    customLength.addEventListener('change', () => { modes.customLength = cleanLength(customLength.value); customLength.value = String(modes.customLength); saveSettings(); onChange(); });
+    const rows = h('div', { class: 'sx-card sx-output-rows' });
+    const paint = () => {
+        rows.replaceChildren(row('detailMode', sxT("E1IGBkG6M9YVtfTaeyw")), row('outputLengthMode', sxT("gTZBGehSyBq1G4")), ...(modes.outputLengthMode === 'custom' ? [h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("1KNb9Wl22_bhhI") }), customLength)] : []), row('adultBodyMode', sxT("D_NTJ7TE0jzwrvsedEmplpSo8ioIiD3w1Ea")), row('nonHumanMode', sxT("pKFtCx3YcGm2AuNjd0KmJOVZhe2Z4W6GKAv")), row('analysisMode', sxT("FGdCcskX_G292cCLGtIO9FkGmhshKy-VS4nFOCZ802YFxpNx")));
+    };
+    const changed = () => { paint(); onChange(); };
+    const row = (field, note) => selectRow(field, modes, changed, { note });
+    paint();
+    openSheet(sxT("RlnudYRQkTQ"), () => [rows], { onClose() { customLength.dispatchEvent(new Event('change')); } });
+}
+function templatePicked() {
+    const { id, name } = getSettings().template;
+    return id ? { id: String(id), name: String(name || '') || sxT("jNigibECPCC") } : null;
+}
+const listeners$1 = new Set();
+function watchTemplate(fn) {
+    listeners$1.add(fn);
+    return () => listeners$1.delete(fn);
+}
+function pickTemplate(item) {
+    getSettings().template = { id: item?.id || '', name: item?.name || '' };
+    saveSettings();
+    for (const fn of listeners$1) {
+        try {
+            fn();
+        }
+        catch { }
+    }
+}
+function templateNote({ any = false } = {}) {
+    const picked = !any && isNpcMode(getSettings().modes) ? null : templatePicked();
+    return picked ? (sxT("C8orIyrOhn4") + String(picked.name) + sxT("Xqk")) : '';
+}
+const tile = (name, open) => {
+    const note = h('small');
+    const node = h('button', { type: 'button', class: 'sx-duo-tile' }, h('span', null, h('b', { text: name }), note), icon('right', 16));
+    node.addEventListener('click', open);
+    return { node, set(words, on) { note.textContent = words; node.dataset.on = String(!!on); } };
+};
+const openList = async () => (await import("./sheet5.js?v=0.66.0").then(n => n.s)).openTemplates();
+function duoRow({ output }) {
+    const left = tile(sxT("RlnudYRQkTQ"), output.open);
+    const right = tile(sxT("jNigibECPCC"), openList);
+    const node = h('div', { class: 'sx-duo' }, left.node, right.node);
+    function paint() {
+        left.set(output.text());
+        const picked = templatePicked();
+        right.set(picked?.name || sxT("Pe0Lty"), !!picked);
+    }
+    paint();
+    return { node, paint, dispose: watchTemplate(paint) };
+}
+function templateLine() {
+    const note = templateNote();
+    if (!note)
+        return null;
+    const change = h('button', { type: 'button', class: 'sx-as-link', text: sxT("8mm") });
+    change.addEventListener('click', openList);
+    return h('p', { class: 'sx-tpl-line' }, h('span', { text: ("" + String(note) + sxT("0PU")) }), change);
+}
+async function collectInput({ forceReference = false, play = true, template = !isNpcMode(getSettings().modes) } = {}) {
     const settings = getSettings();
     let sources = [];
     let relationshipContext = {};
@@ -1099,6 +1156,8 @@ async function collectInput({ forceReference = false, play = true } = {}) {
     const input = { symbol: String(settings.symbol || '').trim(), ...modes, ...specialPayload(), charReferences: sources, relationshipContext, opening };
     if (play && !forceReference && sources.length && playOn(settings))
         Object.assign(input, await (await Promise.resolve().then(() => panelRow)).panelPlay());
+    if (template && settings.template.id)
+        input.template = (await (await import("./store2.js?v=0.66.0")).templateNow()).text;
     return dropScene(input);
 }
 async function freshInput(options) {
@@ -1106,18 +1165,20 @@ async function freshInput(options) {
     const input = dropScene({ ...(await collectInput(options)), ...targetInput(settings.modes) });
     return isNpcMode(settings.modes) ? { ...input, symbol: String(settings.npcSymbol || '').trim() } : input;
 }
+const sameTemplate = (kind, job) => kind === 'continue' && !!job.startedAt;
 async function nextInput(kind, job) {
+    const same = sameTemplate(kind, job);
     const filler = kind === 'continue' ? sxT("zYtT27jescj4VNrvnaEItw") : '';
     if (job.task) {
-        const { taskInput } = await import("./taskInput.js?v=0.65.1");
+        const { taskInput } = await import("./taskInput.js?v=0.66.0");
         const { input } = await taskInput(job.task, job.output);
         return { ...input, symbol: filler, previousOutput: job.output };
     }
-    const input = await collectInput({ forceReference: !!job.carry, play: false });
+    const input = await collectInput({ forceReference: !!job.carry, play: false, template: !same && job.target !== 'npc' });
     if (job.carry?.playAs)
         Object.assign(input, await (await Promise.resolve().then(() => source)).playCard(job.carry.playAs));
     const symbol = job.revising ? filler : job.carry ? job.carry.symbol : (job.symbol || input.symbol);
-    const next = { ...input, ...(job.carry || { opening: null, playAs: null }), ...targetOfJob(job), symbol, previousOutput: job.output };
+    const next = { ...input, ...(job.carry || { opening: null, playAs: null }), ...targetOfJob(job), symbol, previousOutput: job.output, ...(same ? { template: job.template } : {}) };
     if (job.target === 'npc')
         Object.assign(next, { symbol: job.symbol || '', previousOutput: kind === 'continue' ? wholeNpcText(job.output) : job.output });
     return dropScene(next);
@@ -1126,7 +1187,8 @@ const collectInput$1 = Object.freeze(Object.defineProperty({
     __proto__: null,
     collectInput,
     freshInput,
-    nextInput
+    nextInput,
+    sameTemplate
 }, Symbol.toStringTag, { value: 'Module' }));
 const MAX_INPUT_CHARS = 12000;
 const listeners = new Set();
@@ -1250,7 +1312,7 @@ function renderNav(api, current, { onVersion } = {}) {
         version.title = state.available ? sxT("2G2bjyr5PsjuT0dn6T0gqj5T") : (sxT("SC_9Vgla") + String(VERSION));
     }
     version.addEventListener('click', async () => {
-        const { openUpdateSheet } = await import("./sheet5.js?v=0.65.1");
+        const { openUpdateSheet } = await import("./sheet6.js?v=0.66.0");
         openUpdateSheet(() => {
             for (const tag of document.querySelectorAll('.sx-ver-tag'))
                 painters.get(tag)?.();
@@ -1324,7 +1386,7 @@ function renderMainPage(api) {
             note.textContent = sxT("LPX5DoEDTVjKBvSdcXgHZ9eyfsWVLFpF5YV0ZqDH18SgVvgBnyVVQsY5");
             return;
         }
-        const { readWholePersona } = await import("./whole.js?v=0.65.1");
+        const { readWholePersona } = await import("./whole.js?v=0.66.0");
         const whole = await readWholePersona(persona);
         if (!loadOutput(whole.text, { revise: true })) {
             note.textContent = sxT("D6SxauvwrSA0ZG4zmRIpkI0yJjT6Y_IcPik6hgU3");
@@ -1342,7 +1404,7 @@ function renderMainPage(api) {
     }
     const nav = renderNav(api, 'main', { onVersion: paintVersion });
     const openUpdates = async () => {
-        const { openUpdateSheet } = await import("./sheet5.js?v=0.65.1");
+        const { openUpdateSheet } = await import("./sheet6.js?v=0.66.0");
         openUpdateSheet(paintVersion);
     };
     const go = h('button', { type: 'button', class: 'sx-as-link', text: sxT("sdpUV_LK") });
@@ -1351,7 +1413,7 @@ function renderMainPage(api) {
     paintVersion();
     const checkTimer = setTimeout(async () => {
         try {
-            const { checkUpdate } = await import("./check.js?v=0.65.1");
+            const { checkUpdate } = await import("./check.js?v=0.66.0");
             await checkUpdate();
             paintVersion();
         }
@@ -1360,7 +1422,8 @@ function renderMainPage(api) {
     const fullBody = h('div', { class: 'sx-contents' }, reference.node, relation, groupsHost, loadExisting);
     const stepBody = h('div', { class: 'sx-contents' });
     appendAll(body, [modeSwitch(() => paintHome()), fullBody, stepBody]);
-    const symbol = h('textarea', { class: 'sx-field', id: 'sx-symbol', rows: 4, maxLength: MAX_INPUT_CHARS });
+    const duo = duoRow({ output: { text: outputText, open: () => openOutputSheet(() => duo.paint()) } });
+    const symbol = h('textarea', { class: 'sx-field', id: 'sx-symbol', rows: window.innerHeight < 620 ? 2 : 4, maxLength: MAX_INPUT_CHARS });
     symbol.addEventListener('input', () => autoGrow(symbol));
     const label = h('label', { class: 'sx-compose-label', htmlFor: 'sx-symbol' });
     const npc = () => isNpcMode(settings.modes);
@@ -1387,6 +1450,8 @@ function renderMainPage(api) {
         const summary = connectionSummary();
         connection.textContent = summary.ready ? `${summary.label}${summary.model ? ' · ' + summary.model : ''}` : ("" + String(summary.label) + sxT("kiKHfvuVAUQpUrQPzOhIicogGTI"));
         connection.dataset.ready = String(summary.ready);
+        duo.node.hidden = isNpcMode(settings.modes);
+        duo.paint();
         paintMode(job);
         action.textContent = job.status === 'running' ? sxT("xZcCBw") : job.revising ? sxT("PpJEJ3OkLUa") : sxT("XtNdv4");
     }
@@ -1432,7 +1497,7 @@ function renderMainPage(api) {
     });
     if (!leaveRevising())
         paintFoot();
-    const fullFoot = h('div', { class: 'sx-contents' }, h('div', { class: 'sx-compose-top' }, label), symbol, note, h('div', { class: 'sx-compose-row' }, connection, action));
+    const fullFoot = h('div', { class: 'sx-contents sx-compose' }, duo.node, h('div', { class: 'sx-compose-top' }, label), symbol, note, h('div', { class: 'sx-compose-row' }, connection, action));
     const stepFoot = h('div', { class: 'sx-contents' });
     let guided = null;
     let stepFootUsed = false;
@@ -1461,7 +1526,7 @@ function renderMainPage(api) {
         if (!step || guided)
             return;
         const mine = ++loading;
-        const { renderGuided } = await import("./view.js?v=0.65.1");
+        const { renderGuided } = await import("./view.js?v=0.66.0");
         if (mine !== loading || !alive)
             return;
         guided = renderGuided(api, { body: stepBody, foot: stepFoot, onFoot: used => { stepFootUsed = used; paintFooter(); } });
@@ -1469,7 +1534,7 @@ function renderMainPage(api) {
     footer = h('footer', { class: 'sx-foot' }, banner, fullFoot, stepFoot);
     const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, nav.nodes, body, footer);
     paintHome();
-    return { node, dispose() { alive = false; guided?.dispose(); unwatch(); unwatchTarget(); reference.dispose(); clearTimeout(checkTimer); } };
+    return { node, dispose() { alive = false; guided?.dispose(); unwatch(); unwatchTarget(); duo.dispose(); reference.dispose(); clearTimeout(checkTimer); } };
 }
 function inline(text) {
     const parts = [];
@@ -1655,7 +1720,7 @@ function renderResultPage(api) {
                 await startJob(kind, input);
                 return;
             }
-            const { withScene } = await import("./rewriteScene.js?v=0.65.1");
+            const { withScene } = await import("./rewriteScene.js?v=0.66.0");
             await startJob(kind, await withScene(input, scene), { scene: scene ? { text: scene.text } : null });
         }
         catch (error) {
@@ -1695,7 +1760,7 @@ function renderResultPage(api) {
                 return;
             }
             try {
-                const { openRewrite } = await import("./rewriteScene.js?v=0.65.1");
+                const { openRewrite } = await import("./rewriteScene.js?v=0.66.0");
                 await openRewrite((instruction, scene) => run('rewrite', { rewriteInstruction: instruction }, scene));
             }
             catch (error) {
@@ -1706,14 +1771,14 @@ function renderResultPage(api) {
         const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: npc ? (sxT("Sp7hdlT--n07D3G_") + String(npcPicked) + sxT("IhDWEjyH")) : char ? sxT("_uh5zXT1") : sxT("MSxqdvOkVTf"), disabled: !has || (npc && !npcPicked) });
         write.addEventListener('click', async () => {
             if (npc) {
-                (await import("./sheet6.js?v=0.65.1")).openNpcSheet(npcList?.chosen() || [], say);
+                (await import("./sheet7.js?v=0.66.0")).openNpcSheet(npcList?.chosen() || [], say);
                 return;
             }
             if (char) {
-                (await import("./sheet7.js?v=0.65.1")).openCardSheet(getJob().output, say);
+                (await import("./sheet8.js?v=0.66.0")).openCardSheet(getJob().output, say);
                 return;
             }
-            const { openWriteSheet } = await import("./sheet8.js?v=0.65.1");
+            const { openWriteSheet } = await import("./sheet9.js?v=0.66.0");
             openWriteSheet(getJob().output, say, getJob().task);
         });
         foot.replaceChildren(h('div', { class: 'sx-row-btns' }, next, rewrite, write));
@@ -1759,7 +1824,7 @@ function renderResultPage(api) {
     }
     async function showClash(job) {
         try {
-            const { clashCard } = await import("./card.js?v=0.65.1");
+            const { clashCard } = await import("./card.js?v=0.66.0");
             const card = clashCard(job, instruction => run('rewrite', { rewriteInstruction: instruction }));
             if (card && !editing && shownOutput === job.output && !body.querySelector('.sx-clash'))
                 body.prepend(card);
@@ -1856,7 +1921,7 @@ function renderResultPage(api) {
         avatarPane.hidden = key !== 'avatar';
         if (key === 'behavior') {
             if (!behavior) {
-                const { renderBehaviorTab } = await import("./view2.js?v=0.65.1");
+                const { renderBehaviorTab } = await import("./view2.js?v=0.66.0");
                 if (behavior)
                     return;
                 behavior = renderBehaviorTab({ getProfile: () => getJob().output });
@@ -1866,7 +1931,7 @@ function renderResultPage(api) {
         }
         else if (key === 'status') {
             if (!statusTab) {
-                const { renderStatusTab } = await import("./tab.js?v=0.65.1").then(n => n.t);
+                const { renderStatusTab } = await import("./tab.js?v=0.66.0").then(n => n.t);
                 if (statusTab)
                     return;
                 statusTab = renderStatusTab({ getProfile: () => getJob().output, onLeave: () => api.close() });
@@ -1876,7 +1941,7 @@ function renderResultPage(api) {
         }
         else if (key === 'avatar') {
             if (!avatarTab) {
-                const { renderAvatarTab } = await import("./view3.js?v=0.65.1");
+                const { renderAvatarTab } = await import("./view3.js?v=0.66.0");
                 if (avatarTab)
                     return;
                 avatarTab = renderAvatarTab({ getProfile: () => getJob().output, getTarget: () => getJob().target });
@@ -1899,37 +1964,48 @@ function renderResultPage(api) {
 }
 const KEY$1 = 'totos_fab_y_v1';
 const DRAG = 6;
+const MOODS = { busy: 'think', news: 'news' };
 function createFab({ host, onOpen }) {
-    const node = h('button', { type: 'button', class: 'sx-fab', attrs: { 'aria-label': sxT("PYdvT4"), title: sxT("PYdvT4") } }, rabbitPeek({ side: 'right', size: 34 }));
+    const node = h('button', { type: 'button', class: 'sx-fab', attrs: { 'aria-label': sxT("PYdvT4"), title: sxT("PYdvT4") } });
     let y = Number(readUi('fabY', KEY$1));
     if (!(y > 0 && y < 1))
         y = 0.62;
-    const place = () => { node.style.top = `${(y * 100).toFixed(2)}%`; };
+    let side = readUi('fabSide') === 'left' ? 'left' : 'right';
+    let mood = 'rest';
+    const paint = () => { node.dataset.side = side; node.replaceChildren(rabbitPeek({ side, size: 34, mood })); };
+    const place = () => { Object.assign(node.style, { top: `${(y * 100).toFixed(2)}%`, left: '', right: '' }); };
+    paint();
     place();
     let start = null;
     let dragged = false;
     node.addEventListener('pointerdown', event => {
         if (event.button !== 0)
             return;
-        start = { y: event.clientY, top: node.offsetTop };
+        start = { x: event.clientX, y: event.clientY, left: node.offsetLeft, top: node.offsetTop };
         dragged = false;
         node.setPointerCapture?.(event.pointerId);
     });
     node.addEventListener('pointermove', event => {
         if (!start)
             return;
+        const dx = event.clientX - start.x;
         const dy = event.clientY - start.y;
-        if (!dragged && Math.abs(dy) < DRAG)
+        if (!dragged && Math.hypot(dx, dy) < DRAG)
             return;
         dragged = true;
         const height = host.clientHeight || 1;
-        const top = Math.min(height - node.offsetHeight - 72, Math.max(56, start.top + dy));
-        y = top / height;
+        y = clamp(start.top + dy, 56, height - node.offsetHeight - 72) / height;
         place();
+        Object.assign(node.style, { left: `${Math.round(clamp(start.left + dx, 0, host.clientWidth - node.offsetWidth))}px`, right: 'auto' });
     });
     const end = () => {
-        if (start && dragged)
-            writeUi('fabY', Number(y.toFixed(4)));
+        if (start && dragged) {
+            side = nearestEdge({ x: node.offsetLeft + node.offsetWidth / 2, y: 0 }, { left: 0, right: host.clientWidth });
+            writeUi('fabY', Number(y.toFixed(4)), { now: true });
+            writeUi('fabSide', side, { now: true });
+            paint();
+            place();
+        }
         start = null;
     };
     node.addEventListener('pointerup', end);
@@ -1945,8 +2021,8 @@ function createFab({ host, onOpen }) {
     return {
         node,
         setDot(state) {
-            const mood = state === 'busy' ? 'think' : state === 'news' ? 'news' : 'rest';
-            node.replaceChildren(rabbitPeek({ side: 'right', size: 34, mood }));
+            mood = MOODS[state] || 'rest';
+            paint();
             node.title = state === 'busy' ? sxT("si0LfjJR9C4") : state === 'news' ? sxT("pKCqFMhvq1Yk-I") : sxT("PYdvT4");
         },
         show(on) { node.hidden = !on; },
@@ -1992,7 +2068,7 @@ function loadPrefs() {
 }
 function createDock({ dialog, shell, panelApi }) {
     const prefs = loadPrefs();
-    const save = () => writeUi('dock', { mode: prefs.mode, h: Number(prefs.h.toFixed(3)), room: prefs.room });
+    const save = () => writeUi('dock', { mode: prefs.mode, h: Number(prefs.h.toFixed(3)), room: prefs.room }, { now: true });
     const content = h('div', { class: 'sx-dock-content' });
     const tabs = h('div', { class: 'sx-dock-tabs', attrs: { role: 'tablist', 'aria-label': sxT("PYdvT4") } });
     const modeButton = iconButton('more', sxT("qMaoXrQcs71fY6eoPWf"), () => toggleMenu());
@@ -2029,8 +2105,8 @@ function createDock({ dialog, shell, panelApi }) {
         paintTabs();
         if (!rooms[key]) {
             rooms[key] = key === 'chat'
-                ? (await import("./helper.js?v=0.65.1").then(n => n.p)).renderAssistantPage(roomApi, { docked: true })
-                : (await import("./discussView.js?v=0.65.1")).renderDiscussRoom(roomApi);
+                ? (await import("./helper.js?v=0.66.0").then(n => n.p)).renderAssistantPage(roomApi, { docked: true })
+                : (await import("./discussView.js?v=0.66.0")).renderDiscussRoom(roomApi);
             if (current !== key || dialog.dataset.dock === 'closed')
                 return;
         }
@@ -2119,7 +2195,7 @@ function createDock({ dialog, shell, panelApi }) {
         fab.show(false);
         dialog.dataset.dock = prefs.mode;
         if (!modules) {
-            const [session, discuss] = await Promise.all([import("./helper.js?v=0.65.1").then(n => n.n), import("./discuss.js?v=0.65.1")]);
+            const [session, discuss] = await Promise.all([import("./helper.js?v=0.66.0").then(n => n.n), import("./discuss.js?v=0.66.0")]);
             modules = { session, discuss };
         }
         const viewingResult = window.innerWidth < 900 && shell.dataset.view === 'stage' && !modules.discuss.cannotDiscuss();
@@ -2158,12 +2234,12 @@ function createDock({ dialog, shell, panelApi }) {
 }
 const SIDE_PAGES = {
     main: async () => renderMainPage,
-    connection: async () => (await import("./page2.js?v=0.65.1")).renderConnectionPage,
-    history: async () => (await import("./page3.js?v=0.65.1")).renderHistoryPage,
-    library: async () => (await import("./page4.js?v=0.65.1")).renderLibraryPage,
-    relationship: async () => (await import("./page5.js?v=0.65.1")).renderRelationshipPage,
-    settings: async () => (await import("./settingsPage.js?v=0.65.1")).renderSettingsPage,
-    flavor: async () => (await import("./page6.js?v=0.65.1")).renderFlavorPage,
+    connection: async () => (await import("./page3.js?v=0.66.0")).renderConnectionPage,
+    history: async () => (await import("./page4.js?v=0.66.0")).renderHistoryPage,
+    library: async () => (await import("./page5.js?v=0.66.0")).renderLibraryPage,
+    relationship: async () => (await import("./page6.js?v=0.66.0")).renderRelationshipPage,
+    settings: async () => (await import("./settingsPage.js?v=0.66.0")).renderSettingsPage,
+    flavor: async () => (await import("./page7.js?v=0.66.0")).renderFlavorPage,
 };
 const TAB_PAGES = new Set(['main', 'library', 'history']);
 let open = null;
@@ -2273,7 +2349,7 @@ async function openPanel(view = 'side', page = 'main', focus = '') {
             else if (key === 'tidy')
                 await api.openTidy?.();
             else if (key === 'looks') {
-                const [{ openLooksSheet }, { getLooks }] = await Promise.all([import("./sheet3.js?v=0.65.1"), import("./job2.js?v=0.65.1")]);
+                const [{ openLooksSheet }, { getLooks }] = await Promise.all([import("./sheet3.js?v=0.66.0"), import("./job2.js?v=0.66.0")]);
                 const { personaId, name } = getLooks();
                 if (personaId)
                     openLooksSheet({ id: personaId, name });
@@ -2309,8 +2385,8 @@ async function openPanel(view = 'side', page = 'main', focus = '') {
     if (open && focus)
         await open.focus(focus);
     announce();
-    import("./upgrade.js?v=0.65.1").then(module => module.upgradeBooksOnce()).catch(() => { });
-    import("./chat.js?v=0.65.1").then(n => n.bX).then(module => module.sweepGoneOnce()).catch(() => { });
+    import("./upgrade.js?v=0.66.0").then(module => module.upgradeBooksOnce()).catch(() => { });
+    import("./chat.js?v=0.66.0").then(n => n.cq).then(module => module.sweepGoneOnce()).catch(() => { });
 }
 function panelApi() {
     return open?.api || null;
@@ -2532,4 +2608,4 @@ const boot = Object.freeze(Object.defineProperty({
     __proto__: null,
     openFromEntry
 }, Symbol.toStringTag, { value: 'Module' }));
-export { collectInput as $, loadBooks as A, MAX_ENTRIES$1 as B, CUSTOM_GENDER_HINT as C, toEntries as D, packBooks as E, MAX_SOURCES as F, bookRow as G, readCardReferences as H, toContext as I, compareVersions as J, pinnedAt as K, CACHE_KEY as L, MAX_INPUT_CHARS as M, genderText as N, getGuided as O, setGuided as P, greetingPicker as Q, RELATIONS as R, SEEN_KEY as S, TARGET_OPTIONS as T, whoPicker as U, sceneGreeting as V, resetGuided as W, stepNumber as X, claimQuizJob as Y, viewOf as Z, watchGuided as _, isCharMode as a, targetInput as a0, isOurs as a1, targetOfJob as a2, openRewriteSheet as a3, REWRITE_HINT as a4, trackTask as a5, loreText as a6, loreCandidates as a7, pickLorePerson as a8, renderNav as a9, MAX_TARGETS as aa, removeTarget as ab, UNSET as ac, ensureMemberRows as ad, versionState as ae, pickerTools as af, readCurrentBooks as ag, CUSTOM_LENGTH as ah, cleanLength as ai, fieldLabel as aj, lengthText as ak, optionText as al, worldModeFor as am, sheet as an, panelRow$1 as ao, source as ap, collectInput$1 as aq, home as ar, panel as as, boot as at, specialState as b, countPicker as c, specialLabel as d, ensureCardRow as e, addTarget as f, getRelations as g, saveRelations as h, isNpcMode as i, readCurrentReferences as j, isSolo as k, freshInput as l, momaLabel as m, notifyTarget as n, openSheet as o, nextInput as p, CUSTOM_GENDER_MAX as q, radioGroup as r, symbolKey as s, trackHelper as t, MODE_FIELDS as u, isPanelOpen as v, watchTarget as w, watchPanel as x, renderReading as y, skippedEntriesOf as z };
+export { stepNumber as $, skippedEntriesOf as A, loadBooks as B, CUSTOM_GENDER_HINT as C, MAX_ENTRIES$1 as D, toEntries as E, packBooks as F, MAX_SOURCES as G, bookRow as H, templatePicked as I, pickTemplate as J, readCardReferences as K, toContext as L, MAX_INPUT_CHARS as M, compareVersions as N, pinnedAt as O, CACHE_KEY as P, genderText as Q, RELATIONS as R, SEEN_KEY as S, TARGET_OPTIONS as T, getGuided as U, setGuided as V, greetingPicker as W, whoPicker as X, sceneGreeting as Y, resetGuided as Z, templateLine as _, isCharMode as a, claimQuizJob as a0, viewOf as a1, watchGuided as a2, watchTemplate as a3, collectInput as a4, targetInput as a5, isOurs as a6, sameTemplate as a7, targetOfJob as a8, openRewriteSheet as a9, REWRITE_HINT as aa, trackTask as ab, loreText as ac, loreCandidates as ad, pickLorePerson as ae, renderNav as af, MAX_TARGETS as ag, removeTarget as ah, UNSET as ai, ensureMemberRows as aj, versionState as ak, pickerTools as al, readCurrentBooks as am, CUSTOM_LENGTH as an, cleanLength as ao, fieldLabel as ap, lengthText as aq, optionText as ar, worldModeFor as as, sheet as at, panelRow$1 as au, source as av, collectInput$1 as aw, home as ax, panel as ay, boot as az, specialState as b, countPicker as c, specialLabel as d, ensureCardRow as e, addTarget as f, getRelations as g, saveRelations as h, isNpcMode as i, readCurrentReferences as j, isSolo as k, freshInput as l, momaLabel as m, notifyTarget as n, openSheet as o, nextInput as p, trackHelper as q, radioGroup as r, symbolKey as s, templateNote as t, CUSTOM_GENDER_MAX as u, MODE_FIELDS as v, watchTarget as w, isPanelOpen as x, watchPanel as y, renderReading as z };

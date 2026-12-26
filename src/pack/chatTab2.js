@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { N as h, g as getSettings, D as saveSettingsLater, e as saveSettings, f as fieldValue, an as summaryLine, R as icon, P as currentPersona } from "./idle.js?v=0.65.1";
-import { j as errorText, C as getJob, m as formatCount, G as stopJob } from "./chat.js?v=0.65.1";
-import { o as rabbitFace } from "./boot.js?v=0.65.1";
-import { Q as greetingPicker, af as pickerTools, u as MODE_FIELDS, C as CUSTOM_GENDER_HINT, q as CUSTOM_GENDER_MAX } from "./panel.js?v=0.65.1";
-import { r as readGreetings } from "./ball.js?v=0.65.1";
-import { c as confirmFirst } from "./confirm.js?v=0.65.1";
-import { startOpeningAdapt, startOpening, openInPanel, markSeen, restartOpening, openResult, useOpening, getOpening, isOurs, watchOpening } from "./flow.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { P as h, g as getSettings, O as saveSettingsLater, t as saveSettings, e as errorText, v as fieldValue, av as summaryLine, T as icon, V as formatCount, R as currentPersona } from "./idle.js?v=0.66.0";
+import { u as rabbitFace } from "./boot.js?v=0.66.0";
+import { I as getJob, O as stopJob, z as readGreetings } from "./chat.js?v=0.66.0";
+import { W as greetingPicker, al as pickerTools, v as MODE_FIELDS, C as CUSTOM_GENDER_HINT, u as CUSTOM_GENDER_MAX, t as templateNote } from "./panel.js?v=0.66.0";
+import { c as confirmFirst } from "./confirm.js?v=0.66.0";
+import { startOpeningAdapt, startOpening, openInPanel, markSeen, restartOpening, openResult, useOpening, getOpening, isOurs, watchOpening } from "./flow.js?v=0.66.0";
+import "./ball.js?v=0.66.0";
 const say = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const text = (value, extra = '') => h('p', { class: `sx-as-say ${extra}`.trim(), text: value });
 const button = (label, run, primary = false) => {
@@ -76,12 +76,13 @@ function openingRoom(body, foot) {
             working = false;
             paint(true);
         }
+        const tpl = templateNote({ any: true });
         const tweak = h('button', { type: 'button', class: 'sx-as-link', text: sxT("B7f") });
         tweak.addEventListener('click', () => openInPanel(picker.index()));
         body.replaceChildren(picker.node);
         tools.refresh();
         foot.replaceChildren(note ? h('p', { class: 'sx-as-say sx-as-note', text: note }) : '', tools.node, howBox ? h('label', { class: 'sx-op-gender-row sx-op-how-row' }, h('span', { text: sxT("HEV4EKRr") }), howBox) : '', adapt ? '' : own, h('div', { class: 'sx-op-go' }, adapt ? '' : h('label', { class: 'sx-op-gender-row' }, h('span', { text: sxT("zQub44") }), gender), go), adapt ? h('small', { class: 'sx-op-follow', text: (sxT("1J13juePg7DPX9CJWEAhoqzzTlf") + String(name) + sxT("_WcApbR6luQx18eMo5oUZup6NDB6HuCyECmRrrutRTMfPZyPpjRKUAfP7Rk")) })
-            : h('small', { class: 'sx-op-follow' }, sxT("h8E6g1JYPiGfnWuE6I6zAWLzPPtkGCoHHrqSriQPeJiNn8dNwuU0gZlxV5S5Ht0XowyWG7sncpzycaBOo6ZLaCzuQYr7lj21NSqdod_k"), tweak));
+            : h('small', { class: 'sx-op-follow' }, (sxT("azYjiPFX2RpM0aYkwA-O2K95ypM6dRJnNc6CLSovmYUEn-dTPoPmnKt6Qp-3G1WJcCUgK08Tzwk2L1vpd-RoRCDWUtqoS00K") + String(tpl ? (sxT("X67") + String(tpl) + sxT("0PU")) : '') + " \u00B7 "), tweak));
     }
     function resultView(job, state) {
         markSeen();

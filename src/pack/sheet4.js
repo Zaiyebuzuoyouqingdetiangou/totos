@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { N as h } from "./idle.js?v=0.65.1";
-import { o as openSheet } from "./panel.js?v=0.65.1";
-import { j as errorText } from "./chat.js?v=0.65.1";
-import { d as duplicatePersona } from "./copy.js?v=0.65.1";
-import "./boot.js?v=0.65.1";
-import "./ball.js?v=0.65.1";
-import "./write.js?v=0.65.1";
-import "./personaLinks.js?v=0.65.1";
-import "./avatarPrompt.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { P as h, e as errorText } from "./idle.js?v=0.66.0";
+import { o as openSheet } from "./panel.js?v=0.66.0";
+import { d as duplicatePersona } from "./copy.js?v=0.66.0";
+import "./boot.js?v=0.66.0";
+import "./chat.js?v=0.66.0";
+import "./ball.js?v=0.66.0";
+import "./write.js?v=0.66.0";
+import "./personaLinks.js?v=0.66.0";
+import "./avatarPrompt.js?v=0.66.0";
 function openCopySheet(persona, { onDone }) {
     const name = persona.name || sxT("1VeBnUOkVTf");
     openSheet((sxT("HBo_Sjg9") + String(name) + sxT("PFuRHw")), close => {

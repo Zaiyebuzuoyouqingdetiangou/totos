@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { r as readPersona, l as loadRawWorldBook, ag as writePersonaDescriptions, b as bookTask, s as saveWorldBook } from "./idle.js?v=0.65.1";
-import { u as freshKeys, q as speakerNames } from "./ball.js?v=0.65.1";
-import { h as cardPartText, av as snapPersonas, w as writeCardParts } from "./chat.js?v=0.65.1";
-import { r as replaceAll, a as replaceNth } from "./find.js?v=0.65.1";
-import "./boot.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { r as readPersona, l as loadRawWorldBook, p as plainLines, ao as writePersonaDescriptions, b as bookTask, s as saveWorldBook } from "./idle.js?v=0.66.0";
+import { q as freshKeys, o as speakerNames } from "./ball.js?v=0.66.0";
+import { j as cardPartText, aA as snapPersonas, w as writeCardParts } from "./chat.js?v=0.66.0";
+import { r as replaceAll, a as replaceNth } from "./find.js?v=0.66.0";
+import "./boot.js?v=0.66.0";
 async function currentText(part) {
     if (part.kind === 'card')
         return String(await cardPartText(part) ?? '');
     if (part.kind === 'desc')
         return String((await readPersona(part.personaId))?.description || '');
     const data = await loadRawWorldBook(part.book);
-    return String(data?.entries?.[part.uid]?.content ?? '');
+    return plainLines(data?.entries?.[part.uid]?.content);
 }
 const applyChanges = (changes, why) => writeAll(changes, why);
 async function writeAll(changes, why = sxT("Tnss3Qrw4vv")) {
@@ -40,14 +40,14 @@ async function writeAll(changes, why = sxT("Tnss3Qrw4vv")) {
             (await currentText(change.part) === change.before ? fresh : skipped).push(change);
         if (!fresh.length)
             continue;
-        const { ensureBackup } = await import("./chat.js?v=0.65.1").then(n => n.bV);
+        const { ensureBackup } = await import("./chat.js?v=0.66.0").then(n => n.cm);
         await ensureBackup(avatar);
         await writeCardParts(avatar, fresh.map(change => ({ field: change.part.field, index: change.part.index, text: change.after })));
         written.push(...fresh);
     }
     const owners = [...new Set(changes.filter(item => item.part.kind === 'wb' && item.part.avatar).map(item => item.part.avatar))];
     if (owners.length) {
-        const { ensureBackup } = await import("./chat.js?v=0.65.1").then(n => n.bV);
+        const { ensureBackup } = await import("./chat.js?v=0.66.0").then(n => n.cm);
         for (const avatar of owners)
             await ensureBackup(avatar);
     }
@@ -63,7 +63,7 @@ async function writeAll(changes, why = sxT("Tnss3Qrw4vv")) {
             let touched = false;
             for (const change of list) {
                 const entry = data?.entries?.[change.part.uid];
-                if (!entry || String(entry.content ?? '') !== change.before) {
+                if (!entry || plainLines(entry.content) !== change.before) {
                     skipped.push(change);
                     continue;
                 }
@@ -78,6 +78,12 @@ async function writeAll(changes, why = sxT("Tnss3Qrw4vv")) {
                 await saveWorldBook(book, data);
         });
     }
+    const cards = new Set(written.map(change => change.part.avatar).filter(Boolean));
+    if (cards.size)
+        import("./chat.js?v=0.66.0").then(n => n.co).then(({ touchCard }) => {
+            for (const avatar of cards)
+                touchCard(avatar);
+        }).catch(() => { });
     return { written, skipped };
 }
 async function replaceParts(parts, query, to) {

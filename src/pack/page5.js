@@ -1,143 +1,386 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { N as h, V as replace, R as icon, D as saveSettingsLater, T as iconButton, g as getSettings } from "./idle.js?v=0.65.1";
-import { o as openSheet, g as getRelations, aa as MAX_TARGETS, h as saveRelations, R as RELATIONS, ab as removeTarget, ac as UNSET, j as readCurrentReferences, ad as ensureMemberRows, e as ensureCardRow, f as addTarget } from "./panel.js?v=0.65.1";
-import { bb as listCandidates } from "./chat.js?v=0.65.1";
-import "./boot.js?v=0.65.1";
-import "./ball.js?v=0.65.1";
-function openPicker({ cardKey, candidates, onDone }) {
-    openSheet(sxT("ERm_BSCACbDfSzz6j1w"), close => {
-        const bag = getRelations(cardKey);
-        const listed = new Set(candidates.map(item => item.name));
-        const chosen = new Set(bag.rows.filter(row => row.type === 'npc' && listed.has(row.name)).map(row => row.name));
-        const others = bag.rows.filter(row => !(row.type === 'npc' && listed.has(row.name))).length;
-        const likely = candidates.filter(item => item.likely);
-        const books = [...new Set(candidates.map(item => item.book))];
-        const state = { query: '', filter: likely.length ? 'likely' : 'all' };
-        const search = h('input', { type: 'search', placeholder: sxT("-60rZwNA"), attrs: { 'aria-label': sxT("-60rZwNA") } });
-        const filters = h('div', { class: 'sx-lib-chips', attrs: { role: 'group', 'aria-label': sxT("ot2VyI") } });
-        const cloud = h('div', { class: 'sx-pick-cloud', attrs: { role: 'group', 'aria-label': sxT("5Ib50bg3dEZWwy") } });
-        const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
-        const confirm = h('button', { type: 'button', class: 'sx-btn sx-btn-primary' });
-        function paintConfirm() {
-            confirm.textContent = (sxT("PYRihLku_VK9DgYq") + String(chosen.size) + sxT("IhDWEjyH"));
+import { sxT } from "../textTable.js?v=0.66.0";
+import { P as h, x as listPersonas, ax as UNTAGGED_LABEL, ar as UNGROUPED_LABEL, ak as personaAvatarUrl, ay as viewBy, aa as switchPersona, U as iconButton, az as isLongPersona, T as icon, e as errorText, ap as readFacts, au as tagsOf, aq as resolveGroup, at as personaSummary, aA as buildTagGroups, aB as buildGroups, Y as replace, aC as setViewBy, a3 as refreshPersonaList, aD as UNGROUPED, aE as isCollapsed, aF as toggleCollapsed, aG as nativeEnabled, aH as setNativeEnabled, B as currentPersonaId } from "./idle.js?v=0.66.0";
+import { g as currentCharacter } from "./chat.js?v=0.66.0";
+import { openRowMenu } from "./rowMenu.js?v=0.66.0";
+import { u as rabbitFace } from "./boot.js?v=0.66.0";
+import { af as renderNav } from "./panel.js?v=0.66.0";
+import "./helper.js?v=0.66.0";
+import "./ball.js?v=0.66.0";
+import "./cardPicker.js?v=0.66.0";
+import "./parts.js?v=0.66.0";
+function createPageSearch({ repaint, alive }) {
+    let word = '';
+    let found = new Map();
+    let done = null;
+    let card = null;
+    let ticket = 0;
+    async function run(personas, query) {
+        const next = String(query || '').trim();
+        const mine = ++ticket;
+        if (next !== word)
+            done = null;
+        word = next;
+        if (!next) {
+            found = new Map();
+            card = null;
+            repaint();
+            return;
         }
-        function paint() {
-            const options = [['likely', sxT("DiaunK67pF8"), likely.length], ['all', sxT("uZJLyI"), candidates.length], ...(books.length > 1 ? books.map(book => [`book:${book}`, book, candidates.filter(item => item.book === book).length]) : [])];
-            replace(filters, options.filter(([key, , count]) => key === 'all' || count > 0).map(([key, label, count]) => h('button', {
-                type: 'button', class: 'sx-lib-chip', text: `${label} ${count}`, attrs: { 'aria-pressed': String(state.filter === key) },
-                on: { click: () => { state.filter = key; paint(); } },
-            })));
-            const query = state.query.trim().toLowerCase();
-            const shown = candidates.filter(item => {
-                if (query)
-                    return item.name.toLowerCase().includes(query);
-                if (state.filter === 'likely')
-                    return item.likely || chosen.has(item.name);
-                if (state.filter.startsWith('book:'))
-                    return item.book === state.filter.slice(5);
-                return true;
-            });
-            replace(cloud, shown.length ? shown.map(item => {
-                const chip = h('button', { type: 'button', class: 'sx-lib-chip sx-pick', attrs: { 'aria-pressed': String(chosen.has(item.name)), title: item.book } }, chosen.has(item.name) ? icon('check', 14) : null, h('span', { text: item.name }));
-                chip.addEventListener('click', () => {
-                    note.textContent = '';
-                    if (chosen.has(item.name))
-                        chosen.delete(item.name);
-                    else if (others + chosen.size >= MAX_TARGETS) {
-                        note.textContent = (sxT("G6eokPla") + String(MAX_TARGETS) + sxT("27fJGfhyd1aBqw"));
-                        return;
-                    }
-                    else
-                        chosen.add(item.name);
-                    const on = chosen.has(item.name);
-                    chip.setAttribute('aria-pressed', String(on));
-                    replace(chip, on ? icon('check', 14) : null, h('span', { text: item.name }));
-                    paintConfirm();
+        const { searchPersonas, searchCard } = await import("./gather.js?v=0.66.0");
+        const list = await searchPersonas(personas, next);
+        const inCard = await searchCard(next).catch(() => null);
+        if (mine !== ticket || !alive())
+            return;
+        found = new Map(list.map(item => [item.persona.id, item]));
+        card = inCard;
+        repaint();
+    }
+    function cardSummary() {
+        if (!word || !card)
+            return null;
+        const look = h('button', { type: 'button', class: 'sx-btn sx-find-card', text: sxT("stTjtw") });
+        const query = word;
+        look.addEventListener('click', async () => {
+            const { openCardRead } = await import("./cardRead.js?v=0.66.0");
+            await openCardRead({ query, onClose: () => run(listPersonas(), query) });
+        });
+        return h('section', { class: 'sx-card sx-find-sum' }, h('span', null, (sxT("KP1LiKE3hn4") + String(card.character.name || sxT("WEHjZbW4")) + sxT("pl-5cLX3mEkfzw")), h('b', { text: String(card.count) }), (sxT("IhDvkrg9") + String(word) + sxT("Xqk"))), look);
+    }
+    return {
+        run,
+        has: id => !!word && found.has(id),
+        line(id) {
+            const item = word && found.get(id);
+            if (!item)
+                return null;
+            return h('span', { class: 'sx-lib-sub sx-find-snip' }, item.first.before, h('mark', { class: 'sx-find-mark', text: item.first.hit }), item.first.after);
+        },
+        count: id => found.get(id)?.count || 0,
+        summary(shown) {
+            if (!word)
+                return null;
+            const ids = new Set(shown.map(persona => persona.id));
+            const items = [...found.values()].filter(item => ids.has(item.persona.id));
+            const cardLine = cardSummary();
+            if (!items.length && !done)
+                return cardLine;
+            const total = items.reduce((sum, item) => sum + item.count, 0);
+            const go = items.length ? h('button', { type: 'button', class: 'sx-btn sx-find-all', text: sxT("ceOvu8rw4vv") }) : null;
+            go?.addEventListener('click', async () => {
+                const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.66.0");
+                openReplaceSheet(items, word, {
+                    onDone(result) {
+                        const query = word;
+                        done = doneLine(result, query, message => { done = h('p', { class: 'sx-note', attrs: { role: 'status' }, text: message }); run(listPersonas(), query); });
+                        run(listPersonas(), query);
+                    },
                 });
-                return chip;
-            }) : h('p', { class: 'sx-note', text: sxT("gYVZVstD3AREULbQTmZZO4") }));
-            paintConfirm();
-        }
-        let timer = 0;
-        search.addEventListener('input', () => {
-            clearTimeout(timer);
-            timer = setTimeout(() => { state.query = search.value; paint(); }, 140);
-        });
-        confirm.addEventListener('click', () => {
-            const origin = new Map(candidates.map(item => [item.name, item.book]));
-            bag.rows = bag.rows.filter(row => !(row.type === 'npc' && listed.has(row.name) && !chosen.has(row.name)));
-            for (const name of chosen) {
-                if (!bag.rows.some(row => row.name === name))
-                    bag.rows.push({ type: 'npc', name, relation: 'acquaintance', custom: '', notes: '', origin: origin.get(name) || '' });
-            }
-            saveRelations();
-            close();
-            onDone();
-        });
-        paint();
-        return [h('label', { class: 'sx-lib-search' }, icon('search', 18), search), filters, cloud, note, confirm];
-    });
-}
-function targetCard(row, cardKey, repaint) {
-    const select = h('select', { attrs: { 'aria-label': (sxT("gZBuaI") + String(row.name) + sxT("z-aIgyjg06y")) } }, RELATIONS.map(([value, label]) => h('option', { value, text: label })));
-    select.value = row.relation;
-    select.addEventListener('change', () => { row.relation = select.value; saveRelations(); repaint(); });
-    const custom = h('input', { class: 'sx-field', value: row.custom || '', maxLength: 1000, placeholder: sxT("tirIt9rXaRCQqlw6iIwVCcXV_LhP0xZJ-HapxM_ywbTWdy"), attrs: { 'aria-label': (sxT("gZBuaI") + String(row.name) + sxT("afX-aNi-deNOKi0E")) } });
-    custom.addEventListener('input', () => { row.custom = custom.value; saveSettingsLater(); });
-    const notes = h('textarea', { class: 'sx-field', rows: 2, value: row.notes || '', maxLength: 2000, placeholder: sxT("5AdufYNZWCgG2hG4nQn-QiAzllzkdZrCshRtNO9pvoaSXTxC6z1LGXdN063-fZPs_V0rFy"), attrs: { 'aria-label': (sxT("gZBuaI") + String(row.name) + sxT("z-aIgZrQpAv")) } });
-    notes.addEventListener('input', () => { row.notes = notes.value; saveSettingsLater(); });
-    const tag = row.type === 'char' ? (String(cardKey).startsWith('group:') ? sxT("xXx5ch-6TXq_Fy") : sxT("dKO_-dmWeXFFJI")) : row.origin || sxT("lJCvdkbhy-Q");
-    return h('section', { class: 'sx-card' }, h('div', { class: 'sx-ref sx-rel-head' }, h('span', { class: 'sx-ref-avatar', text: row.name.slice(0, 1), attrs: { 'aria-hidden': 'true' } }), h('span', { class: 'sx-rel-name' }, h('b', { text: row.name }), h('span', { class: 'sx-chip', dataset: { kind: row.type === 'char' ? 'core' : '' }, text: tag })), row.type === 'char' ? null : iconButton('close', (sxT("LfxfYVla") + String(row.name)), () => { removeTarget(cardKey, row.name); repaint(); })), h('label', { class: 'sx-row sx-rel-row' }, h('span', { class: 'sx-row-label', text: sxT("8YJrYI") }), select), row.relation === 'custom' ? h('div', { class: 'sx-row sx-row-block' }, custom) : null, row.relation === 'stranger' || row.relation === UNSET ? null : h('div', { class: 'sx-row sx-row-block' }, notes));
-}
-function renderRelationshipPage(api) {
-    const settings = getSettings();
-    const list = h('div', { class: 'sx-stack' });
-    const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
-    const body = h('div', { class: 'sx-body' }, h('p', { class: 'sx-empty', text: sxT("lHHiZY_s15Bmj6i03ZHcb4") }));
-    let alive = true;
-    readCurrentReferences().then(info => {
-        if (!alive)
-            return;
-        if (!info.available || !settings.reference.enabled) {
-            replace(body, h('p', { class: 'sx-empty', text: info.available ? sxT("4fIahvScn6C7FJaP6K5vGev9PcyYT_FCEwxj-5LEbna") : info.reason }));
-            return;
-        }
-        const members = info.group ? info.group.members.filter(member => member.used).map(member => member.name) : null;
-        const bag = members ? ensureMemberRows(info.cardKey, members) : ensureCardRow(info.cardKey, info.charName);
-        const candidates = listCandidates(info.sources, members || [info.charName]);
-        const pick = h('button', { type: 'button', class: 'sx-btn', text: sxT("ERm_BSCACbDfSzz6j1w"), disabled: !candidates.length });
-        pick.addEventListener('click', () => openPicker({ cardKey: info.cardKey, candidates, onDone: paint }));
-        const manual = h('button', { type: 'button', class: 'sx-btn', text: sxT("G20h-n5pD-C0uy") });
-        manual.addEventListener('click', () => openSheet(sxT("G20h-n5pD-C0uy"), close => {
-            const name = h('input', { class: 'sx-field', maxLength: 40, placeholder: sxT("PHAnTw"), attrs: { 'aria-label': sxT("PHAnTw") } });
-            const warn = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
-            const add = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("fZlh4y") });
-            add.addEventListener('click', () => {
-                const problem = addTarget(info.cardKey, { name: name.value });
-                if (problem) {
-                    warn.textContent = problem;
-                    return;
-                }
-                close();
-                paint();
             });
-            setTimeout(() => name.focus(), 50);
-            return [name, warn, add];
-        }));
-        const npcs = h('input', { type: 'checkbox', checked: !!bag.includeNpcs, attrs: { 'aria-label': sxT("ygaEVoVGRqZ5QoQyiNa1HievG8pftVgf") } });
-        npcs.addEventListener('change', () => { bag.includeNpcs = npcs.checked; saveRelations(); });
-        function paint() {
-            if (!alive)
-                return;
-            replace(list, bag.rows.map(row => targetCard(row, info.cardKey, paint)));
-            const full = bag.rows.length >= MAX_TARGETS;
-            manual.disabled = full;
-            note.textContent = full ? (sxT("pNRH3V6Owe4") + String(MAX_TARGETS) + sxT("ap8s61x31uOliFEwf-TleH6T870F_4")) : '';
-        }
-        paint();
-        replace(body, list, note, h('div', { class: 'sx-row-btns' }, pick, manual), h('label', { class: 'sx-card sx-row' }, h('span', { class: 'sx-row-label', text: sxT("ygaEVoVGRqZ5QoQyiNa1HievG8pftVgf") }), h('span', { class: 'sx-switch' }, npcs, h('span'))));
-    });
-    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, h('header', { class: 'sx-head' }, iconButton('back', sxT("KDRIq4"), () => api.back(), 'sx-back'), h('h2', { text: sxT("cQkLuQe-6neOKi0E") }), iconButton('close', sxT("8YJxKy"), () => api.close())), body);
-    return { node, dispose() { alive = false; } };
+            return [h('section', { class: 'sx-card sx-find-sum' }, items.length ? h('span', null, sxT("7iFPaSnyMQZoKgYq"), h('b', { text: String(items.length) }), sxT("27fJGGl3JXQzqw"), h('b', { text: String(total) }), (sxT("IhDvkrg9") + String(word) + sxT("Xqk"))) : null, go, done), cardLine];
+        },
+        async open(id) {
+            const { openSearchRead } = await import("./readSheet.js?v=0.66.0");
+            const query = word;
+            await openSearchRead(id, { query, onClose: () => run(listPersonas(), query) });
+        },
+    };
 }
-export { renderRelationshipPage };
+const MODES = [['card', sxT("sGxc4w")], ['tag', sxT("ezSAmod-")]];
+const FILTERS = {
+    card: [['all', sxT("uZJLyI")], ['card', sxT("dKO_-dmWeXFFJI")], ['none', UNGROUPED_LABEL], ['blank', sxT("iJVXt4")]],
+    tag: [['all', sxT("uZJLyI")], ['none', UNTAGGED_LABEL], ['blank', sxT("iJVXt4")]],
+};
+const TAGS_SHOWN = 2;
+function avatar(persona) {
+    const letter = h('span', { class: 'sx-lib-avatar', attrs: { 'aria-hidden': 'true' }, text: (persona.name || sxT("PF7")).trim().slice(0, 1) });
+    const image = h('img', { class: 'sx-lib-avatar', alt: '', loading: 'lazy', decoding: 'async', width: 44, height: 44 });
+    image.addEventListener('error', () => image.replaceWith(letter), { once: true });
+    image.src = personaAvatarUrl(persona.id);
+    return image;
+}
+function renderLibraryPage(api) {
+    const finder = createPageSearch({ repaint: () => paint(), alive: () => state.alive });
+    const state = { query: '', filter: 'all', by: viewBy(), currentId: '', cardName: '', alive: true, picking: false, picked: new Set() };
+    const search = h('input', { type: 'search', placeholder: sxT("2rEU5q1EohEUXHyz-E-r8E0y55TnP4gJ"), attrs: { 'aria-label': sxT("Tnss3vOkVTf") } });
+    const modes = h('div', { class: 'sx-seg sx-lib-seg', attrs: { role: 'group', 'aria-label': sxT("PpJ9n1JkJAQ") } });
+    const chips = h('div', { class: 'sx-lib-chips', attrs: { role: 'group', 'aria-label': sxT("ot2VyI") } });
+    const list = h('div', { class: 'sx-stack' });
+    const note = h('p', { class: 'sx-note', attrs: { role: 'status' } });
+    function say(text, kind = 'ok', undo = null) {
+        note.dataset.kind = kind;
+        note.textContent = text || '';
+        if (!text || !undo)
+            return;
+        const back = h('button', { type: 'button', class: 'sx-as-link', text: sxT("FkzIq4") });
+        back.addEventListener('click', async () => {
+            back.disabled = true;
+            await undo();
+            if (state.alive) {
+                say(sxT("pNI4MiqI8t4"));
+                paint();
+            }
+        });
+        note.append(back);
+    }
+    function extra(persona) {
+        if (state.by === 'tag')
+            return persona.card ? h('span', { class: 'sx-lib-of', text: persona.card }) : null;
+        if (!persona.tags.length)
+            return null;
+        const more = persona.tags.length - TAGS_SHOWN;
+        return h('span', { class: 'sx-lib-tags' }, persona.tags.slice(0, TAGS_SHOWN).map(tag => h('span', { class: 'sx-lib-tag', text: tag })), more > 0 ? h('span', { class: 'sx-lib-tag', text: `+${more}` }) : null);
+    }
+    function row(persona) {
+        const inUse = persona.id === state.currentId;
+        if (state.picking)
+            return pickRow(persona, inUse);
+        const open = h('button', { type: 'button', class: 'sx-lib-open', attrs: { 'aria-current': inUse ? 'true' : null } }, avatar(persona), h('span', { class: 'sx-lib-text' }, h('span', { class: 'sx-lib-name' }, h('b', { text: persona.name || sxT("WEHjZbW4") }), persona.title ? h('small', { text: persona.title }) : null, inUse ? h('span', { class: 'sx-chip', dataset: { kind: 'core' }, text: sxT("V-NI1PWi") }) : null, finder.count(persona.id) ? h('span', { class: 'sx-chip', text: ("" + String(finder.count(persona.id)) + sxT("v_uSTy")) }) : null, extra(persona)), finder.line(persona.id) || h('span', { class: 'sx-lib-sub', text: persona.summary || sxT("vvooIXhvr6HUdI") })));
+        open.addEventListener('click', async () => {
+            if (finder.has(persona.id)) {
+                finder.open(persona.id);
+                return;
+            }
+            if (inUse)
+                return;
+            open.disabled = true;
+            const ok = await switchPersona(persona.id);
+            if (!state.alive)
+                return;
+            if (ok) {
+                state.currentId = persona.id;
+                say((sxT("pNWMdmp9hn4") + String(persona.name || sxT("WEHjZbW4")) + sxT("PFuU8I")));
+            }
+            else
+                say(sxT("eSF6S4pcw2l5RGEnmOggdL2OOaZsRA9Y5iS5dyNDllGTm4"), 'error');
+            paint();
+        });
+        const onDone = message => {
+            if (state.alive) {
+                say(message);
+                paint();
+            }
+        };
+        const more = iconButton('more', ("" + String(persona.name || sxT("WEHjZbW4")) + sxT("Mllh_-aTInPBGURWYaHNfAf4Pv8y1wNDc84l2sE-z6zG1i1rvTdTezfVbD2ZvJaTJ0u6ocet")), () => openRowMenu(persona, { inUse, api, onDone }));
+        const long = isLongPersona(persona) ? h('button', {
+            type: 'button', class: 'sx-lib-long', text: sxT("lYcqKy"), attrs: { 'aria-label': ("" + String(persona.name || sxT("WEHjZbW4")) + sxT("P6sES1d89rz4EyOyympo_I")) },
+            on: { click: async () => {
+                    const { openSlimSheet } = await import("./slimSheet.js?v=0.66.0");
+                    if (state.alive)
+                        openSlimSheet(persona, { api, onDone });
+                } },
+        }) : null;
+        return h('div', { class: 'sx-lib-row' }, open, long, more);
+    }
+    function pickRow(persona, inUse) {
+        const on = state.picked.has(persona.id);
+        const open = h('button', { type: 'button', class: 'sx-lib-open', disabled: inUse, attrs: { role: 'checkbox', 'aria-checked': String(on), 'aria-label': `${persona.name || sxT("WEHjZbW4")}${persona.title ? (sxT("T67") + String(persona.title) + sxT("Tz7")) : ''}${inUse ? sxT("t2SOmsKiFzgju43RsYMJtI") : ''}` } }, h('span', { class: 'sx-pick-box', attrs: { 'aria-hidden': 'true' } }, on ? icon('check', 16) : null), avatar(persona), h('span', { class: 'sx-lib-text' }, h('span', { class: 'sx-lib-name' }, h('b', { text: persona.name || sxT("WEHjZbW4") }), persona.title ? h('small', { text: persona.title }) : null, inUse ? h('span', { class: 'sx-chip', dataset: { kind: 'core' }, text: sxT("V-NI1PWi") }) : null), h('span', { class: 'sx-lib-sub', text: persona.summary || sxT("vvooIXhvr6HUdI") })));
+        open.addEventListener('click', () => {
+            if (on)
+                state.picked.delete(persona.id);
+            else
+                state.picked.add(persona.id);
+            paint();
+        });
+        return h('div', { class: 'sx-lib-row', dataset: { picked: String(on) } }, open);
+    }
+    function setPicking(on) {
+        state.picking = on;
+        state.picked.clear();
+        tools.dataset.picking = String(on);
+        paint();
+    }
+    function pickBar(personas) {
+        const chosen = personas.filter(persona => state.picked.has(persona.id));
+        const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy"), on: { click: () => setPicking(false) } });
+        const go = h('button', { type: 'button', class: 'sx-btn sx-btn-danger', text: chosen.length ? (sxT("Iu5fYVla") + String(chosen.length) + sxT("v_uaP4")) : sxT("vZliK4"), disabled: !chosen.length });
+        go.addEventListener('click', async () => {
+            const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.66.0");
+            if (state.alive)
+                confirmBulkDelete(chosen, { onDone(message) {
+                        if (!state.alive)
+                            return;
+                        setPicking(false);
+                        say(message);
+                    } });
+        });
+        return h('div', { class: 'sx-pick-bar' }, h('span', { class: 'sx-pick-count' }, sxT("a_TqNlla"), h('b', { text: String(chosen.length) }), sxT("v_uaP4")), cancel, go);
+    }
+    function nowCard(persona) {
+        const name = persona.name || sxT("WEHjZbW4");
+        const letter = h('span', { class: 'sx-lib-now-pic', attrs: { 'aria-hidden': 'true' }, text: name.trim().slice(0, 1) });
+        const image = h('img', { class: 'sx-lib-now-pic', alt: '', decoding: 'async', width: 60, height: 90 });
+        image.addEventListener('error', () => image.replaceWith(letter), { once: true });
+        image.src = personaAvatarUrl(persona.id);
+        const onDone = message => {
+            if (state.alive) {
+                say(message);
+                paint();
+            }
+        };
+        const card = (title, iconName, sub, load) => {
+            const button = h('button', { type: 'button', class: 'sx-btn sx-help-card' }, icon(iconName, 20), h('span', { class: 'sx-help-text' }, h('b', { text: title }), h('small', { text: sub })));
+            button.addEventListener('click', async () => {
+                button.disabled = true;
+                try {
+                    await (await load())(persona, { api, onDone });
+                }
+                catch (error) {
+                    say(errorText(error), 'error');
+                }
+                button.disabled = false;
+            });
+            return button;
+        };
+        return h('div', { class: 'sx-card sx-lib-now', attrs: { role: 'region', 'aria-label': sxT("7i-G8aSa6nn8DdKN") } }, h('div', { class: 'sx-lib-now-top' }, image, h('div', { class: 'sx-lib-now-text' }, h('small', { text: sxT("yFiIZgDR") }), h('span', { class: 'sx-lib-now-name' }, h('b', { text: name }), persona.title ? h('small', { text: persona.title }) : null), h('span', { class: 'sx-lib-sub', text: persona.summary || sxT("vvooIXhvr6HUdI") })), iconButton('more', (sxT("W24hdKculfU4qw") + String(name) + sxT("C5-NNxWyNxUeMPGLxF21crOhR8xSTFDADm7LCGJwfjKkzgy38dy")), () => openRowMenu(persona, { inUse: true, api, onDone }))), h('div', { class: 'sx-lib-help' }, card(sxT("tZpK4I"), 'portrait', sxT("ohl4u7i_UE24EjWA"), async () => (await import("./sheet2.js?v=0.66.0")).openAvatarSheet), card(sxT("rU_tDbeU"), 'layout', sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), async () => (await import("./sheet.js?v=0.66.0")).openStatusSheet)));
+    }
+    function paint() {
+        const facts = readFacts();
+        const personas = listPersonas().map(persona => ({ ...persona, summary: personaSummary(persona.id, persona.description), card: resolveGroup(persona, facts), tags: tagsOf(persona.id) }));
+        const groups = state.by === 'tag' ? buildTagGroups(personas, persona => persona.tags) : buildGroups(personas, facts);
+        const count = test => personas.filter(test).length;
+        const counts = {
+            all: personas.length,
+            card: state.cardName ? count(persona => persona.card === state.cardName) : 0,
+            none: count(persona => (state.by === 'tag' ? !persona.tags.length : !persona.card)),
+            blank: count(persona => !persona.description.trim()),
+        };
+        const filters = FILTERS[state.by];
+        if (state.filter !== 'all' && !(filters.some(([key]) => key === state.filter) && counts[state.filter]))
+            state.filter = 'all';
+        replace(modes, MODES.map(([key, label]) => h('button', {
+            type: 'button', text: label, attrs: { 'aria-pressed': String(state.by === key) },
+            on: { click: () => {
+                    if (state.by === key)
+                        return;
+                    state.by = key;
+                    state.filter = 'all';
+                    setViewBy(key);
+                    paint();
+                    refreshPersonaList();
+                } },
+        })));
+        replace(chips, filters.filter(([key]) => key === 'all' || counts[key] > 0).map(([key, label]) => h('button', {
+            type: 'button', class: 'sx-lib-chip', text: `${label} ${counts[key]}`, attrs: { 'aria-pressed': String(state.filter === key) },
+            on: { click: () => { state.filter = key; paint(); } },
+        })));
+        const query = state.query.trim().toLowerCase();
+        const keep = (persona, group) => {
+            if (state.filter === 'card' && persona.card !== state.cardName)
+                return false;
+            if (state.filter === 'none' && group.name !== UNGROUPED)
+                return false;
+            if (state.filter === 'blank' && persona.description.trim())
+                return false;
+            if (!query || finder.has(persona.id))
+                return true;
+            return [persona.name, persona.title, persona.summary, persona.card, ...persona.tags].some(text => String(text || '').toLowerCase().includes(query));
+        };
+        const cards = [];
+        const shown = [];
+        for (const group of groups) {
+            const items = group.items.filter(persona => keep(persona, group));
+            shown.push(...items);
+            if (!items.length)
+                continue;
+            if (state.picking) {
+                cards.push(pickGroup(group, items));
+                continue;
+            }
+            const open = !!query || state.filter !== 'all' || !isCollapsed(group.name, state.by);
+            const head = h('button', { type: 'button', class: 'sx-lib-head', attrs: { 'aria-expanded': String(open) } }, h('span', { class: 'sx-group-title', text: group.label }), h('small', { text: String(items.length) }), icon(open ? 'down' : 'right', 16));
+            head.addEventListener('click', () => { toggleCollapsed(group.name, state.by); paint(); });
+            cards.push(h('section', { class: 'sx-card sx-lib-group' }, head, open ? items.map(row) : null));
+        }
+        if (!cards.length)
+            cards.push(h('p', { class: 'sx-empty', text: personas.length ? sxT("gYVZVstD3AREUhpRLZAZO4") : sxT("9leMNkLCSQl106d_1MMFSdDl") }));
+        const inUse = personas.find(persona => persona.id === state.currentId);
+        for (const id of state.picked)
+            if (!personas.some(persona => persona.id === id))
+                state.picked.delete(id);
+        replace(list, inUse && !state.picking ? nowCard(inUse) : null, state.picking ? null : finder.summary(shown), cards);
+        replace(bar, state.picking ? pickBar(personas) : null);
+        nativeRow.hidden = state.picking;
+    }
+    function pickGroup(group, items) {
+        const free = items.filter(persona => persona.id !== state.currentId);
+        const all = free.length > 0 && free.every(persona => state.picked.has(persona.id));
+        const toggle = h('button', { type: 'button', class: 'sx-as-link sx-pick-all', text: all ? sxT("2u2rEjK7") : sxT("IqGScB89D-cQoy"), disabled: !free.length });
+        toggle.addEventListener('click', () => {
+            for (const persona of free)
+                (all ? state.picked.delete(persona.id) : state.picked.add(persona.id));
+            paint();
+        });
+        return h('section', { class: 'sx-card sx-lib-group' }, h('div', { class: 'sx-lib-head' }, h('span', { class: 'sx-group-title', text: group.label }), toggle, h('small', { text: String(items.length) })), items.map(row));
+    }
+    let timer = 0;
+    search.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { state.query = search.value; paint(); finder.run(listPersonas(), search.value); }, 160);
+    });
+    const native = h('input', { type: 'checkbox', checked: nativeEnabled(), attrs: { 'aria-label': sxT("91jiNLAqAAKuEBfBjzzl0Oj44K9") } });
+    native.addEventListener('change', async () => {
+        setNativeEnabled(native.checked);
+        const { startNative, stopNative } = await import("./idle.js?v=0.66.0").then(n => n.aV);
+        await (native.checked ? startNative() : stopNative());
+        if (state.alive)
+            say(native.checked ? sxT("ReHVvC5wUfPrVTPpkibwhAoL_tQGBgLo") : sxT("ReHVvC5wUfPrVTPpxYhHIUSg8JBJPPLo"));
+    });
+    const nativeRow = h('label', { class: 'sx-card sx-row' }, h('span', { class: 'sx-row-label', text: sxT("91jiNLAqAAKuEBfBjzzl0Oj44K9") }), h('span', { class: 'sx-switch' }, native, h('span')));
+    const bar = h('div', { class: 'sx-pick-wrap' });
+    const multi = h('button', { type: 'button', class: 'sx-ai-btn sx-lib-multi', attrs: { 'aria-label': sxT("10tkBrrJFFmsXHwy3Na1Hljj5GZJ_bcy") } }, icon('check', 18), sxT("ThSVyI"));
+    multi.addEventListener('click', () => setPicking(true));
+    const tools = h('div', { class: 'sx-lib-tools' });
+    const file = h('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: true, attrs: { 'aria-label': sxT("uI8f6_cy5ynuKeEP2yiIFi0h8LtJRI") } });
+    file.addEventListener('change', async () => {
+        const picked = file.files?.[0];
+        file.value = '';
+        if (!picked)
+            return;
+        say('');
+        try {
+            await (await import("./importSheet.js?v=0.66.0")).openPackFile(picked, { onDone(message) {
+                    if (state.alive) {
+                        say(message);
+                        paint();
+                    }
+                } });
+        }
+        catch (error) {
+            if (state.alive)
+                say(errorText(error), 'error');
+        }
+    });
+    const unpack = h('button', { type: 'button', class: 'sx-as-link', text: sxT("ZZ1h4y"), attrs: { 'aria-label': sxT("AZq4kmte_j9q3EuNU4XnYj7f") }, on: { click: () => file.click() } });
+    paint();
+    const ready = Promise.all([currentPersonaId(), currentCharacter()]).then(([id, card]) => {
+        if (!state.alive)
+            return;
+        state.currentId = id || '';
+        state.cardName = String(card?.name || '').trim();
+        paint();
+    });
+    const tidy = h('button', { type: 'button', class: 'sx-ai-btn' }, rabbitFace(22), sxT("si0LfynxJzw"));
+    async function openTidy() {
+        await ready.catch(() => { });
+        const { openTidySheet } = await import("./tidySheet.js?v=0.66.0");
+        if (!state.alive)
+            return;
+        openTidySheet({ currentId: state.currentId, onDone(message, undo) {
+                if (state.alive) {
+                    say(message, 'ok', undo);
+                    paint();
+                }
+            } });
+    }
+    tidy.addEventListener('click', openTidy);
+    api.openTidy = openTidy;
+    const node = h('div', { class: 'sx-page', style: { display: 'contents' } }, renderNav(api, 'library').nodes, tools, h('div', { class: 'sx-body' }, note, list, nativeRow, bar));
+    tools.append(h('div', { class: 'sx-lib-toprow' }, h('label', { class: 'sx-lib-search' }, icon('search', 18), search), multi, tidy), modes, h('div', { class: 'sx-lib-filter' }, chips, unpack, file));
+    return { node, dispose() {
+            state.alive = false;
+            clearTimeout(timer);
+            if (api.openTidy === openTidy)
+                delete api.openTidy;
+        } };
+}
+export { renderLibraryPage };

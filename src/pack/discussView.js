@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { N as h, R as icon, S as revealNewest } from "./idle.js?v=0.65.1";
-import { r as rabbitRow, t as tapTwice } from "./helper.js?v=0.65.1";
-import { j as errorText, C as getJob, m as formatCount, I as watchJob } from "./chat.js?v=0.65.1";
-import { getDiscuss, askDiscuss, stopDiscuss, reviseWith, cannotDiscuss, threadFor, clearDiscuss, watchDiscuss } from "./discuss.js?v=0.65.1";
-import "./boot.js?v=0.65.1";
-import "./panel.js?v=0.65.1";
-import "./ball.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { P as h, T as icon, e as errorText, V as formatCount, W as revealNewest } from "./idle.js?v=0.66.0";
+import { r as rabbitRow, t as tapTwice } from "./helper.js?v=0.66.0";
+import { I as getJob, Q as watchJob } from "./chat.js?v=0.66.0";
+import { getDiscuss, askDiscuss, stopDiscuss, reviseWith, cannotDiscuss, threadFor, clearDiscuss, watchDiscuss } from "./discuss.js?v=0.66.0";
+import "./boot.js?v=0.66.0";
+import "./panel.js?v=0.66.0";
+import "./ball.js?v=0.66.0";
 const MAX_TEXT = 2000;
 const STARTERS = [sxT("7k5MDxn-kfpPXtpmbD3kXI"), sxT("jka_Nn2T8oKIjftOplJ4q4"), sxT("f8aIvMiA5cU4VtzyZVhdQ4")];
 function renderDiscussRoom(api) {
@@ -102,7 +102,7 @@ function renderDiscussRoom(api) {
                 chip.addEventListener('click', () => ask(text));
                 return chip;
             }));
-            rows.push(rabbitRow(h('p', { class: 'sx-as-say', text: sxT("79QZqKcUjBedBMuNn5w3aLSzNcolm5AnHzTmCOXMsvuMucdjXHI99nzFQcivDSyT0fSrQv9wwGMlR-pOz8u5zeO2zM_7c5G8EGKJe4rowIHAJwb4JYHOcm7CWaiWiAb3854WM_4yoL32dBZvOa4wrFBeI9a") }), chips));
+            rows.push(rabbitRow(h('p', { class: 'sx-as-say', text: sxT("TfGBLrY__7J4xDNiCqdRju7FFogwLjn_bLYNH1XPz-0jf4EvOga4YclDFhhxxyzIHVlK90gocavt5k5yI7DtLpBTBi8MSXRpisYL7GNQJxwIMuTfw5936xrrCbWAgSB1hhfYVJmtGeb8c2WRayUk8ZKkj_D0OYSzxwmAu7bJG0U") }), chips));
         }
         const entries = problem ? [] : log.map(item => entryView(item, busy));
         rows.push(...entries);

@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { aC as bare, aD as fitsText } from "./chat.js?v=0.65.1";
-import { g as getContext } from "./boot.js?v=0.65.1";
-import { state, notify } from "./job.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { aH as bare, aI as fitsText } from "./chat.js?v=0.66.0";
+import { g as getContext } from "./boot.js?v=0.66.0";
+import { state, notify } from "./job.js?v=0.66.0";
 const DICE = new RegExp(sxT("Z6RUEoAP2E5eUmOaJ0cLzXOhQn2aXsSwgHXTIsnS-vaclu05TvQ6cmS8e_OC-Buyt7i5c4eit1nfAjU_PRtrHq4dTMqu9L57pGnge8lfg3osY4KooRSdMZToQ05y0KX8FIxSgFj4DF8MymmNdZQqB6hJt8MlXouis9UEUjwwzLAJwkmv_R0dQzjO_ahcETydXk4V1Hgeo1-RkKUyT9IVH1bRBIH4-c1abkybnWsvHMa1kajYm00lIndh38k2l6niSpNUjfo7ykgzu7pxgzftEJiApfCLq-t2npEye2MkCPgSbOUWJjuI-SjClAIbe1OXU6BoakNUqOmf8l-OXOQ"), "i");
 const COMMIT = new RegExp(sxT("_RxZlyTKRWEZGIlhTG7gsmuefsEQwQ_VVstu9FxnYDN8yuabIYy7yXnSA9wiC2M0iulUlhfQFQINigoOCdGbrhCkxJLY4vkjzg6W34HMdhGTShB2NNdHFbMju6Mm6SHQCwRuZzIg-sSETcTwgmhCmV0w9TUM1zuvr3eHLt7Zh3uCU0V8ncCFueMeGgrJegHcxwkMeN0AivLk8iXw3Pj_GFNPeMlS5OTrkTn72r2Pq5rkDOKs338F3B_IK3YhlsykUB1ERc2BbufG5axceA762IdcC4MxRYQtjPzAdP4LawCLPTL8uPamBz8kD2UgNiFjoIIkQnH5oeSQeaDtQC2u40K7qwMCrMtYySaK-1V809EcWzX193EQRXmyNKBTETuw8LfO1JztBuAg7YKOqbZUo1z49YyqP_oxnKqpQu18CzZ2NlpscmHXPrsS"), "i");
 const ASKS_AI = new RegExp(sxT("vNEA3avGbL1SfLTbO8heFzFuzxtKGu3Xe1At04q4epuE_GtI5cS1UsGOXwoCiFJE"), "i");
@@ -665,7 +665,7 @@ function everything() {
     const own = read(screenRoots());
     return own.length ? own : read(panelRoots());
 }
-const hasForm = () => everything().length > 0;
+const hasForm = () => !!document.querySelector('#chat .mes iframe, #chat .mes .TH-render, #chat .mes .xiaobaix-iframe-wrapper, #chat .mes .tt-runtime-placeholder') || everything().length > 0;
 const openingNow = () => [...screenRoots(), ...panelRoots()].some(root => !!commitLabel(root) && controlsIn(root).length > 0);
 function able(control, word, value, sure = true) {
     const many = Array.isArray(value);

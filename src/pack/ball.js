@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { g as getSettings, D as saveSettingsLater, c as readWorldBook, E as swipeTexts, F as samePlain, G as plainText, H as hasSwipes, I as addSwipe, J as extraGreetings, K as swipeNow, L as showSwipe, M as keepGreeting, N as h, O as isMachineEntry, l as loadRawWorldBook, s as saveWorldBook, P as currentPersona, h as listPersonas, Q as writeCurrentDescription, b as bookTask, R as icon, S as revealNewest, T as iconButton } from "./idle.js?v=0.65.1";
-import { m as loadRegexModule, c as loadScriptModule, i as inGroupChat, g as getContext, V as VERSION, o as rabbitFace, q as setBallMood, d as readUi, u as lift, w as writeUi } from "./boot.js?v=0.65.1";
-import { c as cleanCustomGender, N as NPC_COUNT_RANGE, s as sendReply, f as finishKind, a as currentCharacter, o as oldLocal, r as readJsonOr, u as updateJson, d as dropOldLocal, b as report, e as characterBookNames, g as cardParts, h as cardPartText, i as ensureBackup, w as writeCardParts, j as errorText, M as MARK, l as listCharacters, k as snapPersona, m as formatCount } from "./chat.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { g as getSettings, O as saveSettingsLater, q as readWorldBook, P as h, p as plainLines, Q as isMachineEntry, l as loadRawWorldBook, s as saveWorldBook, R as currentPersona, e as errorText, x as listPersonas, S as writeCurrentDescription, b as bookTask, T as icon, U as iconButton, V as formatCount, W as revealNewest } from "./idle.js?v=0.66.0";
+import { d as readUi, o as clamp, q as topEdge, w as writeUi, g as getContext, V as VERSION, i as inGroupChat, u as rabbitFace, v as setBallMood, x as lift } from "./boot.js?v=0.66.0";
+import { c as cleanCustomGender, N as NPC_COUNT_RANGE, s as sendReply, f as finishKind, a as cleanGreeting, o as oldLocal, r as readJsonOr, u as updateJson, d as dropOldLocal, b as report, e as chatKey, g as currentCharacter, h as characterBookNames, i as cardParts, j as cardPartText, k as ensureBackup, w as writeCardParts, t as touchCard, M as MARK, l as listCharacters, m as snapPersona, n as currentCardAvatar, p as noteOf, q as catchUp, v as isFreshChat } from "./chat.js?v=0.66.0";
 const THEME_CHOICES = Object.freeze([['host', sxT("2lM9gW2gpX9")], ['light', sxT("rHFwg1Fh7TQ")], ['dark', sxT("rHFwgkEh7TQ")]]);
 function themeChoice() {
     const value = getSettings().theme;
@@ -61,7 +61,7 @@ function makeRoom(win) {
         const a = chat.getBoundingClientRect();
         const b = win.getBoundingClientRect();
         const across = Math.min(a.right, b.right) - Math.max(a.left, b.left) > 40;
-        const cover = across ? Math.max(0, Math.round(a.bottom - b.top + 8)) : 0;
+        const cover = across && a.bottom - b.bottom <= b.top - a.top ? Math.max(0, Math.round(a.bottom - b.top + 8)) : 0;
         chat.style.setProperty('--sx-chat-cover', `${cover}px`);
         chat.classList.toggle('sx-chat-covered', cover > 0);
     };
@@ -79,6 +79,107 @@ function makeRoom(win) {
             chat.style.removeProperty('--sx-chat-cover');
         },
     };
+}
+const DRAG = 6;
+const NEAR = 28;
+const wide = () => window.innerWidth >= 900;
+function load() {
+    const saved = readUi('chatWin');
+    const y = Number(saved?.y);
+    return { side: saved?.side === 'left' ? 'left' : 'right', y: saved && Number.isFinite(y) ? clamp(y, 0, 1) : 1 };
+}
+function makeMovable(node, head, onMoved) {
+    const place = load();
+    const big = () => node.hasAttribute('data-big');
+    function range() {
+        const keep = [node.style.top, node.style.bottom];
+        node.style.top = node.style.bottom = '';
+        const high = node.getBoundingClientRect().top;
+        [node.style.top, node.style.bottom] = keep;
+        return { low: topEdge() + 6, high };
+    }
+    function apply() {
+        node.dataset.side = place.side;
+        for (const name of ['top', 'bottom', 'left', 'right'])
+            node.style[name] = '';
+        if (big() || place.y >= 1)
+            return;
+        const { low, high } = range();
+        if (high <= low)
+            return;
+        node.style.top = `${Math.round(low + place.y * (high - low))}px`;
+        node.style.bottom = 'auto';
+    }
+    let drag = null;
+    let moved = false;
+    function onDown(event) {
+        if (event.button !== 0 || event.target.closest('.sx-icon-btn') || (big() && !wide()))
+            return;
+        const box = node.getBoundingClientRect();
+        moved = false;
+        drag = { x: event.clientX, y: event.clientY, left: box.left, top: box.top, width: box.width, id: event.pointerId, ...range() };
+        listen(true);
+    }
+    function listen(on) {
+        const method = on ? 'addEventListener' : 'removeEventListener';
+        window[method]('pointermove', onMove);
+        window[method]('pointerup', onUp);
+        window[method]('pointercancel', onUp);
+    }
+    function onMove(event) {
+        if (!drag)
+            return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (!moved) {
+            if (Math.hypot(dx, dy) < DRAG)
+                return;
+            moved = true;
+            node.dataset.drag = 'true';
+            try {
+                head.setPointerCapture(drag.id);
+            }
+            catch { }
+        }
+        if (!big()) {
+            node.style.top = `${Math.round(clamp(drag.top + dy, drag.low, drag.high))}px`;
+            node.style.bottom = 'auto';
+        }
+        if (wide()) {
+            node.style.left = `${Math.round(clamp(drag.left + dx, 8, window.innerWidth - drag.width - 8))}px`;
+            node.style.right = 'auto';
+        }
+    }
+    function onUp() {
+        if (!drag)
+            return;
+        const { low, high } = drag;
+        drag = null;
+        listen(false);
+        if (!moved)
+            return;
+        delete node.dataset.drag;
+        const box = node.getBoundingClientRect();
+        if (wide())
+            place.side = box.left + box.width / 2 < window.innerWidth / 2 ? 'left' : 'right';
+        if (!big() && high > low)
+            place.y = box.top - low < NEAR ? 0 : high - box.top < NEAR ? 1 : Number(((box.top - low) / (high - low)).toFixed(4));
+        writeUi('chatWin', { side: place.side, y: place.y }, { now: true });
+        apply();
+        onMoved();
+    }
+    const onClick = event => {
+        if (moved) {
+            moved = false;
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    };
+    head.addEventListener('pointerdown', onDown);
+    head.addEventListener('click', onClick, true);
+    window.addEventListener('resize', apply);
+    apply();
+    return { apply, undo() { listen(false); window.removeEventListener('resize', apply); } };
 }
 function stripWrapping(raw) {
     return String(raw ?? "").replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").replace(/```(?:json)?/gi, "");
@@ -809,424 +910,6 @@ async function personaParts(persona) {
     }
     return parts;
 }
-(() => {
-    "use strict";
-    const MAX_FILE_BYTES = 20 * 1024 * 1024;
-    const MAX_JSON_BYTES = 2 * 1024 * 1024;
-    const MAX_CONTEXT_CHARS = 1000000;
-    const MAX_SOURCES = 6;
-    const fields = ["name", "nickname", "description", "personality", "scenario", "first_mes", "mes_example", "creator_notes"];
-    const isObject = v => v !== null && typeof v === "object" && !Array.isArray(v);
-    const fail = message => { throw new Error(message); };
-    function string(value, label, max = MAX_CONTEXT_CHARS) {
-        if (value == null)
-            return "";
-        if (typeof value !== "string" || value.length > max)
-            fail(("" + String(label) + sxT("1BY1jdZw1F6gsHYKgcEt0bLEqVf")));
-        return value.trim();
-    }
-    function strings(value, label, max = 100, itemMax = MAX_CONTEXT_CHARS) {
-        if (value == null)
-            return [];
-        if (!Array.isArray(value) || value.length > max)
-            fail(("" + String(label) + sxT("j-SmBz-cWuVpSg76gcEt0bLEqVf")));
-        return value.map(v => string(v, label, itemMax)).filter(Boolean);
-    }
-    function looseList(value, { max = 100, itemMax = 500, split = true } = {}) {
-        if (value == null)
-            return [];
-        let list;
-        if (typeof value === "string")
-            list = split ? value.split(new RegExp(sxT("8jv76uurrWvUuhxzvPG"), "")) : [value];
-        else if (Array.isArray(value))
-            list = value;
-        else
-            return [];
-        const seen = new Set();
-        const out = [];
-        for (const item of list) {
-            if (typeof item !== "string" && typeof item !== "number")
-                continue;
-            const text = String(item).trim();
-            if (!text || text.length > itemMax || seen.has(text))
-                continue;
-            seen.add(text);
-            out.push(text);
-            if (out.length >= max)
-                break;
-        }
-        return out;
-    }
-    function characterData(data) {
-        if (!isObject(data))
-            fail(sxT("7Ltlv4D4eLEdg6DshuBUSdDl"));
-        const out = {};
-        for (const field of fields)
-            out[field] = string(data[field], field);
-        out.tags = looseList(data.tags);
-        out.alternate_greetings = looseList(data.alternate_greetings, { itemMax: MAX_CONTEXT_CHARS, split: false });
-        out.group_only_greetings = looseList(data.group_only_greetings, { itemMax: MAX_CONTEXT_CHARS, split: false });
-        return out;
-    }
-    function bookEntries(book) {
-        if (book == null)
-            return [];
-        const raw = Array.isArray(book) ? book : book.entries;
-        if (!Array.isArray(raw) && !isObject(raw))
-            fail(sxT("iQLCGDuhrqgx-rf0u8AFY97QEHogRZ5gjMGVw9SUagiv_3G-d8v"));
-        const items = Array.isArray(raw) ? raw : Object.values(raw);
-        if (items.length > 1000)
-            fail(sxT("PLP_5-zDvPFdB75TOrkaM8G5Mt6kTbn7qXomqv2HqE1yjfeeOTBT7DY5"));
-        return items.map((item, i) => {
-            if (!isObject(item))
-                fail((sxT("5Ib50bg3EfQfzw") + String(i + 1) + sxT("srzt7FCos7KpZXbshmG")));
-            return {
-                title: String(item.comment || item.name || (sxT("yzn01Vla") + String(i + 1))).trim().slice(0, 500),
-                content: string(item.content, sxT("5Ib50bg3d6NYa4")),
-                keys: looseList(item.keys ?? item.key),
-                constant: item.constant === true,
-                enabled: item.enabled !== false && item.disable !== true
-            };
-        }).filter(item => item.content);
-    }
-    function parseJson(data, fileName) {
-        if (!isObject(data) && !Array.isArray(data))
-            fail(sxT("UYlGqHz3oCPHGQsUF4bGvBtMW3W6YZ84X8fJoVU3"));
-        let card = null;
-        if (data.spec === "chara_card_v2" || data.spec === "chara_card_v3")
-            card = data.data;
-        else if (isObject(data.data) && (data.data.description || data.data.personality))
-            card = data.data;
-        else if (isObject(data) && (typeof data.description === "string" || typeof data.personality === "string") && typeof data.name === "string" && !data.entries)
-            card = data;
-        const warnings = [];
-        if (card !== null) {
-            const character = characterData(card);
-            const entries = bookEntries(card.character_book);
-            if (card.system_prompt || card.post_history_instructions || card.extensions || data.extensions) {
-                warnings.push(sxT("W7gtH9oMILkhd7anN6H7f22Ntw6eBaY9aEckpOYXRuHHk4jvjQzrNFWlntRI1XT6_ACKZKkaYw5_8R3r8LSOQLQd5jNvAUCvxfe3Yk-PjHsjqw"));
-            }
-            if (card.extensions?.world)
-                warnings.push(sxT("e78yBjVqZC2WovH4xR2J_-9-6PHijISBHKYw2WSFHoF-huJpisY9avUfClBc8Q5dop7RiQZBM4Q2VWSa6GZR9DMWyJlMR7lSrHwfjI"));
-            if (!character.description && !character.personality && !character.scenario && !character.first_mes && !entries.length)
-                fail(sxT("9RxSnvY9onR9-oB3o5WU0imBstsVcikSZIwA04"));
-            return { kind: "character", name: character.name || fileName, fileName, character, entries, warnings };
-        }
-        const book = data.character_book || data;
-        const entries = bookEntries(book);
-        if (!entries.length)
-            fail(sxT("J6RIxN-yIohS_6FpGTv2MgOZ8LNF_4"));
-        return { kind: "worldbook", name: string(book.name || fileName, sxT("5Ib50bg3j_VUx4"), 500), fileName, entries, warnings };
-    }
-    const crcTable = Array.from({ length: 256 }, (_, i) => {
-        let c = i;
-        for (let k = 0; k < 8; k++)
-            c = (c & 1) ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-        return c >>> 0;
-    });
-    function crc32(bytes) {
-        let c = 0xffffffff;
-        for (const b of bytes)
-            c = crcTable[(c ^ b) & 255] ^ (c >>> 8);
-        return (c ^ 0xffffffff) >>> 0;
-    }
-    const decodeUtf8 = bytes => new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    function pngJson(bytes) {
-        const signature = [137, 80, 78, 71, 13, 10, 26, 10];
-        if (!signature.every((v, i) => bytes[i] === v))
-            fail(sxT("K5R_iNZpoYXvF0NgQzDmZP3kZzEBEdjOTXQA04"));
-        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-        const metadata = new Map();
-        let offset = 8, ended = false, first = true;
-        while (offset < bytes.length) {
-            if (offset + 12 > bytes.length)
-                fail(sxT("9i2ofNTVnHNws-XjRFvTxbpzqVf"));
-            const length = view.getUint32(offset);
-            const end = offset + 12 + length;
-            if (end > bytes.length)
-                fail(sxT("RXf5e420iQUYvMGTSh1D60LIpjbq5VLo"));
-            const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
-            if (first && (type !== "IHDR" || length !== 13))
-                fail(sxT("RXf5e420iQEqN7aEFk1qRMDGvJTiYlLo"));
-            first = false;
-            if (crc32(bytes.subarray(offset + 4, end - 4)) !== view.getUint32(end - 4))
-                fail(sxT("bQmLByAulb1Q9acY08cBDWOUD28_RgJ8jsnOQ78asK9FXzkJQqKl0CS2HEf7lV9NtN7-p4"));
-            if (type === "tEXt") {
-                const chunk = bytes.subarray(offset + 8, end - 4);
-                const separator = chunk.indexOf(0);
-                if (separator > 0 && separator <= 79) {
-                    const key = String.fromCharCode(...chunk.subarray(0, separator)).toLowerCase();
-                    if (key === "chara" || key === "ccv3") {
-                        if (metadata.has(key))
-                            fail(sxT("Yfduj9hbX0hnFPtqmONB6_uqEMiNT9BTeClI2utNXsLDzSIed8v"));
-                        if (chunk.length > MAX_JSON_BYTES * 1.4)
-                            fail(sxT("bQmLByAulbKfeQCvu3uJji50CTOzObS7TueOcx3VsapQUDdoklQw6k2bjcP8I-cxQNv-p4"));
-                        metadata.set(key, chunk.subarray(separator + 1));
-                    }
-                }
-            }
-            offset = end;
-            if (type === "IEND") {
-                if (length !== 0 || offset !== bytes.length)
-                    fail(sxT("QpJWB8e_MsWQSkjpAKbm04SrT82F_4"));
-                ended = true;
-                break;
-            }
-        }
-        if (!ended)
-            fail(sxT("sn32BZYO2iQLOSIsuIpv2Oao7GzWNZ6oEAA8Le5ibna"));
-        const encoded = metadata.get("ccv3") || metadata.get("chara");
-        if (!encoded)
-            fail(sxT("HcVD3czdcOVPwmV6gCiD4bt5Tww2ckh6GztFErWUddechzzsN7qxnde0enm4yRSnVrAUtw-hRIocsPgYLK97Ffje_0kjayhF9OruvWssyrglu0ToAddygBWph31eTX4JBOcR9T99pcgezWnurWmbEuSy-loJxTDo3fVfK4"));
-        let raw;
-        try {
-            const base64 = decodeUtf8(encoded).replace(/\s/g, "");
-            if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64) || base64.length % 4 === 1)
-                fail("invalid");
-            raw = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-        }
-        catch {
-            fail(sxT("FT1m456BEcOM9ua0VbarUPy8QuVp067Yy6fS28vF_hQ8kXz6J0QJ5LMaH3SYA4"));
-        }
-        if (raw.length > MAX_JSON_BYTES)
-            fail(sxT("o9bRrK4GzL2EV3BbrABLFTVxDYjqyS6Xj1A00TR4GtcFqOcHAkQokxRrI35xBjUi"));
-        return decodeUtf8(raw);
-    }
-    function parseFile(bytes, fileName = sxT("AZq4kyD4eLEUEhMJqV8U88sg")) {
-        if (!(bytes instanceof Uint8Array) || bytes.length > MAX_FILE_BYTES)
-            fail(sxT("PUGL6lNmP_KHhX-3UfmPParVYPKGbQ8BiGVdAhezbna"));
-        fileName = string(fileName, sxT("tFR_EjW4"), 500);
-        let text;
-        if (/\.png$/i.test(fileName))
-            text = pngJson(bytes);
-        else if (/\.json$/i.test(fileName)) {
-            if (bytes.length > MAX_JSON_BYTES)
-                fail(sxT("DyP8t6vePue-TlNPBbC6QHEdkGusRM_qnG7QcvMQPPLki_USz69KVFIG_7FiWvFzT08PX-T8aDQ"));
-            text = decodeUtf8(bytes);
-        }
-        else
-            fail(sxT("UyJOeSDUlb2M_JROpES3byWXpIjDwphmASx-TPUpLY7V9w0o-8Dn5Pln68G7lV9NtN7-p4"));
-        let data;
-        try {
-            data = JSON.parse(text.replace(/^\uFEFF/, ""));
-        }
-        catch {
-            fail(sxT("D7ZoS9D4dTA_zju7hOXqxuz-WbVk-su4yM8IN-xs9T7Tm4"));
-        }
-        return validateSources([parseJson(data, fileName)])[0];
-    }
-    function validateSources(sources) {
-        if (!Array.isArray(sources) || sources.length > MAX_SOURCES)
-            fail((sxT("BXw2YBCdkliCQH_CxlG") + String(MAX_SOURCES) + sxT("27-BGgf0wEyBqw")));
-        if (JSON.stringify(sources).length > 3000000)
-            fail(sxT("OdZubZMGgexyy7zMlB26ktyuPQqzYS8CAHrlCPU3"));
-        return sources.map(source => {
-            if (!isObject(source) || !["character", "worldbook"].includes(source.kind))
-                fail(sxT("uBikRHMGgexV2QBFI-JbvnyuPQqsVq4H-iaibPU3"));
-            if (!Array.isArray(source.entries) || source.entries.length > 1000)
-                fail(sxT("r0R2NrVGqAG6sxasatDjWU2Rpjbq5VLo"));
-            const result = {
-                kind: source.kind, name: string(source.name, sxT("agIEMPzW9F9"), 500),
-                fileName: string(source.fileName, sxT("tFR_EjW4"), 500),
-                entries: source.entries.map(e => {
-                    if (!isObject(e))
-                        fail(sxT("4hI0vWReVgKdg6DshuBUSdDl"));
-                    return { title: string(e.title, sxT("6ptNgV3u_MI"), 500), content: string(e.content, sxT("6ptNgKj6pCa")),
-                        keys: strings(e.keys, sxT("O1OJSnRc"), 100, 500), constant: e.constant === true, enabled: e.enabled !== false };
-                }),
-                warnings: strings(source.warnings, sxT("SeZqdNpbLz9"), 20, 1000)
-            };
-            if (source.kind === "character")
-                result.character = characterData(source.character);
-            return result;
-        });
-    }
-    function normalizeReferences(sources = []) {
-        const result = validateSources(sources).map(({ warnings, ...source }) => ({
-            ...source, entries: source.entries.filter(e => e.enabled).map(({ enabled, ...entry }) => entry)
-        })).filter(source => source.character || source.entries.length);
-        const size = JSON.stringify(result).length;
-        if (size > MAX_CONTEXT_CHARS)
-            fail((sxT("Ah9fQfjZU33O6JJaZOziqf_g") + String(Math.ceil(size / 10000)) + sxT("ki1h5HXfW9VIvh5EW5eaxyKDtaf") + String(MAX_CONTEXT_CHARS / 10000) + sxT("hm3duG7Wtfq3xFSoKjgUIGaxPAStPbBqWQtYoJtYPfOSzeRB7zu7_bucKeJnkWS2eGA6WG7n-ykSLdWewvBn1Bus")));
-        return result;
-    }
-    function buildReferencePrompts(sources, worldMode) {
-        const references = normalizeReferences(sources);
-        if (worldMode === "reference" && !references.length)
-            fail(sxT("Y0DMasqKzHdJOZ0lXJ4w_UzgYjdEagHwkFURZNWsblLJik-rGjYEGgRx_7dNnQre8g25D42faDQ"));
-        if (!references.length)
-            return { system: "", user: "" };
-        return {
-            system: (sxT("YWO3k62BRlwEJfrF-UpepnewUegSYv6WKfoCwZebnn89DHjdzeBe5U2gvmdOmHBm4Y4Urny1YeRIGvSxklRa1_O2XrrXVOIHzDD9jve7ZvrfsrDvP_OL9n6UU12PeR983bv48L0G57PsQS4vCKQE_GilDARid_9h28b58BDADwlxAwf5kKC6E1rTvgzySTKfo4cNL_pVLR9sJbTkgVzb6ODdcET-pzc0cqE8_UZVoW_APkq3Y1y9GI2yQrUp8DTX1-YpEaGgeED3fq8yvCXzTjPrY8lQBG2-5cl1RnBCFvGXBqI3YkYjvnA5pVHwuGxza5-Ui-iWPGEAdjJ-mFTFCzFrwa60dtKyGZzrH4v7W8Vs2mlLc7v7vcSs1eGTWIATVPgOBAdQpTsIDqtRKIpwMv9v0TWCLslXJg7WSF3iRGYlYPQba9bYO70ZIkjJ8BpdblS2XvD6HFwf8GCbp7or75dsvkrP6tXaosrm0nIdI8K0zeIBcqjpqGyAzMT3O6FfkpngY4YR8-YAb_584y6Y3Ke1NQuMI0NhFyTmMHS91PLqeXdENYxq1sU8eenIsog_ai-3oUMjJrXpG2PMXysrmoQTygj85WFBdSV7xYF3F3rmA_ILLbXd9A5RAjOrHA1hCqoIzgiC8TLv_0rFVbUNXGX2VTeK-_66WiWLxx_SH5f8ceEgbMp0sP63sqt2fW86txXRfJfHBBa6FmUpCwr88tPwYZX2OhoFT7moAjx8Q5epsv90U6movNWdnM6-FjIXrT0FoHbT_L3AKR7HhT8E1NXd21NgrF1bA104qitNQR8WioFOTB8B51Pj7DqyrP9qf0wCVpKsf_a1uJgKZFzJBOB5PY4RNbQR6BIhGvxDsEJbsVAmTEQxT-5uht1X4RTZnuPXCxDd9gLLRStSoH-nubVtt1t2k3BmV_N9551Ylk8n0ZgYN5hKt3j20PbDJs_asQAvY7bXTqCZjtMQ2VcnUyoWjvmanOF1A6x3-cispY2OfUl21OxA-PPE8N64ovFntFDwifCs7yDQIJUTRVKeLWs_FO6FmcakLVgbAgWrx85cW3V7TI2W8fny") + String(worldMode === "reference" ? sxT("-8HXIBIWbJVi9CHGZphr4iNjpoK58DP12UMBAa7CvfUft6VU7UkJ5k9Ee3EwnWgECdstAy3rZx88NMKN_0fccvPYBrzJDx2s9y3qZzCAuKVd5xGixMRNiWTuHC9z8mqiLPeSzDKlvLs3P36_AMsWSYJVCvMcqCO6b_JdtcJEcShTLfSt9MNhcI11q7OEBwYqbE1iMo2Hu2XYwInCYmzukeX1QCHh24") : sxT("qk2htlPBRykrfPh9v2IZt6mKmvIbn-2bn9wubGDwghWVuk5bt8vFOJESSyxU08IOkGZE4F1feCkiL-OPkwGH2m2BRf64CSTEHONbuq8TGxgJBhTL5m16nd2PqguU-bSLp07niU_c")) + sxT("_zOCTQWWHnkP4GnhB1Vyb_c4YNXT3_Hiiadii4Apoz2BRpaTaJ3EGVqgIZJZuJSKTC0rVUldA5oHxpSXzg0SMwo2MiI99K5djk4PAcI1gyzOMz-cMXOO8Q0U07qyTnjcCSORmIKGd458JPbVEok")),
-            user: sxT("9fyJ3oJK35yUbDklbYDI_dwHul2M9thXRjhr_m05ZEgBgr4rq8Wb_6tc65df3bCe") + JSON.stringify({ references })
-        };
-    }
-    function cleanGreeting(text) {
-        return String(text ?? "")
-            .replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
-            .replace(/<br\s*\/?>/gi, "\n")
-            .replace(/<\/(?:p|div|li|h[1-6]|tr|details|summary)\s*>/gi, "\n")
-            .replace(/<\/?[a-zA-Z][^>]*>/g, "")
-            .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
-            .replace(/[ \t]+\n/g, "\n")
-            .replace(/\n{3,}/g, "\n\n")
-            .trim();
-    }
-    function greetingTitle(text) {
-        const lines = String(text ?? "").split("\n").map(line => line.trim()).filter(Boolean);
-        if (lines.length < 2)
-            return "";
-        const bare = lines[0].replace(/^#+\s*/, "").replace(/^\*+|\*+$/g, "").replace(new RegExp(sxT("bvcZiq9Eu9h5oolW2adhNv7QSXIg23iyjX8dNHhDI279k4"), ""), "$1")
-            .replace(new RegExp(sxT("AZE6SFX7OfmR2cupiOQk-gXaF_BBjSPmUy618EXk2Sh2mYYGCEE15qEC3t0dAaczVQ62lK490CIexC8cWZ7PQZ9nkU7J7xhFbSTeodLk"), "i"), "").trim();
-        return bare && bare.length <= 24 && !new RegExp(sxT("0BfgI9M2Y5b1EuVJa38B8Cdg"), "").test(bare) ? bare : "";
-    }
-    function readableGreeting(text, charName) {
-        return String(text ?? "").replace(/\{\{char\}\}|<BOT>/gi, charName || sxT("jD4")).replace(/\{\{user\}\}|<USER>/gi, sxT("8L7"));
-    }
-    globalThis.SuxiangReferences = Object.freeze({ MAX_FILE_BYTES, MAX_CONTEXT_CHARS, MAX_SOURCES,
-        parseFile, validateSources, normalizeReferences, buildReferencePrompts, cleanGreeting, greetingTitle, readableGreeting });
-})();
-const str = value => (typeof value === 'string' ? value : '');
-function rawGreetings(character) {
-    const data = character?.data && typeof character.data === 'object' ? character.data : {};
-    const alternates = Array.isArray(data.alternate_greetings) ? data.alternate_greetings : [];
-    return [str(character?.first_mes || data.first_mes), ...alternates.map(str)];
-}
-const refs = () => globalThis.SuxiangReferences;
-const cleanGreeting = text => refs().cleanGreeting(text);
-const greetingTitle = text => refs().greetingTitle(text);
-const readable = (text, charName) => refs().readableGreeting(text, charName);
-async function throughRegex(text) {
-    try {
-        const engine = await loadRegexModule();
-        if (typeof engine?.getRegexedString === 'function')
-            return engine.getRegexedString(text, engine.regex_placement?.AI_OUTPUT ?? 2) || text;
-    }
-    catch { }
-    return text;
-}
-async function ensureNotGenerating() {
-    const script = await loadScriptModule();
-    if (script?.is_send_press === true)
-        throw new Error(sxT("s4WSGniSycbpbE8PeOhz2DDQbychX5nuGCvNh7PEbna"));
-}
-function firstMessage(ctx) {
-    const chat = Array.isArray(ctx?.chat) ? ctx.chat : [];
-    const first = chat[0];
-    return first && !first.is_user && !first.is_system ? first : null;
-}
-const cardCount = raws => raws.length - (str(raws[0]).trim() ? 0 : 1);
-async function greetingPlaces(first, raws, extra = 0) {
-    const swipes = swipeTexts(first);
-    const skip = raws.length - cardCount(raws);
-    const find = (text, guess) => (!text ? -1 : samePlain(swipes[guess], text) ? guess : swipes.findIndex(item => samePlain(item, text)));
-    const places = raws.map((raw, index) => find(plainText(raw), index - skip));
-    const lost = () => places.some((place, index) => place < 0 && raws[index].trim());
-    for (let index = 0; index < raws.length && lost(); index += 1) {
-        if (places[index] < 0 && raws[index].trim())
-            places[index] = find(plainText(await throughRegex(raws[index])), index - skip);
-    }
-    if (lost() && swipes.length === cardCount(raws) + extra) {
-        raws.forEach((raw, index) => {
-            if (places[index] < 0 && raw.trim() && swipes[index - skip] && !places.includes(index - skip))
-                places[index] = index - skip;
-        });
-    }
-    return places;
-}
-function addCardSwipe(first, text, raws, extra = 0) {
-    const count = hasSwipes(first) ? first.swipes.length : 1;
-    return addSwipe(first, text, count === cardCount(raws) + extra - 1 ? extra : 0);
-}
-function isFreshChat() {
-    if (inGroupChat())
-        return false;
-    const ctx = getContext();
-    return !!firstMessage(ctx) && ctx.chat.length === 1;
-}
-function chatKey() {
-    const ctx = getContext();
-    try {
-        return String(ctx?.getCurrentChatId?.() || ctx?.chatId || '');
-    }
-    catch {
-        return '';
-    }
-}
-async function readGreetings() {
-    if (inGroupChat())
-        return null;
-    const character = await currentCharacter();
-    if (!character)
-        return null;
-    const ctx = getContext();
-    const charName = str(character.name || character.data?.name) || sxT("yLZvm4");
-    const raws = rawGreetings(character);
-    const list = [];
-    raws.forEach((text, index) => {
-        const raw = cleanGreeting(text);
-        if (raw)
-            list.push({ index, raw, text: readable(raw, charName), title: greetingTitle(raw), source: text });
-    });
-    const first = firstMessage(ctx);
-    let current = null;
-    if (first) {
-        const places = await greetingPlaces(first, raws, extraGreetings(ctx));
-        current = list.find(item => places[item.index] === swipeNow(first))?.index ?? null;
-    }
-    const fresh = !!first && ctx.chat.length === 1;
-    return { charName, avatar: str(character.avatar), list, current, fresh };
-}
-async function switchGreeting(index) {
-    const fresh = () => { const ctx = getContext(); const first = firstMessage(ctx); return first && ctx.chat.length === 1 ? first : null; };
-    const first = fresh();
-    if (!first || inGroupChat())
-        return false;
-    await ensureNotGenerating();
-    const raws = rawGreetings(await currentCharacter());
-    if (!str(raws[index]).trim())
-        return false;
-    const extra = extraGreetings(getContext());
-    let at = (await greetingPlaces(first, raws, extra))[index];
-    const shown = at < 0 ? await throughRegex(raws[index]) : '';
-    if (fresh() !== first)
-        return false;
-    const ctx = getContext();
-    const moved = at < 0 || at !== swipeNow(first);
-    if (at < 0)
-        at = addCardSwipe(first, shown, raws, extra);
-    if (moved)
-        showSwipe(first, at);
-    const noted = keepGreeting(ctx, first);
-    if (moved) {
-        await ctx.saveChat?.();
-        if (typeof ctx.reloadCurrentChat === 'function')
-            await ctx.reloadCurrentChat();
-    }
-    else if (noted) {
-        try {
-            await ctx.saveMetadata?.();
-        }
-        catch { }
-    }
-    return true;
-}
-const greetings = Object.freeze(Object.defineProperty({
-    __proto__: null,
-    addCardSwipe,
-    chatKey,
-    cleanGreeting,
-    ensureNotGenerating,
-    firstMessage,
-    greetingPlaces,
-    greetingTitle,
-    isFreshChat,
-    rawGreetings,
-    readGreetings,
-    readable,
-    switchGreeting,
-    throughRegex
-}, Symbol.toStringTag, { value: 'Module' }));
 function chatLength() {
     const chat = getContext()?.chat;
     return Array.isArray(chat) ? chat.length : 0;
@@ -1291,7 +974,7 @@ async function storyRange() {
     const mark = Number((await marks())[chat]?.at);
     const start = Number.isInteger(mark) && mark <= total ? mark : Math.max(0, total - FIRST);
     const all = readChatFrom(start);
-    const { storyWindow } = await import("./helper.js?v=0.65.1").then(n => n.k);
+    const { storyWindow } = await import("./helper.js?v=0.66.0").then(n => n.k);
     const messages = storyWindow({ messages: all });
     const count = messages.length;
     const rest = all.length - count;
@@ -1441,7 +1124,7 @@ async function cardReference(hint) {
     const character = await currentCharacter();
     if (!character?.avatar)
         return null;
-    const description = String(character.data?.description ?? character.description ?? '');
+    const description = plainLines(character.data?.description ?? character.description);
     const bits = hintBits(hint);
     const pool = [];
     for (const { name } of await characterBookNames(character, { chat: false })) {
@@ -1590,7 +1273,7 @@ async function readCardPart(target) {
     const entry = data?.entries?.[target.uid];
     if (!entry)
         throw new Error(sxT("rl11xEIcFH64qoxS3Drr-GQ_ZkzbK2EEFcz4mLYSoCHBaTkG"));
-    return { text: String(entry.content || ''), data, entry };
+    return { text: plainLines(entry.content), data, entry };
 }
 async function writeCardPart(target, part, next) {
     if (!String(next || '').trim())
@@ -1598,38 +1281,74 @@ async function writeCardPart(target, part, next) {
     await ensureBackup(target.avatar, target.kind === 'wb' ? target.book : '');
     if (target.kind === 'card') {
         await writeCardParts(target.avatar, [{ field: target.field, index: target.index, text: next }]);
-        return;
     }
-    part.entry.content = next;
-    await saveWorldBook(target.book, part.data);
+    else {
+        part.entry.content = next;
+        await saveWorldBook(target.book, part.data);
+    }
+    touchCard(target.avatar);
 }
-const TOOLS = Object.freeze([
-    { tool: 'cheat', name: sxT("x5NKVXDT"), note: sxT("tFzsgXcve_ihhI"), page: true, about: sxT("dUdslJhgUfZBz3SORZHf2xHtUiL8BBDzt2feAvmN306daRxQOyiKdNAy_7wF7Du3QKXs2WWGoLbM7sPRUUGOwDkQ2xYdvUvDqRQbMN8IDjJviUZ0TK4qZRvTiX0MjWf_RucuwbTM0-9mEBDzHB0W64") },
-    { tool: 'all', name: sxT("rHdrInFOZ-f"), note: sxT("wPbsyQ-BHuRZsoAfpYdrPT0FxmNdB3ht") },
-    { tool: 'conflict', name: sxT("VEUSSzod"), note: sxT("MAZopYxbvzb9TiZqv-R966qp8Ty") },
-    { tool: 'wardrobe', name: sxT("6ljkMR6aD5f"), note: sxT("uOztL7EC6nqw2WRWYyea8nz6yGG_OsJYdBm"), ask: { hint: sxT("MifHdUshJWRhfbzKrUVRdoZVWcnljWSO4rgs7ov9Kb3qsKQvwzk"), placeholder: sxT("VeyWvOA226XiQrTlJxDms4nJSVJp0aiyfsRhl1_yOZImM4"), cancel: sxT("HAz1jzBi") } },
-    { tool: 'dice', name: sxT("8kLZWvSfv-f"), note: sxT("3k0K5szXAjiaWjqhHwI1Y-Z7") },
-    { tool: 'keys', name: sxT("XfYW-5QIWchvlw"), note: sxT("j_NwK8Pp4fwsE95rORJHCon0ozf") },
-    { tool: 'card', name: sxT("ZSS9nk6F45v"), note: sxT("xcIBBJajp_7JttA8I6vN8qn5-Tk") },
-    { tool: 'gap', name: sxT("OzH2y2WW"), note: sxT("tT6rkahhP_ARxZxAXKIN8qn5-Tk") },
-    { tool: 'cliche', name: sxT("OzHckQRc"), note: sxT("GU5vmMkkHAKivlwluf4N8zSMmTC") },
-    { tool: 'draw', name: sxT("T8qi-2jpGfI"), note: sxT("Nh54kbEa-QJQd3WZWWqGrAZn"), about: sxT("8BpODx60axW-DImf_LJWoS_jbFP0QOEjds34HB_qKfcUAzcEhj_WSJ9Ay6Yimgyp376Vh-mLGX6oPDqEeUyXZI"),
-        ask: { hint: sxT("ItVq0T0TKXthfbzKrUVRdoZVWcnljWSO4rgs7ov9Kb07Q08WlFw"), placeholder: sxT("hFkpl_iiYJMFjGVTnwLZBJPO3QeRrz5hwvpPRQRr"), cancel: sxT("HAzFVFBi") } },
+function fitReply(core, reply, textOf) {
+    let lost = 0;
+    const fit = edit => {
+        const good = core.fitEdit(textOf(edit.part), edit);
+        if (!good)
+            lost += 1;
+        return good;
+    };
+    const next = { ...reply };
+    if (Array.isArray(reply.edits)) {
+        next.edits = core.apart(reply.edits.map(fit).filter(Boolean));
+        next.edit = next.edits[0] || null;
+    }
+    if (Array.isArray(reply.conflicts)) {
+        next.conflicts = reply.conflicts.map(clash => ({ ...clash, choices: clash.choices.map(choice => ({ ...choice, edit: fit(choice.edit) })).filter(choice => choice.edit) })).filter(clash => clash.choices.length);
+    }
+    return { ...next, lost };
+}
+const lostNote = (lost, shown) => ("" + String(shown ? sxT("2DWVzw") : sxT("DBOOKEsW")) + " " + String(lost) + sxT("0HL5l_9SIZ6aUydl8MWVEpe-p5weQu8edSUi8gU3"));
+function dropEmptied(core, reply, onCard) {
+    if (!onCard)
+        return reply;
+    const kept = reply.edits.filter(edit => {
+        const part = onCard.parts.find(item => item.id === edit.part);
+        const next = part ? core.applySupplement(part.text, edit) : null;
+        return next === null || !!next.trim();
+    });
+    if (kept.length === reply.edits.length)
+        return reply;
+    return { ...reply, edits: kept, edit: kept[0] || null, say: [reply.say, EMPTIED].filter(Boolean).join('\n') };
+}
+const CHECKS = Object.freeze([
+    { tool: 'all', name: sxT("jnjqMfOkVTf"), tab: sxT("OzG2E_Fc"), about: sxT("d53GE-AZphIn-8mvxGoL6rDHX_ofe1A96GWKQLV-5cXADwP_Cosuh84KDwPVCaPdemUiKdHUmWtdNqXOVCC24Z08pHl5gsYz25ahJhhS7jtSgMCieT02uSKPjAm0yvlzTpnG-xLHhsMUoI"),
+        say: sxT("81FHjwGx0QJBbpMoudcEIoCdTF2jWjPJwHV-2dGn4spr5QlgVn80MYzueUyUpAGOhbMBxWP0"), placeholder: sxT("UvWVl2sf0JCevD0gYUNfUJYf8ioYh-bVbUw") },
+    { tool: 'draw', name: sxT("T8qi-2jpGfI"), tab: sxT("VxwV4qafXbKhXvdXSwy"), about: sxT("8BpODx60axW-DImf_LJWoS_jbFP0QOEjds34HB_qKfcUAzcEhj_WSJ9Ay6Yimgyp376Vh-mLGX6oPDqEeUyXZI"),
+        say: sxT("fT-xu0M2gSBzfAilxIwgnRk3au2tPooLqkBH8-JY8gLOv5KDtjDXjLDbpajhBH3MFhQUtB94ehS2dseDU5XOKuus"), placeholder: sxT("-fdJiQ-IM8YmMhBxerO4RSfRWQ8-IvKRbyCvN4") },
 ]);
+const TOOLS = Object.freeze([
+    { tool: 'story', name: sxT("ngS-nK39nU4"), note: sxT("WXJAt2kinpWZE0TXm57"), icon: 'story', hue: 'coral', about: sxT("l33K1pGn4I55Q6lG0J8THlzjtaUaBf9n"), placeholder: sxT("Scf7o43iymMVXSSjRUUplpz6EhfM8UtG5Wf") },
+    { tool: 'cheat', name: sxT("x5NKVXDT"), note: sxT("tFzsgXcve_ihhI"), icon: 'cheat', hue: 'honey', page: true, about: sxT("dUdslJhgUfZBz3SORZHf2xHtUiL8BBDzt2feAvmN306daRxQOyiKdNAy_7wF7Du3QKXs2WWGoLbM7sPRUUGOwDkQ2xYdvUvDqRQbMN8IDjJviUZ0TK4qZRvTiX0MjWf_RucuwbTM0-9mEBDzHB0W64") },
+    { tool: 'version', name: sxT("6S8Ig1J7xfC"), note: sxT("oSLA8uT-XDy-qx2_"), icon: 'version', hue: 'sky', page: true, about: sxT("byTJruW_nv1KqAkZuZppRv0eiv32zLn2BLd91SDbc2kUh6sAxX2HgnrSsLjdKa9TQtr3wdIvRYmmNvprvFBuU4") },
+    { tool: 'check', name: sxT("jnjqMfOkVTf"), note: sxT("st1hK7IEADlYnzAnhM3GrAZn"), icon: 'check', hue: 'sage', tabs: CHECKS },
+    { tool: 'wardrobe', name: sxT("6ljkMR6aD5f"), note: sxT("WimIJ1skwG0qPr_0"), icon: 'wardrobe', hue: 'rose', about: sxT("852qFsSwKKtFMjC7j8CwB9fYaoxt_qNCNze0YRRPyF6OiWWW6qxx9XkLX67zLOVsT86Y0I"),
+        say: sxT("EgqoeHJ9SiwYcD0Vf9XH4or0i0j4BJwL3h7FYkxkk_2NUdYjLUdZ13ofFgtPJ6FOo7u6sj38aDQ"), placeholder: sxT("Scd5aIorBkmfqUsed0KmJOVZ7sBxiZbxzFa") },
+    { tool: 'dice', name: sxT("8kLZWvSfv-f"), note: sxT("ihz0ELpXt62nVzjORlcGry"), icon: 'dice', hue: 'lilac', about: sxT("E_jb6hSAnTQy6d7c7n4wBdMzr4m_HJlmc8IVv1vpo1figdaXic-GGAoljyIAeTAECn4UFy"),
+        say: sxT("Ne370TdhvOApMhuV0ALvC-zDqMhTu7i2RjPErILbtbsIBPIjd8v"), placeholder: sxT("o6aSMK8K-eonzyW7eMUMStyup9aoPt7o10M4oW3V") },
+]);
+const ASKS = Object.freeze(TOOLS.flatMap(item => item.tabs || (item.page ? [] : [item])));
+const PAGES = Object.freeze(TOOLS.filter(item => item.page));
 const HELPERS = [
-    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.65.1").then(n => n.ar)).openGuidedFor },
-    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet.js?v=0.65.1")).openStatusSheet },
-    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet2.js?v=0.65.1")).openAvatarSheet },
-    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("rBC884Yd3wj-14zzx940M7KgAkImRI"), load: async () => (await import("./sheet3.js?v=0.65.1")).openLooksSheet },
-    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("./moveSheet.js?v=0.65.1")).openMoveSheet },
-    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.65.1")).openLinkSheet },
-    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), load: async () => (await import("./sheet4.js?v=0.65.1")).openCopySheet },
-    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.65.1")).openSlimSheet },
+    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.66.0").then(n => n.ax)).openGuidedFor },
+    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet.js?v=0.66.0")).openStatusSheet },
+    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet2.js?v=0.66.0")).openAvatarSheet },
+    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("rBC884Yd3wj-14zzx940M7KgAkImRI"), load: async () => (await import("./sheet3.js?v=0.66.0")).openLooksSheet },
+    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("./moveSheet.js?v=0.66.0")).openMoveSheet },
+    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.66.0")).openLinkSheet },
+    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), load: async () => (await import("./sheet4.js?v=0.66.0")).openCopySheet },
+    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.66.0")).openSlimSheet },
 ];
-const HERE = sxT("em5eus0EJJJV230A");
 const BUTTONS = [
-    { name: sxT("WzIMB_f6Kn19XZDceqG"), note: sxT("l33K1pGn4I55Q6lG0J8THlzjtaUaBf9n"), where: HERE },
-    ...TOOLS.map(({ name, note, about }) => ({ name: (sxT("zyUiYykg87t4uLVzxlG") + String(name)), note: about || note, where: HERE })),
+    ...[...ASKS, ...PAGES].map(({ name, about }) => ({ name, note: about, where: sxT("mKYF6_lcI8-Bg5RYQzD8VT899QlfeZG4JrPqBw") })),
     ...HELPERS.map(({ title, sub }) => ({ name: title, note: sub, where: sxT("5_xJrhfet9zDljFsPcFt0mYoCzyE1ioAbkFZeVIEXLS4RE_BG1ed2R8eLw4IkYw4MLN_t_EP") })),
 ];
 const listeners = new Set();
@@ -1637,7 +1356,7 @@ const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("./helper.js?v=0.65.1").then(n => n.k));
+const loadCore = () => (core ??= import("./helper.js?v=0.66.0").then(n => n.k));
 function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -1676,7 +1395,7 @@ async function refreshPersona() {
     return persona;
 }
 const said = item => (item.who === 'user' ? item.text : item.head ? '' : [item.text, item.conflict, item.choice, item.edit?.after, item.keys ? (sxT("379OJiFe2kg2E9I_") + String(item.keys.after.join(sxT("4qk")))) : '',
-    item.group ? (sxT("LTSx-M53dEk4qw") + String(item.where) + sxT("PFu9Hw") + String(item.group.items.join(sxT("sF7")))) : ''].filter(Boolean).join('\n'));
+    item.group ? (sxT("LTSx-M53dEk4qw") + String(item.where) + sxT("PFu9Hw") + String(item.group.items.join(sxT("sF7")))) : '', item.edit || item.keys || item.group ? (item.status === 'written' ? sxT("zok4pGF1qcmWTYEU8VhyWy") : sxT("vN1y_9GLM9NZE0suJQa")) : ''].filter(Boolean).join('\n'));
 function entries(reply, proposal, extra = {}) {
     const now = Date.now();
     if (reply.edits.length <= 1)
@@ -1685,19 +1404,7 @@ function entries(reply, proposal, extra = {}) {
     return [{ id: `x${now}`, who: 'xiaowa', text: reply.say, conflict: reply.conflict },
         ...reply.edits.map((edit, index) => ({ id: `x${now}-${index}`, who: 'xiaowa', text: '', follow: true, ...extra, run, ...proposal(edit) }))];
 }
-function dropEmptied(reply, onCard, core) {
-    if (!onCard)
-        return reply;
-    const kept = reply.edits.filter(edit => {
-        const part = onCard.parts.find(item => item.id === edit.part);
-        const next = part ? core.applySupplement(part.text, edit) : null;
-        return next === null || !!next.trim();
-    });
-    if (kept.length === reply.edits.length)
-        return reply;
-    return { ...reply, edits: kept, edit: kept[0] || null, say: [reply.say, EMPTIED].filter(Boolean).join('\n') };
-}
-const withCut = (reply, items) => Object.assign(items, { cut: !!reply?.cut });
+const withCut = (reply, items) => Object.assign(items, { cut: !!reply?.cut, lost: reply?.lost || 0 });
 async function converse(persona, log, retry, maxTokens, make) {
     Object.assign(state, { status: 'thinking', chars: 0 });
     emit();
@@ -1706,7 +1413,8 @@ async function converse(persona, log, retry, maxTokens, make) {
     const because = text => (text.includes(sxT("SpPyJsi-dYEAU6oA")) ? cutSuffix(why) : '');
     try {
         const parts = await personaParts(persona);
-        const { request, take, cardParts = [], again } = await make(parts, await loadCore());
+        const kit = await loadCore();
+        const { request, take, cardParts = [], again } = await make(parts, kit);
         const send = asked => sendWhole({
             system: asked.systemPrompt, user: asked.userPrompt, maxTokens, signal: own.signal, helper: true,
             onText(textSoFar) { state.chars = textSoFar.length; emit(); },
@@ -1723,8 +1431,11 @@ async function converse(persona, log, retry, maxTokens, make) {
                 return { edit, where: onCard.where, target: onCard.target, personaId: persona.id, status: 'proposed' };
             return { edit, where: parts.find(part => part.id === edit.part).title, book: persona.lorebook || '', personaId: persona.id, status: 'proposed' };
         };
-        const items = take(raw, proposal);
+        const fit = reply => fitReply(kit, reply, id => [...cardParts, ...parts].find(part => part.id === id)?.text);
+        const items = take(raw, proposal, fit);
         log.push(...items);
+        if (items.lost)
+            log.push({ id: `n${Date.now()}l`, who: 'note', text: lostNote(items.lost, items.some(item => item.edit || item.keys)), ...retry });
         if (items.cut)
             log.push({ id: `n${Date.now()}`, who: 'note', text: (await Promise.resolve().then(() => assistantParse)).CUT_NOTE + cutSuffix(why), ...retry });
         if (items.tail)
@@ -1777,11 +1488,13 @@ async function askSupplement(text, { about = '' } = {}) {
             cardParts: onCard?.parts,
             request: build(firm ? { nudge: true } : {}),
             again: raw => (!firm && cannot(raw) ? build({ nudge: true }) : null),
-            take(raw, proposal) {
-                const reply = dropEmptied(core.parseSupplementReply(raw, ids), onCard, core);
+            take(raw, proposal, fit) {
+                const reply = dropEmptied(core, fit(core.parseSupplementReply(raw, ids)), onCard);
                 const items = target?.run && reply.edit
                     ? [{ id: `x${Date.now()}`, who: 'xiaowa', text: reply.say, ...proposal(reply.edit), run: target.run, ...(target.story ? { story: target.story } : {}) }]
                     : entries(reply, proposal);
+                if (reply.edits.length > 1)
+                    items[0].tally = reply.edits.length;
                 if (cannot(raw)) {
                     items[0].refused = true;
                     items.tail = (sxT("WOIpGH-6418fzw") + String(onCard.parts.length) + sxT("hwufn0EIr7J8f5fnIC-s4gqaoXP6sEc-1UMic11xLNoTU1frLBNuEhi0InTtfMjoEqolSRAtcwI-oA67S9tGp79y33Bxqskuop3tgWh7opilzw") + String(VERSION) + sxT("Tz7"));
@@ -1794,7 +1507,7 @@ async function askSupplement(text, { about = '' } = {}) {
     });
     return true;
 }
-async function askStory() {
+async function askStory(ask = '') {
     if (state.status === 'thinking')
         return false;
     const persona = await refreshPersona();
@@ -1807,14 +1520,15 @@ async function askStory() {
     for (const item of log)
         if (item.status === 'proposed')
             item.status = 'dropped';
-    log.push({ id: `u${Date.now()}`, who: 'user', text: sxT("WzIMB_f6Kn19XZDceqG") });
+    const words = String(ask || '').trim().slice(0, 1000);
+    log.push({ id: `u${Date.now()}`, who: 'user', text: words ? (sxT("Lv4kG3MpPE9L2I") + String(words)) : sxT("ngS-nK39nU4") });
     const card = await cardReference(range.messages.slice(-20).map(item => item.text).join('\n')).catch(() => null);
-    await converse(persona, log, { retryStory: true }, 3000, (parts, core) => ({
-        request: core.buildSupplementRequest({ parts, user: '', story: { messages: range.messages }, card }),
-        take(raw, proposal) {
-            const reply = core.parseSupplementReply(raw, parts.map(part => part.id), { story: true });
+    await converse(persona, log, { retryTool: 'story', retryAsk: words }, 3000, (parts, core) => ({
+        request: core.buildSupplementRequest({ parts, user: words, story: { messages: range.messages }, card }),
+        take(raw, proposal, fit) {
+            const reply = fit(core.parseSupplementReply(raw, parts.map(part => part.id), { story: true }));
             const now = Date.now();
-            const story = { chat: range.chat, upTo: range.upTo, run: `s${now}`, more: range.rest > 0 && !reply.cut };
+            const story = { chat: range.chat, upTo: range.upTo, run: `s${now}`, more: range.rest > 0 && !reply.cut, ask: words };
             if (!reply.edits.length && !reply.cut)
                 markStory(story.chat, story.upTo);
             return withCut(reply, [{ id: `x${now}`, who: 'xiaowa', text: reply.say, ...(reply.edits.length ? {} : { story }) }, ...reply.edits.map((edit, index) => ({ id: `x${now}-${index}`, who: 'xiaowa', text: '', follow: true, story, run: story.run, ...proposal(edit) }))]);
@@ -1826,7 +1540,7 @@ async function nextStory(story) {
     if (state.status === 'thinking')
         return false;
     await markStory(story.chat, story.upTo);
-    return askStory();
+    return askStory(story.ask);
 }
 function stopSupplement() {
     controller?.abort();
@@ -2057,7 +1771,7 @@ async function readPart(item) {
     const entry = data?.entries?.[item.edit.part.slice(3)];
     if (!entry)
         throw new Error(sxT("rl11xEIcFH64qoxS3Drr-GQ_ZkzbK2EEFcz4mLYSoCHBaTkG"));
-    return { text: String(entry.content || ''), data, entry };
+    return { text: plainLines(entry.content), data, entry };
 }
 async function writePart(item, part, next) {
     if (item.target) {
@@ -2165,7 +1879,7 @@ async function ownBook(item) {
     const part = item.keys?.part || item.edit?.part || '';
     if (part === 'desc' || !item.book)
         return true;
-    const { checkShared } = await import("./sharedGuard.js?v=0.65.1");
+    const { checkShared } = await import("./sharedGuard.js?v=0.66.0");
     const book = await checkShared(item.personaId, item.book);
     if (!book)
         return false;
@@ -2212,7 +1926,7 @@ async function writeKeys(item) {
 async function writeGroup(item) {
     await guarded(item, async () => {
         await samePersona(item);
-        const { addGroup } = await import("./book.js?v=0.65.1");
+        const { addGroup } = await import("./book.js?v=0.66.0");
         const done = await addGroup({ book: item.book, personaName: item.personaName, group: item.group });
         if (done.book !== item.book)
             for (const other of personaLog(item.personaId))
@@ -2261,7 +1975,7 @@ async function undoSupplement(itemId) {
     if (item.group) {
         await guarded(item, async () => {
             await samePersona(item);
-            const { removeGroup } = await import("./book.js?v=0.65.1");
+            const { removeGroup } = await import("./book.js?v=0.66.0");
             await removeGroup(item.book, item.undo);
             item.status = 'undone';
         });
@@ -2280,6 +1994,15 @@ async function undoSupplement(itemId) {
         pairPicked(item, false);
     });
 }
+async function writeDropped(itemId) {
+    const item = findItem(itemId);
+    if (item?.status !== 'dropped' || item.byPair)
+        return;
+    for (const one of item.pair ? pairItems(item.pair) : [item])
+        if (one.status === 'dropped')
+            one.status = 'proposed';
+    await writeSupplement(itemId);
+}
 async function writeRun(run) {
     for (const item of runItems(run))
         if (item.status === 'proposed' && !await writeSupplement(item.id))
@@ -2290,10 +2013,29 @@ async function undoRun(run) {
     for (const item of written)
         await undoSupplement(item.id);
 }
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const dot = (x, y, r) => `<circle class="sx-tool-dot" cx="${x}" cy="${y}" r="${r}"/>`;
+const MARKS = {
+    story: '<path d="M7 4h9.500A1.800 1.800 0 0 1 18.300 5.800v12.400a1.800 1.800 0 0 1-1.800 1.800H7.200a1.700 1.700 0 0 1-1.700-1.700V5.500A1.500 1.500 0 0 1 7 4z"/><path d="M5.500 17.800a1.700 1.700 0 0 1 1.700-1.500h11.100M13.500 4v5.300l-1.500-1.200-1.500 1.200V4"/>',
+    cheat: `<path d="M9.300 8.600C8.200 6.700 7.800 4.300 8.900 3.900c1.200-.4 1.900 2 2 4.500M14.700 8.600c1.100-1.900 1.500-4.300.4-4.700-1.200-.4-1.900 2-2 4.500"/><path d="M8.500 8.500h7c2.900 0 4.200 2.500 4.400 5.700.1 2.600-.9 4.100-2.400 4.100-1.400 0-2-1.200-2.900-2.300H9.400c-.9 1.100-1.500 2.300-2.900 2.300-1.500 0-2.500-1.500-2.400-4.100.2-3.200 1.500-5.700 4.400-5.700z"/><path d="M8.500 11v2.600M7.200 12.300h2.600"/>${dot(14.7, 13.3, 0.95)}${dot(16.6, 11.5, 0.95)}`,
+    version: '<path d="M9.200 5.200l7.600-.6a1.700 1.700 0 0 1 1.800 1.500l.8 9.300"/><rect x="4.800" y="7.500" width="11" height="12.700" rx="2.300"/><path d="M12.900 14.600a2.700 2.700 0 1 1-.8-2.500"/><path d="M12.600 10.200v2.100h-2.100"/>',
+    check: `<path d="M8.300 6.900C7.300 5 7 3.200 8 2.900c1.100-.3 1.600 1.700 1.700 3.500M12.900 6.900c1-1.900 1.300-3.700.3-4-1.100-.3-1.600 1.700-1.700 3.500"/><circle cx="10.600" cy="12.300" r="5.900"/><path d="M15 16.700l4.600 4.300" stroke-width="2"/>${dot(8.6, 12, 0.8)}${dot(12.6, 12, 0.8)}<path d="M9.900 14q.35.500.7 0 .35.500.7 0" stroke-width="1"/>`,
+    wardrobe: '<path d="M12 7.400v-.9c0-.9 1.500-.9 1.500-2.200A1.500 1.500 0 0 0 10.600 4"/><path d="M9.200 7.800L5.900 9.500 3.700 13.300l2.900 1.700 1-1.300v6.600h8.800v-6.600l1 1.300 2.900-1.700-2.200-3.800-3.300-1.700c-.5 1.300-1.500 2-2.800 2s-2.300-.7-2.800-2z"/><path class="sx-tool-dot" d="M12 17.200c-1.500-1.100-2-1.900-1.800-2.700.2-.8 1.300-1 1.800 0 .5-1 1.600-.8 1.800 0 .2.800-.3 1.600-1.800 2.700z"/>',
+    dice: `<path d="M11.300 6.200l6.700 3.600v7.100l-6.700 3.600-6.700-3.600V9.800z"/><path d="M4.600 9.800l6.700 3.600L18 9.800M11.300 13.400v7.100"/>${dot(11.3, 9.7, 0.9)}${dot(7.8, 15, 0.8)}${dot(14.7, 15.9, 0.8)}<path class="sx-tool-dot" d="M19.300 2.600l.6 1.600 1.600.6-1.600.6-.6 1.600-.6-1.600-1.600-.6 1.600-.6z"/>`,
+    tools: '<rect x="4.500" y="4.500" width="6" height="6" rx="1.800"/><rect x="13.500" y="4.500" width="6" height="6" rx="1.800"/><rect x="4.500" y="13.500" width="6" height="6" rx="1.800"/><path d="M16.500 13.200v6.600M13.200 16.500h6.600"/>',
+};
+function toolIcon(name, size = 24) {
+    const node = document.createElementNS(SVG_NS, 'svg');
+    const set = { viewBox: '0 0 24 24', width: String(size), height: String(size), class: 'sx-tool-icon', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
+    for (const [key, value] of Object.entries(set))
+        node.setAttribute(key, value);
+    node.innerHTML = MARKS[name] || '';
+    return node;
+}
 let toolsCore = null;
-const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.65.1"));
+const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.66.0"));
 async function askTool(tool, ask = '') {
-    const info = TOOLS.find(item => item.tool === tool);
+    const info = ASKS.find(item => item.tool === tool);
     if (!info || getSupplement().status === 'thinking')
         return false;
     const persona = await refreshPersona();
@@ -2305,24 +2047,22 @@ async function askTool(tool, ask = '') {
             item.status = 'dropped';
     const words = String(ask || '').trim().slice(0, 1000);
     log.push({ id: `u${Date.now()}`, who: 'user', text: words ? ("" + String(info.name) + sxT("sE7") + String(words)) : info.name });
-    const card = tool === 'draw' ? null : await cardReference(`${words}\n${String(persona.description || '').slice(0, tool === 'card' ? 20000 : 2000)}`.trim()).catch(() => null);
+    const card = tool === 'draw' ? null : await cardReference(`${words}\n${String(persona.description || '').slice(0, tool === 'all' ? 20000 : 2000)}`.trim()).catch(() => null);
     const why = (sxT("pKCqFFHDHuWZzw") + String(info.name));
     await converse(persona, log, { retryTool: tool, retryAsk: words }, 8000, async (parts) => {
         const core = await loadTools();
         const request = core.buildToolRequest(tool, { parts, card, ask: words });
         return {
             request,
-            take(raw, proposal) {
-                const reply = core.parseToolReply(tool, raw, parts.map(part => part.id));
+            take(raw, proposal, fit) {
+                const reply = fit(core.parseToolReply(tool, raw, parts.map(part => part.id)));
                 const tagged = edit => ({ ...proposal(edit), why });
                 if (tool === 'all')
-                    return withCut(reply, allItems(reply, tagged, keyCards(reply, parts, persona).map(item => ({ ...item, why })), request.skipped));
+                    return withCut(reply, allItems(reply, tagged, keyCards(reply, parts, persona).map(item => ({ ...item, why })), request.skipped.map(name => MISSED[name === core.TOOL_NAMES.card ? 'card' : 'keys'])));
                 if (tool === 'wardrobe')
                     return withCut(reply, groupItems(reply, persona, why, parts));
-                if (reply.conflicts.length)
-                    return withCut(reply, conflictItems(reply, tagged));
-                if (tool === 'keys')
-                    return withCut(reply, keyItems(reply, parts, persona).map(item => (item.keys ? { ...item, why } : item)));
+                if (tool === 'draw')
+                    return withCut(reply, drawItems(reply, tagged));
                 return withCut(reply, entries({ ...reply, edit: reply.edits[0] || null, conflict: '' }, tagged));
             },
         };
@@ -2339,31 +2079,27 @@ function issueCards(conflicts, proposal, run) {
             ...clash.choices.map((choice, at) => ({ id: `${id}-${at}`, who: 'xiaowa', text: '', follow: true, choice: choice.label, pair, run: pair ? undefined : run, ...proposal(choice.edit) }))];
     });
 }
-function conflictItems(reply, proposal) {
-    return [lead(reply.say), ...issueCards(reply.conflicts, proposal, reply.conflicts.length > 1 ? `r${Date.now()}` : undefined)];
-}
-function keyCards(reply, parts, persona, run) {
+const drawItems = (reply, proposal) => [lead(reply.say), ...issueCards(reply.conflicts, proposal, reply.conflicts.length > 1 ? `r${Date.now()}` : undefined)];
+function keyCards(reply, parts, persona) {
     const now = Date.now();
     return reply.keys.map((item, index) => {
         const part = parts.find(one => one.id === item.part);
-        return { id: `x${now}-k${index}`, who: 'xiaowa', text: '', follow: true, run,
+        return { id: `x${now}-k${index}`, who: 'xiaowa', text: '', follow: true,
             keys: { part: item.part, before: part?.keys || [], after: item.keys, why: item.why },
             where: part?.title || sxT("F5A71XBi"), book: persona.lorebook || '', personaId: persona.id, status: 'proposed' };
     });
 }
-const keyItems = (reply, parts, persona) => [lead(reply.say), ...keyCards(reply, parts, persona, reply.keys.length > 1 ? `k${Date.now()}` : undefined)];
 const ALL_HEADS = { conflict: sxT("LSue-ojajvC"), card: sxT("F4cS5tgk69TJQFuXJ1w"), gap: sxT("gYjHSgOcgJKIjnzy1DrEUw"), cliche: sxT("OYpMDw") };
-const skipWhy = name => (name === TOOLS.find(item => item.tool === 'card').name ? sxT("8vqkBKV0p6gQNzwLX_FCgjWeJqI") : sxT("IRDL59GLK0jDzpikT1w"));
-function allItems(reply, proposal, keys, skipped = []) {
+const MISSED = { card: sxT("RVFI4duSjNbwZsNvM4L1mHqKFsMpJJ_GUnGIpN2FW1p2URJV2-es7L9y"), keys: sxT("lz6yxnBch6o4eKCDdf-Qh6fpGAcpBP6yvCAYotZXlbG") };
+function allItems(reply, proposal, keys, missed) {
     const now = Date.now();
     const run = `a${now}`;
-    const missed = skipped.map(name => (sxT("XOk") + String(name) + sxT("PFuDHw") + String(skipWhy(name)) + sxT("Tz7"))).join(sxT("4qk"));
     const head = (name, count) => ({ id: `h${now}-${name}`, who: 'xiaowa', text: '', head: ("" + String(name) + " \u00B7 " + String(count) + sxT("v_uSTy")), follow: true });
     const parts = Object.entries(ALL_HEADS).flatMap(([kind, name]) => {
         const list = reply.conflicts.filter(item => item.kind === kind);
         return list.length ? [head(name, list.length), ...issueCards(list, proposal, run)] : [];
     });
-    return [lead(reply.say + (missed ? (sxT("uv4JdauNak4PUmI_") + String(missed) + sxT("4Kk")) : '')), ...parts,
+    return [lead(reply.say + (missed.length ? (sxT("uv4JdauNak4PUmI_") + String(missed.join(sxT("4qk"))) + sxT("4Kk")) : '')), ...parts,
         ...(keys.length ? [head(sxT("O1OJSnRc"), keys.length), ...keys.map(item => ({ ...item, run }))] : [])];
 }
 function groupItems(reply, persona, why, parts) {
@@ -2377,47 +2113,133 @@ function groupItems(reply, persona, why, parts) {
 }
 const tools = Object.freeze(Object.defineProperty({
     __proto__: null,
-    TOOLS,
     askTool
 }, Symbol.toStringTag, { value: 'Module' }));
-function toolsRow(failed, onAsk, onPage) {
-    const chip = h('button', { type: 'button', class: 'sx-as-chip sx-chat-tools', attrs: { 'aria-expanded': 'false', 'aria-label': (sxT("pKCqFFHDHuIL2I") + String(TOOLS.map(item => item.name).join(sxT("4qk")))) } });
-    const grid = h('div', { class: 'sx-chat-toolgrid', hidden: true });
+const markOf = (item, ...more) => h('i', { class: 'sx-chat-mark' }, toolIcon(item.icon), ...more);
+function storySay(range) {
+    if (!range)
+        return sxT("2tydKaqemrf190NU72oL4C0P");
+    if (!range.count)
+        return range.total ? sxT("7zb3bPO4F71krbi-hRyq8nhrotX68rRsftv") : sxT("eR9s6kC_Rxslq4eOZRyxgPqTQDuF_4");
+    const where = range.from === range.to ? (sxT("Ap2uaI") + String(range.from) + sxT("v_cczw")) : (sxT("Ap2uaI") + String(range.from) + sxT("lE7") + String(range.to) + sxT("v_cczw"));
+    return (sxT("T39") + String(where) + sxT("wi_hmngPntbxpgLzTfFRyUFICCBqRRrFfGlP_w_m1arsXKEK4MJJ2LY5") + String(range.rest ? (sxT("pREOu_C9mEkfzw") + String(range.rest) + sxT("8tVnwiEQjjjtW-zz7CqnhQyhkeWteCvr9dGA04")) : ''));
+}
+function toolsPanel({ failed, onPage, onOpen, onChange }) {
     let open = false;
-    const set = value => {
-        open = value;
-        grid.hidden = !open;
-        chip.setAttribute('aria-expanded', String(open));
-        chip.replaceChildren(sxT("si0LfpFHrc7"), icon(open ? 'up' : 'down', 14));
-    };
-    chip.addEventListener('click', () => set(!open));
-    grid.append(...TOOLS.map(info => {
-        const button = h('button', { type: 'button', class: 'sx-btn sx-chat-tool' }, h('b', { text: info.name }), h('small', { text: info.note }));
-        if (info.page)
-            button.dataset.page = info.tool;
+    let busy = false;
+    let item = null;
+    let step = null;
+    let range = null;
+    let alive = true;
+    const entry = h('button', { type: 'button', class: 'sx-chat-tools' }, toolIcon('tools', 19), h('span', { text: sxT("si0LfpFHrc7") }), icon('down', 16));
+    const strip = h('div', { class: 'sx-chat-ask', hidden: true });
+    const cells = TOOLS.map(one => {
+        const count = one.tool === 'story' ? h('u', { hidden: true }) : null;
+        const note = h('small', { text: one.note });
+        const button = h('button', { type: 'button', class: 'sx-chat-tool', dataset: { hue: one.hue, tool: one.tool } }, markOf(one, count), h('span', null, h('b', { text: one.name }), note));
         button.addEventListener('click', () => {
             set(false);
-            if (info.page)
-                onPage?.(info.tool);
-            else if (info.ask)
-                onAsk(info);
+            if (one.page)
+                onPage(one.tool);
             else
-                askTool(info.tool).catch(failed);
+                choose(one, one.tabs ? one.tabs[0] : one);
         });
-        return button;
-    }));
+        return { one, button, count, note };
+    });
+    const grid = h('div', { class: 'sx-chat-toolgrid', hidden: true, attrs: { role: 'group', 'aria-label': sxT("si0LfpFHrc7") } }, cells.map(cell => cell.button));
+    function set(value) {
+        open = value;
+        grid.hidden = !open;
+        entry.setAttribute('aria-expanded', String(open));
+    }
+    entry.addEventListener('click', () => {
+        if (open) {
+            set(false);
+            return;
+        }
+        choose(null, null);
+        set(true);
+        paintVersion(true);
+        refresh();
+        onOpen();
+    });
+    function choose(one, way) {
+        [item, step] = [one, way];
+        paintStrip();
+        onChange();
+        if (step?.tool === 'story')
+            refresh();
+    }
+    function paintStrip() {
+        strip.hidden = !item;
+        if (!item) {
+            strip.replaceChildren();
+            return;
+        }
+        strip.dataset.hue = item.hue;
+        const name = item.tabs ? h('div', { class: 'sx-chat-asktabs', attrs: { role: 'tablist', 'aria-label': item.name } }, item.tabs.map(way => {
+            const tab = h('button', { type: 'button', text: way.tab, attrs: { role: 'tab', 'aria-selected': String(way === step) } });
+            tab.addEventListener('click', () => choose(item, way));
+            return tab;
+        })) : h('b', { text: item.name });
+        strip.replaceChildren(markOf(item), h('div', null, h('div', { class: 'sx-chat-askhead' }, name, iconButton('close', sxT("HAAoS6Bi"), () => choose(null, null))), h('p', { text: step.tool === 'story' ? storySay(range) : step.say })));
+    }
+    async function refresh() {
+        if (!open && step?.tool !== 'story')
+            return;
+        let next = null;
+        try {
+            next = await storyRange();
+        }
+        catch {
+            next = { total: 0, count: 0, rest: 0 };
+        }
+        if (!alive)
+            return;
+        range = next;
+        const { count } = cells.find(cell => cell.count);
+        const fresh = range.count + range.rest;
+        count.hidden = !fresh;
+        count.textContent = fresh > 99 ? '99+' : String(fresh);
+        count.setAttribute('aria-label', ("" + String(fresh) + sxT("27FoWk5B-u-tbw")));
+        if (step?.tool === 'story') {
+            paintStrip();
+            onChange();
+        }
+    }
+    function paintVersion(look) {
+        const avatar = inGroupChat() ? '' : currentCardAvatar();
+        const { one, note } = cells.find(cell => cell.one.tool === 'version');
+        const using = avatar ? noteOf(avatar)?.name : '';
+        note.textContent = using ? (sxT("6JSv-3JXhn4") + String(using) + sxT("Xqk")) : one.note;
+        if (look && avatar)
+            catchUp(avatar).then(found => {
+                if (found && alive)
+                    paintVersion(false);
+            }).catch(() => { });
+    }
+    const run = (tool, words = '') => (tool === 'story' ? askStory(words) : askTool(tool, words)).catch(failed);
     set(false);
     return {
-        chip,
-        grid,
-        paint(busy, noPersona = false) {
-            for (const button of grid.querySelectorAll('button'))
-                button.disabled = busy || (noPersona && !button.dataset.page);
-            chip.disabled = busy;
-            if (busy && open)
+        entry, grid, strip, refresh, run,
+        step: () => step,
+        ready: () => !!step && (step.tool !== 'story' || !!range?.count),
+        start(words) { const { tool } = step; choose(null, null); return run(tool, words); },
+        fold: () => {
+            if (open)
                 set(false);
         },
-        run: (tool, ask) => askTool(tool, ask).catch(failed),
+        paint(now, noPersona = false) {
+            busy = now;
+            for (const { one, button } of cells)
+                button.disabled = busy || (noPersona && !one.page);
+            entry.disabled = busy;
+            if (busy && open)
+                set(false);
+            if ((busy || noPersona) && item)
+                choose(null, null);
+        },
+        dispose() { alive = false; },
     };
 }
 const choiceLine = item => (item.choice ? h('p', { class: 'sx-chat-choice', text: item.choice }) : null);
@@ -2427,6 +2249,13 @@ function keysView(item) {
         h('p', { class: 'sx-chat-where', text: (sxT("4xhB5XGnDnR4uLVzxlG") + String(item.where || sxT("F5A71XBi"))) }),
         h('div', { class: 'sx-chat-keybox' }, h('div', null, h('small', { text: sxT("MYxhzw") }), list(item.keys.before)), h('div', null, h('small', { text: sxT("NGNdv4") }), list(item.keys.after)), item.keys.why ? h('p', { class: 'sx-as-meta', text: item.keys.why }) : null),
     ];
+}
+function closedLine(item) {
+    if (item.status === 'undone' || item.byPair)
+        return h('p', { class: 'sx-as-meta', text: item.status === 'undone' ? sxT("a_4fV8dT") : sxT("ooCh0u89D-6FaI") });
+    const use = h('button', { type: 'button', class: 'sx-as-link', text: sxT("1geYMjJXkcf"), disabled: !!item.busy });
+    use.addEventListener('click', () => writeDropped(item.id));
+    return h('p', { class: 'sx-as-meta' }, sxT("ooCh0u89D-6FaI"), use);
 }
 const editing = new Set();
 const lines = text => String(text || '').split('\n').map(line => line.replace(/^\s*[-*•]\s*/, '').trim()).filter(Boolean);
@@ -2451,7 +2280,7 @@ function groupCard(item, refresh) {
         card.append(h('p', { class: 'sx-as-done' }, icon('check', 14), h('span', { text: sxT("MSO5Jfb3pBk") }), undo));
     }
     else
-        card.append(h('p', { class: 'sx-as-meta', text: item.status === 'undone' ? sxT("a_4fV8dT") : sxT("ooCh0u89D-6FaI") }));
+        card.append(closedLine(item));
     if (item.error)
         card.append(h('p', { class: 'sx-as-say sx-as-note', text: item.error }));
     return card;
@@ -2484,71 +2313,58 @@ function supplementRoom(body, foot, onPage) {
     body.className = 'sx-body sx-as-body';
     const input = h('textarea', { class: 'sx-field sx-as-input', rows: 1, maxLength: MAX_TEXT, placeholder: sxT("s2FLJPHSs-67uy"), attrs: { 'aria-label': sxT("1H7HKcpXQWuCXmr_tliKBI") } });
     const send = h('button', { type: 'button', class: 'sx-as-send' });
-    const story = h('button', { type: 'button', class: 'sx-as-chip', text: sxT("WzIMB_f6Kn19XZDceqG"), disabled: true });
-    const storyNote = h('small');
-    const tools = toolsRow(error => failed(error), info => setAsk(info), onPage);
-    const quick = h('div', { class: 'sx-as-quick' }, story, tools.chip, storyNote);
-    const askRow = h('div', { class: 'sx-chat-askbar', hidden: true });
-    foot.replaceChildren(tools.grid, quick, askRow, h('div', { class: 'sx-as-compose' }, input, send));
-    let asking = null;
-    function setAsk(info) {
-        asking = info;
-        askRow.hidden = !info;
-        quick.hidden = !!info;
-        input.placeholder = info ? info.ask.placeholder : sxT("s2FLJPHSs-67uy");
-        input.setAttribute('aria-label', info ? ("" + String(info.name) + sxT("sE7") + String(info.ask.hint)) : sxT("1H7HKcpXQWuCXmr_tliKBI"));
-        if (!info) {
-            askRow.replaceChildren();
-            return;
-        }
-        const cancel = h('button', { type: 'button', class: 'sx-btn', text: info.ask.cancel });
-        cancel.addEventListener('click', () => setAsk(null));
-        askRow.replaceChildren(h('b', { text: info.name }), h('small', { text: info.ask.hint }), cancel);
-        if (!input.disabled && !window.matchMedia?.('(pointer: coarse)').matches)
+    const touch = () => !!window.matchMedia?.('(pointer: coarse)').matches;
+    const tools = toolsPanel({ failed: error => failed(error), onPage, onOpen: () => input.blur(), onChange: paintAsk });
+    const box = h('div', { class: 'sx-as-compose sx-chat-box' }, input, h('div', { class: 'sx-chat-bar' }, tools.entry, send));
+    foot.replaceChildren(tools.grid, tools.strip, box);
+    let shownStep = null;
+    function paintAsk() {
+        const step = tools.step();
+        input.placeholder = step?.placeholder || sxT("s2FLJPHSs-67uy");
+        input.setAttribute('aria-label', step ? ("" + String(step.name) + sxT("sE7") + String(step.placeholder)) : sxT("1H7HKcpXQWuCXmr_tliKBI"));
+        if (step && step !== shownStep && !input.disabled && !touch())
             input.focus();
+        shownStep = step;
+        paintSend();
     }
-    let alive = true;
+    function paintSend() {
+        const busy = getSupplement().status === 'thinking';
+        const step = tools.step();
+        send.dataset.stop = String(busy);
+        send.dataset.ready = String(!busy && (step ? tools.ready() : !!input.value.trim()));
+        send.disabled = !busy && !!step && !tools.ready();
+        send.setAttribute('aria-label', busy ? sxT("xZcCBw") : step ? sxT("7ZRjTy") : sxT("yHo5yI"));
+        send.replaceChildren(icon(busy ? 'stop' : 'up'));
+    }
     let shown = '';
     let live = null;
     let frame = 0;
     let painted = -1;
     let editing = null;
     const fit = () => { input.style.height = 'auto'; input.style.height = `${Math.min(110, input.scrollHeight + 2)}px`; };
-    input.addEventListener('input', fit);
+    input.addEventListener('input', () => { fit(); paintSend(); });
+    input.addEventListener('focus', () => { box.dataset.typing = 'true'; tools.fold(); });
+    input.addEventListener('blur', () => { delete box.dataset.typing; });
     input.addEventListener('keydown', event => {
         if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229)
             return;
-        if (window.matchMedia?.('(pointer: coarse)').matches)
+        if (touch())
             return;
         event.preventDefault();
         submit();
     });
     const failed = error => body.append(row(h('p', { class: 'sx-as-say sx-as-note', text: errorText(error) })));
     const ask = (text, options) => askSupplement(text, options).catch(failed);
-    const record = () => askStory().catch(failed);
-    story.addEventListener('click', record);
-    async function paintStory() {
-        let range = null;
-        try {
-            range = await storyRange();
-        }
-        catch { }
-        if (!alive)
-            return;
-        const snap = getSupplement();
-        story.disabled = !range?.count || !snap.personaId || snap.status === 'thinking';
-        storyNote.textContent = !range?.total ? '' : !range.count ? sxT("mS1ta6i76nerKnuR") : range.rest ? (sxT("Ap2uaI") + String(range.from) + sxT("lE7") + String(range.to) + sxT("ki2EjUuVvhY4cpXTSwnL0ozAtaf") + String(range.rest) + sxT("v_cczw")) : (sxT("h5B9ygla") + String(range.from) + sxT("P6sxVPOcYz5OmTw-aMMJ64") + String(range.count) + sxT("v_cczw"));
-    }
     function submit() {
         const text = input.value.trim();
         if (getSupplement().status === 'thinking')
             return;
-        if (asking) {
-            const { tool } = asking;
+        if (tools.step()) {
+            if (!tools.ready())
+                return;
             input.value = '';
             fit();
-            setAsk(null);
-            tools.run(tool, text);
+            tools.start(text);
             return;
         }
         if (!text)
@@ -2607,7 +2423,7 @@ function supplementRoom(body, foot, onPage) {
             card.append(h('p', { class: 'sx-as-done' }, icon('check', 14), h('span', { text: sxT("MSO5Jfb3pBk") }), own, undo));
         }
         else
-            card.append(h('p', { class: 'sx-as-meta', text: item.status === 'undone' ? sxT("a_4fV8dT") : sxT("ooCh0u89D-6FaI") }));
+            card.append(closedLine(item));
         if (item.error)
             card.append(h('p', { class: 'sx-as-say sx-as-note', text: item.error }));
         return card;
@@ -2625,7 +2441,7 @@ function supplementRoom(body, foot, onPage) {
             card.append(h('p', { class: 'sx-as-done' }, icon('check', 14), h('span', { text: sxT("yEZjkzBi") }), undo));
         }
         else
-            card.append(h('p', { class: 'sx-as-meta', text: item.status === 'undone' ? sxT("a_4fV8dT") : sxT("ooCh0u89D-6FaI") }));
+            card.append(closedLine(item));
         if (item.error)
             card.append(h('p', { class: 'sx-as-say sx-as-note', text: item.error }));
         return card;
@@ -2661,14 +2477,14 @@ function supplementRoom(body, foot, onPage) {
             return h('div', { class: 'sx-as-me', text: item.text });
         if (item.who === 'note') {
             const parts = [h('p', { class: 'sx-as-say sx-as-note', text: item.text })];
-            if (item.retry || item.retryStory || item.retryTool) {
+            if (item.retry || item.retryTool) {
                 const again = h('button', { type: 'button', class: 'sx-btn', text: sxT("0SOK8gpkwUf"), disabled: busy });
-                again.addEventListener('click', () => (item.retryStory ? record() : item.retryTool ? tools.run(item.retryTool, item.retryAsk) : ask(item.retry)));
+                again.addEventListener('click', () => (item.retryTool ? tools.run(item.retryTool, item.retryAsk) : ask(item.retry)));
                 parts.push(again);
             }
             return row(...parts);
         }
-        const node = row(item.head ? h('p', { class: 'sx-chat-topic', text: item.head }) : null, item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit || item.keys || item.group ? proposal(item) : null, item.run ? runButtons(item) : null, moreStory(item, busy));
+        const node = row(item.head ? h('p', { class: 'sx-chat-topic', text: item.head }) : null, item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.tally ? h('p', { class: 'sx-as-say sx-chat-tally', text: (sxT("vxqQBR5K9DLpqj2XxlG") + String(item.tally) + sxT("apJzlfrqacW0roJGSRBXef2clbojzy")) }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit || item.keys || item.group ? proposal(item) : null, item.run ? runButtons(item) : null, moreStory(item, busy));
         if (item.follow)
             node.classList.add('sx-as-follow');
         return node;
@@ -2686,10 +2502,9 @@ function supplementRoom(body, foot, onPage) {
             return;
         }
         shown = key;
-        paintStory();
         const rows = snap.personaId ? [] : [row(h('p', { class: 'sx-as-say', text: sxT("Nsrqz1WdiQV1W_P8B6NtpD9hOGI9tidGELYgcEEXHeZ6rYcfLncruWUtB2AGGL-qXUB50P5pGbfKCI") }))];
         if (snap.personaId && !snap.log.length)
-            rows.push(row(h('p', { class: 'sx-as-say', text: (sxT("aFjOKjg9") + String(snap.personaName) + sxT("LH7RqR3ASKRRkG4O2wMjm7vY_WYgN8LiYcY7bdt6qKkto3K1GFeLuYv8O2nkM9jLpTt-NshXQdpn6zlbgtTDIxFYK1aXTOFCB0FHygAZx_4WZwi48qwx9r3MAuCJC3sULZydyrpGVpTdphHo-osG9I0RdeUz572hOJj_o4R8Y-SFaEZgk1pUPCsRK-q9I4")) })));
+            rows.push(row(h('p', { class: 'sx-as-say', text: (sxT("aFjOKjg9") + String(snap.personaName) + sxT("PAN2D4GVGIpR0bi5cElwmOx-Cux4T0jHOgJpaF06SVpEjaqqiJxMtdLM54i2GafWxs1Ys2e3YkRuauqknCxCZsbZ1ELyHSj2FRQd8qa6xTi3yyDrq6JunjxPfsZUWmdxTZymJf_c")) })));
         const entries = snap.log.map(item => entry(item, busy));
         rows.push(...entries);
         live = busy ? h('p', { class: 'sx-as-live', text: (sxT("r88qDDwzNS1JR5J2csgJ64") + String(formatCount(snap.chars)) + sxT("v_cnTw")), attrs: { role: 'status' } }) : null;
@@ -2705,10 +2520,8 @@ function supplementRoom(body, foot, onPage) {
         revealNewest(body, newest, nearBottom || busy || painted < 0);
         painted = snap.log.length;
         tools.paint(busy, !snap.personaId);
-        send.dataset.stop = String(busy);
-        send.setAttribute('aria-label', busy ? sxT("xZcCBw") : sxT("yHo5yI"));
-        send.replaceChildren(icon(busy ? 'stop' : 'up'));
         input.disabled = !snap.personaId;
+        paintSend();
     }
     const schedule = () => {
         if (!frame)
@@ -2716,7 +2529,7 @@ function supplementRoom(body, foot, onPage) {
     };
     const unwatch = watchSupplement(schedule);
     const ctx = getContext();
-    const onChat = () => { paintStory(); };
+    const onChat = () => { tools.refresh(); };
     for (const name of CHAT_EVENTS) {
         const type = ctx?.eventTypes?.[name];
         if (type)
@@ -2727,12 +2540,12 @@ function supplementRoom(body, foot, onPage) {
     }
     paint();
     refreshPersona().then(() => {
-        if (!input.disabled && !window.matchMedia?.('(pointer: coarse)').matches)
+        if (!input.disabled && !touch())
             input.focus();
     }).catch(() => { });
     return {
         dispose() {
-            alive = false;
+            tools.dispose();
             unwatch();
             clearTimeout(frame);
             for (const name of CHAT_EVENTS) {
@@ -2748,7 +2561,6 @@ function supplementRoom(body, foot, onPage) {
 }
 const BIG_KEY = 'totos_chatwin_big_v1';
 const TABS = [['supplement', sxT("CVVRdvOkVTf")], ['opening', sxT("koI1fylUnUEqn4")], ['greeting', sxT("MSo9F9ORPE8")]];
-const PAGES = TOOLS.filter(item => item.page).map(item => item.tool);
 let open = null;
 let seen = 0;
 let flow = null;
@@ -2772,7 +2584,7 @@ watchSupplement(mood);
 async function loadFlow() {
     if (flow)
         return;
-    flow = await import("./flow.js?v=0.65.1");
+    flow = await import("./flow.js?v=0.66.0");
     flow.watchOpening(mood);
 }
 async function toggleSupplement(ball) {
@@ -2814,10 +2626,13 @@ function build(ball, startTab) {
     const tabs = h('div', { class: 'sx-chat-tabs', attrs: { role: 'tablist' } });
     let big = readUi('chatBig', BIG_KEY) === true;
     const sizeButton = h('button', { type: 'button', class: 'sx-icon-btn' });
-    const node = h('section', { class: 'sx-root sx-chat-win', attrs: { 'aria-label': sxT("PYdvT4") } }, h('header', { class: 'sx-chat-head' }, tabs, h('span', { class: 'sx-head-gap' }), sizeButton, iconButton('minimize', sxT("QtXxJPreaAG"), () => close())), body, foot);
+    const head = h('header', { class: 'sx-chat-head', title: sxT("uSBAuhEdAgmcrQoM") }, h('i', { class: 'sx-chat-grip', attrs: { 'aria-hidden': 'true' } }), tabs, h('span', { class: 'sx-head-gap' }), sizeButton, iconButton('minimize', sxT("QtXxJPreaAG"), () => close()));
+    const node = h('section', { class: 'sx-root sx-chat-win', attrs: { 'aria-label': sxT("PYdvT4") } }, head, body, foot);
     applyTheme(node);
     document.body.append(node);
     lift(node);
+    node.toggleAttribute('data-big', big);
+    const movable = makeMovable(node, head, () => room.fit());
     const room = makeRoom(node);
     ball?.classList.add('sx-chat-ball-on');
     let tab = '';
@@ -2831,8 +2646,9 @@ function build(ball, startTab) {
     }
     sizeButton.addEventListener('click', () => {
         big = !big;
-        writeUi('chatBig', big);
+        writeUi('chatBig', big, { now: true });
         paintSize();
+        movable.apply();
         room.fit();
     });
     paintSize();
@@ -2842,7 +2658,7 @@ function build(ball, startTab) {
         tab = next;
         if (byUser)
             lastTab = { chat: chatKey(), tab: next };
-        const page = PAGES.includes(tab) ? TOOLS.find(item => item.tool === tab) : null;
+        const page = PAGES.find(item => item.tool === tab);
         foot.hidden = !!page;
         if (page) {
             const back = h('button', { type: 'button', class: 'sx-chat-back', attrs: { 'aria-label': (sxT("1D4") + String(page.name) + sxT("HthyJ4znFZj8DdKN")) } }, icon('back'), h('span', { text: page.name }), h('small', { text: page.note }));
@@ -2865,27 +2681,34 @@ function build(ball, startTab) {
         }
         if (tab === 'cheat') {
             if (!cheats) {
-                cheats = await import("./job.js?v=0.65.1");
+                cheats = await import("./job.js?v=0.66.0");
                 cheats.watchCheat(mood);
             }
-            const { cheatRoom } = await import("./page.js?v=0.65.1");
+            const { cheatRoom } = await import("./page.js?v=0.66.0");
             if (tab !== 'cheat' || !open)
                 return;
             current = cheatRoom(body);
             return;
         }
+        if (tab === 'version') {
+            const { versionRoom } = await import("./page2.js?v=0.66.0");
+            if (tab !== 'version' || !open)
+                return;
+            current = versionRoom(body);
+            return;
+        }
         if (tab === 'greeting') {
             if (!greet) {
-                greet = await import("./flow2.js?v=0.65.1");
+                greet = await import("./flow2.js?v=0.66.0");
                 greet.watchGreeting(mood);
             }
-            const { greetingRoom } = await import("./chatTab.js?v=0.65.1");
+            const { greetingRoom } = await import("./chatTab.js?v=0.66.0");
             if (tab !== 'greeting' || !open)
                 return;
             current = greetingRoom(body, foot);
             return;
         }
-        const { openingRoom } = await import("./chatTab2.js?v=0.65.1");
+        const { openingRoom } = await import("./chatTab2.js?v=0.66.0");
         if (tab !== 'opening' || !open)
             return;
         current = openingRoom(body, foot);
@@ -2899,6 +2722,7 @@ function build(ball, startTab) {
     function close() {
         current?.dispose();
         document.removeEventListener('keydown', onKey);
+        movable.undo();
         room.undo();
         node.remove();
         ball?.classList.remove('sx-chat-ball-on');
@@ -2913,4 +2737,4 @@ const window$1 = Object.freeze(Object.defineProperty({
     showChatWindow,
     toggleSupplement
 }, Symbol.toStringTag, { value: 'Module' }));
-export { supplement as $, ASSISTANT_SETTINGS as A, cutSuffix as B, CUT_REPLY as C, cardReference as D, isFreshChat as E, THEME_CHOICES as F, hostTheme as G, HELPERS as H, themeChoice as I, setThemeChoice as J, changeView as K, personaParts as L, MAX_TRAIT_CHARS as M, sectionOf as N, firstMessage as O, throughRegex as P, ensureNotGenerating as Q, rawGreetings as R, SPECIAL_WORLDS as S, TOOLS as T, greetingPlaces as U, addCardSwipe as V, cleanGreeting as W, extractJson as X, assistantParse as Y, greetings as Z, story as _, applyTheme as a, tools as a0, window$1 as a1, SPECIAL_RULE_SOURCES as b, MAX_RULES_CHARS as c, readReply as d, settingsGuideText as e, parseSwap as f, parseChat as g, settingLabel as h, settingOptionLabel as i, bodyHits as j, entryPoints as k, readChatFrom as l, matchBits as m, chatLength as n, sectionKeys as o, parseQuiz as p, speakerNames as q, readGreetings as r, switchGreeting as s, chatKey as t, freshKeys as u, cleanCustomLength as v, normalizeSpecialWorld as w, buildSpecialWorldPrompt as x, specialWorldUserLine as y, sendWhole as z };
+export { ASKS as A, hostTheme as B, CUT_REPLY as C, themeChoice as D, setThemeChoice as E, changeView as F, personaParts as G, HELPERS as H, sectionOf as I, extractJson as J, assistantParse as K, story as L, MAX_TRAIT_CHARS as M, supplement as N, tools as O, PAGES as P, window$1 as Q, SPECIAL_WORLDS as S, THEME_CHOICES as T, applyTheme as a, SPECIAL_RULE_SOURCES as b, MAX_RULES_CHARS as c, parseSwap as d, parseChat as e, settingLabel as f, settingOptionLabel as g, ASSISTANT_SETTINGS as h, bodyHits as i, entryPoints as j, readChatFrom as k, chatLength as l, matchBits as m, sectionKeys as n, speakerNames as o, parseQuiz as p, freshKeys as q, readReply as r, settingsGuideText as s, cleanCustomLength as t, normalizeSpecialWorld as u, buildSpecialWorldPrompt as v, specialWorldUserLine as w, sendWhole as x, cutSuffix as y, cardReference as z };

@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.65.1";
-import { I as watchJob, C as getJob, H as startJob } from "./chat.js?v=0.65.1";
-import { $ as collectInput } from "./panel.js?v=0.65.1";
-import { g as getSettings, e as saveSettings } from "./idle.js?v=0.65.1";
-import { r as readGreetings, t as chatKey, s as switchGreeting } from "./ball.js?v=0.65.1";
-import "./boot.js?v=0.65.1";
+import { sxT } from "../textTable.js?v=0.66.0";
+import { Q as watchJob, I as getJob, z as readGreetings, P as startJob, e as chatKey, y as switchGreeting } from "./chat.js?v=0.66.0";
+import { a4 as collectInput } from "./panel.js?v=0.66.0";
+import { g as getSettings, t as saveSettings } from "./idle.js?v=0.66.0";
+import "./boot.js?v=0.66.0";
+import "./ball.js?v=0.66.0";
 const SCENE = 'scene';
 const listeners = new Set();
 const state = { startedAt: 0, chat: '', index: null, used: '', seen: true, error: '', adaptFrom: '' };
@@ -51,7 +51,7 @@ async function startOpening(index, genderMode) {
         settings.modes.genderMode = genderMode;
         saveSettings();
     }
-    const input = await collectInput({ forceReference: true });
+    const input = await collectInput({ forceReference: true, template: true });
     if (!input.charReferences.length)
         throw new Error(sxT("e9zt4Nbepeg9pudmnE6LXEFffsIwLsRqTtOXyiSm71u7q9TQU-MBsDY5"));
     Object.assign(input, { symbol: '', opening: { text: greeting.raw }, worldMode: 'reference', wealthMode: SCENE, healthMode: SCENE, nonHumanMode: SCENE, genderMode: settings.modes.genderMode });
@@ -75,15 +75,15 @@ async function startOpeningAdapt(index) {
         throw new Error(sxT("vGpbknV1fk_4_YOruPEcpm3obI5JSPEq3WxNJ9czdnPn0mbO9wgfUy"));
     if (getJob().status === 'running')
         throw new Error(sxT("LpE8P0n0TOreNrByJxmAJ3oX1CCjfCxh7Lc5Cxildm8Tm4"));
-    const { currentPersona } = await import("./idle.js?v=0.65.1").then(n => n.aL);
+    const { currentPersona } = await import("./idle.js?v=0.66.0").then(n => n.aT);
     const persona = await currentPersona();
     if (!persona?.id)
         throw new Error(sxT("nuPUfYSA1o5qHdv9YNM7vCYl6Ij2RWu4tObaE370cq318eUYicF6fGKWQqYcOI-shZy-p4"));
-    const { cardHere, belongsTo } = await import("./run.js?v=0.65.1");
+    const { cardHere, belongsTo } = await import("./run.js?v=0.66.0");
     const card = cardHere();
     if (!card)
         throw new Error(sxT("wnh1TI3oQwMJzSnH9U9KleTQSsrmzuA5yHJ_JA6BjEkTm4"));
-    const { startAdapt } = await import("./adapt.js?v=0.65.1");
+    const { startAdapt } = await import("./adapt.js?v=0.66.0");
     const { dropped } = await startAdapt({ persona, card, sameCard: belongsTo(persona, card), opening: { text: greeting.raw } });
     if (dropped)
         globalThis.toastr?.info?.((sxT("XOk") + String(card.name) + sxT("1tK8K-Pp2fusvhxAE4WTSozAtaf") + String(dropped) + sxT("afTRaCuzjYYGD3XK")), sxT("wHEst4"));
@@ -93,7 +93,7 @@ async function useOpening() {
     const job = getJob();
     if (!isOurs(job) || job.status !== 'done')
         throw new Error(sxT("sDo7V9qeebf-Hri-1MMFSdDl"));
-    const { writePersona } = await import("./write.js?v=0.65.1").then(n => n.g);
+    const { writePersona } = await import("./write.js?v=0.66.0").then(n => n.g);
     const settings = getSettings();
     const message = await writePersona({ output: job.output, target: 'new', mode: settings.write.mode, switchTo: true, card: true, lockChat: state.chat });
     state.used = message;
@@ -108,14 +108,14 @@ function restartOpening() {
     emit();
 }
 async function openInPanel(index) {
-    const { turnOpeningOn } = await import("./panel.js?v=0.65.1").then(n => n.ao);
+    const { turnOpeningOn } = await import("./panel.js?v=0.66.0").then(n => n.au);
     await turnOpeningOn(index);
-    const { openPanel } = await import("./panel.js?v=0.65.1").then(n => n.as);
+    const { openPanel } = await import("./panel.js?v=0.66.0").then(n => n.ay);
     await openPanel('side', 'main');
 }
 async function openResult() {
     markSeen();
-    const { openPanel } = await import("./panel.js?v=0.65.1").then(n => n.as);
+    const { openPanel } = await import("./panel.js?v=0.66.0").then(n => n.ay);
     await openPanel('stage', 'main');
 }
 export { getOpening, isOurs, markSeen, openInPanel, openResult, openingMood, restartOpening, startOpening, startOpeningAdapt, useGreetingNow, useOpening, watchOpening };
