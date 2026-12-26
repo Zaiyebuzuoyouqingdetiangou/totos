@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { u as listPersonas, a2 as createPersona, e as errorText, Z as refreshPersonaList, R as formatCount, L as h, an as personaSummary } from "./idle.js?v=0.67.0";
-import { o as openSheet } from "./panel.js?v=0.67.0";
-import { M as MAX_BYTES, p as parsePack } from "./format.js?v=0.67.0";
-import { b as saveNewBook } from "./copy.js?v=0.67.0";
-import "./boot.js?v=0.67.0";
-import "./chat.js?v=0.67.0";
-import "./ball.js?v=0.67.0";
-import "./statusBarClean.js?v=0.67.0";
-import "./write.js?v=0.67.0";
-import "./personaLinks.js?v=0.67.0";
-import "./avatarPrompt.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { u as listPersonas, a3 as createPersona, e as errorText, _ as refreshPersonaList, V as formatCount, L as h, ao as personaSummary } from "./idle.js?v=0.67.2";
+import { o as openSheet } from "./panel.js?v=0.67.2";
+import { M as MAX_BYTES, p as parsePack } from "./format.js?v=0.67.2";
+import { b as saveNewBook } from "./copy.js?v=0.67.2";
+import "./boot.js?v=0.67.2";
+import "./chat.js?v=0.67.2";
+import "./ball.js?v=0.67.2";
+import "./statusBarClean.js?v=0.67.2";
+import "./write.js?v=0.67.2";
+import "./personaLinks.js?v=0.67.2";
+import "./avatarPrompt.js?v=0.67.2";
 function blobOf(dataUrl) {
     const [, type, body] = dataUrl.match(/^data:(image\/(?:png|jpeg));base64,(.+)$/) || [];
     if (!body)
@@ -24,7 +24,7 @@ async function unpackPersona(item) {
     let trouble = '';
     if (item.status) {
         try {
-            const { installStatus } = await import("./install.js?v=0.67.0");
+            const { installStatus } = await import("./install.js?v=0.67.2");
             await installStatus({ personaId: id, ...item.status });
         }
         catch (error) {
@@ -33,7 +33,7 @@ async function unpackPersona(item) {
     }
     if (item.play)
         try {
-            await (await import("./chat.js?v=0.67.0").then(n => n.db)).setLink(id, item.play);
+            await (await import("./chat.js?v=0.67.2").then(n => n.dd)).setLink(id, item.play);
         }
         catch { }
     try {

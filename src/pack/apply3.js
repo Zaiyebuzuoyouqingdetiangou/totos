@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { r as readPersona, l as loadRawWorldBook, p as plainLines, ai as writePersonaDescriptions, b as bookTask, s as saveWorldBook } from "./idle.js?v=0.67.0";
-import { q as freshKeys, o as speakerNames } from "./ball.js?v=0.67.0";
-import { j as cardPartText, aA as snapPersonas, w as writeCardParts } from "./chat.js?v=0.67.0";
-import { r as replaceAll, a as replaceNth } from "./find.js?v=0.67.0";
-import "./boot.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { r as readPersona, l as loadRawWorldBook, p as plainLines, aj as writePersonaDescriptions, b as bookTask, s as saveWorldBook } from "./idle.js?v=0.67.2";
+import { q as freshKeys, o as speakerNames } from "./ball.js?v=0.67.2";
+import { K as cardPartText, aB as snapPersonas, M as writeCardParts } from "./chat.js?v=0.67.2";
+import { r as replaceAll, a as replaceNth } from "./find.js?v=0.67.2";
+import "./boot.js?v=0.67.2";
 async function currentText(part) {
     if (part.kind === 'card')
         return String(await cardPartText(part) ?? '');
@@ -40,14 +40,14 @@ async function writeAll(changes, why = sxT("Tnss3Qrw4vv")) {
             (await currentText(change.part) === change.before ? fresh : skipped).push(change);
         if (!fresh.length)
             continue;
-        const { ensureBackup } = await import("./chat.js?v=0.67.0").then(n => n.d1);
+        const { ensureBackup } = await import("./chat.js?v=0.67.2").then(n => n.d3);
         await ensureBackup(avatar);
         await writeCardParts(avatar, fresh.map(change => ({ field: change.part.field, index: change.part.index, text: change.after })));
         written.push(...fresh);
     }
     const owners = [...new Set(changes.filter(item => item.part.kind === 'wb' && item.part.avatar).map(item => item.part.avatar))];
     if (owners.length) {
-        const { ensureBackup } = await import("./chat.js?v=0.67.0").then(n => n.d1);
+        const { ensureBackup } = await import("./chat.js?v=0.67.2").then(n => n.d3);
         for (const avatar of owners)
             await ensureBackup(avatar);
     }
@@ -80,7 +80,7 @@ async function writeAll(changes, why = sxT("Tnss3Qrw4vv")) {
     }
     const cards = new Set(written.map(change => change.part.avatar).filter(Boolean));
     if (cards.size)
-        import("./chat.js?v=0.67.0").then(n => n.d3).then(({ touchCard }) => {
+        import("./chat.js?v=0.67.2").then(n => n.d5).then(({ touchCard }) => {
             for (const avatar of cards)
                 touchCard(avatar);
         }).catch(() => { });

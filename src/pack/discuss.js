@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { e as errorText } from "./idle.js?v=0.67.0";
-import { y as cutSuffix, x as sendWhole } from "./ball.js?v=0.67.0";
-import { U as makeShelf, V as once, o as oldLocal, d as dropOldLocal, b as report, I as getJob } from "./chat.js?v=0.67.0";
-import { b as readCard, l as loadCard, s as settingsForModel } from "./helper.js?v=0.67.0";
-export { h as handsOff } from "./helper.js?v=0.67.0";
-import "./boot.js?v=0.67.0";
-import "./panel.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { e as errorText } from "./idle.js?v=0.67.2";
+import { y as cutSuffix, x as sendWhole } from "./ball.js?v=0.67.2";
+import { V as makeShelf, W as once, D as oldLocal, G as dropOldLocal, H as report, k as getJob } from "./chat.js?v=0.67.2";
+import { b as readCard, l as loadCard, s as settingsForModel } from "./helper.js?v=0.67.2";
+export { h as handsOff } from "./helper.js?v=0.67.2";
+import "./boot.js?v=0.67.2";
+import "./panel.js?v=0.67.2";
 const OLD_KEY = 'totos_discuss_v1';
 const MAX_THREADS = 8;
 const MAX_LOG = 40;
@@ -120,7 +120,7 @@ async function askDiscuss(text, quote = '') {
     try {
         const card = await readCard();
         const digest = card.available ? (await loadCard(card.cardKey)).digest || null : null;
-        const { buildDiscussRequest, parseDiscussReply } = await import("./assistantDiscuss.js?v=0.67.0");
+        const { buildDiscussRequest, parseDiscussReply } = await import("./assistantDiscuss.js?v=0.67.2");
         const request = buildDiscussRequest({ profile, settings: settingsForModel(), digest, log: before, user: said, quote });
         const whole = await sendWhole({
             system: request.systemPrompt, user: request.userPrompt, maxTokens: 4000, signal: own.signal, helper: true,
@@ -130,7 +130,7 @@ async function askDiscuss(text, quote = '') {
         const reply = parseDiscussReply(whole.text);
         log.push({ id: `x${Date.now()}`, who: 'xiaowa', text: reply.say, ...(reply.revise ? { revise: reply.revise } : {}) });
         if (reply.cut)
-            log.push({ id: `n${Date.now()}`, who: 'note', text: (await import("./ball.js?v=0.67.0").then(n => n.K)).CUT_NOTE + cutSuffix(why), retry: { text: said, quote } });
+            log.push({ id: `n${Date.now()}`, who: 'note', text: (await import("./ball.js?v=0.67.2").then(n => n.K)).CUT_NOTE + cutSuffix(why), retry: { text: said, quote } });
     }
     catch (error) {
         if (own.signal.aborted)
@@ -161,7 +161,7 @@ async function clearDiscuss() {
     return shelf.remove(key);
 }
 async function reviseWith(how) {
-    const { startSpend } = await import("./helper.js?v=0.67.0").then(n => n.m);
+    const { startSpend } = await import("./helper.js?v=0.67.2").then(n => n.m);
     await startSpend({ do: 'rewrite', how });
 }
 export { askDiscuss, cannotDiscuss, clearDiscuss, getDiscuss, loadThreadFor, profileKey, reviseWith, stopDiscuss, threadFor, watchDiscuss };

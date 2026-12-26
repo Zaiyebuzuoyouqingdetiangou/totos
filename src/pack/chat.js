@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as swipeTexts, d as samePlain, f as plainText, h as hasSwipes, g as addSwipe, i as extraGreetings, j as swipeNow, k as showSwipe, m as keepGreeting, o as readWorldBook, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, H as chatList, I as forgetBranch, J as renameCard, K as forgetCard } from "./idle.js?v=0.67.0";
-import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, h as loadReasoningModule, j as loadRegexModule, d as saveSettings, k as saveSettingsNow, m as startPlayAs, b as saveHostSettings, p as personaFromMessage, F as FREE, n as chatNow$1, o as cheatsOf, q as notStarted, u as saveCheats } from "./boot.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as swipeTexts, d as samePlain, f as plainText, h as hasSwipes, g as addSwipe, i as extraGreetings, j as swipeNow, k as showSwipe, m as keepGreeting, o as readWorldBook, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, H as chatList, I as forgetBranch, J as renameCard, K as forgetCard } from "./idle.js?v=0.67.2";
+import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, j as loadReasoningModule, k as loadRegexModule, f as saveSettings, w as writeUi, h as readUi, m as restoreDraft$1, n as saveSettingsNow, o as startPlayAs, b as saveHostSettings, p as personaFromMessage, F as FREE, q as chatNow$1, u as cheatsOf, v as notStarted, x as saveCheats } from "./boot.js?v=0.67.2";
 function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
@@ -17,10 +17,10 @@ function mvuRunning() {
     listed.forEach(id => { on ||= frames.some(frame => frame.endsWith(`--${id}`)); });
     return on;
 }
-const flat = trees => (Array.isArray(trees) ? trees : []).flatMap(item => (item?.type === 'folder' ? item.scripts || [] : [item])).filter(Boolean);
+const flat$1 = trees => (Array.isArray(trees) ? trees : []).flatMap(item => (item?.type === 'folder' ? item.scripts || [] : [item])).filter(Boolean);
 function cardScripts() {
     try {
-        return flat(tavernHelper()?.getScriptTrees?.({ type: 'character' }));
+        return flat$1(tavernHelper()?.getScriptTrees?.({ type: 'character' }));
     }
     catch {
         return [];
@@ -276,7 +276,7 @@ async function call(url, init) {
         clearTimeout(timer);
     }
 }
-const post = (url, body) => call(url, { method: 'POST', headers: { ...requestHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const post = (url, body, more = {}) => call(url, { method: 'POST', headers: { ...requestHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(body), ...more });
 function report(error) {
     console.warn(sxT("spVJc3-qBFh3mlRxQMQxW6UD0kh2cbw424m62I"), error);
     if (warned)
@@ -311,6 +311,11 @@ async function checkFiles(names) {
     }
     catch { }
 }
+function expectFiles(names) {
+    for (const name of names)
+        if (!known$1.has(name))
+            known$1.set(name, true);
+}
 async function fetchValue(name) {
     if (!await exists(name))
         return null;
@@ -331,8 +336,10 @@ async function fetchValue(name) {
         return null;
     }
 }
-async function upload(name, value) {
-    const response = await post('/api/files/upload', { name: fileOf$1(name), data: base64(JSON.stringify(value)) });
+const KEEPALIVE_MOST = 60000;
+async function upload(name, value, leaving = false) {
+    const data = base64(JSON.stringify(value));
+    const response = await post('/api/files/upload', { name: fileOf$1(name), data }, leaving && data.length < KEEPALIVE_MOST ? { keepalive: true } : {});
     if (!response.ok)
         throw new Error((sxT("NnFPapT-akX2E9I_") + String(response.status)));
     known$1.set(name, true);
@@ -378,14 +385,15 @@ async function readJsonOr(name, fallback = null) {
         return fallback;
     }
 }
-function writeJson(name, value) {
+function writeJson(name, value, { leaving = false } = {}) {
     fileOf$1(name);
     const entry = lane(name);
     if (entry.waiting) {
         entry.waiting.value = value;
+        entry.waiting.leaving ||= leaving;
         return entry.waiting.done;
     }
-    const waiting = { value, done: null };
+    const waiting = { value, leaving, done: null };
     entry.waiting = waiting;
     waiting.done = enqueue(name, async () => {
         if (entry.waiting === waiting)
@@ -394,7 +402,7 @@ function writeJson(name, value) {
             if (waiting.value === null)
                 await erase(name);
             else
-                await upload(name, waiting.value);
+                await upload(name, waiting.value, waiting.leaving);
             return true;
         }
         catch (error) {
@@ -482,7 +490,7 @@ function withVersion(data, id, version, keep) {
     return { id, v: 2, pool: Object.fromEntries(Object.entries(pool).filter(([key]) => used.has(key))), list };
 }
 const KEEP$1 = 20;
-const QUIET = 30 * 60 * 1000;
+const QUIET$1 = 30 * 60 * 1000;
 const fileOf = id => `persona-history-${shortHash(id)}`;
 const lastAt = new Map();
 const clone = value => JSON.parse(JSON.stringify(value ?? null));
@@ -506,7 +514,7 @@ async function snapPersona(id, why, { force = false } = {}) {
     if (!id)
         return false;
     const now = Date.now();
-    if (!force && now - (lastAt.get(id) || 0) < QUIET)
+    if (!force && now - (lastAt.get(id) || 0) < QUIET$1)
         return false;
     lastAt.set(id, now);
     try {
@@ -516,7 +524,7 @@ async function snapPersona(id, why, { force = false } = {}) {
         let saved = false;
         await updateJson(fileOf(id), current => {
             const last = latestAt(current);
-            if (!force && last && now - last < QUIET)
+            if (!force && last && now - last < QUIET$1)
                 return undefined;
             const next = withVersion(current, id, { at: now, why: String(why || sxT("NGQL44")), ...shape }, KEEP$1);
             if (!next)
@@ -2317,7 +2325,7 @@ const cardBackup = Object.freeze(Object.defineProperty({
 function sentences(text) {
     return String(text ?? '').match(new RegExp(sxT("a_wIQftl_VgZF1U_apqOsJL0kxyLMT56lkSUiMvAfWzQmckGypcQ_S2FBDZ6qeRVr1jP_BaUYnwR-K6n8M6szWOFGA190Nqj7-cez9SbFwMMg6IjHUU"), "g"))?.filter(Boolean) || [];
 }
-const MOST$2 = 1200;
+const MOST$3 = 1200;
 function matched(a, b) {
     const ids = new Map();
     const code = list => Int32Array.from(list, item => {
@@ -2327,7 +2335,7 @@ function matched(a, b) {
     });
     const x = code(a);
     const y = code(b);
-    const limit = Math.min(x.length + y.length, MOST$2);
+    const limit = Math.min(x.length + y.length, MOST$3);
     const mid = limit + 1;
     const far = new Int32Array(2 * limit + 3);
     const steps = [];
@@ -2564,7 +2572,7 @@ async function liveParts(character, backup) {
     return { now: flatten$1(cardFields(character), books), books };
 }
 const same = (a, b) => { const keys = Object.keys(a); return keys.length === Object.keys(b).length && keys.every(key => a[key] === b[key]); };
-async function settle$2(avatar) {
+async function settle$3(avatar) {
     const backup = await readBackup(avatar);
     if (!backup)
         return null;
@@ -2632,7 +2640,7 @@ async function finish$1(avatar, file, base, character, backup) {
 async function switchTo(avatar, id) {
     const chat = chatKey();
     await ensureNotGenerating();
-    const at = await settle$2(avatar);
+    const at = await settle$3(avatar);
     if (!at)
         throw new Error(sxT("prZopTbuOTz8S1jNQHcZO4"));
     const { file, base, character, backup } = at;
@@ -2726,7 +2734,7 @@ async function open(avatar) {
         if (worldBookNames().includes(name))
             books.push(name);
     await ensureBackup(avatar, books);
-    return settle$2(avatar);
+    return settle$3(avatar);
 }
 const countOf = (base, parts) => Object.entries(parts).reduce((sum, [key, text]) => sum + hunks(base[key] ?? '', text).length, 0);
 async function lookVersions() {
@@ -2745,18 +2753,18 @@ function touchCard(avatar) {
     clearTimeout(touching.get(avatar));
     touching.set(avatar, setTimeout(() => {
         touching.delete(avatar);
-        inLine(() => settle$2(avatar)).then(() => { markChat(avatar, chat); notify(); }).catch(() => { });
+        inLine(() => settle$3(avatar)).then(() => { markChat(avatar, chat); notify(); }).catch(() => { });
     }, 1200));
 }
 async function catchUp(avatar) {
     const chat = chatKey();
     if (!avatar || noteOf(avatar) || !await hasBackup(avatar))
         return false;
-    await inLine(() => settle$2(avatar));
+    await inLine(() => settle$3(avatar));
     markChat(avatar, chat);
     return !!noteOf(avatar);
 }
-const job = Object.freeze(Object.defineProperty({
+const job$1 = Object.freeze(Object.defineProperty({
     __proto__: null,
     CHAT_KEY,
     catchUp,
@@ -2770,6 +2778,44 @@ const job = Object.freeze(Object.defineProperty({
     useVersion,
     watchVersions
 }, Symbol.toStringTag, { value: 'Module' }));
+const FILE$1 = 'last';
+const HAS = 'hasLast';
+const JOB_KEYS = Object.freeze(['symbol', 'startedAt', 'revising', 'carry', 'task', 'target', 'greeting', 'count', 'template']);
+const metaOf$1 = job => Object.fromEntries(JOB_KEYS.map(key => [key, job[key]]));
+function keepLast(job) {
+    const has = !!String(job.output || '').trim();
+    writeUi(HAS, has);
+    if (!has)
+        return removeJson(FILE$1);
+    return writeJson(FILE$1, { v: 1, at: Date.now(), status: job.status, error: job.error || '', output: job.output, job: metaOf$1(job) });
+}
+async function readLast() {
+    try {
+        const record = await readJson(FILE$1);
+        return typeof record?.output === 'string' && record.output.trim() ? record : null;
+    }
+    catch (error) {
+        report(error);
+        return null;
+    }
+}
+let back = null;
+function bringBack() {
+    back ??= (async () => {
+        const [{ takeInflight }, { getJob, restoreJob }, { resumeGuided }] = await Promise.all([Promise.resolve().then(() => inflight), Promise.resolve().then(() => job), import("./panel.js?v=0.67.2").then(n => n.az)]);
+        if (readUi(HAS))
+            expectFiles([FILE$1]);
+        const fresh = getJob().status === 'idle' && !getJob().output;
+        const [, half, last] = await Promise.all([restoreDraft$1(), fresh ? takeInflight() : null, fresh ? readLast() : null]);
+        if (half && restoreJob({ status: 'interrupted', output: half.output, symbol: half.symbol, job: half.job }))
+            keepLast(getJob());
+        else if (last)
+            restoreJob(last);
+        resumeGuided();
+        return { unfinished: !!half };
+    })().catch(error => { back = null; console.warn(sxT("spVJc3-qBFh3moTvRCXz0oQDte0G0Hv1F16G1y"), error); return { unfinished: false }; });
+    return back;
+}
 const NOT_PERSON = new RegExp(sxT("V-PUhaF1zOh9mO6fwnSnLkoaGeA6_wUEVCVD5sSAofHmuYSHXbe1ThJHND2SX9w9Pp03WuZQmPB4Hpysr-fblfxM4FtIRF4Xcov0pF_ku5PUoVAzbVsl4kerued9mQlRHPLPiL0l2RIaWeyk88XwhNHawy0zNFQnpavm5X8oau6_80YYCOP5GjIfx4R3xt0yq6MlBsMTS7f2vUS_EChthc1JwdmQUAaD0a3wE63FNQOQ7SrZ8U50YJ-I-gUHJAHNUJmc5_PsvIkY1j22Ojy27lrm1jN5eyE1Kr4KjMnERtyDxm6-6SEzAg2VTjp09hW4ND3pmZ5g"), "");
 const MARKERS = [new RegExp(sxT("zQub44"), ""), new RegExp(sxT("Fct8YpdVDHN7cZLLjpVErI4GRqC"), ""), new RegExp(sxT("ds3024"), ""), new RegExp(sxT("NkR_z1Izk19qUlI-lszj_4"), ""), new RegExp(sxT("zQuTBI"), ""), new RegExp(sxT("wUlBG9BH3M9Luy"), ""), new RegExp(sxT("G8xwmXIzzT6jjPI-j7e7Yw"), ""), new RegExp(sxT("9JAmh_B8MdyqKyoV"), ""), new RegExp(sxT("n6IXlZs_jxrmUSku0xSuMLfwgjkH-I"), ""), new RegExp(sxT("kpZTqI"), "")];
 function cleanName(title) {
@@ -2979,6 +3025,13 @@ async function takeInflight() {
         dropOldLocal(OLD_KEY$1);
     return usable(record) ? record : usable(old) ? old : null;
 }
+const inflight = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    INFLIGHT_FILE,
+    clearInflight,
+    saveInflight,
+    takeInflight
+}, Symbol.toStringTag, { value: 'Module' }));
 const VERSE_TITLE = sxT("zZb1Dw");
 const MAX = 30;
 const EDGE = new RegExp(sxT("bdw3Qf28jGh3u4lqbpqQjeqJ91KpCjA6igsHiWG-EWzzYe48fLWNqNiFusS6_J_QJMjF2NlXsNwf-yoDbO632w2o3IBs0NKb7AcG2l2bZwMTg6CjGfU"), "gu");
@@ -3237,7 +3290,7 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
     if (flavor?.on === false || !String(text || '').trim())
         return text;
     try {
-        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.67.0").then(n => n.c);
+        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.67.2").then(n => n.c);
         const options = { before, own: ownWordsOf(input), world: String(input?.worldMode || ''), rules: flavor?.rules };
         return (await (kind === 'story' ? polishStory : polishPersona)(text, options)).text;
     }
@@ -3287,6 +3340,16 @@ function loadOutput(output, { status = 'done', symbol = '', revise = false, task
     const same = edited ? { startedAt: state.startedAt, carry: state.carry, revising: state.revising }
         : { startedAt: 0, carry: null, template: '', revising: !!revise, target: npc ? 'npc' : char ? 'char' : 'user', greeting: char && String(output).includes(sxT("_Pf1fylUnUU6qw")), count: npc ? parseNpcs(output).length : 0 };
     Object.assign(state, { status, kind: '', text: '', output: String(output || ''), error: '', symbol, task, ...same });
+    keepLast(state);
+    emit();
+    return true;
+}
+function restoreJob({ status, error = '', output, symbol = '', job = null }) {
+    if (state.status !== 'idle' || state.output)
+        return false;
+    if (!job)
+        return loadOutput(output, { status, symbol });
+    Object.assign(state, { status, kind: '', text: '', output: String(output), error, ...Object.fromEntries(JOB_KEYS.filter(key => key in job).map(key => [key, job[key]])) });
     emit();
     return true;
 }
@@ -3294,6 +3357,7 @@ function stopRevising() {
     if (!state.revising)
         return;
     state.revising = false;
+    keepLast(state);
     emit();
 }
 async function startJob(kind, input, { task, scene } = {}) {
@@ -3302,7 +3366,7 @@ async function startJob(kind, input, { task, scene } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("./request.js?v=0.67.0");
+        const { buildRequest } = await import("./request.js?v=0.67.2");
         request = buildRequest(kind, input);
     }
     finally {
@@ -3362,7 +3426,7 @@ async function run$1(kind, base, request, own, fresh, input) {
             const now = Date.now();
             if (now - lastSaved > 3000) {
                 lastSaved = now;
-                saveInflight({ kind, symbol: state.symbol, output: state.output, at: now });
+                saveInflight({ kind, symbol: state.symbol, output: state.output, at: now, job: metaOf$1(state) });
             }
             emit();
         },
@@ -3392,6 +3456,7 @@ async function run$1(kind, base, request, own, fresh, input) {
             Object.assign(state, { status: stopped ? 'idle' : 'error', text: '', output: kind === 'generate' || fresh ? '' : base, error: stopped ? '' : errorText(error, sxT("E1kMMIZ251wBqw")) });
             if (fresh)
                 state.task = null;
+            keepLast(state);
             emit();
         }
     }
@@ -3404,12 +3469,24 @@ function finish(status, kind, base, text, error = '') {
     clearInflight();
     Object.assign(state, { status, text, output: joinOutput(kind, base, text), error });
     addHistory({ output: state.output, symbol: state.symbol });
+    keepLast(state);
     emit();
 }
 function stopJob() {
     controller?.abort();
 }
-const quiet = async (label, task) => {
+const job = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    getJob,
+    loadOutput,
+    looksLikeChar,
+    restoreJob,
+    startJob,
+    stopJob,
+    stopRevising,
+    watchJob
+}, Symbol.toStringTag, { value: 'Module' }));
+const quiet$1 = async (label, task) => {
     try {
         return await task();
     }
@@ -3425,9 +3502,9 @@ async function forgetGone(ids) {
         return 0;
     const settings = getSettings();
     if (gone.some(id => settings.statusBars[id]))
-        await quiet(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.67.0")).retireStatuses(gone));
-    await quiet(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$3)).dropHistories(gone));
-    await quiet(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.67.0")).forgetOldAvatars(gone));
+        await quiet$1(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.67.2")).retireStatuses(gone));
+    await quiet$1(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$3)).dropHistories(gone));
+    await quiet$1(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.67.2")).forgetOldAvatars(gone));
     let touched = forgetPersonas(gone) > 0;
     for (const id of gone) {
         if (id in settings.verses) {
@@ -4254,23 +4331,23 @@ function normalizeStatus(text, code, plan) {
     const block = (sxT("N-ao0VELji4") + String(code) + ">\n" + String(lines.join('\n')) + sxT("uvXUz9gROtZMEBlq") + String(code) + ">");
     return `${source.slice(0, open.index)}${block}${source.slice(end)}`;
 }
-let busy = false;
+let busy$1 = false;
 async function pickLook(code, look) {
-    if (busy)
+    if (busy$1)
         return;
     const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === code)?.[0];
     if (!owner || recordOf(owner).look === look)
         return;
-    busy = true;
+    busy$1 = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.67.0");
+        const { switchLook } = await import("./install.js?v=0.67.2");
         await switchLook(owner, look);
     }
     catch (error) {
         globalThis.toastr?.warning?.(String(error?.message || error), sxT("wHEst4"));
     }
     finally {
-        busy = false;
+        busy$1 = false;
     }
 }
 let todWant = null;
@@ -4287,7 +4364,7 @@ async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.67.0");
+            const { setTod } = await import("./install.js?v=0.67.2");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
@@ -4331,16 +4408,16 @@ const live$1 = Object.freeze(Object.defineProperty({
     pickTod,
     rescue
 }, Symbol.toStringTag, { value: 'Module' }));
-let kept = { key: '', plan: null };
+let kept$1 = { key: '', plan: null };
 async function planOf(record) {
     const key = `${record.code}|${record.style}|${record.book}`;
-    if (kept.key !== key) {
+    if (kept$1.key !== key) {
         const saved = await readLooks(record.book);
         if (!saved)
             return null;
-        kept = { key, plan: saved.plan };
+        kept$1 = { key, plan: saved.plan };
     }
-    return kept.plan;
+    return kept$1.plan;
 }
 async function active() {
     const record = recordOf(await currentPersonaId());
@@ -4740,7 +4817,7 @@ const isBox = value => !!value && typeof value === 'object' && !Array.isArray(va
 const copy = value => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 const alike = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const dig = (stat, keys) => keys.reduce((at, key) => (at && typeof at === 'object' && Object.hasOwn(at, key) ? at[key] : undefined), stat);
-function put$1(stat, keys, value) {
+function put$2(stat, keys, value) {
     const last = keys[keys.length - 1];
     const home = dig(stat, keys.slice(0, -1));
     if (!home || typeof home !== 'object' || last === '__proto__')
@@ -4874,7 +4951,7 @@ function planned(stat) {
         return stat;
     const next = copy(stat);
     for (const { keys, value } of held)
-        put$1(next, keys, copy(value));
+        put$2(next, keys, copy(value));
     return next;
 }
 function readVars() {
@@ -4891,7 +4968,7 @@ async function writeCells(at, steps) {
             const next = copy(vars || {});
             if (next.stat_data)
                 for (const { keys, to } of steps)
-                    put$1(next.stat_data, keys, copy(to));
+                    put$2(next.stat_data, keys, copy(to));
             return next;
         }, { type: 'message', message_id: at.floor });
         return;
@@ -4899,7 +4976,7 @@ async function writeCells(at, steps) {
     const ctx = getContext();
     const next = copy(ctx.chatMetadata.variables || {});
     for (const { keys, to } of steps)
-        put$1(next, keys, copy(to));
+        put$2(next, keys, copy(to));
     ctx.chatMetadata.variables = next;
     await ctx.saveMetadata?.();
 }
@@ -4911,7 +4988,7 @@ async function redraw(at) {
     }
     catch { }
 }
-function look$1(stat, cells) {
+function look$2(stat, cells) {
     const failed = [];
     const good = [];
     for (const { keys, name, expect, value, add = false } of cells) {
@@ -4929,7 +5006,7 @@ function planVars(cells) {
     const at = sourceNow();
     if (!at.where)
         throw new Error(sxT("nmxS07Fbq1UBCCFbzzOknxRsFB8LjqbDeClB1wSyPLKXTDfud8v"));
-    const { good, failed } = look$1(planned(at.stat), cells);
+    const { good, failed } = look$2(planned(at.stat), cells);
     return { done: good.map(({ keys, name, now }) => ({ keys, name, chat: chatNow$1(), steps: [], was: now })), failed };
 }
 async function setVars(cells) {
@@ -4937,7 +5014,7 @@ async function setVars(cells) {
     const at = sourceNow();
     if (!at.where)
         throw new Error(sxT("nmxS07Fbq1UBCCFbzzOknxRsFB8LjqbDeClB1wSyPLKXTDfud8v"));
-    const { good, failed } = look$1(at.stat, cells);
+    const { good, failed } = look$2(at.stat, cells);
     const write = async (where, list) => {
         if (!list.length)
             return;
@@ -5003,7 +5080,7 @@ function matchPath(stat, path) {
     }
     return level;
 }
-function settle$1(rule, was, now, stat, keys) {
+function settle$2(rule, was, now, stat, keys) {
     if (rule.kind === 'keep')
         return rule.value !== undefined ? rule.value : was === undefined ? now : was;
     if (rule.kind === 'full') {
@@ -5038,10 +5115,10 @@ function applyRules(stat, before, rules) {
                 const pair = noted(value);
                 const at = pair ? [...keys, 0] : keys;
                 const now = pair ? value[0] : value;
-                const to = settle$1(rule, before ? dig(before, at) : undefined, now, stat, at);
+                const to = settle$2(rule, before ? dig(before, at) : undefined, now, stat, at);
                 if (to === undefined || alike(to, now))
                     continue;
-                put$1(stat, at, Array.isArray(to) ? [...to] : to);
+                put$2(stat, at, Array.isArray(to) ? [...to] : to);
                 moved.push({ keys: at, from: now, to });
             }
         }
@@ -5060,7 +5137,7 @@ function fitRule(rule, stat) {
     });
     return good.length ? { ...rule, paths: good } : null;
 }
-const MOST$1 = 4000;
+const MOST$2 = 4000;
 const withoutPages = text => text.replace(/(?:<!DOCTYPE[^>]*>\s*)?<(html|body)\b[\s\S]*?<\/\1>/gi, '')
     .replace(/```[^\n]*\n[\s\S]*?```/g, block => (!block.replace(/```[^\n]*/g, '').trim() || /<(?:script|div|style)\b/i.test(block) ? '' : block)).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');
 function recentMessages(say = '', most = 4) {
@@ -5072,16 +5149,16 @@ function recentMessages(say = '', most = 4) {
         if (!message || message.is_system || !text.trim())
             continue;
         let from = 0;
-        if (text.length > MOST$1) {
+        if (text.length > MOST$2) {
             const hits = [...say].map((char, i) => say.slice(i, i + 2)).filter(pair => /^[\p{L}\p{N}]{2}$/u.test(pair)).map(pair => text.indexOf(pair)).filter(index => index >= 0);
             if (hits.length)
-                from = Math.min(text.length - MOST$1, Math.max(0, Math.min(...hits) - MOST$1 / 2));
+                from = Math.min(text.length - MOST$2, Math.max(0, Math.min(...hits) - MOST$2 / 2));
         }
-        list.unshift({ id: `m${at}`, at, who: message.is_user ? 'user' : 'char', text: text.slice(from, from + MOST$1) });
+        list.unshift({ id: `m${at}`, at, who: message.is_user ? 'user' : 'char', text: text.slice(from, from + MOST$2) });
     }
     return list;
 }
-async function put(at, text) {
+async function put$1(at, text) {
     const helper = tavernHelper();
     if (helper?.setChatMessages) {
         await helper.setChatMessages([{ message_id: at, message: text }], { refresh: 'affected' });
@@ -5103,7 +5180,7 @@ async function editText({ at, before, after }) {
     if (!old.includes(before))
         throw new Error(sxT("ebcqXkrIxW85Sz0Bg20rugbhnr5cLeYxRvgoOHNRpmwTm4"));
     const next = old.split(before).join(after);
-    await put(at, next);
+    await put$1(at, next);
     return { chat: chatNow$1(), at, before: old, after: next };
 }
 async function undoText(undo) {
@@ -5111,7 +5188,7 @@ async function undoText(undo) {
         throw new Error(sxT("ODxHxLKDWza3EbBIL47fZOnLXfL7fQSGH_mCTrKYFJ0q5ZkvXlRNKm4D3rI"));
     if (getContext()?.chat?.[undo.at]?.mes !== undo.after)
         throw new Error(sxT("Sw36lPDURftG6evT-Kv8yihk0Xtaey6WYdGMLohhbna"));
-    await put(undo.at, undo.before);
+    await put$1(undo.at, undo.before);
 }
 const safe = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const LINK = sxT("jwDL-BM5UAZ9VABFpeoCIJ0yaCiX37IMWjN4oQfaKgr2Mw2i-z9QUlTOihA9Vm_5PKyw28oiZx9vwI");
@@ -5181,14 +5258,14 @@ async function tellOpening(pairs) {
     if (next !== last.mes)
         await editText({ at: chat.length - 1, before: last.mes, after: next });
 }
-const form = () => import("./form.js?v=0.67.0");
+const form = () => import("./form.js?v=0.67.2");
 const PROMPT = 'totos_cheats';
 const IN_CHAT = 1;
 const DEPTH = 1;
 const rulesOf = own => [...own.locks.map(({ keys, value }) => ({ kind: 'keep', paths: [keys], value })), ...own.on.filter(item => item.kind !== 'story')];
 const swipeOf = floor => getContext()?.chat?.[floor]?.swipe_id ?? 0;
 let seen = null;
-function look() {
+function look$1() {
     const at = rulesOf(cheatsOf()).length ? sourceNow() : null;
     seen = at?.where ? { chat: chatNow$1(), where: at.where, floor: at.floor, swipe: swipeOf(at.floor), fresh: notStarted(), stat: copy(at.stat) } : null;
 }
@@ -5199,7 +5276,7 @@ function findCell(stat, name) {
     const near = list.filter(item => item.path.split('.').pop() === last);
     return list.find(item => item.path === name) || (near.length === 1 ? near[0] : null);
 }
-async function settle({ once = false } = {}) {
+async function settle$1({ once = false } = {}) {
     const own = cheatsOf();
     const rules = rulesOf(own);
     if (!rules.length && !(once && own.once.length))
@@ -5223,7 +5300,7 @@ async function settle({ once = false } = {}) {
             try {
                 const to = item.find ? castLike(cell.value, item.value, item.find) : item.value;
                 const now = dig(next, cell.keys);
-                if (fitsValue(now, to) || !put$1(next, cell.keys, copy(to)))
+                if (fitsValue(now, to) || !put$2(next, cell.keys, copy(to)))
                     continue;
                 steps.push({ keys: cell.keys, to });
                 said.push({ path: cell.keys.filter(key => typeof key === 'string').join('.'), from: now, to });
@@ -5245,7 +5322,7 @@ async function settle({ once = false } = {}) {
         await saveCheats(state => { state.once = []; });
     if (lost.length)
         toast('warning', (sxT("A8S2pSrX9-R8SVnzjLHjO4") + String(lost.join(sxT("PFu28I"))) + sxT("qREHqtbDWJS3ovSdWMR7yGzi-eCYi1FUpGOSSd2fxBUTXUoy0OA4r0Y5")));
-    look();
+    look$1();
     return steps.length > 0;
 }
 const handled = new WeakMap();
@@ -5281,15 +5358,15 @@ async function onGenerate(type, options, dryRun) {
     tellStory();
     if (dryRun || type === 'quiet' || type === 'impersonate')
         return;
-    await settle({ once: !notStarted() || !!String(document.querySelector('#send_textarea')?.value || '').trim() });
+    await settle$1({ once: !notStarted() || !!String(document.querySelector('#send_textarea')?.value || '').trim() });
 }
 let late = 0;
 function onShown() {
     clearTimeout(late);
     if (cheatsOf().on.length || cheatsOf().locks.length)
-        late = setTimeout(() => { settle().catch(error => console.warn(sxT("7J3F8yDgFNtsQWIexWLGKPdQK5z8sFngRdPml2hhvCQ"), error)); }, 1500);
+        late = setTimeout(() => { settle$1().catch(error => console.warn(sxT("7J3F8yDgFNtsQWIexWLGKPdQK5z8sFngRdPml2hhvCQ"), error)); }, 1500);
 }
-function enter() { clearTimeout(late); seen = null; tellStory(); look(); }
+function enter() { clearTimeout(late); seen = null; tellStory(); look$1(); }
 let started$1 = false;
 function startLive() {
     const ctx = getContext();
@@ -5315,7 +5392,7 @@ function startLive() {
         if (config?.totosDropped)
             return;
         tellStory();
-        await settle({ once: !notStarted() || !!cheatsOf().once.length && !(await form()).openingNow() });
+        await settle$1({ once: !notStarted() || !!cheatsOf().once.length && !(await form()).openingNow() });
     });
     on('mag_variable_update_ended', onUpdated);
     on('mag_before_message_update', onSaving);
@@ -5323,10 +5400,161 @@ function startLive() {
 const live = Object.freeze(Object.defineProperty({
     __proto__: null,
     enter,
-    look,
-    settle,
+    look: look$1,
+    settle: settle$1,
     startLive,
     tellStory
+}, Symbol.toStringTag, { value: 'Module' }));
+const FILE = 'draft';
+const WAIT = 500;
+const MOST$1 = 2000;
+const QUIET = 2500;
+const LOOK = 60000;
+const DRAFT_KEYS = Object.freeze(['modes', 'special', 'symbol', 'reviseDraft', 'npcSymbol', 'template', 'reference', 'relationships', 'write', 'cardSave',
+    'guided', 'steps', 'opening', 'play', 'assistant', 'theme', 'library', 'connection', 'flavor', 'clash', 'image', 'ui']);
+const SECRET = { connection: ['manualKey'] };
+const touched = new Set();
+let timer = 0;
+let since = 0;
+let quiet = 0;
+let restored = null;
+let listening = false;
+let noFiles = false;
+const isPlain = value => !!value && typeof value === 'object' && !Array.isArray(value);
+const hidden = (key, value) => (SECRET[key] && isPlain(value) ? Object.fromEntries(Object.entries(value).filter(([name]) => !SECRET[key].includes(name))) : value);
+const inUse = () => !!globalThis.document?.querySelector('dialog.sx-panel, .sx-chat-win');
+function touchDraft(keys) {
+    for (const key of keys)
+        touched.add(key);
+    if (!listening && globalThis.document?.addEventListener) {
+        listening = true;
+        document.addEventListener('visibilitychange', async () => {
+            if (document.visibilityState !== 'hidden')
+                return;
+            if (timer)
+                await write$1({ leaving: true });
+            if (quiet && touched.size)
+                await whole();
+        });
+    }
+    const now = Date.now();
+    since ||= now;
+    clearTimeout(timer);
+    timer = setTimeout(write$1, noFiles ? QUIET : Math.max(0, Math.min(WAIT, since + MOST$1 - now)));
+}
+const mine = settings => Object.fromEntries([...touched].map(key => [key, { at: settings.drafted[key], value: hidden(key, settings[key]) }]));
+let others = {};
+let lookedAt = 0;
+function look(file) {
+    others = isPlain(file?.keys) ? file.keys : {};
+    lookedAt = Date.now();
+}
+const kept = settings => Object.fromEntries(Object.entries(others).filter(([key, item]) => !touched.has(key) && Number(item?.at) > (Number(settings.drafted[key]) || 0)));
+let busy = null;
+let again = false;
+async function write$1({ leaving = false } = {}) {
+    clearTimeout(timer);
+    timer = 0;
+    since = 0;
+    if (busy && !leaving) {
+        again = true;
+        return;
+    }
+    const work = (async () => {
+        await restoreDraft();
+        if (!touched.size)
+            return;
+        const make = () => { const settings = getSettings(); return { v: 1, keys: { ...kept(settings), ...mine(settings) } }; };
+        const saved = leaving || Date.now() - lookedAt < LOOK ? await writeJson(FILE, make(), { leaving })
+            : await updateJson(FILE, file => { look(file); return make(); }).then(() => true, error => { report(error); return false; });
+        noFiles = !saved;
+        if (!saved)
+            await whole();
+        else if (!inUse())
+            waitQuiet();
+    })();
+    busy = work;
+    try {
+        await work;
+    }
+    finally {
+        if (busy === work)
+            busy = null;
+    }
+    if (again) {
+        again = false;
+        await write$1();
+    }
+}
+async function whole() {
+    const stamps = { ...getSettings().drafted };
+    const keys = [...touched];
+    if (!await saveSettingsNow())
+        return;
+    const now = getSettings().drafted;
+    for (const key of keys)
+        if (now[key] === stamps[key])
+            touched.delete(key);
+}
+const HANDS = ['pointerdown', 'touchmove', 'wheel', 'keydown'];
+function waitQuiet() {
+    if (!quiet)
+        for (const type of HANDS)
+            globalThis.addEventListener?.(type, waitQuiet, { capture: true, passive: true });
+    clearTimeout(quiet);
+    quiet = setTimeout(() => {
+        quiet = 0;
+        for (const type of HANDS)
+            globalThis.removeEventListener?.(type, waitQuiet, { capture: true });
+        if (touched.size && !inUse())
+            whole();
+    }, QUIET);
+}
+function settle() {
+    if (timer)
+        write$1();
+    else if (touched.size && !inUse())
+        waitQuiet();
+}
+function put(settings, key, value) {
+    const now = settings[key];
+    if (!isPlain(now) || !isPlain(value)) {
+        settings[key] = value;
+        return;
+    }
+    const keep = Object.fromEntries((SECRET[key] || []).map(name => [name, now[name]]));
+    for (const name of Object.keys(now))
+        delete now[name];
+    Object.assign(now, value, keep);
+}
+function restoreDraft() {
+    restored ??= (async () => {
+        if (Object.values(getSettings().drafted).some(at => Number(at) < performance.timeOrigin))
+            expectFiles([FILE]);
+        const record = await readJson(FILE);
+        look(record);
+        const settings = getSettings();
+        let got = false;
+        for (const [key, item] of Object.entries(isPlain(record?.keys) ? record.keys : {})) {
+            if (!DRAFT_KEYS.includes(key) || !(Number(item?.at) > (Number(settings.drafted[key]) || 0)))
+                continue;
+            put(settings, key, item.value);
+            settings.drafted[key] = Number(item.at);
+            touched.add(key);
+            got = true;
+        }
+        if (got)
+            getSettings();
+        return got;
+    })().catch(error => { restored = null; report(error); return false; });
+    return restored;
+}
+const draft = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    DRAFT_KEYS,
+    restoreDraft,
+    settle,
+    touchDraft
 }, Symbol.toStringTag, { value: 'Module' }));
 const DICE = new RegExp(sxT("Z6RUEoAP2E5eUmOaJ0cLzXOhQn2aXsSwgHXTIsnS-vaclu05TvQ6cmS8e_OC-Buyt7i5c4eit1nfAjU_PRtrHq4dTMqu9L57pGnge8lfg3osY4KooRSdMZToQ05y0KX8FIxSgFj4DF8MymmNdZQqB6hJt8MlXouis9UEUjwwzLAJwkmv_R0dQzjO_ahcETydXk4V1Hgeo1-RkKUyT9IVH1bRBIH4-c1abkybnWsvHMa1kajYm00lIndh38k2l6niSpNUjfo7ykgzu7pxgzftEJiApfCLq-t2npEye2MkCPgSbOUWJjuI-SjClAIbe1OXU6BoakNUqOmf8l-OXOQ"), "i");
 const COMMIT = new RegExp(sxT("_RxZlyTKRWEZGIlhTG7gsmuefsEQwQ_VVstu9FxnYDN8yuabIYy7yXnSA9wiC2M0iulUlhfQFQINigoOCdGbrhCkxJLY4vkjzg6W34HMdhGTShB2NNdHFbMju6Mm6SHQCwRuZzIg-sSETcTwgmhCmV0w9TUM1zuvr3eHLt7Zh3uCU0V8ncCFueMeGgrJegHcxwkMeN0AivLk8iXw3Pj_GFNPeMlS5OTrkTn72r2Pq5rkDOKs338F3B_IK3YhlsykUB1ERc2BbufG5axceA762IdcC4MxRYQtjPzAdP4LawCLPTL8uPamBz8kD2UgNiFjoIIkQnH5oeSQeaDtQC2u40K7qwMCrMtYySaK-1V809EcWzX193EQRXmyNKBTETuw8LfO1JztBuAg7YKOqbZUo1z49YyqP_oxnKqpQu18CzZ2NlpscmHXPrsS"), "i");
@@ -5782,7 +6010,7 @@ function pickOption(option) {
     select.selectedIndex = option.index;
     fire(select, 'input', 'change');
 }
-function press(node) {
+function press$1(node) {
     const target = boxIn(node) || node;
     for (const name of marked(node, OFF))
         node.classList.remove(name);
@@ -6262,6 +6490,15 @@ function minesOf(fields, dice, me) {
 }
 const words = text => String(text).match(/[\p{L}\p{N}]+/gu) || [];
 function near(now, want) {
+    if (want?.any) {
+        const list = [now].flat();
+        if (!list.length)
+            return 0;
+        const marks = list.map(item => want.any.map(one => near(item, one)));
+        const share = average(marks.map(row => Math.max(...row)));
+        const kinds = want.any.filter((_, i) => marks.some(row => row[i] >= 1)).length / Math.min(want.any.length, list.length);
+        return share >= 1 && kinds >= 1 ? 1 : 0.7 * share + 0.29 * Math.min(1, kinds);
+    }
     if (want?.has) {
         const text = [now].flat().join(sxT("4qk"));
         return want.has.filter(word => text.includes(word)).length / want.has.length;
@@ -6362,6 +6599,15 @@ function listBeside(root, node) {
 let run = null;
 const wrapped = new WeakSet();
 const MOST = 4000;
+const { totosPress: press } = { totosPress(node) { node.click(); } };
+function spotOf(ids) {
+    const lines = String(new Error().stack || '').split('\n');
+    const own = lines.findIndex(line => line.includes('totosPress'));
+    const key = lines.slice(0, own < 0 ? lines.length : own).join('\n');
+    if (!ids.has(key))
+        ids.set(key, ids.size + 1);
+    return ids.get(key);
+}
 function wrapRandom(win) {
     try {
         const math = win.Math;
@@ -6375,9 +6621,15 @@ function wrapRandom(win) {
             if (!log)
                 run.seq.set(math, log = []);
             const given = run.plan?.get(math);
-            const value = given && log.length < given.length ? given[log.length] : run.free ? run.free(own) : own();
+            const spot = run.sight && log.length < MOST ? spotOf(run.sight.ids) : 0;
+            const nth = spot ? run.nth.get(spot) || 0 : 0;
+            const value = run.sight?.at?.get(spot)?.[nth] ?? (given && log.length < given.length ? given[log.length] : run.free ? run.free(own) : own());
             if (log.length < MOST)
                 log.push(value);
+            if (spot) {
+                run.nth.set(spot, nth + 1);
+                run.sight.calls.push([spot, value]);
+            }
             return value;
         };
         wrapped.add(math);
@@ -6387,8 +6639,13 @@ function wrapRandom(win) {
         return false;
     }
 }
-function begin(plan = null, free = null) { run = { plan, free, seq: new Map() }; }
+function begin(plan = null, free = null, sight = null) {
+    if (sight)
+        sight.calls = [];
+    run = { plan, free, sight, nth: new Map(), seq: new Map() };
+}
 function end() { const seq = run?.seq || new Map(); run = null; return seq; }
+function flat(value, most = 80) { let n = 0; return own => { n += 1; return n > most ? own() : value; }; }
 function spicy(rand = Math.random) {
     const side = rand();
     if (side > 0.45)
@@ -6451,7 +6708,7 @@ function onClick(event) {
     event.stopImmediatePropagation();
     if (doc === document)
         wrapRandom(window);
-    import("./flow.js?v=0.67.0").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
+    import("./flow.js?v=0.67.2").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
 }
 function listen(win) {
     if (heard.has(win.document))
@@ -6581,4 +6838,4 @@ const follow = Object.freeze(Object.defineProperty({
     onCardRenamed,
     onEnter
 }, Symbol.toStringTag, { value: 'Module' }));
-export { findRegexString as $, cleanName as A, looksLikePerson as B, fitsToPlay as C, guessGender as D, characterByAvatar as E, normalizeNpcCount as F, NPC_COUNTS as G, wholeNpcText as H, getJob as I, stopRevising as J, loadOutput as K, connectionSummary as L, MARK$1 as M, NPC_COUNT_RANGE as N, stopJob as O, startJob as P, watchJob as Q, parseNpcs as R, npcField as S, takeInflight as T, makeShelf as U, once as V, sendChat as W, setSectionBodies as X, cardScripts as Y, isMvuScript as Z, openCharacter as _, cleanGreeting as a, shown as a$, SCRIPT_COUNT as a0, writeJson as a1, styleFile as a2, statusMvuRoot as a3, statusMvuValues as a4, statusMvuRules as a5, MVU_TITLES as a6, writeMarkedEntries as a7, MARK as a8, RULE_TITLE as a9, snapPersonas as aA, normalizeGenderMode as aB, applyGender as aC, buildGenderPrompt as aD, genderUserLine as aE, goneRegexString as aF, verseOf as aG, controlsIn as aH, screenRoots as aI, panelRoots as aJ, commitLabel as aK, optionFor as aL, itemFor as aM, shownIn as aN, named as aO, bare as aP, holds as aQ, fitsText as aR, litIn as aS, itemText as aT, press as aU, pickOption as aV, addOption as aW, write as aX, labelOf as aY, diceIn as aZ, leavesOf as a_, LOOKS_TITLE as aa, statusRuleText as ab, recordOf as ac, newBookName as ad, MOTION as ae, LAYOUT as af, RULE_VERSION as ag, codeFor as ah, saveRecord as ai, readLooks as aj, removeJson as ak, dropRecord as al, statusRecords as am, isOldInstall as an, VERSE_TITLE as ao, unfoldVerse as ap, cleanVerse as aq, readJson as ar, freeBookName as as, writeSectionsToBook as at, rememberVerse as au, setSectionsEnabled as av, removeSections as aw, MAX_ITEMS as ax, setAutoLock as ay, autoLockOn as az, report as b, strayRule as b$, clickable as b0, viewOf as b1, begin as b2, end as b3, plainName as b4, follows as b5, messageVariables as b6, spicy as b7, cardLists as b8, readFields as b9, mvuRunning as bA, findSource as bB, statusKeep as bC, statusPages as bD, hasOldInstalls as bE, backendPayload as bF, DEFAULT_PARAMS as bG, EFFORTS as bH, EXCLUDABLE as bI, COMMON_EXCLUDED as bJ, readParams as bK, readExtra as bL, effortClash as bM, listProfiles as bN, currentConnectionInfo as bO, cleanUrl as bP, cleanKey as bQ, normalizeAntiAuditMode as bR, listHistory as bS, openHistory as bT, removeHistory as bU, clearHistory as bV, linkOf as bW, setLink as bX, listCandidates as bY, entryTemplate as bZ, copy as b_, minesOf as ba, judge as bb, listWith as bc, inOrder as bd, near as be, groupsOf as bf, squeeze as bg, ownerOf as bh, nameOf as bi, readCard as bj, countsAtOnce as bk, listBeside as bl, luckOf as bm, diceNear as bn, currentGroup as bo, freeName as bp, genderModeFromRecord as bq, slimModes as br, adaptModes as bs, moveModes as bt, TASK_LIMITS as bu, CARD_SYMBOL as bv, SECTION_FIELDS as bw, npcEntry as bx, rememberedVerse as by, tavernHelper as bz, cleanCustomGender as c, payload as c$, planVars as c0, setVars as c1, redraw as c2, sourceNow as c3, unsetVar as c4, showValue as c5, screens as c6, recentMessages as c7, readVars as c8, screenText as c9, greetingPlaces as cA, addCardSwipe as cB, changedParts as cC, restoreVersion as cD, listVersions as cE, KEEP$1 as cF, buildAdaptInstruction as cG, cardValue as cH, cardVarValue as cI, cardStart as cJ, STATUS_LIMITS as cK, STATUS_PLAN_RULES as cL, STATUS_PLAN_FORMAT as cM, parseStatusPlan as cN, buildMoveInstruction as cO, addSectionsToBook as cP, slimTarget as cQ, buildSlimInstruction as cR, canAddScripts as cS, cardInitText as cT, cardValuesText as cU, cardRulesText as cV, CARD_PLAN_RULES as cW, CARD_PLAN_FORMAT as cX, CARD_BAR_LIMITS as cY, parseCardPlan as cZ, store$3 as c_, isBox as ca, dig as cb, castLike as cc, editText as cd, fitRule as ce, undoText as cf, readOwners as cg, knownOptions as ch, fieldText as ci, alike as cj, readKey as ck, CARD_FIELDS as cl, hunks as cm, lookVersions as cn, deleteVersion as co, NAME_MAX as cp, renameVersion as cq, useVersion as cr, forkVersion as cs, setPerChat as ct, watchVersions as cu, polishIfOn as cv, firstMessage as cw, throughRegex as cx, ensureNotGenerating as cy, rawGreetings as cz, dropOldLocal as d, greetings as d0, cardBackup as d1, store$2 as d2, job as d3, store$1 as d4, forget as d5, statusBar as d6, cardBar as d7, store as d8, live$1 as d9, mvu as da, link as db, hide as dc, follow$1 as dd, live as de, watch as df, follow as dg, chatKey as e, finishKind as f, currentCharacter as g, characterBookNames as h, cardParts as i, cardPartText as j, ensureBackup as k, listCharacters as l, snapPersona as m, currentCardAvatar as n, oldLocal as o, noteOf as p, catchUp as q, readJsonOr as r, sendReply as s, touchCard as t, updateJson as u, isFreshChat as v, writeCardParts as w, characterFields as x, switchGreeting as y, readGreetings as z };
+export { openCharacter as $, sendReply as A, finishKind as B, cleanGreeting as C, oldLocal as D, readJsonOr as E, updateJson as F, dropOldLocal as G, report as H, chatKey as I, cardParts as J, cardPartText as K, ensureBackup as L, writeCardParts as M, NPC_COUNT_RANGE as N, touchCard as O, MARK$1 as P, listCharacters as Q, snapPersona as R, noteOf as S, catchUp as T, isFreshChat as U, makeShelf as V, once as W, sendChat as X, setSectionBodies as Y, cardScripts as Z, isMvuScript as _, currentGroup as a, leavesOf as a$, findRegexString as a0, SCRIPT_COUNT as a1, writeJson as a2, styleFile as a3, statusMvuRoot as a4, statusMvuValues as a5, statusMvuRules as a6, MVU_TITLES as a7, writeMarkedEntries as a8, MARK as a9, autoLockOn as aA, snapPersonas as aB, normalizeGenderMode as aC, applyGender as aD, buildGenderPrompt as aE, genderUserLine as aF, goneRegexString as aG, verseOf as aH, controlsIn as aI, screenRoots as aJ, panelRoots as aK, commitLabel as aL, optionFor as aM, itemFor as aN, shownIn as aO, named as aP, bare as aQ, holds as aR, fitsText as aS, litIn as aT, itemText as aU, press$1 as aV, pickOption as aW, addOption as aX, write as aY, labelOf as aZ, diceIn as a_, RULE_TITLE as aa, LOOKS_TITLE as ab, statusRuleText as ac, recordOf as ad, newBookName as ae, MOTION as af, LAYOUT as ag, RULE_VERSION as ah, codeFor as ai, saveRecord as aj, readLooks as ak, removeJson as al, dropRecord as am, statusRecords as an, isOldInstall as ao, VERSE_TITLE as ap, unfoldVerse as aq, cleanVerse as ar, readJson as as, freeBookName as at, writeSectionsToBook as au, rememberVerse as av, setSectionsEnabled as aw, removeSections as ax, MAX_ITEMS as ay, setAutoLock as az, currentCardAvatar as b, entryTemplate as b$, shown as b0, clickable as b1, viewOf as b2, begin as b3, end as b4, plainName as b5, follows as b6, messageVariables as b7, spicy as b8, cardLists as b9, rememberedVerse as bA, tavernHelper as bB, mvuRunning as bC, findSource as bD, statusKeep as bE, statusPages as bF, hasOldInstalls as bG, backendPayload as bH, DEFAULT_PARAMS as bI, EFFORTS as bJ, EXCLUDABLE as bK, COMMON_EXCLUDED as bL, readParams as bM, readExtra as bN, effortClash as bO, listProfiles as bP, currentConnectionInfo as bQ, cleanUrl as bR, cleanKey as bS, normalizeAntiAuditMode as bT, listHistory as bU, openHistory as bV, removeHistory as bW, clearHistory as bX, linkOf as bY, setLink as bZ, listCandidates as b_, flat as ba, readFields as bb, minesOf as bc, judge as bd, listWith as be, inOrder as bf, press as bg, near as bh, groupsOf as bi, squeeze as bj, ownerOf as bk, nameOf as bl, readCard as bm, countsAtOnce as bn, listBeside as bo, luckOf as bp, diceNear as bq, freeName as br, genderModeFromRecord as bs, slimModes as bt, adaptModes as bu, moveModes as bv, TASK_LIMITS as bw, CARD_SYMBOL as bx, SECTION_FIELDS as by, npcEntry as bz, characterBookNames as c, parseCardPlan as c$, copy as c0, strayRule as c1, planVars as c2, setVars as c3, redraw as c4, sourceNow as c5, unsetVar as c6, showValue as c7, screens as c8, recentMessages as c9, ensureNotGenerating as cA, rawGreetings as cB, greetingPlaces as cC, addCardSwipe as cD, changedParts as cE, restoreVersion as cF, listVersions as cG, KEEP$1 as cH, buildAdaptInstruction as cI, cardValue as cJ, cardVarValue as cK, cardStart as cL, STATUS_LIMITS as cM, STATUS_PLAN_RULES as cN, STATUS_PLAN_FORMAT as cO, parseStatusPlan as cP, buildMoveInstruction as cQ, addSectionsToBook as cR, slimTarget as cS, buildSlimInstruction as cT, canAddScripts as cU, cardInitText as cV, cardValuesText as cW, cardRulesText as cX, CARD_PLAN_RULES as cY, CARD_PLAN_FORMAT as cZ, CARD_BAR_LIMITS as c_, readVars as ca, screenText as cb, isBox as cc, dig as cd, castLike as ce, editText as cf, fitRule as cg, undoText as ch, readOwners as ci, knownOptions as cj, fieldText as ck, alike as cl, readKey as cm, CARD_FIELDS as cn, hunks as co, lookVersions as cp, deleteVersion as cq, NAME_MAX as cr, renameVersion as cs, useVersion as ct, forkVersion as cu, setPerChat as cv, watchVersions as cw, polishIfOn as cx, firstMessage as cy, throughRegex as cz, currentCharacter as d, store$3 as d0, payload as d1, greetings as d2, cardBackup as d3, store$2 as d4, job$1 as d5, store$1 as d6, forget as d7, statusBar as d8, cardBar as d9, store as da, live$1 as db, mvu as dc, link as dd, hide as de, follow$1 as df, live as dg, draft as dh, watch as di, follow as dj, characterFields as e, cleanName as f, fitsToPlay as g, guessGender as h, characterByAvatar as i, NPC_COUNTS as j, getJob as k, looksLikePerson as l, stopRevising as m, normalizeNpcCount as n, loadOutput as o, connectionSummary as p, stopJob as q, readGreetings as r, switchGreeting as s, startJob as t, watchJob as u, parseNpcs as v, wholeNpcText as w, npcField as x, bringBack as y, cleanCustomGender as z };

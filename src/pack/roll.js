@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { g as getContext } from "./boot.js?v=0.67.0";
-import { aY as labelOf, aZ as diceIn, a_ as leavesOf, aK as commitLabel } from "./chat.js?v=0.67.0";
-import { state, notify } from "./job.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { g as getContext } from "./boot.js?v=0.67.2";
+import { aZ as labelOf, a_ as diceIn, a$ as leavesOf, aL as commitLabel } from "./chat.js?v=0.67.2";
+import { state, notify } from "./job2.js?v=0.67.2";
 const LIMITS = Object.freeze({
     now: { presses: 6000, ms: 15000 },
     soon: { presses: 1500, ms: 40000 },

@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { o as readWorldBook } from "./idle.js?v=0.67.0";
-import "./boot.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { o as readWorldBook } from "./idle.js?v=0.67.2";
+import "./boot.js?v=0.67.2";
 const MARK = sxT("qfljf8J4Cp4");
 async function readWholePersona(persona) {
     const description = String(persona?.description || '').trim();

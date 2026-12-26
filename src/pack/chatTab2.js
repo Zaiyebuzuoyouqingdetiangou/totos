@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { L as h, e as errorText, t as fieldValue, ap as summaryLine, P as icon, R as formatCount, N as currentPersona } from "./idle.js?v=0.67.0";
-import { z as rabbitFace, e as getSettings, v as saveSettingsLater, d as saveSettings } from "./boot.js?v=0.67.0";
-import { I as getJob, O as stopJob, z as readGreetings } from "./chat.js?v=0.67.0";
-import { W as greetingPicker, al as pickerTools, v as MODE_FIELDS, C as CUSTOM_GENDER_HINT, u as CUSTOM_GENDER_MAX, t as templateNote } from "./panel.js?v=0.67.0";
-import { c as confirmFirst } from "./confirm.js?v=0.67.0";
-import { startOpeningAdapt, startOpening, openInPanel, markSeen, restartOpening, openResult, useOpening, getOpening, isOurs, watchOpening } from "./flow2.js?v=0.67.0";
-import "./ball.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { L as h, e as errorText, t as fieldValue, aq as summaryLine, O as icon, V as formatCount, Q as currentPersona } from "./idle.js?v=0.67.2";
+import { P as rabbitFace, e as getSettings, d as saveDraft } from "./boot.js?v=0.67.2";
+import { k as getJob, q as stopJob, r as readGreetings } from "./chat.js?v=0.67.2";
+import { Y as greetingPicker, an as pickerTools, x as MODE_FIELDS, C as CUSTOM_GENDER_HINT, v as CUSTOM_GENDER_MAX, t as templateNote } from "./panel.js?v=0.67.2";
+import { c as confirmFirst } from "./confirm.js?v=0.67.2";
+import { startOpeningAdapt, startOpening, openInPanel, markSeen, restartOpening, openResult, useOpening, getOpening, isOurs, watchOpening } from "./flow2.js?v=0.67.2";
+import "./ball.js?v=0.67.2";
 const say = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const text = (value, extra = '') => h('p', { class: `sx-as-say ${extra}`.trim(), text: value });
 const button = (label, run, primary = false) => {
@@ -37,10 +37,10 @@ function openingRoom(body, foot) {
         gender.value = settings.modes.genderMode;
         const own = h('textarea', { class: 'sx-field sx-op-own', rows: 2, maxLength: CUSTOM_GENDER_MAX, value: settings.modes.customGender || '', placeholder: CUSTOM_GENDER_HINT, attrs: { 'aria-label': sxT("BitGJAbd3ZVrEP0x") } });
         own.hidden = gender.value !== 'custom';
-        own.addEventListener('input', () => { settings.modes.customGender = own.value; saveSettingsLater(); });
+        own.addEventListener('input', () => { settings.modes.customGender = own.value; saveDraft('modes'); });
         gender.addEventListener('change', () => {
             settings.modes.genderMode = gender.value;
-            saveSettings();
+            saveDraft('modes');
             own.hidden = gender.value !== 'custom';
             if (!own.hidden)
                 own.focus();

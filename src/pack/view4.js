@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { e as errorText, L as h, T as replace } from "./idle.js?v=0.67.0";
-import { t as tapTwice } from "./helper.js?v=0.67.0";
-import { i as inGroupChat, a4 as sxNav, t as toast, g as getContext } from "./boot.js?v=0.67.0";
-import { g as currentCharacter, x as characterFields, a1 as writeJson, ar as readJson, b as report, W as sendChat, cH as cardValue, cI as cardVarValue, cJ as cardStart, n as currentCardAvatar } from "./chat.js?v=0.67.0";
-import { am as readCurrentBooks, ab as trackTask } from "./panel.js?v=0.67.0";
-import { installedBar, readCardLook, ownsMvu } from "../cardBar/store.js?v=0.67.0";
-import { elementRange } from "./statusBarClean.js?v=0.67.0";
-import { l as lookCss, b as prefixOf, s as scopeHtml, w as wrapLook, c as cssForPage } from "./template.js?v=0.67.0";
-import { f as frameCss } from "./tab.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { e as errorText, L as h, P as replace } from "./idle.js?v=0.67.2";
+import { t as tapTwice } from "./helper.js?v=0.67.2";
+import { i as inGroupChat, a9 as sxNav, t as toast, g as getContext } from "./boot.js?v=0.67.2";
+import { d as currentCharacter, e as characterFields, a2 as writeJson, as as readJson, H as report, X as sendChat, cJ as cardValue, cK as cardVarValue, cL as cardStart, b as currentCardAvatar } from "./chat.js?v=0.67.2";
+import { ao as readCurrentBooks, ac as trackTask } from "./panel.js?v=0.67.2";
+import { installedBar, readCardLook, ownsMvu } from "../cardBar/store.js?v=0.67.2";
+import { elementRange } from "./statusBarClean.js?v=0.67.2";
+import { l as lookCss, b as prefixOf, s as scopeHtml, w as wrapLook, c as cssForPage } from "./template.js?v=0.67.2";
+import { f as frameCss } from "./tab.js?v=0.67.2";
 const MACHINE = new RegExp(sxT("yM9emrkJnFtXknmnnuqmVLTdWX9jtIwS6Aw_ZFBxk9gJW7jt7L4vUkr7ToyGRcYpqnIf8FbyAtMBXz-Wk9iNVmZt08o9HVVZgwBhKcLclmE-_hKy3rRWg_pj3uU74et9YJlWVjO6dzeODvMi1Rng646-8QsNk6idRA3PKm8f8i9BEvmpc8fSHlyPQxsCwbQMtqW1SneXehbNfOwo2vtIpnLFWxJeoDf_Oy0rVjuX63NL82AU64Rg-2LJdfFnnk5D5-kIE3YrcA5_6-bDMSHj6Jp35WxxzUHTQO4S7aJB1DtloDNjiS_KjIjJFcClNaju42VN88A0LjGXsXzyCb4YaP7gvwLK3Vr9McL4HXxHNs0cvvnckl1MKv1piWC"), "i");
 const isName = title => /[\p{L}\p{N}]/u.test(title) && !/^[=\-—_~·.\s]+/.test(title);
 async function currentCardSource() {
@@ -84,8 +84,8 @@ const idle = () => {
 };
 async function startCardBar({ source, wish = '' }) {
     idle();
-    const core = await import("./cardBarOnce.js?v=0.67.0");
-    const planCore = await import("./chat.js?v=0.67.0").then(n => n.d7);
+    const core = await import("./cardBarOnce.js?v=0.67.2");
+    const planCore = await import("./chat.js?v=0.67.2").then(n => n.d9);
     const pick = 1 + Math.floor(Math.random() * 3);
     const request = core.buildCardBarRequest({ card: source.card, wish, pick });
     const before = { ...state };
@@ -115,7 +115,7 @@ async function startCardBar({ source, wish = '' }) {
 }
 async function redrawCardBar({ source, wish }) {
     idle();
-    const core = await import("./cardBarDraw.js?v=0.67.0");
+    const core = await import("./cardBarDraw.js?v=0.67.2");
     const want = typeof wish === 'string' ? wish.trim() : state.wish;
     const request = core.buildCardDrawRequest({ plan: state.plan, card: source.card, wish: want, last: state.last });
     set({ status: 'running', step: 'draw', fault: '', wish: want });
@@ -130,7 +130,7 @@ async function redrawCardBar({ source, wish }) {
 }
 async function reviseCardBar({ source, change }) {
     idle();
-    const core = await import("./cardBarRevise.js?v=0.67.0");
+    const core = await import("./cardBarRevise.js?v=0.67.2");
     const request = core.buildCardReviseRequest({ plan: state.plan, draw: state.draw, card: source.card, change });
     set({ status: 'running', step: 'revise', fault: '' });
     try {
@@ -318,14 +318,14 @@ function renderCardBar({ onLeave } = {}) {
         }
     };
     const begin = run(async () => {
-        const { cardBlocked } = await import("./install2.js?v=0.67.0");
+        const { cardBlocked } = await import("./install2.js?v=0.67.2");
         const blocked = cardBlocked();
         if (blocked)
             throw new Error(blocked);
         await startCardBar({ source: await fresh(), wish: wish.value });
     });
     async function openRedo() {
-        const { openRedoSheet } = await import("./redoSheet.js?v=0.67.0");
+        const { openRedoSheet } = await import("./redoSheet.js?v=0.67.2");
         if (!alive)
             return;
         const job = getCardBar();
@@ -360,7 +360,7 @@ function renderCardBar({ onLeave } = {}) {
         remove.addEventListener('click', () => {
             if (!tapTwice(remove, sxT("FwNOqufmzgRfRWL-pq9")))
                 return;
-            run(async () => { await (await import("./install2.js?v=0.67.0")).removeCardBar(looked); looked = null; say(sxT("GkqacWoTnk8A_0wS-C-_YYww7mC0Oh6id5QMPLhU5zqXIvT23suVOBNYM0D91LuJMRi2ivXpLflxBWVC8_RbLjBXHgGr51Zc"), 'ok'); })();
+            run(async () => { await (await import("./install2.js?v=0.67.2")).removeCardBar(looked); looked = null; say(sxT("GkqacWoTnk8A_0wS-C-_YYww7mC0Oh6id5QMPLhU5zqXIvT23suVOBNYM0D91LuJMRi2ivXpLflxBWVC8_RbLjBXHgGr51Zc"), 'ok'); })();
         });
         const again = mine || job.status === 'running' ? null : h('button', { type: 'button', class: 'sx-btn', text: sxT("MiQSJyBsbk_WkDd9") });
         again?.addEventListener('click', run(async () => {
@@ -397,7 +397,7 @@ function renderCardBar({ onLeave } = {}) {
                 put.disabled = true;
                 put.textContent = sxT("WunzvlAm");
                 await run(async () => {
-                    const { installCardBar } = await import("./install2.js?v=0.67.0");
+                    const { installCardBar } = await import("./install2.js?v=0.67.2");
                     const { text, left } = await installCardBar({ avatar: job.source.avatar, name: job.source.name, plan: job.plan, draw: job.draw, leave: onLeave });
                     if (left)
                         toast('success', text);

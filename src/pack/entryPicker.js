@@ -1,10 +1,9 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { L as h, P as icon, T as replace } from "./idle.js?v=0.67.0";
-import { o as openSheet, A as skippedEntriesOf } from "./panel.js?v=0.67.0";
-import { e as getSettings, d as saveSettings } from "./boot.js?v=0.67.0";
-import "./chat.js?v=0.67.0";
-import "./ball.js?v=0.67.0";
-const MAX_SHOWN = 240;
+import { sxT } from "../textTable.js?v=0.67.2";
+import { L as h, O as icon, P as replace } from "./idle.js?v=0.67.2";
+import { o as openSheet, B as skippedEntriesOf, u as fillList } from "./panel.js?v=0.67.2";
+import { e as getSettings, d as saveDraft } from "./boot.js?v=0.67.2";
+import "./chat.js?v=0.67.2";
+import "./ball.js?v=0.67.2";
 function openEntryPicker(book, onDone) {
     openSheet(book.name, close => {
         const skipped = new Set(skippedEntriesOf(book.name).filter(uid => book.entries.some(entry => entry.uid === uid)));
@@ -12,7 +11,6 @@ function openEntryPicker(book, onDone) {
         const search = h('input', { type: 'search', placeholder: sxT("TnPrMnq4h5w"), attrs: { 'aria-label': sxT("TnPrMnq4h5w") } });
         const filters = h('div', { class: 'sx-lib-chips', attrs: { role: 'group', 'aria-label': sxT("ot2VyI") } });
         const cloud = h('div', { class: 'sx-pick-cloud', attrs: { role: 'group', 'aria-label': sxT("CGqwt4") } });
-        const more = h('p', { class: 'sx-note' });
         const confirm = h('button', { type: 'button', class: 'sx-btn sx-btn-primary' });
         const shown = () => {
             const query = state.query.trim().toLowerCase();
@@ -49,8 +47,10 @@ function openEntryPicker(book, onDone) {
         }
         function paint() {
             const list = shown();
-            replace(cloud, list.length ? list.slice(0, MAX_SHOWN).map(chip) : h('p', { class: 'sx-note', text: sxT("gYVZVstD3AREULbQTmZZO4") }));
-            more.textContent = list.length > MAX_SHOWN ? (sxT("uxNqVgla") + String(list.length - MAX_SHOWN) + sxT("Bnf3LsLgJtPgTMDCd02Uin5fUZdVJfnEftv")) : '';
+            if (list.length)
+                fillList(cloud, list, chip);
+            else
+                replace(cloud, h('p', { class: 'sx-note', text: sxT("gYVZVstD3AREULbQTmZZO4") }));
             paintCounts();
         }
         const setAll = on => {
@@ -77,12 +77,12 @@ function openEntryPicker(book, onDone) {
                 reference.skippedEntries[book.name] = [...skipped];
             else
                 delete reference.skippedEntries[book.name];
-            saveSettings();
+            saveDraft('reference');
             close();
             onDone();
         });
         paint();
-        return [h('label', { class: 'sx-lib-search' }, icon('search', 18), search), filters, cloud, more, h('div', { class: 'sx-row-btns' }, allOn, allOff), confirm];
+        return [h('label', { class: 'sx-lib-search' }, icon('search', 18), search), filters, cloud, h('div', { class: 'sx-row-btns' }, allOn, allOff), confirm];
     });
 }
 export { openEntryPicker };

@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { o as readWorldBook, L as h, p as plainLines, M as isMachineEntry, l as loadRawWorldBook, s as saveWorldBook, N as currentPersona, e as errorText, u as listPersonas, O as writeCurrentDescription, b as bookTask, P as icon, Q as iconButton, R as formatCount, S as revealNewest } from "./idle.js?v=0.67.0";
-import { e as getSettings, v as saveSettingsLater, f as readUi, x as clamp, y as topEdge, w as writeUi, g as getContext, V as VERSION, i as inGroupChat, z as rabbitFace, A as setBallMood, B as lift } from "./boot.js?v=0.67.0";
-import { c as cleanCustomGender, N as NPC_COUNT_RANGE, s as sendReply, f as finishKind, a as cleanGreeting, o as oldLocal, r as readJsonOr, u as updateJson, d as dropOldLocal, b as report, e as chatKey, g as currentCharacter, h as characterBookNames, i as cardParts, j as cardPartText, k as ensureBackup, w as writeCardParts, t as touchCard, M as MARK, l as listCharacters, m as snapPersona, n as currentCardAvatar, p as noteOf, q as catchUp, v as isFreshChat } from "./chat.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { o as readWorldBook, L as h, p as plainLines, N as isMachineEntry, l as loadRawWorldBook, s as saveWorldBook, Q as currentPersona, e as errorText, u as listPersonas, W as writeCurrentDescription, b as bookTask, O as icon, M as iconButton, V as formatCount, X as revealNewest } from "./idle.js?v=0.67.2";
+import { e as getSettings, d as saveDraft, h as readUi, z as clamp, J as viewH, L as topEdge, w as writeUi, M as viewW, N as modalOpen, O as lift, g as getContext, V as VERSION, i as inGroupChat, P as rabbitFace, Q as setBallMood, R as tuckBall, m as restoreDraft, G as settleDraft } from "./boot.js?v=0.67.2";
+import { z as cleanCustomGender, N as NPC_COUNT_RANGE, A as sendReply, B as finishKind, C as cleanGreeting, D as oldLocal, E as readJsonOr, F as updateJson, G as dropOldLocal, H as report, I as chatKey, d as currentCharacter, c as characterBookNames, J as cardParts, K as cardPartText, L as ensureBackup, M as writeCardParts, O as touchCard, P as MARK, Q as listCharacters, R as snapPersona, b as currentCardAvatar, S as noteOf, T as catchUp, U as isFreshChat } from "./chat.js?v=0.67.2";
 const THEME_CHOICES = Object.freeze([['host', sxT("2lM9gW2gpX9")], ['light', sxT("rHFwg1Fh7TQ")], ['dark', sxT("rHFwgkEh7TQ")]]);
 function themeChoice() {
     const value = getSettings().theme;
@@ -11,7 +11,7 @@ function setThemeChoice(value) {
     if (!THEME_CHOICES.some(([key]) => key === value))
         return;
     getSettings().theme = value;
-    saveSettingsLater();
+    saveDraft('theme');
     applyThemeAll();
 }
 function parseColor(text) {
@@ -91,24 +91,40 @@ function load() {
 function makeMovable(node, head, onMoved) {
     const place = load();
     const big = () => node.hasAttribute('data-big');
+    const put = top => { node.style.top = `${Math.round(top)}px`; node.style.bottom = 'auto'; };
+    function home() {
+        const { top, bottom, height } = node.getBoundingClientRect();
+        if (top >= 0 && bottom <= viewH() + 1 && height >= 80)
+            return { top, height, own: true };
+        const css = getComputedStyle(node);
+        const gap = Math.max(0, parseFloat(css.bottom)) || 6;
+        if (!big())
+            return { top: Math.max(topEdge() + 6, viewH() - gap - height), height };
+        const first = Math.max(0, parseFloat(css.top)) || 8;
+        return { top: first, height: viewH() - first - gap };
+    }
     function range() {
         const keep = [node.style.top, node.style.bottom];
         node.style.top = node.style.bottom = '';
-        const high = node.getBoundingClientRect().top;
+        const high = home().top;
         [node.style.top, node.style.bottom] = keep;
         return { low: topEdge() + 6, high };
     }
     function apply() {
         node.dataset.side = place.side;
-        for (const name of ['top', 'bottom', 'left', 'right'])
+        for (const name of ['top', 'bottom', 'left', 'right', 'height'])
             node.style[name] = '';
+        const at = home();
+        if (!at.own) {
+            put(at.top);
+            if (big())
+                node.style.height = `${Math.round(at.height)}px`;
+        }
         if (big() || place.y >= 1)
             return;
         const { low, high } = range();
-        if (high <= low)
-            return;
-        node.style.top = `${Math.round(low + place.y * (high - low))}px`;
-        node.style.bottom = 'auto';
+        if (high > low)
+            put(low + place.y * (high - low));
     }
     let drag = null;
     let moved = false;
@@ -141,10 +157,8 @@ function makeMovable(node, head, onMoved) {
             }
             catch { }
         }
-        if (!big()) {
-            node.style.top = `${Math.round(clamp(drag.top + dy, drag.low, drag.high))}px`;
-            node.style.bottom = 'auto';
-        }
+        if (!big())
+            put(clamp(drag.top + dy, drag.low, drag.high));
         if (wide()) {
             node.style.left = `${Math.round(clamp(drag.left + dx, 8, window.innerWidth - drag.width - 8))}px`;
             node.style.right = 'auto';
@@ -180,6 +194,53 @@ function makeMovable(node, head, onMoved) {
     window.addEventListener('resize', apply);
     apply();
     return { apply, undo() { listen(false); window.removeEventListener('resize', apply); } };
+}
+const LEAST = 40;
+const MOST = 20;
+const inLayer = node => {
+    try {
+        return !node.hasAttribute('popover') || node.matches(':popover-open');
+    }
+    catch {
+        return true;
+    }
+};
+function seen$1(node) {
+    if (!node.isConnected)
+        return false;
+    const box = node.getBoundingClientRect();
+    return Math.min(box.right, viewW()) - Math.max(box.left, 0) >= LEAST && Math.min(box.bottom, viewH()) - Math.max(box.top, 0) >= LEAST;
+}
+function guardWindow(node, { place, close }) {
+    let done = false;
+    let times = 0;
+    function heal() {
+        if (done || document.visibilityState === 'hidden' || !viewW() || !viewH())
+            return;
+        const taken = node.parentNode !== document.body;
+        if ((taken || (!inLayer(node) && !modalOpen())) && times < MOST) {
+            times += 1;
+            if (taken)
+                document.body.append(node);
+            lift(node);
+        }
+        if (seen$1(node))
+            return;
+        place();
+        if (!seen$1(node))
+            close();
+    }
+    const onToggle = event => {
+        if (event.newState === 'closed')
+            setTimeout(heal, 0);
+    };
+    node.addEventListener('toggle', onToggle);
+    const watch = typeof MutationObserver === 'function' ? new MutationObserver(() => {
+        if (node.parentNode !== document.body)
+            heal();
+    }) : null;
+    watch?.observe(document.body, { childList: true });
+    return { heal, undo() { done = true; watch?.disconnect(); node.removeEventListener('toggle', onToggle); } };
 }
 function stripWrapping(raw) {
     return String(raw ?? "").replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").replace(/```(?:json)?/gi, "");
@@ -974,7 +1035,7 @@ async function storyRange() {
     const mark = Number((await marks())[chat]?.at);
     const start = Number.isInteger(mark) && mark <= total ? mark : Math.max(0, total - FIRST);
     const all = readChatFrom(start);
-    const { storyWindow } = await import("./helper.js?v=0.67.0").then(n => n.k);
+    const { storyWindow } = await import("./helper.js?v=0.67.2").then(n => n.k);
     const messages = storyWindow({ messages: all });
     const count = messages.length;
     const rest = all.length - count;
@@ -1338,14 +1399,14 @@ const TOOLS = Object.freeze([
 const ASKS = Object.freeze(TOOLS.flatMap(item => item.tabs || (item.page ? [] : [item])));
 const PAGES = Object.freeze(TOOLS.filter(item => item.page));
 const HELPERS = [
-    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.67.0").then(n => n.ax)).openGuidedFor },
-    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet.js?v=0.67.0")).openStatusSheet },
-    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet2.js?v=0.67.0")).openAvatarSheet },
-    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("rBC884Yd3wj-14zzx940M7KgAkImRI"), load: async () => (await import("./sheet3.js?v=0.67.0")).openLooksSheet },
-    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("./moveSheet.js?v=0.67.0")).openMoveSheet },
-    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.67.0")).openLinkSheet },
-    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), load: async () => (await import("./sheet4.js?v=0.67.0")).openCopySheet },
-    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.67.0")).openSlimSheet },
+    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.67.2").then(n => n.aA)).openGuidedFor },
+    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet7.js?v=0.67.2")).openStatusSheet },
+    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet8.js?v=0.67.2")).openAvatarSheet },
+    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("rBC884Yd3wj-14zzx940M7KgAkImRI"), load: async () => (await import("./sheet6.js?v=0.67.2")).openLooksSheet },
+    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("./moveSheet.js?v=0.67.2")).openMoveSheet },
+    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.67.2")).openLinkSheet },
+    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), load: async () => (await import("./sheet9.js?v=0.67.2")).openCopySheet },
+    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.67.2")).openSlimSheet },
 ];
 const BUTTONS = [
     ...[...ASKS, ...PAGES].map(({ name, about }) => ({ name, note: about, where: sxT("mKYF6_lcI8-Bg5RYQzD8VT899QlfeZG4JrPqBw") })),
@@ -1356,7 +1417,7 @@ const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("./helper.js?v=0.67.0").then(n => n.k));
+const loadCore = () => (core ??= import("./helper.js?v=0.67.2").then(n => n.k));
 function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -1879,7 +1940,7 @@ async function ownBook(item) {
     const part = item.keys?.part || item.edit?.part || '';
     if (part === 'desc' || !item.book)
         return true;
-    const { checkShared } = await import("./sharedGuard.js?v=0.67.0");
+    const { checkShared } = await import("./sharedGuard.js?v=0.67.2");
     const book = await checkShared(item.personaId, item.book);
     if (!book)
         return false;
@@ -1926,7 +1987,7 @@ async function writeKeys(item) {
 async function writeGroup(item) {
     await guarded(item, async () => {
         await samePersona(item);
-        const { addGroup } = await import("./book.js?v=0.67.0");
+        const { addGroup } = await import("./book.js?v=0.67.2");
         const done = await addGroup({ book: item.book, personaName: item.personaName, group: item.group });
         if (done.book !== item.book)
             for (const other of personaLog(item.personaId))
@@ -1975,7 +2036,7 @@ async function undoSupplement(itemId) {
     if (item.group) {
         await guarded(item, async () => {
             await samePersona(item);
-            const { removeGroup } = await import("./book.js?v=0.67.0");
+            const { removeGroup } = await import("./book.js?v=0.67.2");
             await removeGroup(item.book, item.undo);
             item.status = 'undone';
         });
@@ -2033,7 +2094,7 @@ function toolIcon(name, size = 24) {
     return node;
 }
 let toolsCore = null;
-const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.67.0"));
+const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.67.2"));
 async function askTool(tool, ask = '') {
     const info = ASKS.find(item => item.tool === tool);
     if (!info || getSupplement().status === 'thinking')
@@ -2584,10 +2645,10 @@ watchSupplement(mood);
 async function loadFlow() {
     if (flow)
         return;
-    flow = await import("./flow2.js?v=0.67.0");
+    flow = await import("./flow2.js?v=0.67.2");
     flow.watchOpening(mood);
 }
-async function toggleSupplement(ball) {
+async function toggleSupplement() {
     if (open) {
         open.close();
         return;
@@ -2595,7 +2656,7 @@ async function toggleSupplement(ball) {
     await loadFlow();
     if (open)
         return;
-    open = build(ball, firstTab());
+    open = build(firstTab());
     mood();
 }
 async function showChatWindow(tab) {
@@ -2604,7 +2665,7 @@ async function showChatWindow(tab) {
         await open.show(tab, true);
         return;
     }
-    open = build(document.querySelector('.sx-chat-ball'), tab);
+    open = build(tab);
     mood();
 }
 function firstTab() {
@@ -2620,7 +2681,7 @@ function firstTab() {
         return lastTab.tab;
     return isFreshChat() ? 'opening' : 'supplement';
 }
-function build(ball, startTab) {
+function build(startTab) {
     const body = h('div', { class: 'sx-body' });
     const foot = h('footer', { class: 'sx-foot' });
     const tabs = h('div', { class: 'sx-chat-tabs', attrs: { role: 'tablist' } });
@@ -2634,7 +2695,8 @@ function build(ball, startTab) {
     node.toggleAttribute('data-big', big);
     const movable = makeMovable(node, head, () => room.fit());
     const room = makeRoom(node);
-    ball?.classList.add('sx-chat-ball-on');
+    const guard = guardWindow(node, { place() { movable.apply(); room.fit(); }, close });
+    tuckBall(guard);
     let tab = '';
     let current = null;
     function paintSize() {
@@ -2681,17 +2743,17 @@ function build(ball, startTab) {
         }
         if (tab === 'cheat') {
             if (!cheats) {
-                cheats = await import("./job.js?v=0.67.0");
+                cheats = await import("./job2.js?v=0.67.2");
                 cheats.watchCheat(mood);
             }
-            const { cheatRoom } = await import("./page.js?v=0.67.0");
+            const { cheatRoom } = await import("./page6.js?v=0.67.2");
             if (tab !== 'cheat' || !open)
                 return;
             current = cheatRoom(body);
             return;
         }
         if (tab === 'version') {
-            const { versionRoom } = await import("./page2.js?v=0.67.0");
+            const { versionRoom } = await import("./page7.js?v=0.67.2");
             if (tab !== 'version' || !open)
                 return;
             current = versionRoom(body);
@@ -2699,16 +2761,16 @@ function build(ball, startTab) {
         }
         if (tab === 'greeting') {
             if (!greet) {
-                greet = await import("./flow3.js?v=0.67.0");
+                greet = await import("./flow3.js?v=0.67.2");
                 greet.watchGreeting(mood);
             }
-            const { greetingRoom } = await import("./chatTab.js?v=0.67.0");
+            const { greetingRoom } = await import("./chatTab.js?v=0.67.2");
             if (tab !== 'greeting' || !open)
                 return;
             current = greetingRoom(body, foot);
             return;
         }
-        const { openingRoom } = await import("./chatTab2.js?v=0.67.0");
+        const [{ openingRoom }] = await Promise.all([import("./chatTab2.js?v=0.67.2"), restoreDraft()]);
         if (tab !== 'opening' || !open)
             return;
         current = openingRoom(body, foot);
@@ -2720,14 +2782,21 @@ function build(ball, startTab) {
     };
     document.addEventListener('keydown', onKey);
     function close() {
-        current?.dispose();
+        try {
+            current?.dispose();
+        }
+        catch (error) {
+            console.warn(sxT("M1fIUYAwr8EhbjfENJs5RHO1TNbatLkV"), error);
+        }
         document.removeEventListener('keydown', onKey);
         movable.undo();
         room.undo();
+        guard.undo();
         node.remove();
-        ball?.classList.remove('sx-chat-ball-on');
+        tuckBall(null);
         open = null;
         seen = getSupplement().log.length;
+        settleDraft();
         mood();
     }
     return { close, show };

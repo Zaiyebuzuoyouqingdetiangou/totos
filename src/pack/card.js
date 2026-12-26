@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { q as splitSections, t as fieldValue, L as h, u as listPersonas } from "./idle.js?v=0.67.0";
-import { e as getSettings } from "./boot.js?v=0.67.0";
-import { a9 as openRewriteSheet } from "./panel.js?v=0.67.0";
-import { l as likeness } from "./twins.js?v=0.67.0";
-import "./chat.js?v=0.67.0";
-import "./ball.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { q as splitSections, t as fieldValue, L as h, u as listPersonas } from "./idle.js?v=0.67.2";
+import { e as getSettings, h as readUi, w as writeUi } from "./boot.js?v=0.67.2";
+import { aa as openRewriteSheet } from "./panel.js?v=0.67.2";
+import { l as likeness } from "./twins.js?v=0.67.2";
+import "./chat.js?v=0.67.2";
+import "./ball.js?v=0.67.2";
 const NEED = 2;
 const COMMON = 3;
 const MAX_PEOPLE = 3;
@@ -210,9 +210,10 @@ function swapRequest({ list }) {
     return (sxT("o0VYmigkp3xy5JEQK3S8V5f0IXGvKPARE4gyonIN2rjiR8dgGe59yy") + String(lines.join('\n')) + sxT("4o_JDJrRYNuJpu2J0OTI_knGqcNPRPFavip8CTLLjd1sj9TQFxJA7sY5"));
 }
 const MAX_POINTS = 4;
+const SKIP = 'clashSkip';
 let ignored = '';
 const worth = job => getSettings().clash?.on !== false && job.status !== 'running' && job.target === 'user' && job.startedAt > 0
-    && !job.task && !job.revising && !!String(job.output || '').trim() && ignored !== job.output;
+    && !job.task && !job.revising && !!String(job.output || '').trim() && ignored !== job.output && readUi(SKIP) !== job.startedAt;
 function personLine({ name, sameName, points }) {
     const said = [...(sameName ? [sxT("PZB1qI")] : []), ...points.map(point => point.say)];
     const more = said.length > MAX_POINTS ? (sxT("10fb1X53e_Ifzw") + String(said.length) + sxT("v_uSTy")) : '';
@@ -225,7 +226,7 @@ function clashCard(job, onSwap) {
     if (!found)
         return null;
     const node = h('section', { class: 'sx-clash', attrs: { 'aria-label': sxT("f8a4p9jesznX2he9ujK5BI") } });
-    const ignore = h('button', { type: 'button', class: 'sx-btn', text: sxT("HAvnyFiA"), on: { click: () => { ignored = job.output; node.remove(); } } });
+    const ignore = h('button', { type: 'button', class: 'sx-btn', text: sxT("HAvnyFiA"), on: { click: () => { ignored = job.output; writeUi(SKIP, job.startedAt); node.remove(); } } });
     const swap = h('button', {
         type: 'button', class: 'sx-btn', text: sxT("WWWSM_89BdIQh4"),
         on: { click: () => openRewriteSheet(onSwap, { value: swapRequest(found), rows: 8 }) },

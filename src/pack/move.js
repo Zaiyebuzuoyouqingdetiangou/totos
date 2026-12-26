@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { I as getJob, cO as buildMoveInstruction, P as startJob } from "./chat.js?v=0.67.0";
-import { r as readPersona } from "./idle.js?v=0.67.0";
-import { readWholePersona } from "./whole.js?v=0.67.0";
-import { taskInput } from "./taskInput.js?v=0.67.0";
-import "./boot.js?v=0.67.0";
-import "./panel.js?v=0.67.0";
-import "./ball.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { k as getJob, cQ as buildMoveInstruction, t as startJob } from "./chat.js?v=0.67.2";
+import { r as readPersona } from "./idle.js?v=0.67.2";
+import { readWholePersona } from "./whole.js?v=0.67.2";
+import { taskInput } from "./taskInput.js?v=0.67.2";
+import "./boot.js?v=0.67.2";
+import "./panel.js?v=0.67.2";
+import "./ball.js?v=0.67.2";
 async function startMove({ persona, card, keepName, keepIdentity, relations, extra = '' }) {
     if (getJob().status === 'running')
         throw new Error(sxT("YpvGGsN_qMrhfbqm0Aap8QdXW7dP5r0UAsdhsx0pEr7LAX4wd8v"));

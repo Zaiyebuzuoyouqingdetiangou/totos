@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { g as getContext, n as chatNow, t as toast } from "./boot.js?v=0.67.0";
-import { L as h, P as icon, R as formatCount, e as errorText } from "./idle.js?v=0.67.0";
-import { aY as labelOf$1, a$ as shown, b0 as clickable, b1 as viewOf, b2 as begin, b3 as end, a_ as leavesOf, b4 as plainName, b5 as follows, b6 as messageVariables, b7 as spicy, b8 as cardLists, aP as bare, b9 as readFields, ba as minesOf, bb as judge, bc as listWith, bd as inOrder, be as near, bf as groupsOf, bg as squeeze, bh as ownerOf, bi as nameOf, aV as pickOption, aL as optionFor, bj as readCard, bk as countsAtOnce, bl as listBeside, bm as luckOf, bn as diceNear, aX as write } from "./chat.js?v=0.67.0";
-import { w as watchAi } from "./roll.js?v=0.67.0";
-import { o as openSheet } from "./panel.js?v=0.67.0";
-import "./job.js?v=0.67.0";
-import "./ball.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { g as getContext, q as chatNow, t as toast } from "./boot.js?v=0.67.2";
+import { L as h, O as icon, V as formatCount, e as errorText } from "./idle.js?v=0.67.2";
+import { aZ as labelOf$1, b0 as shown, b1 as clickable, b2 as viewOf, b3 as begin, b4 as end, a$ as leavesOf, b5 as plainName, b6 as follows, b7 as messageVariables, b8 as spicy, b9 as cardLists, aQ as bare, ba as flat, bb as readFields, bc as minesOf, bd as judge, be as listWith, bf as inOrder, bg as press, bh as near, bi as groupsOf, bj as squeeze, bk as ownerOf, bl as nameOf, aW as pickOption, aM as optionFor, bm as readCard, bn as countsAtOnce, bo as listBeside, bp as luckOf, bq as diceNear, aY as write } from "./chat.js?v=0.67.2";
+import { w as watchAi } from "./roll.js?v=0.67.2";
+import { o as openSheet } from "./panel.js?v=0.67.2";
+import "./job2.js?v=0.67.2";
+import "./ball.js?v=0.67.2";
 const wait = ms => new Promise(resolve => { setTimeout(resolve, ms); });
 const ticks = async () => {
     for (let i = 0; i < 4; i += 1)
@@ -528,6 +528,15 @@ function tile(seq, count, at) {
     }
     return next.size ? next : null;
 }
+function mix(parts, count, most, rand = Math.random) {
+    const pieces = parts.slice(0, 60).map(part => tile(part.seq, count, part.at)).filter(Boolean);
+    if (pieces.length < 2)
+        return [];
+    const keys = [...pieces[0].keys()];
+    const size = key => pieces[0].get(key).length / count;
+    const same = pieces.filter(piece => piece.size === keys.length && keys.every(key => piece.get(key)?.length === pieces[0].get(key).length));
+    return Array.from({ length: most }, () => { const row = Array.from({ length: count }, () => pick(same, rand)); return new Map(keys.map(key => [key, row.flatMap(piece => piece.get(key).slice(0, size(key)))])); });
+}
 async function search({ attempt, test, firsts = [], change = tweak, tries = 900, ms = 8000, signal, onCount, rand = Math.random }) {
     const queue = firsts.filter(Boolean);
     const started = Date.now();
@@ -550,7 +559,7 @@ async function search({ attempt, test, firsts = [], change = tweak, tries = 900,
     }
     return { ok: false, why: 'limit', n: tries, got: best?.got, seq: null };
 }
-const hintsFor = (wishes, lists) => wishes.flatMap(([i, want]) => { const at = (lists[i] || []).indexOf(want); return at < 0 ? [] : [(at + 0.5) / lists[i].length]; });
+const hintsFor = (wishes, lists) => wishes.flatMap(([i, want]) => (want?.any || [want]).flatMap(one => { const at = (lists[i] || []).indexOf(one); return at < 0 ? [] : [(at + 0.5) / lists[i].length]; }));
 const RANK = new RegExp(sxT("2Y4MtgFI4KMbuHCQUjmY2CuSd8Qt1cI697ln3HGk24JgdhI1qFoG3Q6p2OZGG5IcVd6hqQeOqtyy2_JLQugBlAG7uPbgRTQNwJQTl0tulMVkFmrEPAjtWqEMYdo05OXqrDdAds5MSFQ7fpV7kOf-XroznNqGynA1JjrahFlGMdHOCdtK7qInVxprwnvw_sfeFkaxCnipnegCqvCbjik0KKWxe7h97cM8p8F5Wk-jseG3cRlQDfXigcYGfl_lVYXJZ3PFvuK9wbW1WW6GQschUIW9E6zX13eygAYzBZy0byfPD5E_k6WtgilnjiM7-ULF3XdkbNUet8ukpzr-iYFWGj0tdjpsEKcW63TtyLcJlrUzL3z7vV2RKMzVujXFgheY_R0ur28wVpQ63JsavUKg5TvpMVmXDtC9"), "i");
 const ranksOf = () => cardLists([]).map(one => one.items).filter(items => items.length >= 3 && items.length <= 12 && items.filter(item => RANK.test(item)).length >= items.length * 0.6).sort((a, b) => b.length - a.length)[0] || [];
 function spends(one, two) {
@@ -576,7 +585,8 @@ function gained(before, after) {
     return after.filter(text => { const left = had.get(text) || 0; had.set(text, left - 1); return left <= 0; });
 }
 async function pullUntil({ die, vault, words, guess = null, signal, onCount, most = 30 }) {
-    const want = words.map(bare).filter(Boolean);
+    const want = words.map(group => group.filter(word => bare(word))).filter(group => group.length);
+    let got = [];
     const edges = [0.00001, 0.99999];
     let lucky = -1;
     const ai = watchAi();
@@ -585,19 +595,14 @@ async function pullUntil({ die, vault, words, guess = null, signal, onCount, mos
         const before = die.read().map(item => item[1]);
         const side = lucky >= 0 ? lucky : (n - 1) % 2;
         let at = 0;
-        const free = own => {
-            at += 1;
-            if (n === 1 && guess !== null)
-                return guess;
-            return at === 1 ? edges[side] : n > 6 && lucky < 0 ? spicy(own) : own();
-        };
-        const { got } = die.pace ? await die.attempt(null, free) : await die.first(1200, undefined, free);
+        const free = n === 1 && guess !== null ? flat(guess) : own => { at += 1; return at === 1 ? edges[side] : n > 6 && lucky < 0 ? spicy(own) : own(); };
+        const after = (die.pace ? await die.attempt(null, free) : await die.first(1200, undefined, free)).got;
         await wait(40);
-        const text = bare([...gained(before, got.map(item => item[1])), ...vault.changed().map(([path, value]) => `${path} ${value}`)].join(' '));
-        const hits = want.filter(word => text.includes(word)).length;
-        if (hits && lucky < 0)
+        const text = bare([...gained(before, after.map(item => item[1])), ...vault.changed().map(([path, value]) => `${path} ${value}`)].join(' '));
+        got = want.map(group => group.find(word => text.includes(bare(word)))).filter(Boolean);
+        if (got.length && lucky < 0)
             lucky = side;
-        return hits === want.length;
+        return got.length === want.length;
     };
     try {
         for (let n = 1; n <= most; n += 1) {
@@ -608,7 +613,7 @@ async function pullUntil({ die, vault, words, guess = null, signal, onCount, mos
             const ok = await once(n);
             onCount?.(n);
             if (ok)
-                return { ok: true, n, why: '' };
+                return { ok: true, n, why: '', got };
             if (ai.asked())
                 return { ok: false, n, why: 'ai' };
         }
@@ -618,7 +623,7 @@ async function pullUntil({ die, vault, words, guess = null, signal, onCount, mos
         ai.off();
     }
 }
-const ENOUGH = 14;
+const ENOUGH$1 = 14;
 const LOOK$1 = { now: 400, micro: 400, soon: 1800, slow: 0 };
 const LONGER = 1200;
 const QUIET = 500;
@@ -632,9 +637,9 @@ const ENDS$1 = [0.99999, 0.00001];
 async function learnDie(die, first, { stop, dice, onKnown }) {
     const seen = [{ got: first.got, seq: first.seq }];
     const slow = die.pace === 'slow';
-    while (seen.length < (slow ? 4 : ENOUGH)) {
-        const flat = slow ? ENDS$1[seen.length - 2] : undefined;
-        const one = flat ? await die.attempt(null, () => flat) : await die.attempt();
+    while (seen.length < (slow ? 4 : ENOUGH$1)) {
+        const edge = ENDS$1[seen.length - 2];
+        const one = slow && edge ? await die.attempt(null, flat(edge)) : await die.attempt();
         if (one.stop || stop())
             return null;
         seen.push(one);
@@ -675,7 +680,7 @@ async function learnDie(die, first, { stop, dice, onKnown }) {
     for (const one of seen)
         note({ got: read(one.got), seq: one.seq });
     for (let n = 0, quiet = 0, started = Date.now(); quiet < QUIET && !stop() && (Date.now() - started < LOOK$1[die.pace] || (quiet < 40 && LOOK$1[die.pace] && Date.now() - started < LONGER)); n += 1) {
-        const one = await die.attempt(null, n % 2 ? spicy : null);
+        const one = await die.attempt(null, ENDS$1[n] ? flat(ENDS$1[n]) : n % 2 ? spicy : null);
         if (one.stop)
             break;
         quiet = note({ got: read(one.got), seq: one.seq }) ? 0 : quiet + 1;
@@ -684,12 +689,12 @@ async function learnDie(die, first, { stop, dice, onKnown }) {
         const test = judge(wishes);
         const firsts = known.map(one => ({ seq: one.seq, points: test(one.got).points })).filter(one => one.points > 0).sort((a, b) => b.points - a.points).slice(0, 4).map(one => one.seq);
         const hints = hintsFor(wishes, lists);
-        const flats = [...hints, ...ENDS$1].map(flat => ({ flat }));
+        const flats = [...hints, ...ENDS$1].map(value => ({ flat: value }));
         if (slow)
             firsts.unshift(...flats);
         else
             firsts.push(...flats);
-        return search({ attempt: async (plan) => { const one = plan?.flat ? await die.attempt(null, () => plan.flat) : await die.attempt(plan, plan ? null : spicy); return { ...one, got: look(one.got) }; }, test, firsts, change: (seq, rand) => tweak(seq, rand, hints), ...limits, signal, onCount });
+        return search({ attempt: async (plan) => { const one = plan?.flat ? await die.attempt(null, flat(plan.flat)) : await die.attempt(plan, plan ? null : spicy); return { ...one, got: look(one.got) }; }, test, firsts, change: (seq, rand) => tweak(seq, rand, hints), ...limits, signal, onCount });
     };
     const wishesOf = values => values.map((value, i) => [i, value]).filter(([, value]) => value !== '' && value !== undefined && !Number.isNaN(value) && [value].flat().length);
     const shown = fields.map(({ kind, name }, i) => {
@@ -712,6 +717,91 @@ async function learnDie(die, first, { stop, dice, onKnown }) {
         },
     };
 }
+const ENOUGH = 12;
+const LONG = 120;
+const TINY = 1e-7;
+const bySpot = calls => {
+    const spots = new Map();
+    for (const [spot, number] of calls) {
+        if (!spots.has(spot))
+            spots.set(spot, []);
+        spots.get(spot).push(number);
+    }
+    return spots;
+};
+function ruler(rows, i) {
+    const useful = rows.filter(row => row.got[i]?.length);
+    const found = new Map();
+    for (const row of useful) {
+        for (const [spot, numbers] of bySpot(row.calls)) {
+            if (numbers.length !== row.got[i].length)
+                continue;
+            const one = found.get(spot) || { spot, times: 0, pairs: [] };
+            one.times += 1;
+            numbers.forEach((number, n) => one.pairs.push([number, row.got[i][n]]));
+            found.set(spot, one);
+        }
+    }
+    let best = null;
+    for (const { spot, times, pairs } of found.values()) {
+        if (pairs.length < ENOUGH || times < useful.length * 0.7)
+            continue;
+        pairs.sort((a, b) => a[0] - b[0]);
+        const kinds = new Map();
+        for (const [, what] of pairs)
+            kinds.set(what, (kinds.get(what) || 0) + 1);
+        const runs = pairs.filter(([, what], n) => !n || what !== pairs[n - 1][1]).length;
+        const mess = 1 + pairs.length * (1 - [...kinds.values()].reduce((sum, n) => sum + (n / pairs.length) ** 2, 0));
+        if (kinds.size < 2 || runs > kinds.size * 1.3 + 1 || runs > mess * 0.75)
+            continue;
+        if (!best || runs < best.runs)
+            best = { spot, pairs, runs };
+    }
+    return best && { spot: best.spot, pairs: best.pairs };
+}
+function numberFor(pairs, want, order = [], rand = Math.random) {
+    const seen = pairs.filter(([, what]) => what === want);
+    if (seen.length)
+        return seen[Math.floor(seen.length / 2)][0];
+    const at = order.indexOf(want);
+    const known = pairs.map(([number, what]) => [number, order.indexOf(what)]).filter(([, place]) => place >= 0);
+    if (at < 0 || known.length < 2)
+        return null;
+    const up = known[known.length - 1][1] > known[0][1];
+    const low = Math.max(0, ...known.filter(([, place]) => (up ? place < at : place > at)).map(([number]) => number));
+    const high = Math.min(1, ...known.filter(([, place]) => (up ? place > at : place < at)).map(([number]) => number));
+    if (high <= low)
+        return null;
+    const part = 0.2 + rand() * 0.6;
+    const between = (a, b) => Math.exp(Math.log(Math.max(a, TINY)) + (Math.log(Math.max(b, TINY)) - Math.log(Math.max(a, TINY))) * part);
+    if (low >= 0.5)
+        return 1 - between(1 - low, 1 - high);
+    if (high <= 0.5)
+        return between(low, high);
+    return low + (high - low) * part;
+}
+function deal(picks, length, rand = Math.random) {
+    const out = [];
+    while (picks.length && out.length < length) {
+        const rest = [...picks];
+        while (rest.length)
+            out.push(rest.splice(Math.floor(rand() * rest.length), 1)[0]);
+    }
+    return out.slice(0, length);
+}
+function aim(rows, wishes, lists, rand = Math.random) {
+    const plan = new Map();
+    for (const [i, { any }] of wishes) {
+        const found = ruler(rows, i);
+        if (!found || plan.has(found.spot))
+            return null;
+        const numbers = any.map(one => numberFor(found.pairs, one, lists[i], rand));
+        if (numbers.includes(null))
+            return null;
+        plan.set(found.spot, deal(numbers, LONG, rand));
+    }
+    return plan.size ? plan : null;
+}
 const LOOK = { least: 24, most: 90, ms: 1600, quiet: 30, long: 12000 };
 const ENDS = [0.99999, 0.00001];
 async function learnDraw({ die, hold, vault, call, lag = 0, stop }) {
@@ -729,24 +819,26 @@ async function learnDraw({ die, hold, vault, call, lag = 0, stop }) {
         hold.sweep();
         return button;
     };
-    const press = async (plan, free = spicy) => {
+    const sight = { ids: new Map(), at: null };
+    const press$1 = async (plan, free = spicy, at = null) => {
         const button = await back();
         if (!button)
             return { stop: 'gone' };
+        sight.at = at;
         if (plan?.flat)
-            begin(null, () => plan.flat);
+            begin(null, flat(plan.flat), sight);
         else
-            begin(plan, free);
+            begin(plan, free, sight);
         let seq;
         try {
             hold.press();
-            button.click();
+            press(button);
             held = await hold.next(2500 + lag * 2);
         }
         finally {
             seq = end();
         }
-        return held ? { seq, cells: vault.changed(), words: held.text } : { stop: 'quiet' };
+        return held ? { seq, calls: sight.calls, cells: vault.changed(), words: held.text } : { stop: 'quiet' };
     };
     hold.hush();
     const tries = [{ seq: new Map(), cells: vault.changed(), words: call.text }];
@@ -765,7 +857,7 @@ async function learnDraw({ die, hold, vault, call, lag = 0, stop }) {
     const spent = () => Date.now() - started;
     const enough = () => spent() > LOOK.long || (spent() > LOOK.ms && tries.length >= (spent() > 5000 ? 5 : LOOK.least));
     for (let quiet = 0; tries.length < LOOK.most && quiet < LOOK.quiet && !enough(); quiet += 1) {
-        const one = await press(tries.length <= ENDS.length ? { flat: ENDS[tries.length - 1] } : null);
+        const one = await press$1(tries.length <= ENDS.length ? { flat: ENDS[tries.length - 1] } : null);
         if (one.stop && tries.length === 1)
             return { stuck: true };
         if (one.stop || stop())
@@ -807,7 +899,7 @@ async function learnDraw({ die, hold, vault, call, lag = 0, stop }) {
     hold.rest();
     const slow = spent() / tries.length > 400;
     const { read, source } = known;
-    const rolled = tries.slice(1).map(one => ({ seq: one.seq, got: read(source(one)) }));
+    const rolled = tries.slice(1).map(one => ({ seq: one.seq, calls: one.calls, got: read(source(one)) }));
     const count = Math.max(...known.fields.map(field => field.count));
     async function loosen(result, wishes) {
         const test = judge(wishes);
@@ -818,7 +910,7 @@ async function learnDraw({ die, hold, vault, call, lag = 0, stop }) {
         for (const [key, at] of spots) {
             if (Date.now() > until)
                 break;
-            const now = await press(new Map([...seq].map(([name, list]) => [name, list.map((value, i) => (name === key && i === at ? Math.random() : value))])), null);
+            const now = await press$1(new Map([...seq].map(([name, list]) => [name, list.map((value, i) => (name === key && i === at ? Math.random() : value))])), null);
             if (now.stop) {
                 good = false;
                 break;
@@ -832,36 +924,59 @@ async function learnDraw({ die, hold, vault, call, lag = 0, stop }) {
         }
         if (good)
             return;
-        const last = await press(seq, null);
+        const last = await press$1(seq, null);
         result.ok = !last.stop && test(read(source(last))).ok;
         if (!result.ok)
             result.why = last.stop || 'limit';
     }
-    const shown = known.fields.map((field, i) => { const values = [...new Set(rolled.flatMap(one => one.got[i]))]; const list = listWith(values); return { kind: 'one', name: field.name, values: list ? [...list] : inOrder(values) }; });
+    async function straight(wishes, { signal, onCount }) {
+        for (let n = 1; n <= (slow ? 2 : 6); n += 1) {
+            const at = signal?.aborted ? null : aim(rolled, wishes, shown.map(field => field.values));
+            if (!at)
+                return null;
+            const now = await press$1(null, null, at);
+            onCount?.(n);
+            if (now.stop)
+                return { ok: false, why: now.stop, n };
+            const got = read(source(now));
+            rolled.push({ seq: now.seq, calls: now.calls, got });
+            if (judge(wishes)(got).ok)
+                return { ok: true, why: '', n, got };
+        }
+        return null;
+    }
+    async function closer(wishes, { signal, onCount }) {
+        const test = judge(wishes);
+        const several = wishes.some(([, want]) => want.any.length > 1);
+        const hints = hintsFor(wishes, shown.map(field => field.values));
+        const one = (seq, rand) => tweak(seq, rand, hints);
+        const parts = rolled.flatMap(({ got, seq }) => Array.from({ length: count }, (_, at) => ({ seq, at, points: wishes.reduce((sum, [i, want]) => sum + near(got[i][at], want), 0) })));
+        const good = parts.filter(part => part.points > 0).sort((a, b) => b.points - a.points);
+        const best = count > 1 ? [...rolled.map(row => ({ seq: row.seq, points: test(row.got).points })).sort((a, b) => b.points - a.points).slice(0, 2).map(row => row.seq), ...(several ? mix(good.filter(part => part.points === good[0].points), count, 6) : []), ...good.slice(0, 6).map(part => tile(part.seq, count, part.at))] : good.slice(0, 6).map(part => part.seq);
+        const firsts = count > 1 ? best : [best[0], ...swaps(best[0], hints), ...best.slice(1)];
+        const together = (seq, rand) => {
+            const same = rand() < (several ? 0.2 : 0.8) ? tile(seq, count, 0) : null;
+            if (!same)
+                return one(seq, rand);
+            const small = one(new Map([...same].map(([key, list]) => [key, list.slice(0, list.length / count)])), rand);
+            return small && new Map([...small].map(([key, list]) => [key, Array.from({ length: count }, () => list).flat()]));
+        };
+        const result = await search({
+            attempt: async (plan) => { const now = await press$1(plan, plan ? null : spicy); return now.stop ? { got: [], seq: new Map(), stop: now.stop } : { got: read(source(now)), seq: now.seq }; },
+            test, firsts: [...firsts, ...ENDS.map(value => ({ flat: value }))], change: count > 1 ? together : one, tries: 1500, ms: slow ? 60000 : 15000, signal, onCount,
+        });
+        if (result.ok && count > 1 && wishes.length < shown.length && !slow)
+            await loosen(result, wishes);
+        return result;
+    }
+    const shown = known.fields.map((field, i) => { const values = [...new Set(rolled.flatMap(one => one.got[i]))]; const list = listWith(values); return { kind: 'any', name: field.name, values: list ? [...list] : inOrder(values) }; });
     return {
         count: known.fields.every(field => field.even) ? count : 0,
         many: count > 1,
         steered: tries.some(one => [...one.seq.values()].some(list => list.length)),
         fields: shown,
-        async reach(wishes, { signal, onCount }) {
-            const hints = hintsFor(wishes, shown.map(field => field.values));
-            const one = (seq, rand) => tweak(seq, rand, hints);
-            const parts = rolled.flatMap(({ got, seq }) => Array.from({ length: count }, (_, at) => ({ seq, at, points: wishes.reduce((sum, [i, want]) => sum + near(got[i][at], want), 0) })));
-            const best = parts.filter(part => part.points > 0).sort((a, b) => b.points - a.points).slice(0, 6).map(part => (count > 1 ? tile(part.seq, count, part.at) : part.seq));
-            const firsts = count > 1 ? best : [best[0], ...swaps(best[0], hints), ...best.slice(1)];
-            const together = (seq, rand) => {
-                const same = rand() < 0.8 ? tile(seq, count, 0) : null;
-                if (!same)
-                    return one(seq, rand);
-                const small = one(new Map([...same].map(([key, list]) => [key, list.slice(0, list.length / count)])), rand);
-                return small && new Map([...small].map(([key, list]) => [key, Array.from({ length: count }, () => list).flat()]));
-            };
-            const result = await search({
-                attempt: async (plan) => { const now = await press(plan, plan ? null : spicy); return now.stop ? { got: [], seq: new Map(), stop: now.stop } : { got: read(source(now)), seq: now.seq }; },
-                test: judge(wishes), firsts: [...firsts, ...ENDS.map(flat => ({ flat }))], change: count > 1 ? together : one, tries: 1500, ms: slow ? 60000 : 15000, signal, onCount,
-            });
-            if (result.ok && count > 1 && wishes.length < shown.length && !slow)
-                await loosen(result, wishes);
+        async reach(wishes, work) {
+            const result = await straight(wishes, work) || await closer(wishes, work);
             if (result.ok) {
                 held.go();
                 held = null;
@@ -885,7 +1000,7 @@ function board(field, chosen, tap, now) {
     let most = PAGE;
     const cell = (value, text = String(value)) => {
         const on = chosen.has(value);
-        const button = h('button', { type: 'button', class: 'sx-pk-cell', attrs: { role: field.kind === 'many' ? 'checkbox' : 'radio', 'aria-checked': String(on) }, dataset: now.includes(value) ? { now: 'true' } : {} }, h('span', { text }));
+        const button = h('button', { type: 'button', class: 'sx-pk-cell', attrs: { role: field.kind === 'one' ? 'radio' : 'checkbox', 'aria-checked': String(on) }, dataset: now.includes(value) ? { now: 'true' } : {} }, h('span', { text }));
         button.addEventListener('click', () => { tap(value); paint(); });
         return button;
     };
@@ -906,8 +1021,8 @@ function board(field, chosen, tap, now) {
         else if (groups) {
             node.replaceChildren(...groups.flatMap(group => {
                 const on = open === group.name;
-                const picked = group.items.find(value => chosen.has(value));
-                const head = h('button', { type: 'button', class: 'sx-pk-group', attrs: { 'aria-expanded': String(on) } }, h('b', { text: group.name }), h('small', { text: picked && !on ? short(picked) : '' }), h('small', { text: String(group.items.length) }), icon(on ? 'down' : 'right', 16));
+                const picked = on ? '' : group.items.filter(value => chosen.has(value)).map(short).join(sxT("4qk"));
+                const head = h('button', { type: 'button', class: 'sx-pk-group', attrs: { 'aria-expanded': String(on) } }, h('b', { text: group.name }), h('small', { text: picked }), h('small', { text: String(group.items.length) }), icon(on ? 'down' : 'right', 16));
                 head.addEventListener('click', () => { open = on ? '' : group.name; most = PAGE; paint(); });
                 return [head, ...(on ? grid(group.items, short).filter(Boolean) : [])];
             }));
@@ -985,7 +1100,8 @@ function openPicker(title) {
                 const chosen = fields.map(() => new Set());
                 const typed = own ? h('input', { type: 'text', class: 'sx-field', placeholder: own, maxLength: 40, autocomplete: 'off', attrs: { 'aria-label': own } }) : null;
                 const at = fields.length === 1 && fields[0].kind === 'one' && !own;
-                const wishes = () => fields.map((field, i) => [i, field.kind === 'many' ? [...chosen[i]] : [...chosen[i]][0]]).filter(([, want]) => (Array.isArray(want) ? want.length : want !== undefined));
+                const wanted = { many: list => list, any: list => ({ any: list }) };
+                const wishes = () => fields.map((field, i) => [i, [...chosen[i]]]).filter(([, list]) => list.length).map(([i, list]) => [i, wanted[fields[i].kind]?.(list) ?? list[0]]);
                 const ok = at ? null : h('button', { type: 'button', class: 'sx-btn sx-btn-primary' });
                 const count = () => {
                     if (!ok)
@@ -1001,13 +1117,13 @@ function openPicker(title) {
                     const mine = chosen[i];
                     if (at || (sure && fields.length === 1)) {
                         mine.add(value);
-                        done({ wishes: [[i, value]], own: '' });
+                        done({ wishes: [[i, fields[i].kind === 'any' ? { any: [value] } : value]], own: '' });
                         return;
                     }
                     if (mine.has(value))
                         mine.delete(value);
                     else {
-                        if (fields[i].kind !== 'many')
+                        if (fields[i].kind === 'one')
                             mine.clear();
                         else if (mine.size >= (fields[i].most || Infinity))
                             mine.delete([...mine][0]);
@@ -1029,7 +1145,8 @@ function openPicker(title) {
 let busy = false;
 const stiff = new Set();
 const keyOf = (root, node) => `${chatNow()}|${node.id}|${squeeze(node.textContent).replace(/\d+/g, '')}`;
-const say = wishes => wishes.map(([, want]) => (want?.has ? want.has.join(' ') : [want].flat().join(sxT("4qk")))).join(' · ');
+const wordOf = one => (one?.has ? one.has.join(' ') : String(one));
+const say = wishes => wishes.map(([, want]) => (want?.any || [want]).flat().map(wordOf).join(sxT("4qk"))).join(' · ');
 const AGAIN = sxT("jQ5WnOcumQKf2D17E7h3WdGlVp52kWEEloqyDbxtCA5Ox2kG");
 const labelBefore = control => plainName(control.texts[0] || control.own || '').slice(0, 8);
 async function pickInstead(job) {
@@ -1207,7 +1324,7 @@ async function askDraw({ die, hold, vault, title, open, stop, draw, lag, revive,
         return;
     }
     picker ??= open(title || sxT("o1Kpp7oV"));
-    const note = `${known.many ? ("" + String(known.count || sxT("VQ2_P4")) + sxT("afXeutFK3JmZsDLn")) : ''}${known.fields.length > 1 ? ("" + String(known.many ? sxT("X67") : '') + sxT("ooCWMZ-6bo_AhI")) : ''}`.replace(sxT("DJS9njkDoBk"), sxT("hFiQEV_i"));
+    const note = (sxT("MmqpORdk7HVQD3k_") + String(known.many ? ("" + String(known.count ? ("" + String(known.count) + sxT("v_6QP4")) : sxT("hFiQESBi")) + sxT("KCA0BjQN9DLfSYRiTqm")) : sxT("UpEY2UqZaXDh7Ap_plhxBI")) + String(known.fields.length > 1 ? sxT("ixERLF_O6nnF4Fsi") : ''));
     for (let bad = '';;) {
         const answer = await picker.ask({ fields: known.fields, note, bad, usual: sxT("M1GYfGYtD-CFlI"), go: sxT("tS938NupbCI") });
         if (!answer)
@@ -1227,12 +1344,13 @@ async function askDraw({ die, hold, vault, title, open, stop, draw, lag, revive,
 }
 async function tellAi(told, picker) {
     const ranks = ranksOf();
-    const answer = await picker.ask({ fields: ranks.length ? [{ kind: 'one', name: sxT("mHBLVy"), values: ranks }] : [], own: sxT("vfKRmFc3O-2GvJtn7fKdOyq0aR4"), note: sxT("o0mYVU12jDYO1lOaT08zEDLFljZXW3UuXXr9ln0ZzVazGFqCByfio4"), usual: sxT("M1GYfGYtD-CFlI"), go: sxT("tS9JWSupoBk") });
+    const answer = await picker.ask({ fields: ranks.length ? [{ kind: 'any', name: sxT("mHBLVy"), values: ranks }] : [], own: sxT("vfKRmFc3O-2GvJtn7fKdOyq0aR4"), note: sxT("o0mYVU12jDYO1lOaT08zEDLFljZXW3UuXXr9ln0ZzVazGFqCByfio4"), usual: sxT("M1GYfGYtD-CFlI"), go: sxT("tS9JWSupoBk") });
     if (!answer) {
         await told.cancel();
         return;
     }
-    const words = [...answer.wishes.map(([, want]) => want), answer.own].filter(Boolean).join(' · ');
+    const picks = answer.wishes.flatMap(([, want]) => want.any);
+    const words = [picks.length > 1 ? (sxT("NOUh86lkrAC4qw") + String(picks.join(sxT("4qk"))) + sxT("HQj7NXT1")) : picks[0], answer.own].filter(Boolean).join(' · ');
     if (words && !told.add((sxT("2bvrA_cpnE36PiZ7X_d5oIbBPZw") + String(words) + sxT("jIfLDJQn8fPWq3Wu3h9z3ioAsiLfOPp6"))))
         toast('warning', sxT("hDB26SUTcHxZyYZy6rgIa1wMm2kNqWAvxOCs25-Q5C5Ox2kG"));
     told.go();
@@ -1240,7 +1358,7 @@ async function tellAi(told, picker) {
 async function reallyPull({ die, vault, title, open, done, list = null }) {
     const picker = open(title || list?.name || sxT("o1Kpp7oV"));
     const ranks = list?.values || ranksOf();
-    const fields = ranks.length ? [{ kind: 'one', name: list ? '' : sxT("mHBLVy"), values: ranks }] : [];
+    const fields = ranks.length ? [{ kind: list ? 'one' : 'any', name: list ? '' : sxT("mHBLVy"), values: ranks }] : [];
     for (let bad = '';;) {
         const answer = await picker.ask({ fields, bad, own: list ? '' : ranks.length ? sxT("KfEsSyVMR-1lrpJnJvSXL7ryXYw") : sxT("vQd9Bk3Xu7OuT9dQ3T6pYZMU"), usual: done ? sxT("HAvjDEBi") : sxT("M1GYfGYtD-CFlI"), go: sxT("1SYyJt2y3k-8DMTe"), note: done ? (sxT("mmW4zDRugTx1zj0t6MTjJfFM1C6004HWu0dUb4i9LsUIk4") + String(done) + sxT("v_ucBw")) : sxT("s0wrZoRuMLRod5B2kyjxYUZv") });
         if (!answer)
@@ -1251,17 +1369,17 @@ async function reallyPull({ die, vault, title, open, done, list = null }) {
             return;
         }
         const work = picker.work(sxT("SJA7nfzaQFC"));
-        const words = [...answer.wishes.map(([, want]) => want), answer.own].filter(Boolean);
-        const at = list ? list.values.indexOf(words[0]) : -1;
+        const words = [...answer.wishes.flatMap(([, want]) => (want?.has ? want.has.map(word => [word]) : [want.any || [want]])), ...(answer.own ? [[answer.own]] : [])];
+        const at = list ? list.values.indexOf(words[0]?.[0]) : -1;
         const result = await pullUntil({ die, vault, words, guess: at < 0 ? null : (at + 0.5) / list.values.length, signal: work.signal, onCount: work.count });
         done += result.n;
         if (result.ok) {
-            toast('success', (sxT("PzUBEVla") + String(result.n) + sxT("afXRlLGuTYj9D3ZK") + String(words.join(' · ')) + sxT("Xqk")));
+            toast('success', (sxT("PzUBEVla") + String(result.n) + sxT("afXRlLGuTYj9D3ZK") + String(result.got.join(' · ')) + sxT("Xqk")));
             return;
         }
         if (picker.closed)
             return;
-        bad = result.why === 'stopped' ? '' : result.why === 'ai' ? (sxT("QhyxD1F0JovrMO1hupWLFB3ubMtFAtIzTHBHjHaDPcsqFb9wIUpIK53-KVwytPme") + String(result.n) + sxT("P6PpEaM2yA122LrQ8VhZO4")) : result.why === 'gone' ? (sxT("PzUBEVla") + String(result.n) + sxT("f_QNSVad2Dyh1HM3U3fNK-167K4WDA3wgnlUJdHzKbj2FQ0cnS5gA4")) : (sxT("PzUBEVla") + String(result.n) + sxT("afXRlJFKak48KbZK") + String(words.join(' · ')) + sxT("PFuU8I"));
+        bad = result.why === 'stopped' ? '' : result.why === 'ai' ? (sxT("QhyxD1F0JovrMO1hupWLFB3ubMtFAtIzTHBHjHaDPcsqFb9wIUpIK53-KVwytPme") + String(result.n) + sxT("P6PpEaM2yA122LrQ8VhZO4")) : result.why === 'gone' ? (sxT("PzUBEVla") + String(result.n) + sxT("f_QNSVad2Dyh1HM3U3fNK-167K4WDA3wgnlUJdHzKbj2FQ0cnS5gA4")) : (sxT("PzUBEVla") + String(result.n) + sxT("afXRlJFKak48KbZK") + String(words.map(group => group.join(sxT("4qk"))).join(' · ')) + sxT("PFuU8I"));
     }
 }
 export { pickInstead };

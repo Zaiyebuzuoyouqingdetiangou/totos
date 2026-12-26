@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { L as h, Q as iconButton, P as icon } from "./idle.js?v=0.67.0";
-import { e as getSettings, k as saveSettingsNow, V as VERSION } from "./boot.js?v=0.67.0";
-import { r as radioGroup, ak as versionState } from "./panel.js?v=0.67.0";
-import { L as connectionSummary } from "./chat.js?v=0.67.0";
-import { T as THEME_CHOICES, B as hostTheme, D as themeChoice, E as setThemeChoice } from "./ball.js?v=0.67.0";
-import { s as switchRow } from "./parts.js?v=0.67.0";
-import { B as BACKENDS, a as backendStatus } from "./backends.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { L as h, M as iconButton, O as icon } from "./idle.js?v=0.67.2";
+import { e as getSettings, d as saveDraft, V as VERSION } from "./boot.js?v=0.67.2";
+import { r as radioGroup, am as versionState } from "./panel.js?v=0.67.2";
+import { p as connectionSummary } from "./chat.js?v=0.67.2";
+import { T as THEME_CHOICES, B as hostTheme, D as themeChoice, E as setThemeChoice } from "./ball.js?v=0.67.2";
+import { s as switchRow } from "./parts.js?v=0.67.2";
+import { B as BACKENDS, a as backendStatus } from "./backends.js?v=0.67.2";
 function renderSettingsPage(api) {
     const head = h('header', { class: 'sx-head' }, iconButton('back', sxT("KDRIq4"), () => api.back(), 'sx-back'), h('h2', { text: sxT("HL1wYw") }), h('span', { class: 'sx-head-gap' }), iconButton('close', sxT("8YJxKy"), () => api.close()));
     const summary = connectionSummary();
@@ -14,13 +14,13 @@ function renderSettingsPage(api) {
         value, title, sub: value === 'host' ? (sxT("dFej6858UdkMay") + String(hostTheme() === 'light' ? sxT("bGHvm4") : sxT("kGHvm4"))) : '',
     })), themeChoice(), value => setThemeChoice(value));
     const image = getSettings().image;
-    const backends = radioGroup(sxT("AGqB-bOkL6a"), BACKENDS.map(([value, title]) => ({ value, title, sub: backendStatus(value).text })), image.backend, value => { image.backend = value; saveSettingsNow(); });
+    const backends = radioGroup(sxT("AGqB-bOkL6a"), BACKENDS.map(([value, title]) => ({ value, title, sub: backendStatus(value).text })), image.backend, value => { image.backend = value; saveDraft('image'); });
     const formats = radioGroup(sxT("VqYU-B5QkvXq-I"), [
         { value: 'nai5-natural', title: sxT("eR2_bmkUJj1BYWDeDFTC7D6kkEE4EdjOls77by") },
         { value: 'nai45-tags', title: sxT("6Apowfbqk0Ii3JfuhV4d_19wmyu0zy") },
-    ], image.format, value => { image.format = value; saveSettingsNow(); });
+    ], image.format, value => { image.format = value; saveDraft('image'); });
     const clash = getSettings().clash;
-    const clashRow = switchRow(sxT("5UYuJvxJNqZRDD2bmOoCFoJvz0wELw"), clash.on !== false, on => { clash.on = on; saveSettingsNow(); });
+    const clashRow = switchRow(sxT("5UYuJvxJNqZRDD2bmOoCFoJvz0wELw"), clash.on !== false, on => { clash.on = on; saveDraft('clash'); });
     const flavorRow = h('button', { type: 'button', class: 'sx-card sx-link-row sx-set-row', on: { click: () => api.go('flavor') } }, h('span', { class: 'sx-set-text' }, h('b', { text: sxT("LHenSiBv0rWD0jdSQ2_BSWQf") }), h('small', { text: getSettings().flavor.on !== false ? sxT("sfw7oBxYKvvEL_NjTqWRAn5EyeYPOsTDbfm") : sxT("8Yh_tw") })), icon('right', 18));
     const version = h('button', { type: 'button', class: 'sx-card sx-link-row sx-set-row', on: { click: openUpdates } });
     function paintVersion() {
@@ -29,7 +29,7 @@ function renderSettingsPage(api) {
         version.replaceChildren(h('span', { class: 'sx-set-text' }, h('b', { text: (sxT("7CSIZgla") + String(VERSION)) })), h('small', { class: 'sx-set-hint', dataset: { hot: String(state.available || state.updated) } }, hint), icon('right', 18));
     }
     async function openUpdates() {
-        const { openUpdateSheet } = await import("./sheet6.js?v=0.67.0");
+        const { openUpdateSheet } = await import("./sheet2.js?v=0.67.2");
         openUpdateSheet(paintVersion);
     }
     paintVersion();

@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.67.0";
-import { o as readWorldBook, M as isMachineEntry, L as h, P as icon } from "./idle.js?v=0.67.0";
-import { e as getSettings, g as getContext, d as saveSettings } from "./boot.js?v=0.67.0";
-import { bo as currentGroup, E as characterByAvatar, h as characterBookNames, x as characterFields } from "./chat.js?v=0.67.0";
-import { A as skippedEntriesOf, B as loadBooks, D as MAX_ENTRIES, E as toEntries, F as packBooks, G as MAX_SOURCES, o as openSheet, H as bookRow } from "./panel.js?v=0.67.0";
-import "./ball.js?v=0.67.0";
+import { sxT } from "../textTable.js?v=0.67.2";
+import { o as readWorldBook, N as isMachineEntry, L as h, O as icon } from "./idle.js?v=0.67.2";
+import { e as getSettings, g as getContext, d as saveDraft } from "./boot.js?v=0.67.2";
+import { a as currentGroup, i as characterByAvatar, c as characterBookNames, e as characterFields } from "./chat.js?v=0.67.2";
+import { B as skippedEntriesOf, D as loadBooks, E as MAX_ENTRIES, F as toEntries, G as packBooks, H as MAX_SOURCES, o as openSheet, I as bookRow } from "./panel.js?v=0.67.2";
+import "./ball.js?v=0.67.2";
 const MOST_MEMBERS = 5;
 const offList = groupId => { const map = getSettings().reference.skippedMembers; return Array.isArray(map?.[groupId]) ? map[groupId] : []; };
 function bookInfo(book, skippedBooks) {
@@ -72,7 +72,7 @@ function groupRows(info, paint) {
     const { group } = info;
     const on = settings.reference.enabled;
     const toggle = h('input', { type: 'checkbox', checked: on, attrs: { 'aria-label': sxT("4hI0vnTTs9xDWRpQU4TqStm3") } });
-    toggle.addEventListener('change', () => { settings.reference.enabled = toggle.checked; saveSettings(); paint(); });
+    toggle.addEventListener('change', () => { settings.reference.enabled = toggle.checked; saveDraft('reference'); paint(); });
     const head = h('label', { class: 'sx-ref' }, h('span', { class: 'sx-ref-avatar', text: sxT("nb7"), attrs: { 'aria-hidden': 'true' } }), h('span', { class: 'sx-ref-text' }, h('span', { text: sxT("4hI0vnTTs9xDWRpQU4TqStm3") }), h('small', { text: on ? ("" + String(group.name) + " \u00B7 " + String(group.members.length) + sxT("P6P8EcpX9rvTXPt_2PhJ64") + String(group.used) + sxT("v_uaP4")) : group.name })), h('span', { class: 'sx-switch' }, toggle, h('span')));
     if (!on)
         return [head];
@@ -87,7 +87,7 @@ function groupRows(info, paint) {
             else
                 off.add(member.avatar);
             settings.reference.skippedMembers = { ...map, [group.id]: [...off] };
-            saveSettings();
+            saveDraft('reference');
             paint();
         });
         const more = h('button', { type: 'button', class: 'sx-check-more', disabled: !member.bookCount, attrs: { 'aria-label': ("" + String(member.name) + sxT("QeyM40IR9DbDzpikT1w")) } }, h('span', { text: member.bookCount ? (sxT("72LdvGh9nHtlcZSLg6AT8mK0taf") + String(member.bookCount) + sxT("v_uozw")) : sxT("C1xSB1oP") }), member.bookCount ? icon('right', 14) : null);

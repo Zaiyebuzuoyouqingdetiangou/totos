@@ -1,5 +1,5 @@
-import { L as h, V as autoGrow } from "./idle.js?v=0.67.0";
-import { N as rabbitSurvey } from "./boot.js?v=0.67.0";
+import { L as h, S as growing } from "./idle.js?v=0.67.2";
+import { S as rabbitSurvey } from "./boot.js?v=0.67.2";
 const progress = step => h('div', { class: 'sx-quiz-bar', attrs: { 'aria-hidden': 'true' } }, [1, 2, 3].map(at => h('i', { dataset: { on: String(at <= step) } })));
 const ask = (text, ticks = 0) => h('div', { class: 'sx-quiz-ask' }, rabbitSurvey(ticks), h('p', { text, attrs: { role: 'status' } }));
 function option(title, hint, onPick, pressed = false) {
@@ -28,7 +28,7 @@ const pair = (...nodes) => h('div', { class: 'sx-gd-pair' }, nodes);
 function bigText({ value = '', placeholder = '', label, rows = 4, max = 4000, onInput }) {
     const area = h('textarea', { class: 'sx-field sx-gd-text', rows, maxLength: max, placeholder, attrs: { 'aria-label': label } });
     area.value = value;
-    area.addEventListener('input', () => { autoGrow(area); onInput?.(area.value); });
+    area.addEventListener('input', () => { growing(area); onInput?.(area.value); });
     return area;
 }
 export { option as a, button as b, bigText as c, progress as d, ask as e, link as l, options as o, pair as p, switchRow as s };
