@@ -1,24 +1,25 @@
-import { sxT } from "../textTable.js?v=0.66.0";
-import { B as currentPersonaId, e as errorText, q as readWorldBook, P as h, T as icon, V as formatCount } from "./idle.js?v=0.66.0";
-import { t as tapTwice } from "./helper.js?v=0.66.0";
-import { g as getContext, k as cheatsOf, m as saveCheats, n as notStarted, j as chatNow, i as inGroupChat, l as loadWorldInfoModule } from "./boot.js?v=0.66.0";
-import { state, notify, busy, loadCore, around, roundsHere, getCheat, stopCheat, seenCheat, watchCheat } from "./job.js?v=0.66.0";
-import { m as matchBits, i as bodyHits } from "./ball.js?v=0.66.0";
-import { f as fillForm, o as outOfStep, h as hasForm, r as restoreForm, s as screens, a as screenText, b as roll, c as screenRoots } from "./form.js?v=0.66.0";
-import { r as readJsonOr, u as updateJson, b as report, bj as copy, bk as strayRule, bl as planVars, bm as setVars, bn as redraw, bo as sourceNow, bp as unsetVar, bq as showValue, br as recentMessages, bs as readVars, bt as isBox, bu as dig, bv as castLike, bw as editText, bx as fitRule, by as undoText, g as currentCharacter, Y as cardScripts, h as characterBookNames, aJ as currentGroup, E as characterByAvatar, bz as readOwner, bA as setOwner, bB as cardVars, bC as readPresets, bD as fieldText, bE as alike } from "./chat.js?v=0.66.0";
-import { o as openSheet } from "./panel.js?v=0.66.0";
-import { CHEAT_LIMITS, cleanSteps } from "./assistantCheat.js?v=0.66.0";
+import { sxT } from "../textTable.js?v=0.67.0";
+import { y as currentPersonaId, e as errorText, L as h, P as icon, R as formatCount } from "./idle.js?v=0.67.0";
+import { t as tapTwice } from "./helper.js?v=0.67.0";
+import { g as getContext, o as cheatsOf, u as saveCheats, q as notStarted, n as chatNow, a6 as pickingRolls, a7 as setPickingRolls } from "./boot.js?v=0.67.0";
+import { state, notify, busy, loadCore, around, roundsHere, getCheat, stopCheat, seenCheat, watchCheat } from "./job.js?v=0.67.0";
+import { m as matchBits, i as bodyHits } from "./ball.js?v=0.67.0";
+import { r as readJsonOr, u as updateJson, b as report, b_ as copy, b$ as strayRule, c0 as planVars, c1 as setVars, c2 as redraw, c3 as sourceNow, c4 as unsetVar, c5 as showValue, c6 as screens, c7 as recentMessages, c8 as readVars, c9 as screenText, ca as isBox, cb as dig, cc as castLike, cd as editText, ce as fitRule, cf as undoText, cg as readOwners, bj as readCard, ch as knownOptions, b8 as cardLists, ci as fieldText, cj as alike } from "./chat.js?v=0.67.0";
+import { fillForm, outOfStep, hasForm, restoreForm } from "./form.js?v=0.67.0";
+import { r as roll } from "./roll.js?v=0.67.0";
+import { o as openSheet } from "./panel.js?v=0.67.0";
+import { CHEAT_LIMITS, cleanSteps } from "./assistantCheat.js?v=0.67.0";
 const FILE = 'cheats';
 const MOST_KEYS = 120;
 const MOST = 24;
 const asBox = value => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
-const asList$1 = value => (Array.isArray(value) ? value : []);
+const asList = value => (Array.isArray(value) ? value : []);
 async function readShelf(cardKey, personaKey) {
     const all = asBox(await readJsonOr(FILE, {}));
     const own = asBox(all[cardKey]).card;
     return {
-        list: asList$1(all[personaKey]?.list).filter(item => item?.name && item?.kind),
-        card: own && typeof own === 'object' ? { options: asList$1(own.options).filter(item => item?.path && Array.isArray(item.items)), groups: asList$1(own.groups).filter(item => item?.name && Array.isArray(item.paths)), quiet: asList$1(own.quiet) } : null,
+        list: asList(all[personaKey]?.list).filter(item => item?.name && item?.kind),
+        card: own && typeof own === 'object' ? { options: asList(own.options).filter(item => item?.path && Array.isArray(item.items)), groups: asList(own.groups).filter(item => item?.name && Array.isArray(item.paths)), quiet: asList(own.quiet) } : null,
     };
 }
 async function write(key, value) {
@@ -87,14 +88,14 @@ async function dropSwitches(names) {
 }
 async function goStep(name, index) {
     await saveCheats(own => { own.at[name] = index; own.on = own.on.map(item => (item.name === name ? atStep(item, own.at) : item)); });
-    (await (await import("./boot.js?v=0.66.0").then(n => n.a0)).goLive()).tellStory();
+    (await (await import("./boot.js?v=0.67.0").then(n => n.a9)).goLive()).tellStory();
 }
 async function setSteps(name, steps) {
     const swap = item => (item.name === name ? { ...item, steps, write: steps[0] } : item);
     shelf.list = shelf.list.map(swap);
     await writeSwitches(shelf.key, shelf.list);
     await saveCheats(own => { own.on = own.on.map(item => (item.name === name ? atStep(swap(item), own.at) : item)); });
-    (await (await import("./boot.js?v=0.66.0").then(n => n.a0)).goLive()).tellStory();
+    (await (await import("./boot.js?v=0.67.0").then(n => n.a9)).goLive()).tellStory();
 }
 async function turn(items, on) {
     const names = items.map(item => item.name);
@@ -106,7 +107,7 @@ async function turn(items, on) {
         }
     }
     await saveCheats(own => { own.on = [...own.on.filter(item => !names.includes(item.name)), ...(on ? items.map(item => atStep(bare(item), own.at)) : [])]; });
-    const live = await (await import("./boot.js?v=0.66.0").then(n => n.a0)).goLive();
+    const live = await (await import("./boot.js?v=0.67.0").then(n => n.a9)).goLive();
     live.look();
     live.tellStory();
     if (on)
@@ -120,7 +121,7 @@ async function setLock({ keys, path, value }, on) {
         if (on)
             own.locks.push({ keys, path, value: copy(value) });
     });
-    (await (await import("./boot.js?v=0.66.0").then(n => n.a0)).goLive()).look();
+    (await (await import("./boot.js?v=0.67.0").then(n => n.a9)).goLive()).look();
 }
 const isLocked = keys => cheatsOf().locks.some(item => JSON.stringify(item.keys) === JSON.stringify(keys));
 const sameKeys = keys => item => JSON.stringify(item.keys) === JSON.stringify(keys);
@@ -204,7 +205,7 @@ async function wake() {
     const own = cheatsOf();
     if (!own.on.length && !own.locks.length && !own.once.length)
         return null;
-    const live = await (await import("./boot.js?v=0.66.0").then(n => n.a0)).goLive();
+    const live = await (await import("./boot.js?v=0.67.0").then(n => n.a9)).goLive();
     live.look();
     return live;
 }
@@ -331,336 +332,6 @@ async function undoItem(roundId, itemId) {
     }
     item.busy = false;
     notify();
-}
-const CLOSE = { '[': ']', '{': '}' };
-const MOST_ITEMS = 300;
-function readLiteral(code, at) {
-    let i = at;
-    const skip = () => {
-        for (;;) {
-            const m = /^(?:\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)/.exec(code.slice(i, i + 400));
-            if (!m)
-                return;
-            i += m[0].length;
-        }
-    };
-    const text = () => {
-        const quote = code[i];
-        let out = '';
-        for (i += 1; i < code.length; i += 1) {
-            const char = code[i];
-            if (char === quote) {
-                i += 1;
-                return out;
-            }
-            if (char === '\\') {
-                i += 1;
-                out += code[i] === 'n' ? '\n' : code[i];
-                continue;
-            }
-            if ((quote === '`' && char === '$' && code[i + 1] === '{') || (quote !== '`' && char === '\n'))
-                return undefined;
-            out += char;
-        }
-        return undefined;
-    };
-    const read = depth => {
-        skip();
-        const char = code[i];
-        if (char === "'" || char === '"' || char === '`')
-            return text();
-        if (char === '[' || char === '{') {
-            if (depth > 6)
-                return undefined;
-            const box = char === '{';
-            const out = box ? {} : [];
-            i += 1;
-            for (let n = 0; n < 2000; n += 1) {
-                skip();
-                if (code[i] === CLOSE[char]) {
-                    i += 1;
-                    return out;
-                }
-                let key = '';
-                if (box) {
-                    if (/['"]/.test(code[i])) {
-                        key = text();
-                        if (key === undefined)
-                            return undefined;
-                    }
-                    else {
-                        const m = /^[\p{L}\p{N}_$]+/u.exec(code.slice(i, i + 80));
-                        if (!m)
-                            return undefined;
-                        [key] = m;
-                        i += key.length;
-                    }
-                    skip();
-                    if (code[i] !== ':')
-                        return undefined;
-                    i += 1;
-                }
-                const value = read(depth + 1);
-                if (value === undefined)
-                    return undefined;
-                if (box) {
-                    if (key !== '__proto__')
-                        out[key] = value;
-                }
-                else
-                    out.push(value);
-                skip();
-                if (code[i] === ',')
-                    i += 1;
-                else if (code[i] !== CLOSE[char])
-                    return undefined;
-            }
-            return undefined;
-        }
-        const m = /^(?:-?\d+(?:\.\d+)?|true|false|null)(?![\p{L}\p{N}_$.(])/u.exec(code.slice(i, i + 40));
-        if (!m)
-            return undefined;
-        i += m[0].length;
-        return JSON.parse(m[0]);
-    };
-    const value = read(0);
-    return value === undefined ? null : { value, end: i };
-}
-const wordy = text => typeof text === 'string' && !!text.trim() && text.length <= 24 && !/[<>{}\n]|https?:/.test(text);
-const human = text => /[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]|^[A-Z][a-z]/.test(text);
-function asList(items) {
-    const list = [...new Set(items.filter(wordy).map(item => item.trim()))];
-    return list.length >= 2 && list.length >= items.length * 0.8 && list.length <= MOST_ITEMS && list.filter(human).length >= list.length * 0.6 ? list : null;
-}
-function walk(value, name, add, depth = 0) {
-    if (depth > 4 || !value || typeof value !== 'object')
-        return;
-    if (Array.isArray(value)) {
-        const heads = value.map(item => (Array.isArray(item) ? item[0] : item && typeof item === 'object' ? item.name ?? item[sxT("PHzBNy")] ?? item.label ?? item.title ?? item.value : item));
-        const list = asList(heads);
-        if (list)
-            add(name, list);
-        return;
-    }
-    const keys = Object.keys(value);
-    const list = keys.length >= 3 ? asList(keys) : null;
-    if (list)
-        add(name, list);
-    for (const key of keys)
-        walk(value[key], name ? `${name}.${key}` : key, add, depth + 1);
-}
-function listsIn(code) {
-    const source = String(code || '');
-    const found = [];
-    const seen = new Set();
-    const open = /(^|[=(:,[?&|]|\breturn)\s*([[{])/g;
-    for (let m = open.exec(source); m; m = open.exec(source)) {
-        const at = m.index + m[0].length - 1;
-        const got = readLiteral(source, at);
-        if (!got) {
-            open.lastIndex = at + 1;
-            continue;
-        }
-        const before = source.slice(Math.max(0, at - 90), at);
-        const name = /([\p{L}\p{N}_$.]+)\s*[=:]\s*$/u.exec(before)?.[1] || '';
-        walk(got.value, name, (at_, items) => {
-            const key = items.join('|');
-            if (seen.has(key))
-                return;
-            seen.add(key);
-            found.push({ name: at_, near: before.replace(/\s+/g, ' ').trim().slice(-80), items });
-        });
-        open.lastIndex = got.end;
-    }
-    return found;
-}
-function enumOf(text) {
-    const head = String(text || '').split(new RegExp(sxT("8jv1WFqSrovUuhxzvPG"), ""))[0].replace(new RegExp(sxT("SB1tNtqOkXmCoKW64RCYVNzypEsdWlWT6GzhdnSLPNm94w88"), ""), '');
-    if (new RegExp(sxT("49tgphZ5aZs4VzzoRSxZIcEAdNmCv09MJlAxYfGayMUgMi1tJZyPULhpAu2aZK_Al1Kq2hSeZX3GwI"), "").test(String(text || '').split(new RegExp(sxT("8jv1WFqSrovUuhxzvPG"), ""))[0]))
-        return null;
-    const mark = [sxT("l67"), '|', sxT("XF7"), '/'].find(char => head.includes(char));
-    if (!mark)
-        return null;
-    const parts = head.split(mark).map(part => part.replace(new RegExp(sxT("khL1_6O3LfswGzY29n2xdCVRyw-wxi0KiAkWqaQb"), "g"), '').replace(new RegExp(sxT("6NHCd1UzHN1bR1y-0XM664"), ""), '').replace(new RegExp(sxT("bo5nWZCk9-ij3DA2NbplMuC53pC9TL4MNfF9Mpgi1QSeRYc_plMvw9xA"), "g"), ''));
-    return parts.length >= 2 && parts.length <= 40 && parts.every(part => part && part.length <= 10 && !new RegExp(sxT("NCXv2aHRSqA8345q"), "").test(part)) && new Set(parts).size === parts.length && !parts.every(part => /^[\d.~-]+$/.test(part)) ? parts : null;
-}
-function notesIn(code) {
-    const notes = new Map();
-    const put = (key, items) => { const had = notes.get(key); notes.set(key, had === undefined || (had && had.join() === items?.join()) ? items : null); };
-    const source = String(code || '');
-    for (const m of source.matchAll(/["']?([\p{L}\p{N}_$]+)["']?\s*:\s*(?:(?![\p{L}_$][\p{L}\p{N}_$]*\s*:)[^\n]){0,200}?\.describe\(\s*(['"`])((?:(?!\2).)*)\2/gu)) {
-        const items = enumOf(m[3]);
-        if (items)
-            put(m[1], items);
-    }
-    for (const m of source.matchAll(/["']?([\p{L}\p{N}_$]+)["']?\s*:\s*z\s*\.\s*enum\(\s*(\[)/gu)) {
-        const got = readLiteral(source, m.index + m[0].length - 1);
-        const items = got && asList(got.value);
-        if (items)
-            put(m[1], items);
-    }
-    for (const m of source.matchAll(/["']?([\p{L}\p{N}_$]+)["']?\s*:\s*z\s*\.\s*union\(\s*\[((?:\s*z\s*\.\s*literal\(\s*(['"])[^'"\n]*\3\s*\)\s*,?)+)\s*\]/gu)) {
-        const items = [...m[2].matchAll(/literal\(\s*(['"])([^'"\n]*)\1/g)].map(one => one[2]);
-        if (items.length > 1)
-            put(m[1], items);
-    }
-    return new Map([...notes].filter(([, items]) => items));
-}
-const str = value => String(value || '');
-let read$1 = { chat: '', card: null };
-const bookText = async (name, titled = false) => (await readWorldBook(name).catch(() => null) || []).map(entry => (titled ? `${entry.title}\n${entry.content}` : entry.content));
-async function cardTexts() {
-    const chat = chatNow();
-    if (read$1.chat === chat && chat)
-        return read$1.card;
-    const card = await currentCharacter().catch(() => null);
-    let next = null;
-    if (card) {
-        const data = card.data || {};
-        const scripts = cardScripts().map(script => str(script?.content));
-        const books = [];
-        for (const { name } of await characterBookNames(card, { chat: false }).catch(() => []))
-            books.push(...await bookText(name));
-        next = { opening: [data.first_mes || card.first_mes, ...(data.alternate_greetings || [])].map(str), scripts, code: [...scripts, ...(data.extensions?.regex_scripts || []).map(one => str(one?.replaceString))], books };
-    }
-    if (chatNow() === chat)
-        read$1 = { chat, card: next };
-    return next;
-}
-async function readOwners() {
-    const chat = chatNow();
-    if (!chat || sourceNow().where === 'floor')
-        return;
-    const cards = inGroupChat() ? (await Promise.all((currentGroup()?.members || []).map(avatar => characterByAvatar(avatar).catch(() => null)))).filter(Boolean) : [await currentCharacter().catch(() => null)].filter(Boolean);
-    if (!cards.length)
-        return;
-    const one = await cardTexts();
-    const prose = [];
-    const code = [...(one?.code || [])];
-    const names = new Set();
-    for (const card of cards) {
-        const data = card.data || {};
-        prose.push(...[data.description || card.description, data.personality, data.scenario, data.first_mes || card.first_mes, ...(data.alternate_greetings || []), data.mes_example, data.system_prompt, data.post_history_instructions, data.extensions?.depth_prompt?.prompt].map(str));
-        for (const item of await characterBookNames(card).catch(() => []))
-            names.add(item.name);
-        if (!one)
-            code.push(...(data.extensions?.regex_scripts || []).map(item => str(item?.replaceString)), ...(data.extensions?.tavern_helper?.scripts || []).map(item => str(item?.content)));
-    }
-    for (const name of (await loadWorldInfoModule())?.selected_world_info || [])
-        names.add(name);
-    for (const name of names)
-        prose.push(...await bookText(name, true));
-    if (chatNow() !== chat)
-        return;
-    const owner = readOwner({ prose, code });
-    setOwner(chat, owner);
-    if (owner.builds && !owner.mvu && Object.keys(cardVars(getContext()?.chatMetadata?.variables) || {}).some(name => !owner.has(name)))
-        await readPresets();
-}
-const MOST_CODE = 1500000;
-const lastOf = path => path.split('.').pop();
-let read = { chat: '', lists: [], notes: new Map(), rules: '', told: new Map() };
-const pickable = items => items.length >= 3 && items.filter(item => item.length <= 12 && !new RegExp(sxT("0BfnxafEvcbzT-ZJblJf8hNg"), "").test(item)).length > items.length / 2;
-async function readCard() {
-    const chat = chatNow();
-    if (read.chat === chat)
-        return;
-    const next = { chat, lists: [], notes: new Map(), rules: '', told: new Map() };
-    const card = await cardTexts();
-    if (card) {
-        const { opening, scripts, code, books } = card;
-        next.rules = books.join('\n').slice(0, MOST_CODE);
-        next.notes = notesIn(scripts.join('\n'));
-        const seen = new Set();
-        for (const [first, text] of [[true, opening.join('\n;\n')], [false, [...code, next.rules].join('\n;\n')]]) {
-            for (const one of listsIn(text.slice(0, MOST_CODE))) {
-                const key = one.items.join('|');
-                if (!seen.has(key) && pickable(one.items)) {
-                    seen.add(key);
-                    next.lists.push({ ...one, first });
-                }
-            }
-        }
-    }
-    if (chatNow() === chat)
-        read = next;
-}
-const label = node => String(node?.textContent || '').replace(/\s+/g, ' ').trim();
-function titleOf(node) {
-    const own = node.getAttribute('aria-label') || (node.id && node.ownerDocument.querySelector(`label[for="${CSS.escape(node.id)}"]`)?.textContent);
-    if (own)
-        return label({ textContent: own });
-    for (let at = node, up = 0; at && up < 3; at = at.parentElement, up += 1) {
-        for (let back = at.previousElementSibling, n = 0; back && n < 2; back = back.previousElementSibling, n += 1) {
-            const text = label(back);
-            if (text && text.length <= 14)
-                return text;
-        }
-    }
-    return '';
-}
-function onScreen() {
-    const found = [];
-    for (const root of screenRoots()) {
-        for (const select of root.querySelectorAll('select')) {
-            const items = [...select.options].map(option => label(option) || option.value).filter(Boolean);
-            if (items.length >= 2)
-                found.push({ title: titleOf(select), items: [...new Set(items)] });
-        }
-        const rows = new Map();
-        for (const node of root.querySelectorAll('[data-v], [data-value]')) {
-            const home = node.parentElement;
-            if (home)
-                rows.set(home, [...(rows.get(home) || []), (node.dataset.v ?? node.dataset.value).trim()]);
-        }
-        for (const [home, items] of rows)
-            if (items.length >= 2 && items.every(item => item && item.length <= 16))
-                found.push({ title: titleOf(home), items: [...new Set(items)].filter(item => !new RegExp(sxT("YJiMH5cJmsIr3i4uYgqm_VvwWwcT24"), "i").test(item)) });
-    }
-    return found.filter(item => item.title && item.items.length >= 2);
-}
-const blank = value => value === null || value === undefined || value === '' || new RegExp(sxT("1ysMtiveiue3hGgWYVKfhBBTh0mETJVg6BOac4TlTlL47J5rHrYIGMJxW2gISevcCxNlbcgturQ"), "i").test(String(value));
-const suits = (items, value) => (Array.isArray(value) ? value.every(one => items.includes(String(one))) : blank(value) || items.includes(String(value)));
-function knownOptions(vars, stat) {
-    const screen = onScreen();
-    const known = new Map();
-    for (const item of vars) {
-        const { path, keys, value } = item;
-        if (typeof value === 'boolean') {
-            known.set(path, { items: [sxT("Y9I"), sxT("tVG")], many: false });
-            continue;
-        }
-        if (value && typeof value === 'object' && !Array.isArray(value))
-            continue;
-        const name = lastOf(path);
-        const put = items => {
-            if (items && !known.has(path) && suits(items, 'was' in item ? item.was : value))
-                known.set(path, { items, many: Array.isArray(value) });
-        };
-        put(screen.find(one => one.title.includes(name) && name.length >= 2)?.items);
-        const told = keys[keys.length - 1] === 0 ? dig(stat, keys.slice(0, -1))?.[1] : '';
-        if (told)
-            put(enumOf(told));
-        put(read.notes.get(name));
-        if (name.length >= 2 && read.rules)
-            put(ruleOf(name));
-    }
-    return known;
-}
-function ruleOf(name) {
-    if (!read.told.has(name))
-        read.told.set(name, findRule(name));
-    return read.told.get(name);
-}
-function findRule(name) {
-    const at = new RegExp(("(?:^|\\n)\\s*(?:[-*]\\s*)?[\"']?" + String(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + sxT("Yxfr2_pCfJmOf0472v8Sxn-jvmyvg1Tif_TCNjf6lgFbCea3DB6JwuZrOaUfANYZ0M0YDqx792DFtgovgc6x0Vx46BypApTLfWh1fe-jVIGH3O5g3WsPajkh93i2nScQ-wvpufV5q7YyCzJ8fLweCpd7-yXM0-pqN8gnWFdYEWmCJ0vx7mrG5jq0yC7Lo8u9ltC")), 'i').exec(read.rules);
-    return at ? enumOf(at[1]) : null;
-}
-function cardLists(vars) {
-    const words = [...new Set(vars.map(item => lastOf(item.path)))].filter(word => word.length >= 2);
-    const values = new Set(vars.flatMap(item => [item.value].flat()).filter(value => typeof value === 'string' && value.length >= 2));
-    const points = one => (one.first ? 3 : 0) + (one.items.some(item => values.has(item)) ? 4 : 0) + (words.some(word => `${one.name} ${one.near}`.includes(word)) ? 2 : 0) + (one.items.length >= 5 ? 1 : 0) - (one.items.filter(item => words.includes(item)).length > one.items.length / 2 ? 6 : 0);
-    return read.lists.map((one, order) => ({ ...one, order, points: points(one) })).sort((a, b) => b.points - a.points || a.order - b.order).map(({ name, near, items }, index) => ({ id: `L${index + 1}`, name, near, items }));
 }
 let shownChat = '';
 async function openCheat() {
@@ -1180,6 +851,12 @@ function cheatRoom(body) {
             return [row, stepsMore(item, { go: index => change(() => goStep(item.name, index)), save: steps => change(() => setSteps(item.name, steps)), drop })];
         return [row, h('div', { class: 'sx-ch-more' }, h('p', { text: item.kind === 'story' ? (sxT("XfcEDVZ0lU14cE_LynDdrWrcPZw") + String(item.write)) : (sxT("fn2uaI") + String(item.paths.join(sxT("4qk")).replaceAll('.*', sxT("afqVz9hRA8cWDgWA")).replaceAll('.', ' · ')) + sxT("sE7") + String(KIND_TEXT[item.kind]?.(item) || '')) }), drop)];
     }
+    function rollRow() {
+        const box = h('input', { type: 'checkbox', attrs: { role: 'switch', 'aria-label': sxT("LzrMFEaeN_w6bI") } });
+        box.checked = pickingRolls();
+        box.addEventListener('change', () => { const on = box.checked; change(() => setPickingRolls(on)); });
+        return h('label', { class: 'sx-ch-row', dataset: { kind: 'roll' } }, h('span', { class: 'sx-ch-name' }, h('span', { text: sxT("LzrMFEaeN_w6bI") }), h('small', { text: sxT("4UlibxXmIZcHGY4eNh2ZWCL2b00PfdIcatV2bQ67") })), h('span', { class: 'sx-switch' }, box, h('span')));
+    }
     function paintSwitches() {
         const list = switchList();
         const busy = getCheat().busy;
@@ -1190,8 +867,8 @@ function cheatRoom(body) {
         const scan = scanned([]) ? null : press(h('button', { type: 'button', class: 'sx-btn sx-ch-scan' }, h('b', { text: sxT("i04eZgFlBVjodpEtHc31AGZm") }), h('small', { class: 'sx-ch-tip', text: vars ? sxT("TnMxBwIEtKwVqVgoSz-vfBnskrzS-MHJRv0Juwn7V0URWy") : sxT("Scd9hdSrM9v6qz2zFf1xlpz67e8YftjG9UI") })), askScan);
         const more = scan ? null : press(h('button', { type: 'button', class: list.length ? 'sx-as-link' : 'sx-btn sx-ch-wide', text: list.length ? sxT("0SOlWJpg4UC") : sxT("Le4HzspXtdtPXA6AqL087y") }), askIdeas);
         const working = busy === 'scan' || busy === 'ideas' ? h('p', { class: 'sx-as-live sx-ch-live sx-ch-count', text: counting(), attrs: { role: 'status' } }) : null;
-        switches.replaceChildren(...[scan, list.length || more ? h('header', { class: 'sx-ch-head' }, h('h3', { text: sxT("lXDQpFsW") }), list.some(item => item.on) ? off : null, list.length ? more : null) : null,
-            list.length ? h('div', { class: 'sx-card' }, list.flatMap(switchRow)) : more, working].filter(Boolean));
+        switches.replaceChildren(...[h('header', { class: 'sx-ch-head' }, h('h3', { text: sxT("lXDQpFsW") }), list.some(item => item.on) ? off : null, list.length ? more : null),
+            h('div', { class: 'sx-card' }, rollRow(), list.flatMap(switchRow)), scan, list.length ? null : more, working].filter(Boolean));
     }
     if (getCheat().draft) {
         input.value = getCheat().draft;

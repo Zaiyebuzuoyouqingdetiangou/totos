@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.66.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.66.0";
-import { P as PERSONA_WRITE_RULE, S as SUPPLEMENT_LIMITS, f as cleanCard, C as CARD_NOTE, g as cleanEdit, j as apart } from "./helper.js?v=0.66.0";
-import "./idle.js?v=0.66.0";
-import "./boot.js?v=0.66.0";
-import "./chat.js?v=0.66.0";
-import "./panel.js?v=0.66.0";
+import { sxT } from "../textTable.js?v=0.67.0";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.67.0";
+import { P as PERSONA_WRITE_RULE, S as SUPPLEMENT_LIMITS, f as cleanCard, C as CARD_NOTE, g as cleanEdit, j as apart } from "./helper.js?v=0.67.0";
+import "./idle.js?v=0.67.0";
+import "./boot.js?v=0.67.0";
+import "./chat.js?v=0.67.0";
+import "./panel.js?v=0.67.0";
 const TOOL_NAMES = Object.freeze({ all: sxT("jnjqMfOkVTf"), conflict: sxT("VEUSSzod"), wardrobe: sxT("6ljkMR6aD5f"), dice: sxT("8kLZWvSfv-f"), keys: sxT("XfYW-5QIWchvlw"), card: sxT("ZSS9nk6F45v"), gap: sxT("OzH2y2WW"), cliche: sxT("OzHckQRc"), draw: sxT("T8qi-2jpGfI") });
 const TOOL_LIMITS = Object.freeze({ conflicts: 10, wardrobe: 20, wardrobeGroups: 8, dice: 5, keys: 15, keyCount: 16, keyLength: 20, card: 10, gap: 10, cliche: 15, draw: 10 });
 const ALL_LIMITS = Object.freeze({ conflict: 6, card: 6, gap: 6, cliche: 8, keys: 8 });

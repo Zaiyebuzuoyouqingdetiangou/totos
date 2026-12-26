@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.66.0";
-import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, g as getSettings, e as errorText, c as swipeTexts, d as samePlain, f as plainText, h as hasSwipes, i as addSwipe, j as extraGreetings, k as swipeNow, m as showSwipe, o as keepGreeting, q as readWorldBook, t as saveSettings, u as splitSections, v as fieldValue, x as listPersonas, y as forgetPersonas, z as forgetPersona, A as saveSettingsNow, B as currentPersonaId, C as personaById, D as cardKeyNow, E as chatNow, F as lockPersonaToChat, G as remember, H as forgetBranchNames, I as stripExt, J as renameBranch, K as chatList, L as forgetBranch, M as renameCard, N as forgetCard } from "./idle.js?v=0.66.0";
-import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, c as loadScriptModule, e as loadReasoningModule, f as loadRegexModule, h as startPlayAs, s as saveHostSettings, p as personaFromMessage, F as FREE, j as chatNow$1, k as cheatsOf, n as notStarted, m as saveCheats } from "./boot.js?v=0.66.0";
+import { sxT } from "../textTable.js?v=0.67.0";
+import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as swipeTexts, d as samePlain, f as plainText, h as hasSwipes, g as addSwipe, i as extraGreetings, j as swipeNow, k as showSwipe, m as keepGreeting, o as readWorldBook, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, H as chatList, I as forgetBranch, J as renameCard, K as forgetCard } from "./idle.js?v=0.67.0";
+import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, h as loadReasoningModule, j as loadRegexModule, d as saveSettings, k as saveSettingsNow, m as startPlayAs, b as saveHostSettings, p as personaFromMessage, F as FREE, n as chatNow$1, o as cheatsOf, q as notStarted, u as saveCheats } from "./boot.js?v=0.67.0";
 function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
@@ -754,12 +754,12 @@ function limitTrouble(message) {
     const text = String(message || '');
     return VAGUE.test(text) && !NOT_LIMIT.test(text) && !inputTooLong(text);
 }
-const BLOCK = /content_filter|safety|prohibited|blocklist|spii|recitation|refusal|blocked|moderation|flagged/i;
+const BLOCK$1 = /content_filter|safety|prohibited|blocklist|spii|recitation|refusal|blocked|moderation|flagged/i;
 const LENGTH = /^(?:length|max_tokens|max_output_tokens)$/i;
 const THOUGHT = /^(?:reasoning|reasoning_text|analysis|thinking|thought|redacted_thinking)$/i;
 function finishKind(finish) {
     const text = String(finish || '');
-    if (BLOCK.test(text))
+    if (BLOCK$1.test(text))
         return 'blocked';
     if (LENGTH.test(text))
         return 'length';
@@ -829,7 +829,7 @@ async function readRaw(json, source) {
 function emptyError({ reasoning = '', finish = '', block = '', thought = 0 } = {}, { plain = false, retryPlain = false } = {}) {
     let reason = 'empty';
     let message;
-    if (block || BLOCK.test(finish)) {
+    if (block || BLOCK$1.test(finish)) {
         reason = 'blocked';
         message = (sxT("EbPS5UP79wqiAz4lBZGydTLCE8kGBgE6") + String(block || finish) + sxT("nQn6-qfEmnffGopMWxZ3FZhJVcAEhr0B1G3ZjCPc045Hmjc-W7Tdq6VTcqQ1mq7tDLK0gTP0"));
     }
@@ -1550,7 +1550,7 @@ function normalizeNpcCount(value) {
 const NPC_FIELDS = Object.freeze([sxT("ZNY99JEpXC4"), sxT("aP8"), sxT("4N2v-RKn42y"), sxT("zQuTBI"), sxT("E2DdtdamvPzC7hWocOI"), sxT("TJORWbEChcU"), sxT("P1z_4_amnbD0QnL67Tv"), sxT("3SlkiTnn2NQ9SFqX"), sxT("qnchcr3nV6k"), sxT("tsAHSx7DQi4")]);
 const NPC_HIDDEN_FIELD = sxT("aP8");
 const OPEN$1 = /<char\s+name\s*=\s*(?:"([^"\n>]*)"|“([^”\n>]*)”|'([^'\n>]*)'|([^\s>]*))\s*>/gi;
-const CLOSE$1 = /<\/char\s*>/i;
+const CLOSE$2 = /<\/char\s*>/i;
 const LABEL$1 = new RegExp(sxT("Yg4fCuDX0ofsJpHh4-ZuHdKCpIbOyadOf7IYluinEaIukmzo-vJzgDC0rW_PvGOLcV8jqldQ_mgpcRsdRB0WdTi3yYq_OgBI3kHO-jvBxpEq5wChkL_p3KbB0jEZVtlqN_40KMJJaoZXlgocBwJcl8F3pcsk6NS-atOXKB7JGiAJCI2hCPfW5qBLJ317222fYoTiKL6S6ls1qlDm1fXVI6yaI1DLgCLs2JSfJfXlCyUDNYbDyHxg-KvkZuLUtlx7PLl8W9JKMzFatIRpoJOGNU9h"), "i");
 function looksLikeNpcBatch(text) {
     return /<char\s+name\s*=/i.test(String(text ?? ""));
@@ -1565,7 +1565,7 @@ function parseNpcs(text) {
         const start = match.index + match[0].length;
         const limit = index + 1 < opens.length ? opens[index + 1].index : source.length;
         const rest = source.slice(start, limit);
-        const close = rest.search(CLOSE$1);
+        const close = rest.search(CLOSE$2);
         const inner = close >= 0 ? rest.slice(0, close) : rest;
         const fields = [];
         for (const line of inner.split("\n")) {
@@ -1580,7 +1580,7 @@ function parseNpcs(text) {
             else
                 fields.push({ label: "", text: clean });
         }
-        const end = close >= 0 ? start + close + rest.slice(close).match(CLOSE$1)[0].length : limit;
+        const end = close >= 0 ? start + close + rest.slice(close).match(CLOSE$2)[0].length : limit;
         return { name: cleanNpcName(match[1] ?? match[2] ?? match[3] ?? match[4]), fields, complete: close >= 0, raw: source.slice(match.index, end).trim() };
     });
 }
@@ -1893,11 +1893,11 @@ function once(fn) {
     globalThis.SuxiangReferences = Object.freeze({ MAX_FILE_BYTES, MAX_CONTEXT_CHARS, MAX_SOURCES,
         parseFile, validateSources, normalizeReferences, buildReferencePrompts, cleanGreeting, greetingTitle, readableGreeting });
 })();
-const str = value => (typeof value === 'string' ? value : '');
+const str$1 = value => (typeof value === 'string' ? value : '');
 function rawGreetings(character) {
     const data = character?.data && typeof character.data === 'object' ? character.data : {};
     const alternates = Array.isArray(data.alternate_greetings) ? data.alternate_greetings : [];
-    return [str(character?.first_mes || data.first_mes), ...alternates.map(str)];
+    return [str$1(character?.first_mes || data.first_mes), ...alternates.map(str$1)];
 }
 const refs = () => globalThis.SuxiangReferences;
 const cleanGreeting = text => refs().cleanGreeting(text);
@@ -1922,7 +1922,7 @@ function firstMessage(ctx) {
     const first = chat[0];
     return first && !first.is_user && !first.is_system ? first : null;
 }
-const cardCount = raws => raws.length - (str(raws[0]).trim() ? 0 : 1);
+const cardCount = raws => raws.length - (str$1(raws[0]).trim() ? 0 : 1);
 async function greetingPlaces(first, raws, extra = 0) {
     const swipes = swipeTexts(first);
     const skip = raws.length - cardCount(raws);
@@ -1967,7 +1967,7 @@ async function readGreetings() {
     if (!character)
         return null;
     const ctx = getContext();
-    const charName = str(character.name || character.data?.name) || sxT("yLZvm4");
+    const charName = str$1(character.name || character.data?.name) || sxT("yLZvm4");
     const raws = rawGreetings(character);
     const list = [];
     raws.forEach((text, index) => {
@@ -1982,7 +1982,7 @@ async function readGreetings() {
         current = list.find(item => places[item.index] === swipeNow(first))?.index ?? null;
     }
     const fresh = !!first && ctx.chat.length === 1;
-    return { charName, avatar: str(character.avatar), list, current, fresh };
+    return { charName, avatar: str$1(character.avatar), list, current, fresh };
 }
 async function switchGreeting(index) {
     const fresh = () => { const ctx = getContext(); const first = firstMessage(ctx); return first && ctx.chat.length === 1 ? first : null; };
@@ -1991,7 +1991,7 @@ async function switchGreeting(index) {
         return false;
     await ensureNotGenerating();
     const raws = rawGreetings(await currentCharacter());
-    if (!str(raws[index]).trim())
+    if (!str$1(raws[index]).trim())
         return false;
     const extra = extraGreetings(getContext());
     let at = (await greetingPlaces(first, raws, extra))[index];
@@ -2043,12 +2043,12 @@ const CARD_FIELDS = Object.freeze([
     { field: 'mes_example', title: sxT("YQy-nG6F-2f"), input: 'mes_example_textarea' },
 ]);
 const wholeCard = character => !!character && !character.shallow && !!character.data && typeof character.data === 'object';
-const textOf = (character, field) => plainLines(character?.data?.[field] ?? character?.[field]);
+const textOf$1 = (character, field) => plainLines(character?.data?.[field] ?? character?.[field]);
 const greetingsOf = character => (Array.isArray(character?.data?.alternate_greetings) ? character.data.alternate_greetings.map(plainLines) : []);
 function cardFields(character) {
     const out = {};
     for (const { field } of CARD_FIELDS)
-        out[field] = field === 'alternate_greetings' ? greetingsOf(character) : textOf(character, field);
+        out[field] = field === 'alternate_greetings' ? greetingsOf(character) : textOf$1(character, field);
     return out;
 }
 function cardParts(character) {
@@ -2072,7 +2072,7 @@ async function cardPartText(part) {
         return null;
     if (part.field === 'alternate_greetings')
         return greetingsOf(character)[part.index] ?? null;
-    return textOf(character, part.field);
+    return textOf$1(character, part.field);
 }
 async function writeCardParts(avatar, changes) {
     const character = await characterByAvatar(avatar);
@@ -2211,13 +2211,13 @@ function moment(value) {
         return new Date(Number(human[1]), Number(human[2]) - 1, Number(human[3]), Number(human[4]), Number(human[5]), Number(human[6])).getTime();
     return text ? Date.parse(text) : NaN;
 }
-const nameOf$2 = avatar => `card-backup-${shortHash(avatar)}`;
+const nameOf$3 = avatar => `card-backup-${shortHash(avatar)}`;
 const known = new Map();
 const covered = new Set();
 async function readBackup(avatar) {
     if (!avatar)
         return null;
-    const backup = await readJson(nameOf$2(avatar));
+    const backup = await readJson(nameOf$3(avatar));
     known.set(avatar, backup?.avatar === avatar);
     return known.get(avatar) ? backup : null;
 }
@@ -2238,7 +2238,7 @@ const worldOf = character => String(character?.data?.extensions?.world || '');
 const entriesOf = async (book) => Object.fromEntries((await readWorldBook(book) || []).map(entry => [entry.uid, entry.content]));
 const booksIn = backup => [backup?.world, ...(Array.isArray(backup?.more) ? backup.more : [])].filter(item => item?.name);
 async function save(avatar, value, words) {
-    if (!await writeJson(nameOf$2(avatar), value))
+    if (!await writeJson(nameOf$3(avatar), value))
         throw new Error(words);
     known.set(avatar, true);
 }
@@ -2295,7 +2295,7 @@ function forget$1(avatar) {
                 set.delete(key);
 }
 async function removeBackup(avatar) {
-    await removeJson(nameOf$2(avatar));
+    await removeJson(nameOf$3(avatar));
     forget$1(avatar);
 }
 async function moveBackup(from, to) {
@@ -2317,7 +2317,7 @@ const cardBackup = Object.freeze(Object.defineProperty({
 function sentences(text) {
     return String(text ?? '').match(new RegExp(sxT("a_wIQftl_VgZF1U_apqOsJL0kxyLMT56lkSUiMvAfWzQmckGypcQ_S2FBDZ6qeRVr1jP_BaUYnwR-K6n8M6szWOFGA190Nqj7-cez9SbFwMMg6IjHUU"), "g"))?.filter(Boolean) || [];
 }
-const MOST$1 = 1200;
+const MOST$2 = 1200;
 function matched(a, b) {
     const ids = new Map();
     const code = list => Int32Array.from(list, item => {
@@ -2327,7 +2327,7 @@ function matched(a, b) {
     });
     const x = code(a);
     const y = code(b);
-    const limit = Math.min(x.length + y.length, MOST$1);
+    const limit = Math.min(x.length + y.length, MOST$2);
     const mid = limit + 1;
     const far = new Int32Array(2 * limit + 3);
     const steps = [];
@@ -2453,7 +2453,7 @@ function pair(old, fresh) {
     flush();
     return out;
 }
-const nameOf$1 = avatar => `card-versions-${shortHash(avatar)}`;
+const nameOf$2 = avatar => `card-versions-${shortHash(avatar)}`;
 const NAME_MAX = 30;
 const KEEP = 30;
 const text = value => (typeof value === 'string' ? value : '');
@@ -2466,7 +2466,7 @@ const clean$1 = (value, avatar) => {
     return { avatar, using: has(text(mine.using)) ? text(mine.using) : '', perChat: mine.perChat === true, list, ...(typeof mine.pending === 'string' && has(mine.pending) ? { pending: mine.pending } : {}) };
 };
 async function readVersions(avatar) {
-    return clean$1(await readJson(nameOf$1(avatar)), avatar);
+    return clean$1(await readJson(nameOf$2(avatar)), avatar);
 }
 const plain = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const notes = () => {
@@ -2493,12 +2493,12 @@ function setNote(avatar, file) {
 }
 async function saveVersions(file) {
     const value = file.list.length || file.pending !== undefined ? file : null;
-    if (!await writeJson(nameOf$1(file.avatar), value))
+    if (!await writeJson(nameOf$2(file.avatar), value))
         throw new Error(sxT("wHLvXSRRuOVpzVw6IqIaOBz-iLn__H4YRaKEcMilTSGTm4"));
     setNote(file.avatar, file);
 }
 async function dropVersions(avatar) {
-    await removeJson(nameOf$1(avatar));
+    await removeJson(nameOf$2(avatar));
     if (notes()[avatar]) {
         delete notes()[avatar];
         saveSettings();
@@ -2620,10 +2620,10 @@ async function apply(avatar, base, parts, now) {
     if (card.length)
         await writeCardParts(avatar, card);
 }
-const partsOf = (file, id) => file.list.find(item => item.id === id)?.parts || {};
+const partsOf$1 = (file, id) => file.list.find(item => item.id === id)?.parts || {};
 async function finish$1(avatar, file, base, character, backup) {
     const { now } = await liveParts(character, backup);
-    await apply(avatar, base, partsOf(file, file.pending), now);
+    await apply(avatar, base, partsOf$1(file, file.pending), now);
     file.using = file.pending;
     delete file.pending;
     await saveVersions(file);
@@ -2643,11 +2643,11 @@ async function switchTo(avatar, id) {
         file.pending = id;
         await saveVersions(file);
         try {
-            await apply(avatar, base, partsOf(file, id), at.now);
+            await apply(avatar, base, partsOf$1(file, id), at.now);
         }
         catch (error) {
             try {
-                await apply(avatar, base, partsOf(file, from), (await liveParts(await characterByAvatar(avatar) || character, backup)).now);
+                await apply(avatar, base, partsOf$1(file, from), (await liveParts(await characterByAvatar(avatar) || character, backup)).now);
                 delete file.pending;
                 await saveVersions(file);
             }
@@ -2685,7 +2685,7 @@ const forkVersion = avatar => done(async () => {
     const { file } = await open(avatar);
     if (file.list.length >= KEEP)
         throw new Error((sxT("BqmQNGGnrVOSQQNLxlG") + String(KEEP) + sxT("EXfpD96J4zphq6mTlHHq9CSyjHae4gLo")));
-    const fresh = { id: newId(), name: freeName(file.list.map(item => item.name), (sxT("Ap2uaI") + String(file.list.length + 1) + sxT("v_cDQ4"))), at: Date.now(), parts: { ...partsOf(file, file.using) } };
+    const fresh = { id: newId(), name: freeName(file.list.map(item => item.name), (sxT("Ap2uaI") + String(file.list.length + 1) + sxT("v_cDQ4"))), at: Date.now(), parts: { ...partsOf$1(file, file.using) } };
     file.list.unshift(fresh);
     file.using = fresh.id;
     await saveVersions(file);
@@ -3140,14 +3140,14 @@ function sig(text) {
         value = Math.imul(value ^ text.charCodeAt(i), 16777619);
     return `${text.length}:${(value >>> 0).toString(36)}`;
 }
-function nameOf(output) {
+function nameOf$1(output) {
     if (!looksLikeNpcBatch(output))
         return fieldValue(output, sxT("yYS1qI"));
     const people = parseNpcs(output);
     return ("NPC " + String(people.length) + sxT("IhDWEmUH") + String(people.map(npc => npc.name).filter(Boolean).join(sxT("4qk")))).slice(0, 80);
 }
 function metaOf(output, { symbol = '', charName = '', at }) {
-    return { at: Number(at) || Date.now(), symbol: String(symbol || ''), charName: String(charName || ''), name: nameOf(output), verse: verseOf(output), chars: output.length, sig: sig(output) };
+    return { at: Number(at) || Date.now(), symbol: String(symbol || ''), charName: String(charName || ''), name: nameOf$1(output), verse: verseOf(output), chars: output.length, sig: sig(output) };
 }
 function oldItems() {
     const old = oldLocal(OLD_KEY);
@@ -3237,7 +3237,7 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
     if (flavor?.on === false || !String(text || '').trim())
         return text;
     try {
-        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.66.0").then(n => n.c);
+        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.67.0").then(n => n.c);
         const options = { before, own: ownWordsOf(input), world: String(input?.worldMode || ''), rules: flavor?.rules };
         return (await (kind === 'story' ? polishStory : polishPersona)(text, options)).text;
     }
@@ -3302,7 +3302,7 @@ async function startJob(kind, input, { task, scene } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("./request.js?v=0.66.0");
+        const { buildRequest } = await import("./request.js?v=0.67.0");
         request = buildRequest(kind, input);
     }
     finally {
@@ -3332,7 +3332,7 @@ async function startJob(kind, input, { task, scene } = {}) {
     Object.assign(state, { status: 'running', kind, text: '', output: kind === 'continue' ? base : '', error: '', symbol: String(input.symbol || ''), startedAt: Date.now() });
     lastSaved = 0;
     emit();
-    run(kind, base, request, controller, task !== undefined, input);
+    run$1(kind, base, request, controller, task !== undefined, input);
 }
 const polish = (text, kind, base, input) => polishIfOn('persona', text, { before: kind === 'continue' ? base : '', input });
 function keepScene(scene, input) {
@@ -3348,7 +3348,7 @@ function keepScene(scene, input) {
         state.carry = rest.playAs ? rest : null;
     }
 }
-async function run(kind, base, request, own, fresh, input) {
+async function run$1(kind, base, request, own, fresh, input) {
     let raw = '';
     const send = maxTokens => sendChat({
         system: request.system,
@@ -3425,9 +3425,9 @@ async function forgetGone(ids) {
         return 0;
     const settings = getSettings();
     if (gone.some(id => settings.statusBars[id]))
-        await quiet(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.66.0")).retireStatuses(gone));
+        await quiet(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.67.0")).retireStatuses(gone));
     await quiet(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$3)).dropHistories(gone));
-    await quiet(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.66.0")).forgetOldAvatars(gone));
+    await quiet(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.67.0")).forgetOldAvatars(gone));
     let touched = forgetPersonas(gone) > 0;
     for (const id of gone) {
         if (id in settings.verses) {
@@ -3516,7 +3516,7 @@ function clip$1(value, max) {
     const end = Math.max(...[sxT("4Kk"), sxT("sF7"), sxT("4z7"), sxT("PF7"), ";"].map(mark => head.lastIndexOf(mark)));
     return end >= max * 0.4 ? head.slice(0, end + 1) : head;
 }
-const label = (value, max) => String(value ?? "").replace(new RegExp(sxT("6LhYw7GCpdQqFGnHCtOIC2sDTvA_ue6bPdb1qV5XnX8BPE59ibnOmVnJ7r-E66XTpuP6FB8cTJEH4EVUw1tfrVciOlrPJHswj_f"), "g"), "").slice(0, max);
+const label$1 = (value, max) => String(value ?? "").replace(new RegExp(sxT("6LhYw7GCpdQqFGnHCtOIC2sDTvA_ue6bPdb1qV5XnX8BPE59ibnOmVnJ7r-E66XTpuP6FB8cTJEH4EVUw1tfrVciOlrPJHswj_f"), "g"), "").slice(0, max);
 function looseJson(raw) {
     const text = String(raw ?? "").replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").trim();
     const start = text.indexOf("{");
@@ -3533,25 +3533,25 @@ function looseJson(raw) {
 function cleanItem(raw) {
     if (!raw || typeof raw !== "object")
         return null;
-    const name = label(raw.name, 6);
+    const name = label$1(raw.name, 6);
     if (name.length < 1 || TAKEN$1.has(name))
         return null;
     const gauge = new RegExp(sxT("VVkClCKBf-oPyzKZizyoC9ob2kWljpEFnYylHPFhFZQ-kXE66DQJ5o1ap3Zpiw"), "i").test(String(raw.kind || "")) || (!Array.isArray(raw.states) && raw.low && raw.high);
     const item = { name, moves: clip$1(raw.moves, MOVES_MAX), note: clip$1(raw.note, 20) || sxT("05zQEKDi"), only: line$1(raw.only, 120) };
     if (gauge) {
         const start = Math.round(Number(raw.start));
-        return { ...item, kind: sxT("NYa8X4"), low: label(raw.low, 8) || sxT("xD7"), high: label(raw.high, 8) || sxT("Dhw"), start: Number.isFinite(start) ? Math.min(100, Math.max(0, start)) : 50 };
+        return { ...item, kind: sxT("NYa8X4"), low: label$1(raw.low, 8) || sxT("xD7"), high: label$1(raw.high, 8) || sxT("Dhw"), start: Number.isFinite(start) ? Math.min(100, Math.max(0, start)) : 50 };
     }
-    const states = [...new Set((Array.isArray(raw.states) ? raw.states : []).map(value => label(value, 4)).filter(Boolean))].slice(0, 4);
+    const states = [...new Set((Array.isArray(raw.states) ? raw.states : []).map(value => label$1(value, 4)).filter(Boolean))].slice(0, 4);
     if (states.length < 2)
         return null;
-    const start = label(raw.start, 4);
+    const start = label$1(raw.start, 4);
     return { ...item, kind: sxT("nJL5vI"), states, start: states.includes(start) ? start : states[0] };
 }
 function cleanLook$1(raw) {
     if (!raw || typeof raw !== "object")
         return null;
-    const name = label(raw.name, 8);
+    const name = label$1(raw.name, 8);
     const shape = line$1(raw.shape, 500);
     if (!name || !shape)
         return null;
@@ -3564,7 +3564,7 @@ function cleanPages$1(raw, items) {
     for (const one of Array.isArray(raw) ? raw : []) {
         if (!one || typeof one !== "object" || pages.length >= STATUS_PAGE_MAX)
             continue;
-        const name = label(one.name, 6);
+        const name = label$1(one.name, 6);
         const parts = (Array.isArray(one.parts) ? one.parts : []).map(part => line$1(part, 16).replace(new RegExp(sxT("8jza6hurzOzCuuxzvPG"), "g"), "")).filter(Boolean).slice(0, STATUS_PART_MAX);
         if (!name || TAKEN$1.has(name) || taken.has(name) || !parts.length)
             continue;
@@ -3577,7 +3577,7 @@ function cleanPages$1(raw, items) {
 }
 function keepOf(raw, fallback) {
     const list = Array.isArray(raw) ? raw : Array.isArray(fallback) ? fallback : [];
-    const names = new Set(list.map(name => KEEP_NAMES.get(label(name, 6))).filter(Boolean));
+    const names = new Set(list.map(name => KEEP_NAMES.get(label$1(name, 6))).filter(Boolean));
     return STATUS_KEEP.filter(name => names.has(name));
 }
 function parseStatusPlan(raw, { pick, keep: fallback, pages: fallbackPages } = {}) {
@@ -3870,7 +3870,7 @@ function cardInitText(plan) {
     return lines.join("\n");
 }
 const kindNote = one => (one.kind === sxT("Caf") ? (sxT("CtDGtnA3OEhmmOHT3NdmZNmBmHGrTcjOoL7W1I") + String(one.low) + sxT("cM5Kz3hRyd1T3PDg") + String(one.high)) : one.kind === sxT("1Na") ? ("" + String(one.states.join(sxT("4qk"))) + sxT("27-5cx8ZD-C0uy")) : one.what);
-const end$1 = text => (text ? (new RegExp(sxT("8jveOuerTBKZRGczolG"), "").test(text) ? text : ("" + String(text) + sxT("4Kk"))) : "");
+const end$2 = text => (text ? (new RegExp(sxT("8jveOuerTBKZRGczolG"), "").test(text) ? text : ("" + String(text) + sxT("4Kk"))) : "");
 function cardValuesText(plan) {
     return [
         (sxT("7Ok") + String(plan.root) + sxT("Qe28qfvF9DLkNRbCc7G")),
@@ -3903,8 +3903,8 @@ function cardRulesText(plan) {
         "</JSONPatch>",
         "</UpdateVariable>",
         sxT("kojKiPvHyUswyIgHmydE_DflVLHfykk3H-2dA6ftERkRk3PnvqaeD8KWmAHphvm2Km6cKgqagOa2h3j7md15chBqyikPtzZsZCGfjI"),
-        ...plan.vars.map(one => ("- " + String(one.name) + sxT("sE7") + String(end$1(kindNote(one))) + String(end$1(one.when)))),
-        ...plan.lists.map(one => ("- " + String(one.name) + sxT("PIe9M0O-we4") + String(one.max) + sxT("z-lrMgcturU") + String(end$1(one.of)) + sxT("DJZrMfSEurU") + String(one.fields.map(field => ("" + String(field.name) + sxT("T67") + String(kindNote(field)) + sxT("Tz7"))).join(sxT("4qk"))) + sxT("4Kk") + String(end$1(one.when)))),
+        ...plan.vars.map(one => ("- " + String(one.name) + sxT("sE7") + String(end$2(kindNote(one))) + String(end$2(one.when)))),
+        ...plan.lists.map(one => ("- " + String(one.name) + sxT("PIe9M0O-we4") + String(one.max) + sxT("z-lrMgcturU") + String(end$2(one.of)) + sxT("DJZrMfSEurU") + String(one.fields.map(field => ("" + String(field.name) + sxT("T67") + String(kindNote(field)) + sxT("Tz7"))).join(sxT("4qk"))) + sxT("4Kk") + String(end$2(one.when)))),
         sxT("EBYPJd7tpr57eKHPvSJh1Oi8oxsSx8BI3jl_92RuwX8FvrZO5MTL5LBuG-MvkQFofRBujUMb2D1VnVSBCnKBccsTGpADneiRMRhdr5p2c30KQcgGeSkluLwdU0Q"),
     ].join("\n");
 }
@@ -4031,7 +4031,7 @@ function statusMvuValues(root) {
         "</status_current_variable>",
     ].join("\n");
 }
-const end = text => (text ? (new RegExp(sxT("8jveOuerTBKZRGczolG"), "").test(text) ? text : ("" + String(text) + sxT("4Kk"))) : "");
+const end$1 = text => (text ? (new RegExp(sxT("8jveOuerTBKZRGczolG"), "").test(text) ? text : ("" + String(text) + sxT("4Kk"))) : "");
 const KEEP_RULES = Object.freeze({
     [sxT("FJ99Tw")]: sxT("J1FDjuwe3n2PfxtxBmneRAqn4f5riPXnKnKZeDNI4x3j5AhyKjLdqOZzl1fMpIvAY9CV8oP0"), [sxT("dsgFPw")]: sxT("g-eSzM9wq-rTv8VTFqSDOMszk02S7x9cBkxZCVU3"), [sxT("LQb2yy")]: sxT("zovwWPIxsk_mN8VTN-uDOMszk02S7x9cBkxZCVU3"),
     [sxT("VH8")]: sxT("wU9BiXZWkJIrgDNverwjIT4c9kBwnZCHZOCA04"), [sxT("x07")]: sxT("PgaH1IxnGFFVeAazFk2k-je-RYGe4gLo"),
@@ -4040,10 +4040,10 @@ const KEEP_RULES = Object.freeze({
 function statusMvuRules(plan, root) {
     const at = path => `/${root}/${path}`;
     const first = plan.items[0];
-    const items = plan.items.map(item => ("- " + String(item.name) + sxT("X4e8dbrwwe4") + String(item.kind === sxT("NYa8X4") ? (sxT("CtDGtnA3OEhmmOHT3NdmZNmBmHGrTcjOoL7W1I") + String(item.low) + sxT("cM5Kz3hRyd1T3PDg") + String(item.high)) : ("" + String(item.states.join(sxT("4qk"))) + sxT("27-5cx8ZD-C0uy"))) + sxT("sF7") + String(noteKey(item)) + sxT("DjvXAic4ddYJsRHIWEBqofEZqVf") + String(end(item.moves))));
+    const items = plan.items.map(item => ("- " + String(item.name) + sxT("X4e8dbrwwe4") + String(item.kind === sxT("NYa8X4") ? (sxT("CtDGtnA3OEhmmOHT3NdmZNmBmHGrTcjOoL7W1I") + String(item.low) + sxT("cM5Kz3hRyd1T3PDg") + String(item.high)) : ("" + String(item.states.join(sxT("4qk"))) + sxT("27-5cx8ZD-C0uy"))) + sxT("sF7") + String(noteKey(item)) + sxT("DjvXAic4ddYJsRHIWEBqofEZqVf") + String(end$1(item.moves))));
     const keep = statusKeep(plan).map(name => (name === sxT("EGNjN4")
-        ? (sxT("2oDIclAKrMAalSE-DZuhEoqsRdeWEapRAok-RvZhNwgKQrb6CJ-dKQ7MPZhNSCeFy43xms6RgsF_DcMStG1vt8HIYKRCMReucLpdV9nc1feqEbHzjAWnn54uhD8fiBbKxHR8TczeOXs9JWNdZ5E4bBpyy0FQL5LhioyVCzT2") + String(plan.routine ? (sxT("yhl4qG336vsdGAZ2p0APdhXR0rL172wkwhqLlsce") + String(end(plan.routine))) : "")) : ("- " + String(name) + sxT("sE7") + String(KEEP_RULES[name]))));
-    const pages = statusPages(plan).map(page => ("- " + String(page.name) + sxT("sE7") + String(end(page.what)) + String(partKeys(page).join(sxT("4qk"))) + sxT("jKcPx-Rnn5jpE9TLEDknK6BzY6tIiu8Uod0GYNW492IaUFCWkmtnKdZF3rI")));
+        ? (sxT("2oDIclAKrMAalSE-DZuhEoqsRdeWEapRAok-RvZhNwgKQrb6CJ-dKQ7MPZhNSCeFy43xms6RgsF_DcMStG1vt8HIYKRCMReucLpdV9nc1feqEbHzjAWnn54uhD8fiBbKxHR8TczeOXs9JWNdZ5E4bBpyy0FQL5LhioyVCzT2") + String(plan.routine ? (sxT("yhl4qG336vsdGAZ2p0APdhXR0rL172wkwhqLlsce") + String(end$1(plan.routine))) : "")) : ("- " + String(name) + sxT("sE7") + String(KEEP_RULES[name]))));
+    const pages = statusPages(plan).map(page => ("- " + String(page.name) + sxT("sE7") + String(end$1(page.what)) + String(partKeys(page).join(sxT("4qk"))) + sxT("jKcPx-Rnn5jpE9TLEDknK6BzY6tIiu8Uod0GYNW492IaUFCWkmtnKdZF3rI")));
     return [
         sxT("h-dHjgHbLDiKkqk0hGA_Y9IQ4vtkE6dP-UlA7uqNf04TQdYyeGv"),
         (sxT("qCdHjgxblLigk49088A_YRaQzvc0mrSO93tPsJEw3ruoApVeFkv") + String(root) + sxT("fkL05dSKBGsvTEAp5Rkpx71yrx7l4QLbiUngijXBTbqtp-gTuVKPl02Jp5Ej8e6ZdEFfGJXkvEcHVDMPpOjReRpvswkDdu4cBbas6dvp35bXW61-oIK-EhHLep66bKue1GJjxA4s0o2iM0NOHSkwUELel7DEeq4wJnKaWqLmH5zo2Hhr-rzwaOqlORpUvOv3z3kTsy9IgnOxBCNI3dy_hBUGk-JK3klFHawnR7KzlcXijNCAmPWlKseWG-Y3UI")),
@@ -4206,7 +4206,7 @@ const store = Object.freeze(Object.defineProperty({
     styleFile
 }, Symbol.toStringTag, { value: 'Module' }));
 const OPEN = new RegExp(sxT("EnOQCPu6sMeXnv7gcdT4jiI0c6yL33CCeBhj4YMfQPxLTugoNe01h2tu22iGh4eWrzVkk4BpquUAZVlRXj7iESf65GyaGbJOXMsYevDTs4t3stU9oQIhiI"), "i");
-const CLOSE = new RegExp(sxT("Cw6r1hVyJ2XLv_RvfU5YgcYhzjnT6jNOLp0_snN5inwlIyajkhvDcGMGW5dZIIdF-gJ-WNj4ssVrA0-abqsUhDtRfO1Bo-jdNi9R8OuC0dTQzw"), "i");
+const CLOSE$1 = new RegExp(sxT("Cw6r1hVyJ2XLv_RvfU5YgcYhzjnT6jNOLp0_snN5inwlIyajkhvDcGMGW5dZIIdF-gJ-WNj4ssVrA0-abqsUhDtRfO1Bo-jdNi9R8OuC0dTQzw"), "i");
 const clean = value => String(value || '').replace(/["<>]/g, '').replace(new RegExp(sxT("gi2-fvDVVhNCcUtnjnVor39GYmf"), "g"), sxT("l67")).trim();
 function normalizeStatus(text, code, plan) {
     const source = String(text || '');
@@ -4215,7 +4215,7 @@ function normalizeStatus(text, code, plan) {
         return null;
     const from = open.index + open[0].length;
     const rest = source.slice(from);
-    const close = CLOSE.exec(rest);
+    const close = CLOSE$1.exec(rest);
     const blank = /\r?\n[ \t]*\r?\n/.exec(rest);
     const bodyEnd = close ? close.index : blank ? blank.index : rest.length;
     const end = from + bodyEnd + (close ? close[0].length : 0);
@@ -4263,7 +4263,7 @@ async function pickLook(code, look) {
         return;
     busy = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.66.0");
+        const { switchLook } = await import("./install.js?v=0.67.0");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -4287,7 +4287,7 @@ async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.66.0");
+            const { setTod } = await import("./install.js?v=0.67.0");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
@@ -4439,13 +4439,13 @@ async function fillLast(id) {
     if (next !== chat[id].mes)
         await tavernHelper()?.setChatMessages?.([{ message_id: id, message: next }], { refresh: 'affected' });
 }
-let started$1 = false;
+let started$2 = false;
 function startMvuStatus() {
     const ctx = getContext();
     const types = ctx?.eventTypes || {};
-    if (started$1 || typeof ctx?.eventSource?.on !== 'function')
+    if (started$2 || typeof ctx?.eventSource?.on !== 'function')
         return;
-    started$1 = true;
+    started$2 = true;
     const safe = (name, run) => async (...args) => {
         try {
             await run(...args);
@@ -4707,8 +4707,8 @@ function castLike(old, next, name) {
 }
 const showValue = value => (Array.isArray(value) ? value.join(sxT("4qk")) || sxT("eaY2yjyH") : value === true ? sxT("Y9I") : value === false ? sxT("tVG") : value === null || value === undefined || value === '' ? sxT("eaY2yjyH") : isBox(value) ? Object.entries(value).map(([key, item]) => `${key} ${showValue(item)}`).join(sxT("X67")) || sxT("eaY2yjyH") : String(value));
 const bare = text => String(text ?? '').normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
-const NUMBER = /^[+\-−]?\d+(?:\.\d+)?$/;
-const inOrder = (small, big) => {
+const NUMBER$1 = /^[+\-−]?\d+(?:\.\d+)?$/;
+const inOrder$1 = (small, big) => {
     let at = 0;
     for (const char of big)
         if (char === small[at])
@@ -4718,14 +4718,14 @@ const inOrder = (small, big) => {
 function fitsText(shown, want) {
     const [a, b] = [bare(shown), bare(want)];
     const [x, y] = [String(shown ?? '').trim(), String(want ?? '').trim()];
-    if (NUMBER.test(x) && NUMBER.test(y))
+    if (NUMBER$1.test(x) && NUMBER$1.test(y))
         return Number(x.replace('−', '-')) === Number(y.replace('−', '-'));
     if (a === b)
         return a !== '' || x === y;
     if (!a || !b)
         return false;
     const [head, ...notes] = String(shown).split(new RegExp(sxT("JFPSOsyzMt23RjU-SwW964"), "")).map(bare);
-    return !!head && (head === b || notes.includes(b) || (b.startsWith(head) && inOrder(b, a)));
+    return !!head && (head === b || notes.includes(b) || (b.startsWith(head) && inOrder$1(b, a)));
 }
 function fitsValue(now, want) {
     if (Array.isArray(want))
@@ -4752,7 +4752,7 @@ function put$1(stat, keys, value) {
     return true;
 }
 const MACRO = /\{\{[^\w.{}]*(?:set|add|inc|dec|get|has|delete|flush)var(?:key|index|exists)?\s*(?:::?\s*([^:{}|\n]{1,60})|\s([^\s:{}|]{1,60}))/gi;
-const SHORT = /\{\{[^\w.{}]*\.([A-Za-z\u4e00-\u9fff][\w\u4e00-\u9fff-]{0,59})/g;
+const SHORT$1 = /\{\{[^\w.{}]*\.([A-Za-z\u4e00-\u9fff][\w\u4e00-\u9fff-]{0,59})/g;
 const SLASH = /\/(?:set|add|inc|dec|get|flush)var\s+(?:(?!key=)\w+=\S+\s+)*(?:key=)?["']?([^\s"'|=]{1,60})/gi;
 const CALL = /\b(?:set|get|add|inc|dec|del)(?:Local|Chat)?Var(?:iable)?\w*\(\s*['"`]([^'"`\n]{1,60})['"`]/gi;
 function namedIn(text) {
@@ -4760,7 +4760,7 @@ function namedIn(text) {
     const source = String(text || '');
     if (!/var|\{\{/i.test(source))
         return found;
-    for (const pattern of [MACRO, SHORT, SLASH, CALL])
+    for (const pattern of [MACRO, SHORT$1, SLASH, CALL])
         for (const match of source.matchAll(pattern)) {
             const name = (match[1] || match[2] || '').trim();
             if (name)
@@ -5060,7 +5060,7 @@ function fitRule(rule, stat) {
     });
     return good.length ? { ...rule, paths: good } : null;
 }
-const MOST = 4000;
+const MOST$1 = 4000;
 const withoutPages = text => text.replace(/(?:<!DOCTYPE[^>]*>\s*)?<(html|body)\b[\s\S]*?<\/\1>/gi, '')
     .replace(/```[^\n]*\n[\s\S]*?```/g, block => (!block.replace(/```[^\n]*/g, '').trim() || /<(?:script|div|style)\b/i.test(block) ? '' : block)).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');
 function recentMessages(say = '', most = 4) {
@@ -5072,12 +5072,12 @@ function recentMessages(say = '', most = 4) {
         if (!message || message.is_system || !text.trim())
             continue;
         let from = 0;
-        if (text.length > MOST) {
+        if (text.length > MOST$1) {
             const hits = [...say].map((char, i) => say.slice(i, i + 2)).filter(pair => /^[\p{L}\p{N}]{2}$/u.test(pair)).map(pair => text.indexOf(pair)).filter(index => index >= 0);
             if (hits.length)
-                from = Math.min(text.length - MOST, Math.max(0, Math.min(...hits) - MOST / 2));
+                from = Math.min(text.length - MOST$1, Math.max(0, Math.min(...hits) - MOST$1 / 2));
         }
-        list.unshift({ id: `m${at}`, at, who: message.is_user ? 'user' : 'char', text: text.slice(from, from + MOST) });
+        list.unshift({ id: `m${at}`, at, who: message.is_user ? 'user' : 'char', text: text.slice(from, from + MOST$1) });
     }
     return list;
 }
@@ -5181,7 +5181,7 @@ async function tellOpening(pairs) {
     if (next !== last.mes)
         await editText({ at: chat.length - 1, before: last.mes, after: next });
 }
-const form = () => import("./form.js?v=0.66.0").then(n => n.d);
+const form = () => import("./form.js?v=0.67.0");
 const PROMPT = 'totos_cheats';
 const IN_CHAT = 1;
 const DEPTH = 1;
@@ -5290,13 +5290,13 @@ function onShown() {
         late = setTimeout(() => { settle().catch(error => console.warn(sxT("7J3F8yDgFNtsQWIexWLGKPdQK5z8sFngRdPml2hhvCQ"), error)); }, 1500);
 }
 function enter() { clearTimeout(late); seen = null; tellStory(); look(); }
-let started = false;
+let started$1 = false;
 function startLive() {
     const ctx = getContext();
     const types = ctx?.eventTypes || {};
-    if (started || typeof ctx?.eventSource?.on !== 'function')
+    if (started$1 || typeof ctx?.eventSource?.on !== 'function')
         return;
-    started = true;
+    started$1 = true;
     const on = (type, run) => {
         if (type)
             ctx.eventSource.on(type, async (...args) => {
@@ -5311,7 +5311,12 @@ function startLive() {
     on(types.CHAT_CHANGED, enter);
     on(types.GENERATION_STARTED, onGenerate);
     on(types.CHARACTER_MESSAGE_RENDERED, onShown);
-    on('js_generation_requested', async () => { tellStory(); await settle({ once: !notStarted() || !!cheatsOf().once.length && !(await form()).openingNow() }); });
+    on('js_generation_requested', async (id, kind, config) => {
+        if (config?.totosDropped)
+            return;
+        tellStory();
+        await settle({ once: !notStarted() || !!cheatsOf().once.length && !(await form()).openingNow() });
+    });
     on('mag_variable_update_ended', onUpdated);
     on('mag_before_message_update', onSaving);
 }
@@ -5322,6 +5327,1222 @@ const live = Object.freeze(Object.defineProperty({
     settle,
     startLive,
     tellStory
+}, Symbol.toStringTag, { value: 'Module' }));
+const DICE = new RegExp(sxT("Z6RUEoAP2E5eUmOaJ0cLzXOhQn2aXsSwgHXTIsnS-vaclu05TvQ6cmS8e_OC-Buyt7i5c4eit1nfAjU_PRtrHq4dTMqu9L57pGnge8lfg3osY4KooRSdMZToQ05y0KX8FIxSgFj4DF8MymmNdZQqB6hJt8MlXouis9UEUjwwzLAJwkmv_R0dQzjO_ahcETydXk4V1Hgeo1-RkKUyT9IVH1bRBIH4-c1abkybnWsvHMa1kajYm00lIndh38k2l6niSpNUjfo7ykgzu7pxgzftEJiApfCLq-t2npEye2MkCPgSbOUWJjuI-SjClAIbe1OXU6BoakNUqOmf8l-OXOQ"), "i");
+const COMMIT = new RegExp(sxT("_RxZlyTKRWEZGIlhTG7gsmuefsEQwQ_VVstu9FxnYDN8yuabIYy7yXnSA9wiC2M0iulUlhfQFQINigoOCdGbrhCkxJLY4vkjzg6W34HMdhGTShB2NNdHFbMju6Mm6SHQCwRuZzIg-sSETcTwgmhCmV0w9TUM1zuvr3eHLt7Zh3uCU0V8ncCFueMeGgrJegHcxwkMeN0AivLk8iXw3Pj_GFNPeMlS5OTrkTn72r2Pq5rkDOKs338F3B_IK3YhlsykUB1ERc2BbufG5axceA762IdcC4MxRYQtjPzAdP4LawCLPTL8uPamBz8kD2UgNiFjoIIkQnH5oeSQeaDtQC2u40K7qwMCrMtYySaK-1V809EcWzX193EQRXmyNKBTETuw8LfO1JztBuAg7YKOqbZUo1z49YyqP_oxnKqpQu18CzZ2NlpscmHXPrsS"), "i");
+const ASKS_AI = new RegExp(sxT("vNEA3avGbL1SfLTbO8heFzFuzxtKGu3Xe1At04q4epuE_GtI5cS1UsGOXwoCiFJE"), "i");
+const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'svg', 'HEAD', 'IFRAME']);
+const MOST_BUTTONS = 40;
+const squeeze = text => String(text || '').replace(/\s+/g, ' ').trim();
+const viewOf = node => node.ownerDocument?.defaultView || globalThis;
+function shown(node) {
+    try {
+        const style = viewOf(node).getComputedStyle(node);
+        return style.display !== 'none' && style.visibility !== 'hidden';
+    }
+    catch {
+        return true;
+    }
+}
+const labelOf = node => (squeeze(node.textContent) || squeeze(node.getAttribute?.('title')) || squeeze(node.getAttribute?.('aria-label')) || squeeze(node.value)).slice(0, 24);
+function isDice(node) {
+    const label = `${squeeze(node.textContent)} ${node.getAttribute?.('title') || ''} ${node.getAttribute?.('aria-label') || ''} ${node.value || ''}`;
+    if (label.length > 80)
+        return false;
+    const face = /🎲|🎰/.test(label);
+    if (!face && ASKS_AI.test(label))
+        return false;
+    if (COMMIT.test(label) && !face)
+        return false;
+    return DICE.test(`${label} ${node.id || ''} ${typeof node.className === 'string' ? node.className : ''}`);
+}
+const isCommit = node => COMMIT.test(labelOf(node)) && !/🎲|🎰/.test(labelOf(node));
+const PRESSABLE = 'button, [role="button"], input[type="button"], input[type="submit"], a, [onclick]';
+function clickable(node) {
+    if (node.matches?.(PRESSABLE))
+        return true;
+    try {
+        return viewOf(node).getComputedStyle(node).cursor === 'pointer' && !(node.parentElement && viewOf(node).getComputedStyle(node.parentElement).cursor === 'pointer') && !node.querySelector(PRESSABLE);
+    }
+    catch {
+        return false;
+    }
+}
+function diceIn(root) {
+    const found = [];
+    const walk = node => {
+        if (found.length >= MOST_BUTTONS || SKIP.has(node.tagName) || !shown(node))
+            return;
+        if (clickable(node)) {
+            if (!node.disabled && isDice(node))
+                found.push(node);
+            if (node.matches(PRESSABLE))
+                return;
+        }
+        for (const child of node.children)
+            walk(child);
+    };
+    for (const child of root.children)
+        walk(child);
+    return found;
+}
+const BLOCK = /^(?:block|flex|grid|table|list-item|table-row)$/;
+const valueOf = node => (node.tagName === 'SELECT' ? squeeze(node.selectedOptions?.[0]?.textContent || node.value) : node.type === 'checkbox' || node.type === 'radio' || node.type === 'password' ? '' : squeeze(node.value));
+function screenText(root, ids) {
+    let out = '';
+    const line = () => {
+        if (out && !out.endsWith('\n'))
+            out += '\n';
+    };
+    const walk = node => {
+        if (node.nodeType === 3) {
+            const text = squeeze(node.nodeValue);
+            if (text)
+                out += `${out && !/[\n ]$/.test(out) ? ' ' : ''}${text}`;
+            return;
+        }
+        if (node.nodeType !== 1 || SKIP.has(node.tagName) || !shown(node))
+            return;
+        if (ids.has(node)) {
+            out += ` [${ids.get(node)} ${labelOf(node)}]`;
+            return;
+        }
+        if (/^(?:SELECT|INPUT|TEXTAREA)$/.test(node.tagName)) {
+            const value = valueOf(node);
+            if (value)
+                out += ` [${value.slice(0, 60)}]`;
+            return;
+        }
+        if (node.tagName === 'BUTTON') {
+            const label = labelOf(node);
+            if (label)
+                out += ` [${label}]`;
+            return;
+        }
+        let block = false;
+        try {
+            block = BLOCK.test(viewOf(node).getComputedStyle(node).display);
+        }
+        catch {
+            block = false;
+        }
+        if (block)
+            line();
+        for (const child of node.childNodes)
+            walk(child);
+        if (block)
+            line();
+    };
+    for (const child of root.childNodes)
+        walk(child);
+    return out.replace(/\n{2,}/g, '\n').trim();
+}
+function leavesOf(root, from = '') {
+    const list = [];
+    const walk = (node, at) => {
+        if (node.nodeType === 3) {
+            const text = squeeze(node.nodeValue);
+            if (text)
+                list.push([at, text]);
+            return;
+        }
+        if (node.nodeType !== 1 || SKIP.has(node.tagName))
+            return;
+        if (/^(?:SELECT|INPUT|TEXTAREA)$/.test(node.tagName)) {
+            const value = valueOf(node);
+            if (value)
+                list.push([at, value]);
+            return;
+        }
+        for (let i = 0; i < node.childNodes.length; i += 1)
+            walk(node.childNodes[i], `${at}/${i}`);
+    };
+    walk(root, from);
+    return list;
+}
+const reach = frame => {
+    try {
+        return frame.contentDocument?.body || null;
+    }
+    catch {
+        return null;
+    }
+};
+const NOT_CARD = '#sheld, #top-bar, #top-settings-holder, #extensionsMenu, #options, #bg1, #bg_custom, #movingDivs, #toast-container, .sx-root, .sx-chat-ball, .list-group, .popup, template';
+const roomy = node => { const box = node.getBoundingClientRect(); return box.width > 80 && box.height > 40; };
+function screens(doc = document) {
+    const found = [];
+    const add = (root, floor) => {
+        if (!root || found.some(item => item.root === root))
+            return;
+        const dice = diceIn(root);
+        if (dice.length)
+            found.push({ root, dice, floor });
+    };
+    for (const mes of [...doc.querySelectorAll('#chat .mes')].reverse()) {
+        const floor = Number(mes.getAttribute('mesid') ?? -1);
+        for (const frame of mes.querySelectorAll('iframe'))
+            if (roomy(frame))
+                add(reach(frame), floor);
+        const text = mes.querySelector('.mes_text');
+        if (text)
+            add(text, floor);
+        if (found.length >= 4)
+            break;
+    }
+    if (!found.length)
+        for (const frame of doc.querySelectorAll('iframe'))
+            if (roomy(frame) && shown(frame))
+                add(reach(frame), -1);
+    if (!found.length)
+        for (const panel of doc.body.children)
+            if (!panel.matches(NOT_CARD) && !SKIP.has(panel.tagName) && shown(panel) && roomy(panel))
+                add(panel, -1);
+    return found.slice(0, 4);
+}
+function screenRoots(doc = document) {
+    const roots = [];
+    const frames = [...doc.querySelectorAll('#chat .mes iframe')].reverse().slice(0, 6);
+    for (const frame of frames) {
+        const root = roomy(frame) ? reach(frame) : null;
+        if (root)
+            roots.push(root);
+    }
+    for (const text of [...doc.querySelectorAll('#chat .mes .mes_text')].reverse().slice(0, 3))
+        roots.push(text);
+    if (!frames.length)
+        for (const frame of doc.querySelectorAll('iframe')) {
+            const root = roomy(frame) && shown(frame) ? reach(frame) : null;
+            if (root)
+                roots.push(root);
+        }
+    return roots;
+}
+const panelRoots = (doc = document) => [...doc.body.children].filter(panel => !panel.matches(NOT_CARD) && !SKIP.has(panel.tagName) && shown(panel) && roomy(panel) && (diceIn(panel).length || commitLabel(panel)));
+function commitLabel(root) {
+    const nodes = [...root.querySelectorAll('button, [role="button"], input[type="button"], input[type="submit"], a, div, span')].filter(node => squeeze(node.textContent || node.value).length <= 24 && shown(node) && clickable(node) && !isDice(node));
+    const label = nodes.map(node => labelOf(node).replace(/(?<=[\u3400-\u9fff]) (?=[\u3400-\u9fff])/g, '')).filter(text => text.length <= 12 && new RegExp(sxT("xGFkTQk7Y-iZ72gtJ3wqPhKRJrdKcBISarI9b5cDTqPtGp3ZC_qA8O5WHVz09V5HRp5UVajOfzjWRwKrKdzQUCULrjFIPvXG0utl81QHY6b-Tb1IDTVWZ56KuAC-4jic9QHR6Edf6bcGASkI-f8oUoD-7E-yErrCqiqpEFWcCsYD_cBLV17iCRLjJI2C3CIpMr42pfEhyf8SqMaugErLF6pzTNbc4IhMea9m8w"), "i").test(text) && !new RegExp(sxT("VtxUiPGzTmJZr4xWzCxnNt9QS1WWgXd4_DC-NfMsETPF6w"), "").test(text)).pop();
+    return label ? label.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') : '';
+}
+const str = value => String(value || '');
+let read$1 = { chat: '', card: null };
+const bookText = async (name, titled = false) => (await readWorldBook(name).catch(() => null) || []).map(entry => (titled ? `${entry.title}\n${entry.content}` : entry.content));
+async function cardTexts() {
+    const chat = chatNow$1();
+    if (read$1.chat === chat && chat)
+        return read$1.card;
+    const card = await currentCharacter().catch(() => null);
+    let next = null;
+    if (card) {
+        const data = card.data || {};
+        const scripts = cardScripts().map(script => str(script?.content));
+        const books = [];
+        for (const { name } of await characterBookNames(card, { chat: false }).catch(() => []))
+            books.push(...await bookText(name));
+        next = { opening: [data.first_mes || card.first_mes, ...(data.alternate_greetings || [])].map(str), scripts, code: [...scripts, ...(data.extensions?.regex_scripts || []).map(one => str(one?.replaceString))], books };
+    }
+    if (chatNow$1() === chat)
+        read$1 = { chat, card: next };
+    return next;
+}
+const codeNow = () => (read$1.card && read$1.chat === chatNow$1() ? [...read$1.card.opening, ...read$1.card.code] : null);
+async function readOwners() {
+    const chat = chatNow$1();
+    if (!chat || sourceNow().where === 'floor')
+        return;
+    const cards = inGroupChat() ? (await Promise.all((currentGroup()?.members || []).map(avatar => characterByAvatar(avatar).catch(() => null)))).filter(Boolean) : [await currentCharacter().catch(() => null)].filter(Boolean);
+    if (!cards.length)
+        return;
+    const one = await cardTexts();
+    const prose = [];
+    const code = [...(one?.code || [])];
+    const names = new Set();
+    for (const card of cards) {
+        const data = card.data || {};
+        prose.push(...[data.description || card.description, data.personality, data.scenario, data.first_mes || card.first_mes, ...(data.alternate_greetings || []), data.mes_example, data.system_prompt, data.post_history_instructions, data.extensions?.depth_prompt?.prompt].map(str));
+        for (const item of await characterBookNames(card).catch(() => []))
+            names.add(item.name);
+        if (!one)
+            code.push(...(data.extensions?.regex_scripts || []).map(item => str(item?.replaceString)), ...(data.extensions?.tavern_helper?.scripts || []).map(item => str(item?.content)));
+    }
+    for (const name of (await loadWorldInfoModule())?.selected_world_info || [])
+        names.add(name);
+    for (const name of names)
+        prose.push(...await bookText(name, true));
+    if (chatNow$1() !== chat)
+        return;
+    const owner = readOwner({ prose, code });
+    setOwner(chat, owner);
+    if (owner.builds && !owner.mvu && Object.keys(cardVars(getContext()?.chatMetadata?.variables) || {}).some(name => !owner.has(name)))
+        await readPresets();
+}
+const NEAR = 8;
+const SHORT = 14;
+const TYPED = /^(?:text|number|search|range|tel)?$/;
+const CHOICE = '[data-v], [data-value], [data-val], [data-opt], [data-option], [role="radio"], [role="option"], [role="checkbox"]';
+const ON = /^(?:on|sel|select|selected|active|checked|chosen|picked|cur|current|lit)$/i;
+const OFF = /^(?:off|disabled?|locked?|ban|banned|forbid|forbidden|full|maxed|dim|gr[ae]y|unavailable)$/i;
+const marked = (node, kind) => [...node.classList].filter(name => kind.test(name) || kind.test(name.split(/[-_]+/).pop()));
+const boxIn = node => (node.matches('input') ? node : node.querySelector('input[type="radio"], input[type="checkbox"]'));
+function lit(node) {
+    const box = boxIn(node);
+    if (box)
+        return box.checked;
+    const told = ['aria-checked', 'aria-pressed', 'aria-selected'].map(key => node.getAttribute(key)).find(Boolean);
+    return told ? told === 'true' : marked(node, ON).length > 0;
+}
+function litIn(items) {
+    const on = items.filter(lit);
+    if (on.length || items.length < 3)
+        return on;
+    const looks = items.map(node => `${node.className}|${node.getAttribute('style') || ''}`);
+    const odd = items.filter((node, i) => looks.filter(look => look === looks[i]).length === 1 && !marked(node, OFF).length);
+    return odd.length === 1 && new Set(looks).size === 2 ? odd : [];
+}
+function firstText(node) {
+    const walker = node.ownerDocument.createTreeWalker(node, 4);
+    for (let at = walker.nextNode(); at; at = walker.nextNode())
+        if (bare(at.nodeValue))
+            return squeeze(at.nodeValue);
+    return '';
+}
+const itemNames = node => [node.dataset.v, node.dataset.value, node.dataset.val, node.dataset.opt, node.dataset.option, squeeze(node.textContent), firstText(node), node.getAttribute('aria-label'), node.getAttribute('title')].filter(Boolean);
+const itemText = node => firstText(node) || itemNames(node)[0] || '';
+const optionNames = option => [squeeze(option.textContent), option.value].filter(Boolean);
+function choose(list, namesOf, value) {
+    const want = bare(value);
+    if (!want)
+        return null;
+    const number = typeof value === 'number' ? name => { const found = String(name).match(/-?\d+(?:\.\d+)?/g); return found?.length === 1 && Number(found[0]) === value; } : () => false;
+    const near = typeof value === 'number' || want.length < 2 ? [] : list.filter(one => namesOf(one).some(name => bare(name).includes(want)));
+    return list.find(one => namesOf(one).some(name => bare(name) === want)) || list.find(one => namesOf(one).some(name => number(name) || fitsText(name, value))) || (near.length === 1 ? near[0] : null);
+}
+const itemFor = (items, value) => choose(items, itemNames, value);
+const optionFor = (select, value) => choose([...select.options], optionNames, value);
+function rowsIn$1(root) {
+    const rows = new Map();
+    const take = items => {
+        const row = { items };
+        for (const node of items)
+            rows.set(node, row);
+    };
+    const fair = node => !/^(?:SELECT|INPUT|TEXTAREA|IFRAME|CANVAS)$/.test(node.tagName) && !!bare(node.textContent) && squeeze(node.textContent).length <= 80
+        && (node.matches(CHOICE) || (!isCommit(node) && (!isDice(node) || bare(node.textContent) === sxT("gPs7zw"))));
+    const kin = (node, other) => node.tagName === other.tagName && !!other.classList[0] && node.classList.contains(other.classList[0]);
+    const boxes = new Map();
+    for (const box of root.querySelectorAll('input[type="radio"], input[type="checkbox"]')) {
+        const node = box.closest('label') || box.labels?.[0] || box;
+        const home = box.type === 'radio' && box.name ? `radio:${box.name}` : node.parentElement;
+        if (shown(node))
+            boxes.set(home, [...(boxes.get(home) || []), node]);
+    }
+    for (const items of boxes.values())
+        if (items.length >= 2)
+            take(items);
+    const look = node => {
+        if (SKIP.has(node.tagName) || !shown(node) || rows.has(node))
+            return;
+        const all = [...node.children].filter(child => !rows.has(child) && !SKIP.has(child.tagName) && shown(child) && fair(child));
+        const live = all.filter(child => child.matches(CHOICE) || clickable(child));
+        const items = live.length ? all.filter(child => live.includes(child) || live.some(other => kin(child, other))) : [];
+        if (items.length >= 2 && items.some(child => !isDice(child)))
+            take(items);
+        for (const child of node.children)
+            if (node.tagName !== 'DETAILS' || node.open || child.tagName === 'SUMMARY')
+                look(child);
+    };
+    look(root);
+    return rows;
+}
+const ownLabel = node => squeeze(node.getAttribute('aria-label') || node.getAttribute('placeholder') || '').slice(0, 40);
+const ready = node => !node.disabled && !node.closest('fieldset[disabled]') && viewOf(node).getComputedStyle(node).pointerEvents !== 'none';
+function controlsIn(root) {
+    const list = [];
+    const rows = rowsIn$1(root);
+    let texts = [];
+    let minus = null;
+    const add = (kind, node, more = {}) => { list.push({ kind, node, own: ownLabel(node), texts: texts.slice(-NEAR).reverse(), ready: ready(node), ...more }); texts = []; minus = null; };
+    const walk = node => {
+        if (node.nodeType === 3) {
+            const text = squeeze(node.nodeValue);
+            if (text)
+                texts.push(text);
+            return;
+        }
+        if (node.nodeType !== 1 || SKIP.has(node.tagName) || !shown(node))
+            return;
+        const row = rows.get(node);
+        if (row) {
+            if (row.items[0] === node)
+                add('row', node, { items: row.items });
+            return;
+        }
+        if (node.tagName === 'SELECT') {
+            add('select', node);
+            return;
+        }
+        if (node.tagName === 'TEXTAREA' || node.tagName === 'INPUT') {
+            if (node.tagName === 'TEXTAREA' || TYPED.test(node.type))
+                add('field', node);
+            return;
+        }
+        if (clickable(node)) {
+            const label = labelOf(node);
+            if (new RegExp(sxT("8EsndD9z9bAHnOCAdXM664"), "").test(label)) {
+                minus = node;
+                return;
+            }
+            if (new RegExp(sxT("YvThz9VR_OB53Phq"), "").test(label)) {
+                add('step', node, { minus });
+                return;
+            }
+            if (isDice(node)) {
+                add('dice', node, { own: label });
+                return;
+            }
+            if (node.matches(PRESSABLE))
+                return;
+        }
+        if (node.tagName === 'DETAILS' && !node.open)
+            return;
+        for (const child of node.childNodes)
+            walk(child);
+    };
+    for (const child of root.childNodes)
+        walk(child);
+    return list;
+}
+function named(control, word) {
+    const name = bare(word);
+    const own = bare(control.own);
+    let best = { points: 0, at: -1, exact: false };
+    if (!name)
+        return best;
+    if (own === name)
+        best = { points: 8, at: -1, exact: true };
+    else if (name.length >= 2 && own.includes(name))
+        best = { points: 4, at: -1, exact: false };
+    control.texts.forEach((text, at) => {
+        const whole = bare(text.split(new RegExp(sxT("8jvIWfzSq2vUu8PzvPG"), ""))[0]);
+        const exact = whole === name;
+        const close = !exact && name.length >= 2 && text.length <= SHORT * 2 && (control.kind === 'select' || control.kind === 'row' ? whole.length <= name.length + 6 && (whole.startsWith(name) || whole.endsWith(name))
+            : control.kind !== 'field' && new RegExp(("^[^\\p{L}\\p{N}]*" + String(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + sxT("bfcxiTvzTahvuaYWd9dANAXVgXI42Rd4_18ANdcsdW7nk4")), 'u').test(text));
+        const points = exact ? (control.kind === 'field' && at > 1 ? 0 : 6) : close ? 3 : 0;
+        if (points && points - at * 0.2 > best.points)
+            best = { points: points - at * 0.2, at, exact };
+    });
+    return best;
+}
+function shownIn(control, word) {
+    if (control.kind === 'select')
+        return [squeeze(control.node.selectedOptions[0]?.textContent)].filter(Boolean);
+    if (control.kind === 'field')
+        return [control.node.value.trim()].filter(Boolean);
+    if (control.kind === 'row')
+        return litIn(control.items).map(itemText);
+    const { at } = named({ ...control, own: '' }, word);
+    if (at < 0)
+        return [];
+    const rest = control.texts[at].replace(new RegExp(("^.*?" + String(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + sxT("YpJcBuu_EDRR3CMR7g43_mfw3wur24"))), '');
+    return [...(rest !== control.texts[at] && bare(rest) ? [rest] : []), ...control.texts.slice(0, at).reverse()];
+}
+function holds(control, word, value) {
+    if (Array.isArray(value)) {
+        const now = shownIn(control, word).flatMap(text => (control.kind === 'row' ? [text] : text.split(new RegExp(sxT("JFP1WDIz9rALRy-w0xW964"), "")))).filter(text => bare(text));
+        return value.every(item => now.some(text => fitsText(text, item))) && (control.kind === 'dice' || now.length === value.length);
+    }
+    if (control.kind === 'select') {
+        const now = control.node.selectedOptions[0];
+        return !!now && optionFor(control.node, value) === now;
+    }
+    if (control.kind === 'field')
+        return control.node.value.trim() === String(value).trim();
+    if (control.kind === 'row') {
+        const want = itemFor(control.items, value);
+        return !!want && litIn(control.items).includes(want);
+    }
+    const now = shownIn(control, word);
+    if (typeof value === 'number')
+        return now.some(text => Number(text.match(/-?\d+(?:\.\d+)?/)?.[0]) === value);
+    return now.some(text => fitsText(text, value)) || fitsText(now.join(''), value);
+}
+const fire = (node, ...types) => {
+    for (const type of types)
+        node.dispatchEvent(new (viewOf(node).Event)(type, { bubbles: true }));
+};
+function write(node, value) {
+    const view = viewOf(node);
+    const kind = node.tagName === 'TEXTAREA' ? view.HTMLTextAreaElement : view.HTMLInputElement;
+    Object.getOwnPropertyDescriptor(kind.prototype, 'value').set.call(node, value);
+    fire(node, 'input', 'change');
+}
+function pickOption(option) {
+    const select = option.closest('select');
+    option.disabled = false;
+    select.selectedIndex = option.index;
+    fire(select, 'input', 'change');
+}
+function press(node) {
+    const target = boxIn(node) || node;
+    for (const name of marked(node, OFF))
+        node.classList.remove(name);
+    for (const one of new Set([node, target])) {
+        one.removeAttribute('disabled');
+        one.removeAttribute('aria-disabled');
+    }
+    target.click();
+}
+function addOption(select, text) {
+    const plain = [...select.options].filter(option => bare(option.value));
+    if (!plain.length || !plain.every(option => bare(option.value) === bare(option.textContent)))
+        return false;
+    const view = viewOf(select);
+    const before = select.selectedOptions[0];
+    const option = Object.assign(select.ownerDocument.createElement('option'), { value: text, textContent: text });
+    let broken = false;
+    const hear = () => { broken = true; };
+    view.addEventListener('error', hear);
+    select.append(option);
+    pickOption(option);
+    if (broken) {
+        option.remove();
+        if (before)
+            pickOption(before);
+    }
+    view.removeEventListener('error', hear);
+    return !broken;
+}
+const CLOSE = { '[': ']', '{': '}' };
+const MOST_ITEMS = 300;
+function readLiteral(code, at) {
+    let i = at;
+    const skip = () => {
+        for (;;) {
+            const m = /^(?:\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)/.exec(code.slice(i, i + 400));
+            if (!m)
+                return;
+            i += m[0].length;
+        }
+    };
+    const text = () => {
+        const quote = code[i];
+        let out = '';
+        for (i += 1; i < code.length; i += 1) {
+            const char = code[i];
+            if (char === quote) {
+                i += 1;
+                return out;
+            }
+            if (char === '\\') {
+                i += 1;
+                out += code[i] === 'n' ? '\n' : code[i];
+                continue;
+            }
+            if ((quote === '`' && char === '$' && code[i + 1] === '{') || (quote !== '`' && char === '\n'))
+                return undefined;
+            out += char;
+        }
+        return undefined;
+    };
+    const read = depth => {
+        skip();
+        const char = code[i];
+        if (char === "'" || char === '"' || char === '`')
+            return text();
+        if (char === '[' || char === '{') {
+            if (depth > 6)
+                return undefined;
+            const box = char === '{';
+            const out = box ? {} : [];
+            i += 1;
+            for (let n = 0; n < 2000; n += 1) {
+                skip();
+                if (code[i] === CLOSE[char]) {
+                    i += 1;
+                    return out;
+                }
+                let key = '';
+                if (box) {
+                    if (/['"]/.test(code[i])) {
+                        key = text();
+                        if (key === undefined)
+                            return undefined;
+                    }
+                    else {
+                        const m = /^[\p{L}\p{N}_$]+/u.exec(code.slice(i, i + 80));
+                        if (!m)
+                            return undefined;
+                        [key] = m;
+                        i += key.length;
+                    }
+                    skip();
+                    if (code[i] !== ':')
+                        return undefined;
+                    i += 1;
+                }
+                const value = read(depth + 1);
+                if (value === undefined)
+                    return undefined;
+                if (box) {
+                    if (key !== '__proto__')
+                        out[key] = value;
+                }
+                else
+                    out.push(value);
+                skip();
+                if (code[i] === ',')
+                    i += 1;
+                else if (code[i] !== CLOSE[char])
+                    return undefined;
+            }
+            return undefined;
+        }
+        const m = /^(?:-?\d+(?:\.\d+)?|true|false|null)(?![\p{L}\p{N}_$.(])/u.exec(code.slice(i, i + 40));
+        if (!m)
+            return undefined;
+        i += m[0].length;
+        return JSON.parse(m[0]);
+    };
+    const value = read(0);
+    return value === undefined ? null : { value, end: i };
+}
+const wordy = text => typeof text === 'string' && !!text.trim() && text.length <= 24 && !/[<>{}\n]|https?:/.test(text);
+const human = text => /[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]|^[A-Z][a-z]/.test(text);
+function asList(items) {
+    const list = [...new Set(items.filter(wordy).map(item => item.trim()))];
+    return list.length >= 2 && list.length >= items.length * 0.8 && list.length <= MOST_ITEMS && list.filter(human).length >= list.length * 0.6 ? list : null;
+}
+function walk(value, name, add, depth = 0) {
+    if (depth > 4 || !value || typeof value !== 'object')
+        return;
+    if (Array.isArray(value)) {
+        const heads = value.map(item => (Array.isArray(item) ? item[0] : item && typeof item === 'object' ? item.name ?? item[sxT("PHzBNy")] ?? item.label ?? item.title ?? item.value : item));
+        const list = asList(heads);
+        if (list)
+            add(name, list);
+        return;
+    }
+    const keys = Object.keys(value);
+    const list = keys.length >= 3 ? asList(keys) : null;
+    if (list)
+        add(name, list);
+    for (const key of keys)
+        walk(value[key], name ? `${name}.${key}` : key, add, depth + 1);
+}
+function listsIn(code) {
+    const source = String(code || '');
+    const found = [];
+    const seen = new Set();
+    const open = /(^|[=(:,[?&|]|\breturn)\s*([[{])/g;
+    for (let m = open.exec(source); m; m = open.exec(source)) {
+        const at = m.index + m[0].length - 1;
+        const got = readLiteral(source, at);
+        if (!got) {
+            open.lastIndex = at + 1;
+            continue;
+        }
+        const before = source.slice(Math.max(0, at - 90), at);
+        const name = /([\p{L}\p{N}_$.]+)\s*[=:]\s*$/u.exec(before)?.[1] || '';
+        walk(got.value, name, (at_, items) => {
+            const key = items.join('|');
+            if (seen.has(key))
+                return;
+            seen.add(key);
+            found.push({ name: at_, near: before.replace(/\s+/g, ' ').trim().slice(-80), items });
+        });
+        open.lastIndex = got.end;
+    }
+    return found;
+}
+function enumOf(text) {
+    const head = String(text || '').split(new RegExp(sxT("8jv1WFqSrovUuhxzvPG"), ""))[0].replace(new RegExp(sxT("SB1tNtqOkXmCoKW64RCYVNzypEsdWlWT6GzhdnSLPNm94w88"), ""), '');
+    if (new RegExp(sxT("49tgphZ5aZs4VzzoRSxZIcEAdNmCv09MJlAxYfGayMUgMi1tJZyPULhpAu2aZK_Al1Kq2hSeZX3GwI"), "").test(String(text || '').split(new RegExp(sxT("8jv1WFqSrovUuhxzvPG"), ""))[0]))
+        return null;
+    const mark = [sxT("l67"), '|', sxT("XF7"), '/'].find(char => head.includes(char));
+    if (!mark)
+        return null;
+    const parts = head.split(mark).map(part => part.replace(new RegExp(sxT("khL1_6O3LfswGzY29n2xdCVRyw-wxi0KiAkWqaQb"), "g"), '').replace(new RegExp(sxT("6NHCd1UzHN1bR1y-0XM664"), ""), '').replace(new RegExp(sxT("bo5nWZCk9-ij3DA2NbplMuC53pC9TL4MNfF9Mpgi1QSeRYc_plMvw9xA"), "g"), ''));
+    return parts.length >= 2 && parts.length <= 40 && parts.every(part => part && part.length <= 10 && !new RegExp(sxT("NCXv2aHRSqA8345q"), "").test(part)) && new Set(parts).size === parts.length && !parts.every(part => /^[\d.~-]+$/.test(part)) ? parts : null;
+}
+function notesIn(code) {
+    const notes = new Map();
+    const put = (key, items) => { const had = notes.get(key); notes.set(key, had === undefined || (had && had.join() === items?.join()) ? items : null); };
+    const source = String(code || '');
+    for (const m of source.matchAll(/["']?([\p{L}\p{N}_$]+)["']?\s*:\s*(?:(?![\p{L}_$][\p{L}\p{N}_$]*\s*:)[^\n]){0,200}?\.describe\(\s*(['"`])((?:(?!\2).)*)\2/gu)) {
+        const items = enumOf(m[3]);
+        if (items)
+            put(m[1], items);
+    }
+    for (const m of source.matchAll(/["']?([\p{L}\p{N}_$]+)["']?\s*:\s*z\s*\.\s*enum\(\s*(\[)/gu)) {
+        const got = readLiteral(source, m.index + m[0].length - 1);
+        const items = got && asList(got.value);
+        if (items)
+            put(m[1], items);
+    }
+    for (const m of source.matchAll(/["']?([\p{L}\p{N}_$]+)["']?\s*:\s*z\s*\.\s*union\(\s*\[((?:\s*z\s*\.\s*literal\(\s*(['"])[^'"\n]*\3\s*\)\s*,?)+)\s*\]/gu)) {
+        const items = [...m[2].matchAll(/literal\(\s*(['"])([^'"\n]*)\1/g)].map(one => one[2]);
+        if (items.length > 1)
+            put(m[1], items);
+    }
+    return new Map([...notes].filter(([, items]) => items));
+}
+const MOST_CODE = 1500000;
+const lastOf = path => path.split('.').pop();
+let read = { chat: '', lists: [], notes: new Map(), rules: '', told: new Map() };
+const pickable = items => items.length >= 3 && items.filter(item => item.length <= 12 && !new RegExp(sxT("0BfnxafEvcbzT-ZJblJf8hNg"), "").test(item)).length > items.length / 2;
+async function readCard() {
+    const chat = chatNow$1();
+    if (read.chat === chat)
+        return;
+    const next = { chat, lists: [], notes: new Map(), rules: '', told: new Map() };
+    const card = await cardTexts();
+    if (card) {
+        const { opening, scripts, code, books } = card;
+        next.rules = books.join('\n').slice(0, MOST_CODE);
+        next.notes = notesIn(scripts.join('\n'));
+        const seen = new Set();
+        for (const [first, text] of [[true, opening.join('\n;\n')], [false, [...code, next.rules].join('\n;\n')]]) {
+            for (const one of listsIn(text.slice(0, MOST_CODE))) {
+                const key = one.items.join('|');
+                if (!seen.has(key) && pickable(one.items)) {
+                    seen.add(key);
+                    next.lists.push({ ...one, first });
+                }
+            }
+        }
+    }
+    if (chatNow$1() === chat)
+        read = next;
+}
+const listWith = values => (values.length < 2 ? null : read.lists.filter(one => values.every(value => one.items.includes(value))).sort((a, b) => a.items.length - b.items.length)[0]?.items || null);
+const listOf = value => read.lists.filter(one => one.items.length > 2 && one.items.includes(value)).sort((a, b) => a.items.length - b.items.length)[0]?.items || null;
+const label = node => String(node?.textContent || '').replace(/\s+/g, ' ').trim();
+function titleOf(node) {
+    const own = node.getAttribute('aria-label') || (node.id && node.ownerDocument.querySelector(`label[for="${CSS.escape(node.id)}"]`)?.textContent);
+    if (own)
+        return label({ textContent: own });
+    for (let at = node, up = 0; at && up < 3; at = at.parentElement, up += 1) {
+        for (let back = at.previousElementSibling, n = 0; back && n < 2; back = back.previousElementSibling, n += 1) {
+            const text = label(back);
+            if (text && text.length <= 14)
+                return text;
+        }
+    }
+    return '';
+}
+function onScreen() {
+    const found = [];
+    for (const root of screenRoots()) {
+        for (const select of root.querySelectorAll('select')) {
+            const items = [...select.options].map(option => label(option) || option.value).filter(Boolean);
+            if (items.length >= 2)
+                found.push({ title: titleOf(select), items: [...new Set(items)] });
+        }
+        const rows = new Map();
+        for (const node of root.querySelectorAll('[data-v], [data-value]')) {
+            const home = node.parentElement;
+            if (home)
+                rows.set(home, [...(rows.get(home) || []), (node.dataset.v ?? node.dataset.value).trim()]);
+        }
+        for (const [home, items] of rows)
+            if (items.length >= 2 && items.every(item => item && item.length <= 16))
+                found.push({ title: titleOf(home), items: [...new Set(items)].filter(item => !new RegExp(sxT("YJiMH5cJmsIr3i4uYgqm_VvwWwcT24"), "i").test(item)) });
+    }
+    return found.filter(item => item.title && item.items.length >= 2);
+}
+const blank = value => value === null || value === undefined || value === '' || new RegExp(sxT("1ysMtiveiue3hGgWYVKfhBBTh0mETJVg6BOac4TlTlL47J5rHrYIGMJxW2gISevcCxNlbcgturQ"), "i").test(String(value));
+const suits = (items, value) => (Array.isArray(value) ? value.every(one => items.includes(String(one))) : blank(value) || items.includes(String(value)));
+function knownOptions(vars, stat) {
+    const screen = onScreen();
+    const known = new Map();
+    for (const item of vars) {
+        const { path, keys, value } = item;
+        if (typeof value === 'boolean') {
+            known.set(path, { items: [sxT("Y9I"), sxT("tVG")], many: false });
+            continue;
+        }
+        if (value && typeof value === 'object' && !Array.isArray(value))
+            continue;
+        const name = lastOf(path);
+        const put = items => {
+            if (items && !known.has(path) && suits(items, 'was' in item ? item.was : value))
+                known.set(path, { items, many: Array.isArray(value) });
+        };
+        put(screen.find(one => one.title.includes(name) && name.length >= 2)?.items);
+        const told = keys[keys.length - 1] === 0 ? dig(stat, keys.slice(0, -1))?.[1] : '';
+        if (told)
+            put(enumOf(told));
+        put(read.notes.get(name));
+        if (name.length >= 2 && read.rules)
+            put(ruleOf(name));
+    }
+    return known;
+}
+function ruleOf(name) {
+    if (!read.told.has(name))
+        read.told.set(name, findRule(name));
+    return read.told.get(name);
+}
+function findRule(name) {
+    const at = new RegExp(("(?:^|\\n)\\s*(?:[-*]\\s*)?[\"']?" + String(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + sxT("Yxfr2_pCfJmOf0472v8Sxn-jvmyvg1Tif_TCNjf6lgFbCea3DB6JwuZrOaUfANYZ0M0YDqx792DFtgovgc6x0Vx46BypApTLfWh1fe-jVIGH3O5g3WsPajkh93i2nScQ-wvpufV5q7YyCzJ8fLweCpd7-yXM0-pqN8gnWFdYEWmCJ0vx7mrG5jq0yC7Lo8u9ltC")), 'i').exec(read.rules);
+    return at ? enumOf(at[1]) : null;
+}
+function cardLists(vars) {
+    const words = [...new Set(vars.map(item => lastOf(item.path)))].filter(word => word.length >= 2);
+    const values = new Set(vars.flatMap(item => [item.value].flat()).filter(value => typeof value === 'string' && value.length >= 2));
+    const points = one => (one.first ? 3 : 0) + (one.items.some(item => values.has(item)) ? 4 : 0) + (words.some(word => `${one.name} ${one.near}`.includes(word)) ? 2 : 0) + (one.items.length >= 5 ? 1 : 0) - (one.items.filter(item => words.includes(item)).length > one.items.length / 2 ? 6 : 0);
+    return read.lists.map((one, order) => ({ ...one, order, points: points(one) })).sort((a, b) => b.points - a.points || a.order - b.order).map(({ name, near, items }, index) => ({ id: `L${index + 1}`, name, near, items }));
+}
+const keyOf = ([at, text]) => `${at}\u0000${text}`;
+const NUMBER = /[+\-−]?\d+(?:\.\d+)?/g;
+const isNumber = text => /^[+\-−]?\d+(?:\.\d+)?$/.test(text.trim());
+const toNumber = text => Number(String(text).trim().replace('−', '-'));
+const both = (a, b) => new Set([...a].filter(item => b.has(item)));
+const average = list => list.reduce((sum, item) => sum + item, 0) / (list.length || 1);
+const PARTS = new RegExp(sxT("0e16IvdVW9VAc_NLjDYor9wGL7f"), "");
+const partsOf = text => text.split(PARTS).map(item => item.trim()).filter(Boolean);
+const plainName = text => String(text || '').replace(new RegExp(sxT("0e1axU_V3GNUcULLjnDIrI4GQaf"), ""), '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const wild = (at, level) => {
+    const parts = at.split('/');
+    const i = parts.length - level;
+    if (i < 1)
+        return '';
+    parts[i] = '*';
+    return parts.join('/');
+};
+const fits = (at, key) => { const a = at.split('/'); const b = key.split('/'); return a.length === b.length && b.every((part, i) => part === '*' || part === a[i]); };
+function rowsIn(pools, count) {
+    const rows = new Map();
+    for (const at of pools.keys())
+        for (let level = 1; level <= 4; level += 1) {
+            const key = wild(at, level);
+            if (key)
+                rows.set(key, [...(rows.get(key) || []), at]);
+        }
+    const taken = new Set();
+    const found = [];
+    for (const [key, spots] of [...rows].sort((a, b) => b[1].length - a[1].length)) {
+        const free = spots.filter(at => !taken.has(at));
+        if (free.length < 2)
+            continue;
+        const lists = free.map(at => pools.get(at));
+        const words = lists.flatMap(pool => [...pool.texts]);
+        if (words.filter(isNumber).length > words.length / 2)
+            continue;
+        const shared = new Set(words).size < words.length * 0.8;
+        const uneven = lists.some(pool => pool.seen < count);
+        if (!shared && !(uneven && free.length > 2))
+            continue;
+        free.forEach(at => taken.add(at));
+        found.push({ key, spots: free });
+    }
+    return found;
+}
+function refine(texts) {
+    const shape = text => text.split(NUMBER).join('\u0000');
+    const first = shape(texts[0]);
+    if (first.includes('\u0000') && texts.every(text => shape(text) === first)) {
+        const labels = first.split('\u0000');
+        const columns = labels.slice(0, -1).map((label, i) => ({ name: plainName(label).split(' ').pop() || '', values: texts.map(text => toNumber(text.match(NUMBER)[i])), get: text => { const list = text.match(NUMBER) || []; return list.length === labels.length - 1 ? toNumber(list[i]) : NaN; } }));
+        return columns.filter(column => new Set(column.values).size > 1).map(column => ({ kind: 'number', ...column }));
+    }
+    const head = new RegExp(sxT("LGjyBK5uQj11q-rOE6SwbK0XC7Ay2BwY4BHkcwBQh9pUUVLogGVz5qHniGHHj3uQr-Q7j4"), "").exec(texts[0])?.[0];
+    const cut = head && texts.every(text => text.startsWith(head)) ? head.length : 0;
+    const name = cut ? plainName(head) : '';
+    const inner = texts.map(text => text.slice(cut).trim());
+    if (inner.filter(text => PARTS.test(text)).length > inner.length * 0.6 && average(inner.flatMap(partsOf).map(item => item.length)) <= 10)
+        return [{ kind: 'many', name, values: inner.map(partsOf), get: text => partsOf(text.slice(cut)) }];
+    return [{ kind: 'one', name, values: inner, get: text => text.slice(cut).trim() }];
+}
+const prose = field => { const words = field.kind === 'many' ? field.values.flat() : field.values.map(String); return average(words.map(item => item.length)) > 14 || words.filter(item => new RegExp(sxT("YJJVB66q30Rli-kuxa4qqTywawc224"), "").test(item)).length > words.length / 2; };
+function follows(a, b) {
+    const pairs = new Map();
+    for (let i = 0; i < a.length; i += 1) {
+        const key = String(a[i]);
+        if (!pairs.has(key))
+            pairs.set(key, new Set());
+        pairs.get(key).add(String(b[i]));
+    }
+    return a.length >= pairs.size * 3 && new Set(b.map(String)).size <= pairs.size && [...pairs.values()].every(set => set.size === 1);
+}
+function readFields(samples) {
+    let fixed = new Set(samples[0].map(keyOf));
+    let always = new Set(samples[0].map(item => item[1]));
+    for (const list of samples.slice(1)) {
+        fixed = both(fixed, new Set(list.map(keyOf)));
+        always = both(always, new Set(list.map(item => item[1])));
+    }
+    const moving = list => list.filter(item => !fixed.has(keyOf(item)) && !always.has(item[1]));
+    const pools = new Map();
+    const seen = samples.map(moving);
+    for (const list of seen)
+        for (const [at, text] of list) {
+            const pool = pools.get(at) || { seen: 0, texts: new Set() };
+            pool.seen += 1;
+            pool.texts.add(text);
+            pools.set(at, pool);
+        }
+    const rows = rowsIn(pools, samples.length);
+    const inRow = new Set(rows.flatMap(row => row.spots));
+    const place = at => {
+        for (const list of samples) {
+            const i = list.findIndex(item => item[0] === at);
+            if (i >= 0)
+                return i;
+        }
+        return 0;
+    };
+    const nameAt = at => {
+        const list = samples.find(items => items.some(item => item[0] === at));
+        for (let i = list.findIndex(item => item[0] === at) - 1, n = 0; i >= 0 && n < 4; i -= 1, n += 1) {
+            const name = plainName(list[i][1]);
+            if (name && name.length <= 8 && !isNumber(name) && fixed.has(keyOf(list[i])))
+                return name;
+        }
+        return '';
+    };
+    const textAt = (list, at) => list.find(item => item[0] === at)?.[1] ?? '';
+    let fields = rows.map(row => {
+        const get = list => moving(list).filter(([at]) => fits(at, row.key)).map(item => item[1]);
+        const at = row.spots.sort((a, b) => place(a) - place(b))[0];
+        return { kind: 'many', name: nameAt(at), at, order: place(at), get, values: samples.map(get) };
+    });
+    for (const [at, pool] of pools) {
+        if (inRow.has(at) || pool.seen < samples.length * 0.6)
+            continue;
+        const texts = samples.map(list => textAt(list, at)).filter(Boolean);
+        for (const part of refine(texts))
+            fields.push({ ...part, at, name: part.name || nameAt(at), order: place(at), get: list => part.get(textAt(list, at)), values: samples.map(list => part.get(textAt(list, at))) });
+    }
+    fields.sort((a, b) => a.order - b.order);
+    const short = fields.filter(field => !prose(field));
+    if (short.length)
+        fields = short;
+    fields = fields.filter((field, i) => !fields.some((other, j) => {
+        if (i === j)
+            return false;
+        if (field.kind === 'many' || other.kind === 'many') {
+            if (field.kind !== 'many' || other.kind !== 'many')
+                return false;
+            const words = new Set(field.values.flat());
+            const more = new Set(other.values.flat());
+            const inside = both(words, more).size >= words.size * 0.9;
+            return inside && (more.size > words.size || j < i);
+        }
+        return follows(other.values, field.values) && (!follows(field.values, other.values) || j < i);
+    }));
+    return { fields: fields.map(({ kind, name, values, at }) => ({ kind, name, values, at })), spots: [...pools.keys()], read: leaves => fields.map(field => field.get(leaves)) };
+}
+const steps = path => path.split('/').slice(1).map(Number);
+const before = (a, b) => {
+    const [x, y] = [steps(a), steps(b)];
+    for (let i = 0; i < Math.min(x.length, y.length); i += 1)
+        if (x[i] !== y[i])
+            return x[i] < y[i];
+    return x.length < y.length;
+};
+const shared = (a, b) => {
+    const [x, y] = [steps(a), steps(b)];
+    let n = 0;
+    while (n < x.length && x[n] === y[n])
+        n += 1;
+    return n;
+};
+function minesOf(fields, dice, me) {
+    const all = fields.map((at, i) => i);
+    if (dice.length < 2)
+        return all;
+    const mine = dice[me];
+    const close = all.filter(i => shared(fields[i], mine) === Math.max(...dice.map(path => shared(fields[i], path))));
+    const others = dice.filter(path => path !== mine);
+    const last = others.filter(path => before(path, mine)).sort((a, b) => (before(a, b) ? 1 : -1))[0];
+    const next = others.filter(path => before(mine, path)).sort((a, b) => (before(a, b) ? -1 : 1))[0];
+    const ahead = close.filter(i => before(fields[i], mine) && (!last || before(last, fields[i])));
+    return ahead.length ? ahead : close.filter(i => before(mine, fields[i]) && (!next || before(fields[i], next)));
+}
+const words = text => String(text).match(/[\p{L}\p{N}]+/gu) || [];
+function near(now, want) {
+    if (want?.has) {
+        const text = [now].flat().join(sxT("4qk"));
+        return want.has.filter(word => text.includes(word)).length / want.has.length;
+    }
+    if (Array.isArray(want))
+        return want.length ? want.filter(item => [now].flat().includes(item)).length / want.length : 1;
+    if (Array.isArray(now))
+        return now.length ? average(now.map(item => near(item, want))) : 0;
+    if (typeof want === 'number')
+        return now === want ? 1 : Number.isFinite(now) ? 0.9 / (1 + Math.abs(now - want)) : 0;
+    if (now === want)
+        return 1;
+    const [a, b] = [words(now), words(want)];
+    return b.length ? 0.9 * b.filter((word, i) => word === a[i]).length / Math.max(a.length, b.length) : 0;
+}
+const judge = wishes => got => { const marks = wishes.map(([i, want]) => near(got[i], want)); return { ok: marks.every(mark => mark >= 1), points: marks.reduce((sum, mark) => sum + mark, 0) }; };
+function groupsOf(values, few = 24) {
+    if (values.length <= few)
+        return null;
+    const tail = text => new RegExp(sxT("EgblC239KCIHKUUFihlZN-L0VNG85wVnzFtP0mtcvrpcni__sq-p_HJucjKAdfJut1DJrycL"), "").exec(text)?.[1] || '';
+    const groups = new Map();
+    for (const value of values) {
+        const name = tail(value);
+        if (!groups.has(name))
+            groups.set(name, []);
+        groups.get(name).push(value);
+    }
+    if (groups.size < 2 || groups.size > 16 || groups.has(''))
+        return null;
+    return [...groups].map(([name, items]) => ({ name, items: items.sort((a, b) => a.localeCompare(b, 'zh')) })).sort((a, b) => a.items.length - b.items.length);
+}
+const DIGITS = { [sxT("qRk")]: 0, [sxT("EZI")]: 0, [sxT("4L4")]: 1, [sxT("ML4")]: 2, [sxT("tL4")]: 2, [sxT("Ts4")]: 3, [sxT("DgI")]: 4, [sxT("3L4")]: 5, [sxT("hPU")]: 6, [sxT("404")]: 7, [sxT("igU")]: 8, [sxT("ls4")]: 9 };
+const inNumbers = text => String(text).replace(new RegExp(sxT("9yCtVNbIcpzckSj6236ChdYfyOuCK9q6ZR-kYoea5pY3Ue3O5NRRrYqMQPRI6ylIZWw"), "g"), part => { const [a, b] = part.split(sxT("wPm")); return String((DIGITS[a] || 1) * 10 + (DIGITS[b] || 0)); }).replace(new RegExp(sxT("spDAr3aRJpRtgySvHubAdHmD1kkNdN84zTEwe4"), "g"), char => DIGITS[char]);
+function inOrder(values, list) {
+    if (list)
+        return values.sort((a, b) => list.indexOf(a) - list.indexOf(b));
+    return values.sort((a, b) => (typeof a === 'number' ? a - b : inNumbers(a).localeCompare(inNumbers(b), 'zh', { numeric: true })));
+}
+const COUNT = sxT("1T2r4knBM-x0MWajNpt_ABAXYviJR-mMG_m-k98QnUwPkP36iLQI5xHafbSIX4");
+const DRAW = new RegExp((sxT("tpBCzRlRDBKcEWZq") + String(COUNT) + sxT("b25qWZUkiV0qFjXTbrp5MOEC4_0j6mifmS0kVMsOIC3JE5iyplMBwR1A") + String(COUNT) + sxT("5uw8WcB-GCbPFHamAxh2G5Th5xkYnHshBXEoGdZHLvtbLveTEV6oWN_veQKzBWlrvmV9HeyFfMsfEUig-mfXpVFMoyVBKvyQkNJ8F86dHnsSkc4YhgjFBrgmsuOBapA4LATmQJH69PbCRQfW67oSVf7X5dYEh6xU8b1LyAcI6FKu12Ur5dLxZOj6JUokDG6JiinImT0jX2Efv5igegrQcpJguAZ8lJr811Z7-1lyXYZajH9xRiCheXA49XhD3Rlbb5w0BmBeZP435QFqsnXtdy-Bhx7hJnFHCty1rzrO59Kx_LxTEqG_5xfep9Nh1ysv3O2heIkX9eSEtA-Ra3owJxr7r3jyR840M7vAmk5U9CcVZpO0RN2u2ZQ449wkBd48uzRXcKpraJ0NTu1xsoTVJUacvbz7CIliJ5rwhiNZMal5IpYN-qe_gG2N6HuERsSI6te_yW7mfsmVRBQSe3Xkcq6gyQrfoIbr-73SMMJtmW51ikx4HFIVgwBmuyZo-eAMFYTMyzWdNCgy1QcoE0G")), 'i');
+const NOT_DRAW = new RegExp(sxT("XMkDhp_qV_HkAVs-6OxRB32hdrOU4glBp5CV3vL6bzVBD1Tn3EtUYKxlHDRDJ_yxPydnUXnVsJ0Yzf2anEepVQm6qs8mrXj1z8gu4tjVtNoOQNTRXMlBJLWSLCoqg-YZa4j2xzksfOyfcRcD8J-QRlZpd6yVb3bj5NI76553HiO9pUeYKmyfabElBOpdaIf3ewIesKUIknOseU2IvDyXhAkGnA8OKvcFiMeprxjErtdy1KuuTDahnUPKODz-Hy"), "");
+const LIMITED = new RegExp(sxT("ZzdV35HFFS3-Ks6jHLa5uVCZYY8Yq89RubAp5khBOa2fLulEC3_ASJQAOrVoH93vzRrMsZq8VUIicq81bnVEII"), "");
+const COST = new RegExp(sxT("Wv_XpIoDCwdEnnpBO8PHDpbvbM2fupTJpKyF0jTHzYhCJNxRlIJvrCgsPU5L572SqCpA-SA1iIeVAKsLjA1suC2rBhBMkmCI9pbPphkyoKo1VMyPkL7H_aTYt-o6Dhiw"), "");
+const TALKS = /generateRaw|\bgenerate\s*\(|triggerSlash|\/trigger\b|generateQuietPrompt|sendRequest|chat-completions|chat\/completions/;
+const SAVES = /(?:replace|update|insert\w*)Variables|replaceMvuData|setMvuVariable|\/(?:set|add|inc|dec)(?:global)?var\b|saveMetadata|localStorage|indexedDB/;
+const textOf = node => `${squeeze(node.textContent)} ${node.getAttribute?.('title') || ''} ${node.getAttribute?.('aria-label') || ''} ${node.value || ''}`.trim();
+const isDraw = node => { const text = textOf(node); return text.length <= 60 && DRAW.test(text) && !NOT_DRAW.test(text); };
+const LUCK = new RegExp(sxT("reh1Ebxw3-sdps2Zfqh2MqPwrdmNqYV-_ifpopjpXypOrO569t3H1pb-VgCWSr-er82hLzaYAaE_Ck3Ekdhjsb0iR9Mx-tKTRjMIJ8_ztoULWUk1FjfXALlkWxJ7v3fKwPqP7w8J1s_5aQgV1DXbDW8rDdPvsAwG_WpCDH4TNcEY2e-htVVZPlTflW7XK0SAsGAkj8wjeeflv8aocIVwFqK1tS2V_4"), "i");
+const luckOf = node => LUCK.test(textOf(node));
+function rollAt(target) {
+    for (let node = target, up = 0; node?.getAttribute && up < 6; node = node.parentElement, up += 1) {
+        if (!clickable(node))
+            continue;
+        const draw = isDraw(node);
+        if (draw || (isDice(node) && !isCommit(node)))
+            return { node, draw: draw || COST.test(textOf(node)), limited: LIMITED.test(textOf(node)) };
+        if (node.matches(PRESSABLE))
+            return null;
+    }
+    return null;
+}
+function ownerOf(root, node) {
+    const list = controlsIn(root);
+    const row = list.find(control => control.kind === 'row' && control.items.some(item => item === node || item.contains(node)));
+    if (row)
+        return row;
+    const at = list.findIndex(control => control.node === node);
+    const before = list[at - 1];
+    return at > 0 && !list[at].texts.length && ['select', 'field'].includes(before.kind) ? before : null;
+}
+const pathOf = (root, node) => {
+    const steps = [];
+    for (let at = node; at && at !== root; at = at.parentNode)
+        steps.unshift([...at.parentNode.childNodes].indexOf(at));
+    return `/${steps.join('/')}`;
+};
+function diceNear(root, node) {
+    const rows = controlsIn(root).filter(control => control.kind === 'row').flatMap(control => control.items);
+    const dice = [node, ...diceIn(root).filter(item => item !== node && !rows.includes(item) && !item.contains(node) && !node.contains(item))];
+    return { paths: dice.map(item => pathOf(root, item)), me: 0 };
+}
+const nameOf = node => squeeze(node.textContent || node.value).replace(new RegExp(sxT("8jvIWfzSoRzBucXzolG"), ""), '').replace(new RegExp(sxT("i5SQSBTHNfzQn09h0iWkEekZIcAxP9gpTeTHcLNU-o2XkaeETdbs6LDxS3SMC1rqD7xpx1fZiFYjllYj6XTSHKk2wXTco7w6Z9Sr90EHmV9"), ""), '').replace(/[^\p{L}\p{N}]+/gu, '')
+    .replace(new RegExp(sxT("rIH4bzFMjtt_0kvhF9jxSaEH1Aqu1aE0k1hwtnWcX5BbNmosFv0HtNNCbrLINPfQQTbLfuvsuuMmpEd6G2asDCRHeQ8uHKR6Oe3MFNt1NQS3xmq5qPOe3OQP5Fqzq2Koe0fDJ7ZsbOnvYxt4nsRhX5w-EpCwn0kY"), "gi"), '');
+async function countsAtOnce(root) {
+    const card = await cardTexts().catch(() => null);
+    const code = [...(card?.code || []), ...(card?.opening || []), root.ownerDocument === document ? root.innerHTML : root.ownerDocument.documentElement.innerHTML];
+    return !code.some(text => TALKS.test(text)) && code.some(text => SAVES.test(text));
+}
+function listBeside(root, node) {
+    const texts = controlsIn(root).find(control => control.node === node)?.texts || [];
+    for (const [i, text] of texts.slice(0, 3).entries()) {
+        const values = listOf(text);
+        if (values)
+            return { name: plainName(texts[i + 1] || ''), values };
+    }
+    return null;
+}
+let run = null;
+const wrapped = new WeakSet();
+const MOST = 4000;
+function wrapRandom(win) {
+    try {
+        const math = win.Math;
+        if (wrapped.has(math))
+            return true;
+        const own = math.random.bind(math);
+        math.random = function random() {
+            if (!run)
+                return own();
+            let log = run.seq.get(math);
+            if (!log)
+                run.seq.set(math, log = []);
+            const given = run.plan?.get(math);
+            const value = given && log.length < given.length ? given[log.length] : run.free ? run.free(own) : own();
+            if (log.length < MOST)
+                log.push(value);
+            return value;
+        };
+        wrapped.add(math);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+function begin(plan = null, free = null) { run = { plan, free, seq: new Map() }; }
+function end() { const seq = run?.seq || new Map(); run = null; return seq; }
+function spicy(rand = Math.random) {
+    const side = rand();
+    if (side > 0.45)
+        return rand();
+    const near = 10 ** (-0.6 - 4.6 * rand());
+    return side < 0.225 ? near : 1 - near;
+}
+const SHELLS = '.TH-render, .xiaobaix-iframe-wrapper, .mes_text, [data-tt-runtime-slot-id], [script_id]';
+let on = false;
+let started = false;
+const heard = new WeakSet();
+const pageOf = frame => {
+    try {
+        const win = frame.contentWindow;
+        return win?.document ? win : null;
+    }
+    catch {
+        return null;
+    }
+};
+const pages = () => [...document.querySelectorAll('iframe')].map(pageOf).filter(Boolean);
+function fromCard(node) {
+    if (/^TH-/.test(node.id) || node.closest(SHELLS) && node.tagName === 'IFRAME')
+        return true;
+    const code = codeNow();
+    if (!code)
+        return false;
+    for (let at = node; at && at !== document.body; at = at.parentElement) {
+        if (at.hasAttribute('script_id'))
+            return true;
+        if ([at.id, ...at.classList].map(name => name.replace(/^custom-/, '')).some(name => name.length > 3 && code.some(text => text.includes(name))))
+            return true;
+    }
+    return false;
+}
+function onClick(event) {
+    if (!on || !event.isTrusted || event.button)
+        return;
+    const target = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
+    const doc = target?.ownerDocument;
+    if (!doc)
+        return;
+    const found = rollAt(target);
+    if (!found)
+        return;
+    let root = doc.body;
+    if (doc === document) {
+        root = target.closest('#chat .mes_text');
+        if (!root) {
+            root = target;
+            while (root.parentElement && root.parentElement !== document.body)
+                root = root.parentElement;
+            if (root.parentElement !== document.body || root.matches(NOT_CARD))
+                return;
+        }
+    }
+    if (!fromCard(doc === document ? found.node : doc.defaultView.frameElement))
+        return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (doc === document)
+        wrapRandom(window);
+    import("./flow.js?v=0.67.0").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
+}
+function listen(win) {
+    if (heard.has(win.document))
+        return;
+    heard.add(win.document);
+    win.addEventListener('click', onClick, true);
+}
+function meet(frame) {
+    const now = () => {
+        const win = pageOf(frame);
+        if (win) {
+            wrapRandom(win);
+            listen(win);
+        }
+    };
+    now();
+    if (frame.dataset.totosRoll)
+        return;
+    frame.dataset.totosRoll = 'on';
+    frame.addEventListener('load', now);
+    for (const ms of [60, 250, 800, 2500])
+        setTimeout(now, ms);
+}
+const rescan = () => {
+    for (const frame of document.querySelectorAll('iframe'))
+        meet(frame);
+};
+let later = 0;
+function onPage(event) { onClick(event); clearTimeout(later); later = setTimeout(rescan, 400); }
+const KEEPS = /Math\s*\.\s*random\b(?!\s*\()|\{[^{}]*\brandom\b[^{}]*\}\s*=\s*Math\b/;
+function reloadKeepers() {
+    for (const frame of document.querySelectorAll('iframe[id^="TH-script--"]')) {
+        const code = frame.srcdoc || pageOf(frame)?.document.documentElement.innerHTML || '';
+        if (!KEEPS.test(code) || frame.dataset.totosRoll || /MagVarUpdate|mag_variable_update/.test(code))
+            continue;
+        const [home, next] = [frame.parentNode, frame.nextSibling];
+        frame.remove();
+        home.insertBefore(frame, next);
+        meet(frame);
+    }
+}
+function startWatch() {
+    on = true;
+    if (started) {
+        rescan();
+        return;
+    }
+    started = true;
+    reloadKeepers();
+    rescan();
+    new MutationObserver(list => {
+        if (on)
+            for (const { addedNodes } of list)
+                for (const node of addedNodes) {
+                    if (node.tagName === 'IFRAME')
+                        meet(node);
+                    else if (node.querySelectorAll)
+                        for (const frame of node.querySelectorAll('iframe'))
+                            meet(frame);
+                }
+    }).observe(document.body, { childList: true });
+    document.addEventListener('click', onPage, true);
+    const ctx = getContext();
+    const hear = (type, run) => {
+        if (type)
+            ctx?.eventSource?.on?.(type, (...args) => {
+                if (on)
+                    run(...args);
+            });
+    };
+    hear('message_iframe_render_started', id => {
+        const frame = document.getElementById(id);
+        if (frame)
+            meet(frame);
+    });
+    hear('message_iframe_render_ended', id => {
+        const frame = document.getElementById(id);
+        if (frame)
+            meet(frame);
+    });
+    hear(ctx?.eventTypes?.CHARACTER_MESSAGE_RENDERED, () => setTimeout(rescan, 600));
+    const enter = () => setTimeout(() => { rescan(); cardTexts().catch(() => { }); }, 1200);
+    hear(ctx?.eventTypes?.CHAT_CHANGED, enter);
+    enter();
+}
+function stopWatch() { on = false; }
+const watch = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    reloadKeepers,
+    startWatch,
+    stopWatch
 }, Symbol.toStringTag, { value: 'Module' }));
 async function onEnter() {
     const ctx = getContext();
@@ -5360,4 +6581,4 @@ const follow = Object.freeze(Object.defineProperty({
     onCardRenamed,
     onEnter
 }, Symbol.toStringTag, { value: 'Module' }));
-export { findRegexString as $, cleanName as A, looksLikePerson as B, fitsToPlay as C, guessGender as D, characterByAvatar as E, normalizeNpcCount as F, NPC_COUNTS as G, wholeNpcText as H, getJob as I, stopRevising as J, loadOutput as K, connectionSummary as L, MARK$1 as M, NPC_COUNT_RANGE as N, stopJob as O, startJob as P, watchJob as Q, parseNpcs as R, npcField as S, takeInflight as T, makeShelf as U, once as V, sendChat as W, setSectionBodies as X, cardScripts as Y, isMvuScript as Z, openCharacter as _, cleanGreeting as a, DEFAULT_PARAMS as a$, SCRIPT_COUNT as a0, writeJson as a1, styleFile as a2, statusMvuRoot as a3, statusMvuValues as a4, statusMvuRules as a5, MVU_TITLES as a6, writeMarkedEntries as a7, MARK as a8, RULE_TITLE as a9, snapPersonas as aA, normalizeGenderMode as aB, applyGender as aC, buildGenderPrompt as aD, genderUserLine as aE, goneRegexString as aF, verseOf as aG, bare as aH, fitsText as aI, currentGroup as aJ, freeName as aK, genderModeFromRecord as aL, slimModes as aM, adaptModes as aN, moveModes as aO, TASK_LIMITS as aP, CARD_SYMBOL as aQ, SECTION_FIELDS as aR, npcEntry as aS, rememberedVerse as aT, tavernHelper as aU, mvuRunning as aV, findSource as aW, statusKeep as aX, statusPages as aY, hasOldInstalls as aZ, backendPayload as a_, LOOKS_TITLE as aa, statusRuleText as ab, recordOf as ac, newBookName as ad, MOTION as ae, LAYOUT as af, RULE_VERSION as ag, codeFor as ah, saveRecord as ai, readLooks as aj, removeJson as ak, dropRecord as al, statusRecords as am, isOldInstall as an, VERSE_TITLE as ao, unfoldVerse as ap, cleanVerse as aq, readJson as ar, freeBookName as as, writeSectionsToBook as at, rememberVerse as au, setSectionsEnabled as av, removeSections as aw, MAX_ITEMS as ax, setAutoLock as ay, autoLockOn as az, report as b, buildAdaptInstruction as b$, EFFORTS as b0, EXCLUDABLE as b1, COMMON_EXCLUDED as b2, readParams as b3, readExtra as b4, effortClash as b5, listProfiles as b6, currentConnectionInfo as b7, cleanUrl as b8, cleanKey as b9, setOwner as bA, cardVars as bB, readPresets as bC, fieldText as bD, alike as bE, readKey as bF, CARD_FIELDS as bG, hunks as bH, lookVersions as bI, deleteVersion as bJ, NAME_MAX as bK, renameVersion as bL, useVersion as bM, forkVersion as bN, setPerChat as bO, watchVersions as bP, polishIfOn as bQ, firstMessage as bR, throughRegex as bS, ensureNotGenerating as bT, rawGreetings as bU, greetingPlaces as bV, addCardSwipe as bW, changedParts as bX, restoreVersion as bY, listVersions as bZ, KEEP$1 as b_, normalizeAntiAuditMode as ba, listHistory as bb, openHistory as bc, removeHistory as bd, clearHistory as be, linkOf as bf, setLink as bg, listCandidates as bh, entryTemplate as bi, copy as bj, strayRule as bk, planVars as bl, setVars as bm, redraw as bn, sourceNow as bo, unsetVar as bp, showValue as bq, recentMessages as br, readVars as bs, isBox as bt, dig as bu, castLike as bv, editText as bw, fitRule as bx, undoText as by, readOwner as bz, cleanCustomGender as c, cardValue as c0, cardVarValue as c1, cardStart as c2, STATUS_LIMITS as c3, STATUS_PLAN_RULES as c4, STATUS_PLAN_FORMAT as c5, parseStatusPlan as c6, buildMoveInstruction as c7, addSectionsToBook as c8, slimTarget as c9, follow as cA, buildSlimInstruction as ca, canAddScripts as cb, cardInitText as cc, cardValuesText as cd, cardRulesText as ce, CARD_PLAN_RULES as cf, CARD_PLAN_FORMAT as cg, CARD_BAR_LIMITS as ch, parseCardPlan as ci, store$3 as cj, payload as ck, greetings as cl, cardBackup as cm, store$2 as cn, job as co, store$1 as cp, forget as cq, statusBar as cr, cardBar as cs, store as ct, live$1 as cu, mvu as cv, link as cw, hide as cx, follow$1 as cy, live as cz, dropOldLocal as d, chatKey as e, finishKind as f, currentCharacter as g, characterBookNames as h, cardParts as i, cardPartText as j, ensureBackup as k, listCharacters as l, snapPersona as m, currentCardAvatar as n, oldLocal as o, noteOf as p, catchUp as q, readJsonOr as r, sendReply as s, touchCard as t, updateJson as u, isFreshChat as v, writeCardParts as w, characterFields as x, switchGreeting as y, readGreetings as z };
+export { findRegexString as $, cleanName as A, looksLikePerson as B, fitsToPlay as C, guessGender as D, characterByAvatar as E, normalizeNpcCount as F, NPC_COUNTS as G, wholeNpcText as H, getJob as I, stopRevising as J, loadOutput as K, connectionSummary as L, MARK$1 as M, NPC_COUNT_RANGE as N, stopJob as O, startJob as P, watchJob as Q, parseNpcs as R, npcField as S, takeInflight as T, makeShelf as U, once as V, sendChat as W, setSectionBodies as X, cardScripts as Y, isMvuScript as Z, openCharacter as _, cleanGreeting as a, shown as a$, SCRIPT_COUNT as a0, writeJson as a1, styleFile as a2, statusMvuRoot as a3, statusMvuValues as a4, statusMvuRules as a5, MVU_TITLES as a6, writeMarkedEntries as a7, MARK as a8, RULE_TITLE as a9, snapPersonas as aA, normalizeGenderMode as aB, applyGender as aC, buildGenderPrompt as aD, genderUserLine as aE, goneRegexString as aF, verseOf as aG, controlsIn as aH, screenRoots as aI, panelRoots as aJ, commitLabel as aK, optionFor as aL, itemFor as aM, shownIn as aN, named as aO, bare as aP, holds as aQ, fitsText as aR, litIn as aS, itemText as aT, press as aU, pickOption as aV, addOption as aW, write as aX, labelOf as aY, diceIn as aZ, leavesOf as a_, LOOKS_TITLE as aa, statusRuleText as ab, recordOf as ac, newBookName as ad, MOTION as ae, LAYOUT as af, RULE_VERSION as ag, codeFor as ah, saveRecord as ai, readLooks as aj, removeJson as ak, dropRecord as al, statusRecords as am, isOldInstall as an, VERSE_TITLE as ao, unfoldVerse as ap, cleanVerse as aq, readJson as ar, freeBookName as as, writeSectionsToBook as at, rememberVerse as au, setSectionsEnabled as av, removeSections as aw, MAX_ITEMS as ax, setAutoLock as ay, autoLockOn as az, report as b, strayRule as b$, clickable as b0, viewOf as b1, begin as b2, end as b3, plainName as b4, follows as b5, messageVariables as b6, spicy as b7, cardLists as b8, readFields as b9, mvuRunning as bA, findSource as bB, statusKeep as bC, statusPages as bD, hasOldInstalls as bE, backendPayload as bF, DEFAULT_PARAMS as bG, EFFORTS as bH, EXCLUDABLE as bI, COMMON_EXCLUDED as bJ, readParams as bK, readExtra as bL, effortClash as bM, listProfiles as bN, currentConnectionInfo as bO, cleanUrl as bP, cleanKey as bQ, normalizeAntiAuditMode as bR, listHistory as bS, openHistory as bT, removeHistory as bU, clearHistory as bV, linkOf as bW, setLink as bX, listCandidates as bY, entryTemplate as bZ, copy as b_, minesOf as ba, judge as bb, listWith as bc, inOrder as bd, near as be, groupsOf as bf, squeeze as bg, ownerOf as bh, nameOf as bi, readCard as bj, countsAtOnce as bk, listBeside as bl, luckOf as bm, diceNear as bn, currentGroup as bo, freeName as bp, genderModeFromRecord as bq, slimModes as br, adaptModes as bs, moveModes as bt, TASK_LIMITS as bu, CARD_SYMBOL as bv, SECTION_FIELDS as bw, npcEntry as bx, rememberedVerse as by, tavernHelper as bz, cleanCustomGender as c, payload as c$, planVars as c0, setVars as c1, redraw as c2, sourceNow as c3, unsetVar as c4, showValue as c5, screens as c6, recentMessages as c7, readVars as c8, screenText as c9, greetingPlaces as cA, addCardSwipe as cB, changedParts as cC, restoreVersion as cD, listVersions as cE, KEEP$1 as cF, buildAdaptInstruction as cG, cardValue as cH, cardVarValue as cI, cardStart as cJ, STATUS_LIMITS as cK, STATUS_PLAN_RULES as cL, STATUS_PLAN_FORMAT as cM, parseStatusPlan as cN, buildMoveInstruction as cO, addSectionsToBook as cP, slimTarget as cQ, buildSlimInstruction as cR, canAddScripts as cS, cardInitText as cT, cardValuesText as cU, cardRulesText as cV, CARD_PLAN_RULES as cW, CARD_PLAN_FORMAT as cX, CARD_BAR_LIMITS as cY, parseCardPlan as cZ, store$3 as c_, isBox as ca, dig as cb, castLike as cc, editText as cd, fitRule as ce, undoText as cf, readOwners as cg, knownOptions as ch, fieldText as ci, alike as cj, readKey as ck, CARD_FIELDS as cl, hunks as cm, lookVersions as cn, deleteVersion as co, NAME_MAX as cp, renameVersion as cq, useVersion as cr, forkVersion as cs, setPerChat as ct, watchVersions as cu, polishIfOn as cv, firstMessage as cw, throughRegex as cx, ensureNotGenerating as cy, rawGreetings as cz, dropOldLocal as d, greetings as d0, cardBackup as d1, store$2 as d2, job as d3, store$1 as d4, forget as d5, statusBar as d6, cardBar as d7, store as d8, live$1 as d9, mvu as da, link as db, hide as dc, follow$1 as dd, live as de, watch as df, follow as dg, chatKey as e, finishKind as f, currentCharacter as g, characterBookNames as h, cardParts as i, cardPartText as j, ensureBackup as k, listCharacters as l, snapPersona as m, currentCardAvatar as n, oldLocal as o, noteOf as p, catchUp as q, readJsonOr as r, sendReply as s, touchCard as t, updateJson as u, isFreshChat as v, writeCardParts as w, characterFields as x, switchGreeting as y, readGreetings as z };

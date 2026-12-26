@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.66.0";
-import { P as h, T as icon, a6 as personaAvatarUrl, ak as personaAvatarUrl$1, a3 as refreshPersonaList, e as errorText, aq as resolveGroup, ap as readFacts, au as tagsOf, aI as tagSizes, x as listPersonas, aJ as TAGS_EACH, aK as TAG_MAX, aL as cleanTag, a1 as setPersonaTitle, a9 as assignGroup, aM as setTags, aN as deletePersona, z as forgetPersona, az as isLongPersona, V as formatCount } from "./idle.js?v=0.66.0";
-import { o as openSheet } from "./panel.js?v=0.66.0";
-import { t as tapTwice } from "./helper.js?v=0.66.0";
-import { _ as countTokens } from "./boot.js?v=0.66.0";
-import { l as listCharacters, n as currentCardAvatar, bf as linkOf, bg as setLink } from "./chat.js?v=0.66.0";
-import { c as cardPicker } from "./cardPicker.js?v=0.66.0";
-import { H as HELPERS } from "./ball.js?v=0.66.0";
-import { s as switchRow } from "./parts.js?v=0.66.0";
+import { sxT } from "../textTable.js?v=0.67.0";
+import { L as h, P as icon, a0 as personaAvatarUrl, ae as personaAvatarUrl$1, Z as refreshPersonaList, e as errorText, ak as resolveGroup, aj as readFacts, ao as tagsOf, aC as tagSizes, u as listPersonas, aD as TAGS_EACH, aE as TAG_MAX, aF as cleanTag, X as setPersonaTitle, a3 as assignGroup, aG as setTags, aH as deletePersona, x as forgetPersona, at as isLongPersona, R as formatCount } from "./idle.js?v=0.67.0";
+import { o as openSheet } from "./panel.js?v=0.67.0";
+import { t as tapTwice } from "./helper.js?v=0.67.0";
+import { a5 as countTokens } from "./boot.js?v=0.67.0";
+import { l as listCharacters, n as currentCardAvatar, bW as linkOf, bX as setLink } from "./chat.js?v=0.67.0";
+import { c as cardPicker } from "./cardPicker.js?v=0.67.0";
+import { H as HELPERS } from "./ball.js?v=0.67.0";
+import { s as switchRow } from "./parts.js?v=0.67.0";
 const withStamp = (url, stamp) => (stamp ? `${url}${url.includes('?') ? '&' : '?'}t=${stamp}` : url);
 function renderHero(persona, { onRead } = {}) {
     const name = persona.name || sxT("WEHjZbW4");
@@ -59,19 +59,19 @@ function renderHero(persona, { onRead } = {}) {
         if (!file)
             return;
         run(async () => {
-            const { setPersonaAvatarFile } = await import("./persona.js?v=0.66.0");
+            const { setPersonaAvatarFile } = await import("./persona.js?v=0.67.0");
             await setPersonaAvatarFile(persona.id, file);
             old = true;
         }, sxT("7i-G8woTKHaFKPxR"), sxT("SDS8paoKDfpR9gC0Cxa5m4Cp7jz0PJoeNz5-LCpKu70sqME3Li3y-1IsAGBAgH5JB3999qI0-w9KCI"));
     });
     restore.addEventListener('click', () => run(async () => {
-        const { restorePersonaAvatar } = await import("./persona.js?v=0.66.0");
+        const { restorePersonaAvatar } = await import("./persona.js?v=0.67.0");
         await restorePersonaAvatar(persona.id);
         old = false;
     }, sxT("7i-G8woTYYnJKVxR"), sxT("G8MZpzJubLVLI_i4d2hbY_Dl")));
     show();
     paintHint();
-    import("./persona.js?v=0.66.0").then(({ hasOldAvatar }) => hasOldAvatar(persona.id)).then(has => { old = has; paintHint(); }).catch(() => { });
+    import("./persona.js?v=0.67.0").then(({ hasOldAvatar }) => hasOldAvatar(persona.id)).then(has => { old = has; paintHint(); }).catch(() => { });
     return [
         back,
         h('div', { class: 'sx-hero' }, face, input, h('div', { class: 'sx-hero-text' }, h('b', { class: 'sx-hero-name', text: name }), persona.title ? h('span', { class: 'sx-hero-sub', text: persona.title }) : null, hint)),
@@ -238,7 +238,7 @@ function playRow(id) {
 }
 async function readAll(persona, note) {
     try {
-        (await import("./readSheet.js?v=0.66.0")).openSearchRead(persona.id);
+        (await import("./readSheet.js?v=0.67.0")).openSearchRead(persona.id);
     }
     catch (error) {
         note.textContent = errorText(error);
@@ -246,7 +246,7 @@ async function readAll(persona, note) {
 }
 async function pack(persona, note) {
     try {
-        (await import("./packSheet.js?v=0.66.0")).openPackSheet(persona);
+        (await import("./packSheet.js?v=0.67.0")).openPackSheet(persona);
     }
     catch (error) {
         note.textContent = errorText(error);

@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.66.0";
-import { P as h, T as icon, e as errorText } from "./idle.js?v=0.66.0";
-import { t as tapTwice } from "./helper.js?v=0.66.0";
-import { g as getContext } from "./boot.js?v=0.66.0";
-import { bF as readKey, bG as CARD_FIELDS, bH as hunks, bI as lookVersions, bJ as deleteVersion, bK as NAME_MAX, bL as renameVersion, bM as useVersion, bN as forkVersion, bO as setPerChat, bP as watchVersions } from "./chat.js?v=0.66.0";
-import { F as changeView } from "./ball.js?v=0.66.0";
-import "./panel.js?v=0.66.0";
+import { sxT } from "../textTable.js?v=0.67.0";
+import { L as h, P as icon, e as errorText } from "./idle.js?v=0.67.0";
+import { t as tapTwice } from "./helper.js?v=0.67.0";
+import { g as getContext } from "./boot.js?v=0.67.0";
+import { ck as readKey, cl as CARD_FIELDS, cm as hunks, cn as lookVersions, co as deleteVersion, cp as NAME_MAX, cq as renameVersion, cr as useVersion, cs as forkVersion, ct as setPerChat, cu as watchVersions } from "./chat.js?v=0.67.0";
+import { F as changeView } from "./ball.js?v=0.67.0";
+import "./panel.js?v=0.67.0";
 function titleOf(key, books) {
     const at = readKey(key);
     if (at.kind === 'f')

@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.66.0";
-import { P as h, e as errorText, g as getSettings, O as saveSettingsLater, t as saveSettings } from "../pack/idle.js?v=0.66.0";
-import { o as openSheet, C as CUSTOM_GENDER_HINT, u as CUSTOM_GENDER_MAX, r as radioGroup, v as MODE_FIELDS } from "../pack/panel.js?v=0.66.0";
-import { l as listCharacters, n as currentCardAvatar, _ as openCharacter } from "../pack/chat.js?v=0.66.0";
-import "../pack/boot.js?v=0.66.0";
-import "../pack/ball.js?v=0.66.0";
+import { sxT } from "../textTable.js?v=0.67.0";
+import { L as h, e as errorText } from "../pack/idle.js?v=0.67.0";
+import { o as openSheet, C as CUSTOM_GENDER_HINT, u as CUSTOM_GENDER_MAX, r as radioGroup, v as MODE_FIELDS } from "../pack/panel.js?v=0.67.0";
+import { e as getSettings, v as saveSettingsLater, d as saveSettings } from "../pack/boot.js?v=0.67.0";
+import { l as listCharacters, n as currentCardAvatar, _ as openCharacter } from "../pack/chat.js?v=0.67.0";
+import "../pack/ball.js?v=0.67.0";
 function avatarOf(url, name, round = false) {
     const letter = h('span', { class: `sx-gd-av${round ? ' sx-gd-av-round' : ''}`, attrs: { 'aria-hidden': 'true' }, text: (name || sxT("PF7")).trim().slice(0, 1) });
     const image = h('img', { class: `sx-gd-av${round ? ' sx-gd-av-round' : ''}`, alt: '', loading: 'lazy', decoding: 'async', width: 40, height: 40 });

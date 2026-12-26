@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.66.0";
-import { a as writePersonaDescription, a1 as setPersonaTitle, a2 as renamePersona, a3 as refreshPersonaList, a4 as HEADING, V as formatCount, P as h, T as icon, R as currentPersona, e as errorText } from "../pack/idle.js?v=0.66.0";
-import { o as openSheet } from "../pack/panel.js?v=0.66.0";
-import { d as readUi, w as writeUi } from "../pack/boot.js?v=0.66.0";
-import { readWholePersona } from "../pack/whole.js?v=0.66.0";
-import { m as snapPersona, X as setSectionBodies } from "../pack/chat.js?v=0.66.0";
-import "../pack/ball.js?v=0.66.0";
+import { sxT } from "../textTable.js?v=0.67.0";
+import { a as writePersonaDescription, X as setPersonaTitle, Y as renamePersona, Z as refreshPersonaList, _ as HEADING, R as formatCount, L as h, P as icon, N as currentPersona, e as errorText } from "../pack/idle.js?v=0.67.0";
+import { o as openSheet } from "../pack/panel.js?v=0.67.0";
+import { f as readUi, w as writeUi } from "../pack/boot.js?v=0.67.0";
+import { readWholePersona } from "../pack/whole.js?v=0.67.0";
+import { m as snapPersona, X as setSectionBodies } from "../pack/chat.js?v=0.67.0";
+import "../pack/ball.js?v=0.67.0";
 function changesOf(before, draft) {
     const changes = [];
     if (draft.name.trim() !== before.name)

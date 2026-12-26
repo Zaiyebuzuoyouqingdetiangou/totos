@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.66.0";
-import { P as h, V as formatCount, e as errorText, g as getSettings, t as saveSettings } from "./idle.js?v=0.66.0";
-import { r as radioGroup, o as openSheet } from "./panel.js?v=0.66.0";
-import { s as saveAsCard, b as bookRow, c as cleanCharName, a as saveIntoBook, p as planCard } from "./bookRow.js?v=0.66.0";
-import "./boot.js?v=0.66.0";
-import "./chat.js?v=0.66.0";
-import "./ball.js?v=0.66.0";
-import "./charTarget.js?v=0.66.0";
-import "./write.js?v=0.66.0";
-import "./personaLinks.js?v=0.66.0";
-import "./avatarPrompt.js?v=0.66.0";
+import { sxT } from "../textTable.js?v=0.67.0";
+import { L as h, R as formatCount, e as errorText } from "./idle.js?v=0.67.0";
+import { r as radioGroup, o as openSheet } from "./panel.js?v=0.67.0";
+import { e as getSettings, d as saveSettings } from "./boot.js?v=0.67.0";
+import { s as saveAsCard, b as bookRow, c as cleanCharName, a as saveIntoBook, p as planCard } from "./bookRow.js?v=0.67.0";
+import "./chat.js?v=0.67.0";
+import "./ball.js?v=0.67.0";
+import "./charTarget.js?v=0.67.0";
+import "./write.js?v=0.67.0";
+import "./personaLinks.js?v=0.67.0";
+import "./avatarPrompt.js?v=0.67.0";
 function cardForm({ output, plan, shared, settings, done }) {
     const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
     const name = h('input', { class: 'sx-field', value: shared.name, maxLength: 60, placeholder: sxT("CHo1qI"), attrs: { 'aria-label': sxT("CHo1qI") } });

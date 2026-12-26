@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.66.0";
-import { x as listPersonas, ab as seenOf, B as currentPersonaId, ac as labelsOf, ad as branchTitles, ae as hasName, af as whenText, ag as cardNow, K as chatList, ah as parseStamp, I as stripExt, C as personaById, ai as rememberMany, aj as setBranchNames, E as chatNow, aa as switchPersona, P as h, ak as personaAvatarUrl, T as icon, al as LABEL_MAX, am as pageOpen, an as setLabel } from "./idle.js?v=0.66.0";
-import { r as requestHeaders, g as getContext, Y as lastSpeaker, c as loadScriptModule, t as toast } from "./boot.js?v=0.66.0";
-import { ay as setAutoLock, az as autoLockOn } from "./chat.js?v=0.66.0";
+import { sxT } from "../textTable.js?v=0.67.0";
+import { u as listPersonas, a5 as seenOf, y as currentPersonaId, a6 as labelsOf, a7 as branchTitles, a8 as hasName, a9 as whenText, aa as cardNow, H as chatList, ab as parseStamp, F as stripExt, z as personaById, ac as rememberMany, ad as setBranchNames, B as chatNow, a4 as switchPersona, L as h, ae as personaAvatarUrl, P as icon, af as LABEL_MAX, ag as pageOpen, ah as setLabel } from "./idle.js?v=0.67.0";
+import { r as requestHeaders, g as getContext, a3 as lastSpeaker, c as loadScriptModule, t as toast } from "./boot.js?v=0.67.0";
+import { ay as setAutoLock, az as autoLockOn } from "./chat.js?v=0.67.0";
 const MAX = 90;
 const THINKING = /^[\s\S]*<\/(?:think|thinking|reasoning)\s*>/i;
 const BLOCKS = new RegExp(sxT("3gjfjcVmgNlTz_zdJSwKTUpcoJ4_eZZq9gq1kS371UiOeGNTjpoErDlnoLJ3HemERbK2-D9yqq8kpuAHR8JXwqI7LNdCxL3oH5GmaLf98He60oFvgMFAZl3gdJjwiRNiJgQdlEJllRuivmR--w9KKKXB8v6DaAUtSPEw0bLNxM7YD1_LO8PlN8YjhgaOrg36t4eSd8tTokq6hOMXMHKFAQYkiwKXBVUk9C5NMeBeYBGqoToK0iUTwy_55OwZwpOQTiePGwSPWtvyOTPnDB9QZqqzMyIzgPULnxTbY3C9idhPEXsSyq4nUL_QbnlujVAeeWA2i5p854Gc5lNbOiKtKJiBrcI4O16XRdChWVuxI8zCd_-IwiedPAUfoF6SkV8nBirh13jOmsc_Rotl4aSklhQYfpsoZot9rAVT5lLvaDglWhC6DysHCA5pBdGniKvBJaAb1GNVnSlQDUAjzrhS2Hc0nOs0EPwnQUSlkQSrRT2DURU40EXnwWi-eUqmgRmPTmVW4Usi4MW82QbG5iOLqjJsrLb4kxvPVfeuJxrKVBkJHJ9lpWscl--bzYVuop9Mm54"), "gi");

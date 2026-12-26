@@ -1,5 +1,5 @@
-import { sxT } from "./src/textTable.js?v=0.66.0";
-import { H as mountEntry, I as scheduleNative, J as watchPersonaLore, L as scheduleChatBall, M as watchFirstMessage, N as startStatusBars, O as watchCardDelete, P as watchNativeEdits, h as startPlayAs, Q as watchPersonaGone, R as startBranches, S as startCheats, T as startCardVersions } from "./src/pack/boot.js?v=0.66.0";
+import { sxT } from "./src/textTable.js?v=0.67.0";
+import { O as mountEntry, P as scheduleNative, Q as watchPersonaLore, R as scheduleChatBall, S as watchFirstMessage, T as startStatusBars, U as watchCardDelete, W as watchNativeEdits, m as startPlayAs, X as watchPersonaGone, Y as startBranches, Z as startCheats, _ as startPickRoll, $ as startCardVersions } from "./src/pack/boot.js?v=0.67.0";
 function start() {
     try {
         mountEntry();
@@ -72,6 +72,12 @@ function start() {
     }
     catch (error) {
         console.error(sxT("NtJE8xlQULRZ3xKO6Rb2HhJUpso3RI"), error);
+    }
+    try {
+        startPickRoll();
+    }
+    catch (error) {
+        console.error(sxT("wJfbJ12EYfvEL_RRpfRNMDZ5SJ8hlnErdBm"), error);
     }
     try {
         startCardVersions();

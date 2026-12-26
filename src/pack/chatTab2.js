@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.66.0";
-import { P as h, g as getSettings, O as saveSettingsLater, t as saveSettings, e as errorText, v as fieldValue, av as summaryLine, T as icon, V as formatCount, R as currentPersona } from "./idle.js?v=0.66.0";
-import { u as rabbitFace } from "./boot.js?v=0.66.0";
-import { I as getJob, O as stopJob, z as readGreetings } from "./chat.js?v=0.66.0";
-import { W as greetingPicker, al as pickerTools, v as MODE_FIELDS, C as CUSTOM_GENDER_HINT, u as CUSTOM_GENDER_MAX, t as templateNote } from "./panel.js?v=0.66.0";
-import { c as confirmFirst } from "./confirm.js?v=0.66.0";
-import { startOpeningAdapt, startOpening, openInPanel, markSeen, restartOpening, openResult, useOpening, getOpening, isOurs, watchOpening } from "./flow.js?v=0.66.0";
-import "./ball.js?v=0.66.0";
+import { sxT } from "../textTable.js?v=0.67.0";
+import { L as h, e as errorText, t as fieldValue, ap as summaryLine, P as icon, R as formatCount, N as currentPersona } from "./idle.js?v=0.67.0";
+import { z as rabbitFace, e as getSettings, v as saveSettingsLater, d as saveSettings } from "./boot.js?v=0.67.0";
+import { I as getJob, O as stopJob, z as readGreetings } from "./chat.js?v=0.67.0";
+import { W as greetingPicker, al as pickerTools, v as MODE_FIELDS, C as CUSTOM_GENDER_HINT, u as CUSTOM_GENDER_MAX, t as templateNote } from "./panel.js?v=0.67.0";
+import { c as confirmFirst } from "./confirm.js?v=0.67.0";
+import { startOpeningAdapt, startOpening, openInPanel, markSeen, restartOpening, openResult, useOpening, getOpening, isOurs, watchOpening } from "./flow2.js?v=0.67.0";
+import "./ball.js?v=0.67.0";
 const say = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
 const text = (value, extra = '') => h('p', { class: `sx-as-say ${extra}`.trim(), text: value });
 const button = (label, run, primary = false) => {

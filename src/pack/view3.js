@@ -1,14 +1,14 @@
-import { sxT } from "../textTable.js?v=0.66.0";
-import { e as errorText, g as getSettings, C as personaById, P as h, v as fieldValue, a6 as personaAvatarUrl, _ as autoGrow, r as readPersona, u as splitSections, T as icon, Y as replace } from "./idle.js?v=0.66.0";
-import { c as avatarSectionOf, p as parseAvatarPrompt, d as buildAvatarPromptRequest, e as parseAvatarPromptReply } from "./avatarPrompt.js?v=0.66.0";
-import { readRecord, saveRecord, keyForLore, keyForPersona, keyOf, writtenTo } from "./store.js?v=0.66.0";
-import { ab as trackTask, ac as loreText, ad as loreCandidates, ae as pickLorePerson } from "./panel.js?v=0.66.0";
-import { d as drawAvatar, b as backendName, a as backendStatus } from "./backends.js?v=0.66.0";
-import { W as sendChat } from "./chat.js?v=0.66.0";
-import { useAvatarOn, useAvatar } from "./apply2.js?v=0.66.0";
-import { hasOldAvatar, restorePersonaAvatar } from "./persona.js?v=0.66.0";
-import "./boot.js?v=0.66.0";
-import "./ball.js?v=0.66.0";
+import { sxT } from "../textTable.js?v=0.67.0";
+import { e as errorText, z as personaById, L as h, t as fieldValue, a0 as personaAvatarUrl, V as autoGrow, r as readPersona, q as splitSections, P as icon, T as replace } from "./idle.js?v=0.67.0";
+import { e as getSettings } from "./boot.js?v=0.67.0";
+import { c as avatarSectionOf, p as parseAvatarPrompt, d as buildAvatarPromptRequest, e as parseAvatarPromptReply } from "./avatarPrompt.js?v=0.67.0";
+import { readRecord, saveRecord, keyForLore, keyForPersona, keyOf, writtenTo } from "./store.js?v=0.67.0";
+import { ab as trackTask, ac as loreText, ad as loreCandidates, ae as pickLorePerson } from "./panel.js?v=0.67.0";
+import { d as drawAvatar, b as backendName, a as backendStatus } from "./backends.js?v=0.67.0";
+import { W as sendChat } from "./chat.js?v=0.67.0";
+import { useAvatarOn, useAvatar } from "./apply2.js?v=0.67.0";
+import { hasOldAvatar, restorePersonaAvatar } from "./persona.js?v=0.67.0";
+import "./ball.js?v=0.67.0";
 const HAN = /\p{Script=Han}/u;
 function promptOf(output) {
     const body = avatarSectionOf(output);
@@ -198,7 +198,7 @@ function renderAvatarTab({ getProfile, getTarget = () => 'user' }) {
         const persona = await readPersona(chosen.id);
         if (!persona)
             throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-        const { readWholePersona } = await import("./whole.js?v=0.66.0");
+        const { readWholePersona } = await import("./whole.js?v=0.67.0");
         const { text } = await readWholePersona(persona);
         if (!text.trim())
             throw new Error(sxT("nmxS0Ydh9BmihEnNruOvxCLPW7FljFunQVwMs_TYhszyrJ5yd8v"));
