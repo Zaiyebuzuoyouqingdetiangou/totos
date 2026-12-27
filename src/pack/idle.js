@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.68.0";
-import { g as getContext, l as loadWorldInfoModule, K as KEEP_KEY, i as inGroupChat, a as loadPersonasModule, s as saveHostSettingsNow, b as saveHostSettings, c as loadScriptModule, r as requestHeaders, d as saveDraft, e as getSettings, f as saveSettings, t as toast, w as writeUi, h as readUi } from "./boot.js?v=0.68.0";
+import { sxT } from "../textTable.js?v=0.69.0";
+import { g as getContext, l as loadWorldInfoModule, K as KEEP_KEY, i as inGroupChat, a as loadPersonasModule, s as saveHostSettingsNow, b as saveHostSettings, c as loadScriptModule, r as requestHeaders, d as saveDraft, e as getSettings, f as saveSettings, t as toast, w as writeUi, h as readUi } from "./boot.js?v=0.69.0";
 const MOST = 40;
 const freezes = [];
 const errors = [];
@@ -1008,6 +1008,21 @@ function resolveGroup(persona, facts) {
     }
     return UNGROUPED;
 }
+function lastChats(ctx = getContext()) {
+    const map = new Map();
+    for (const item of [...(ctx?.characters || []), ...(ctx?.groups || [])]) {
+        const name = String(item?.name || '').trim();
+        if (name)
+            map.set(name, Math.max(map.get(name) || 0, Number(item.date_last_chat) || 0));
+    }
+    return map;
+}
+const bornAt = id => { const time = Number(/^(\d{13})(?!\d)/.exec(String(id))?.[1]); return time > 1.5e12 && time < Date.now() + 864e5 ? time : 0; };
+function sortRecent(personas, facts = readFacts()) {
+    const chats = lastChats();
+    const at = new Map(personas.map(persona => [persona.id, Math.max(chats.get(resolveGroup(persona, facts)) || 0, bornAt(persona.id))]));
+    return [...personas].sort((a, b) => at.get(b.id) - at.get(a.id) || byName(a, b));
+}
 function readFacts() {
     const assigned = library().groups;
     const { cardNames, chatGroupNames } = hostNames();
@@ -1126,11 +1141,18 @@ function forgetPersona(id) {
     saveDraft('library');
     saveSettings();
 }
+const WAYS = ['card', 'tag', 'flat'];
 function viewBy() {
-    return library().by === 'tag' ? 'tag' : 'card';
+    const { by } = library();
+    return WAYS.includes(by) ? by : 'card';
 }
 function setViewBy(by) {
-    library().by = by === 'tag' ? 'tag' : 'card';
+    library().by = WAYS.includes(by) ? by : 'card';
+    saveDraft('library');
+}
+const pagesWidened = () => library().widened === true;
+function markPagesWidened() {
+    library().widened = true;
     saveDraft('library');
 }
 const folded = by => library()[by === 'tag' ? 'collapsedTags' : 'collapsed'];
@@ -1543,8 +1565,12 @@ function activeGroup() {
 function setActiveGroup(name) {
     active = name;
 }
+const showingAll = cards => active === null && !searching() && !branchScope() && scopedCard(cards) === null;
 function showingFolders(cards = cardMap()) {
-    return active === null && !searching() && !branchScope() && scopedCard(cards) === null;
+    return viewBy() !== 'flat' && showingAll(cards);
+}
+function showingFlat(cards = cardMap()) {
+    return viewBy() === 'flat' && showingAll(cards);
 }
 function cardMap() {
     const facts = readFacts();
@@ -1585,6 +1611,10 @@ function arrange(ids, map, first = '') {
         out.push(...buckets.get(name));
     return out;
 }
+function recentIds(ids) {
+    const left = new Set(ids);
+    return [...sortRecent(listPersonas()).map(persona => persona.id).filter(id => left.delete(id)), ...left];
+}
 function filterStep(ids) {
     if (!Array.isArray(ids))
         return ids;
@@ -1598,7 +1628,7 @@ function filterStep(ids) {
             setViewBy('card');
             map = cards;
         }
-        active = lost;
+        active = viewBy() === 'flat' ? null : lost;
     }
     if (branchScope())
         return [];
@@ -1612,11 +1642,14 @@ function filterStep(ids) {
     const out = active === null ? ids.slice() : ids.filter(inGroup);
     if (active !== null)
         return out;
+    const flat = viewBy() === 'flat';
+    if (flat && searching())
+        return out;
     Object.defineProperty(out, 'sort', {
         configurable: true, writable: true, enumerable: false,
         value(compare) {
             Array.prototype.sort.call(this, compare);
-            const next = arrange(Array.from(this), map, first);
+            const next = flat ? recentIds(Array.from(this)) : arrange(Array.from(this), map, first);
             this.length = 0;
             for (const id of next)
                 this.push(id);
@@ -1735,7 +1768,7 @@ function createBranchGlue(block, repaint) {
             }
             if (!on || coming)
                 return;
-            coming = import("./nativeTab.js?v=0.68.0").then(module => {
+            coming = import("./nativeTab.js?v=0.69.0").then(module => {
                 tab = module.createBranchTab();
                 block.before(tab.node);
                 tab.show(wanted);
@@ -1891,7 +1924,7 @@ function watchLocks(onChange) {
     return () => observer.disconnect();
 }
 async function openLockSheet() {
-    const { openSheet } = await import("./panel.js?v=0.68.0").then(n => n.aF);
+    const { openSheet } = await import("./panel.js?v=0.69.0").then(n => n.aF);
     let stop = () => { };
     openSheet(sxT("CjbihhEdDNt8DdKN"), () => {
         const rows = LOCKS.filter(usable).map(lock => {
@@ -1953,12 +1986,12 @@ async function openMore() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openNativeMenu } = await import("./nativeMenu.js?v=0.68.0");
+    const { openNativeMenu } = await import("./nativeMenu.js?v=0.69.0");
     await openNativeMenu(id, { onNative: showNative });
 }
 async function edit() {
     try {
-        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.68.0");
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.69.0");
         await openPersonaEditor({ onNative: showNative });
     }
     catch (error) {
@@ -1998,7 +2031,7 @@ async function readAll() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openSearchRead } = await import("./readSheet.js?v=0.68.0");
+    const { openSearchRead } = await import("./readSheet.js?v=0.69.0");
     const search = document.getElementById('persona_search_bar');
     await openSearchRead(id, { query: String(search?.value || '').trim(), onClose: () => {
             if (search?.value.trim())
@@ -2007,7 +2040,7 @@ async function readAll() {
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("./ball.js?v=0.68.0").then(n => n.U);
+        const { showChatWindow } = await import("./ball.js?v=0.69.0").then(n => n.U);
         await showChatWindow('supplement');
     }
     catch (error) {
@@ -2080,7 +2113,7 @@ function stopCurrentTop() {
     card = null;
     parts = null;
 }
-const WORDS = { card: sxT("sGxc4w"), tag: sxT("ezSAmod-") };
+const WORDS = { card: sxT("sGxc4w"), tag: sxT("ezSAmod-"), flat: sxT("HABBSpse") };
 const FACES = 3;
 const noneLabel = () => (viewBy() === 'tag' ? UNTAGGED_LABEL : UNGROUPED_LABEL);
 function createFolders(repaint) {
@@ -2089,8 +2122,8 @@ function createFolders(repaint) {
     const redraw = () => refreshPersonaList().then(repaint, repaint);
     const open = name => { setActiveGroup(name); redraw(); };
     back.addEventListener('click', () => open(null));
-    function modes(by) {
-        return h('div', { class: 'sx-native-seg', attrs: { role: 'group', 'aria-label': sxT("PpJ9n1JkJAQ") } }, Object.entries(WORDS).map(([key, text]) => {
+    function modes(by, ways) {
+        return h('div', { class: 'sx-native-seg', attrs: { role: 'group', 'aria-label': sxT("PpJ9n1JkJAQ") } }, Object.entries(WORDS).filter(([key]) => ways.includes(key)).map(([key, text]) => {
             const node = h('button', { type: 'button', text, attrs: { 'aria-pressed': String(key === by) } });
             node.addEventListener('click', () => {
                 if (key === viewBy())
@@ -2112,8 +2145,8 @@ function createFolders(repaint) {
     return {
         back,
         list,
-        paint({ state, groups, other }) {
-            list.hidden = state !== 'folders';
+        paint({ state, groups, ways }) {
+            list.hidden = state !== 'folders' && state !== 'flat';
             back.hidden = state !== 'inside';
             if (state === 'inside') {
                 const name = activeGroup();
@@ -2121,13 +2154,15 @@ function createFolders(repaint) {
                 back.replaceChildren(icon('back', 16), h('span', { text: sxT("uZJLyI") }), h('b', { text: name || noneLabel() }), h('small', { text: String(count) }));
                 back.setAttribute('aria-label', (sxT("HC4CiSl-OARxi0tFJ2COMtz02LsM_4") + String(name || noneLabel()) + sxT("PFu2Hw") + String(count) + sxT("IhDWEjyH")));
             }
+            if (state === 'flat')
+                list.replaceChildren(h('div', { class: 'sx-native-ways' }, modes('flat', ways), h('small', { text: sxT("BXxp_ePSmt19X5NiQTI") })));
             if (state !== 'folders')
                 return;
             const here = viewBy() === 'tag' ? '' : currentCardName();
             const names = [...groups.keys()].sort((a, b) => (here && a === here ? -1 : here && b === here ? 1 : compareGroups(a, b)));
             const rows = h('div', { class: 'sx-native-folder-list', attrs: { role: 'list' } }, names.map(name => row(name, groups.get(name), !!here && name === here)));
-            if (other)
-                list.replaceChildren(modes(viewBy()), rows);
+            if (ways.length > 1)
+                list.replaceChildren(modes(viewBy(), ways), rows);
             else
                 list.replaceChildren(rows);
         },
@@ -2174,7 +2209,7 @@ function createPick(block, redraw) {
     async function remove() {
         const all = new Map(listPersonas().map(persona => [persona.id, persona]));
         const chosen = [...picked].map(id => all.get(id)).filter(Boolean);
-        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.68.0");
+        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.69.0");
         confirmBulkDelete(chosen, { onDone(message) { set(false); toast('success', message); } });
     }
     function paintBar() {
@@ -2280,7 +2315,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const go = items.length ? h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("ceOvu8rw4vv") }) : null;
         go?.addEventListener('click', async () => {
             const query = word;
-            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.68.0");
+            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.69.0");
             openReplaceSheet(items, query, {
                 only: cardScope(),
                 async onDone(result) {
@@ -2301,7 +2336,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const query = word;
         const look = h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("stTjtw") });
         look.addEventListener('click', async () => {
-            const { openCardRead } = await import("./cardRead.js?v=0.68.0");
+            const { openCardRead } = await import("./cardRead.js?v=0.69.0");
             await openCardRead({ query, onClose: run });
         });
         return h('span', { class: 'sx-native-findcard' }, h('span', null, (sxT("KP1LiKE3hn4") + String(card.character.name || sxT("WEHjZbW4")) + sxT("pl-5cLX3mEkfzw")), h('b', { text: String(card.count) }), (sxT("IhDvkrg9") + String(query) + sxT("Xqk"))), look);
@@ -2317,7 +2352,7 @@ function createNativeSearch(block, { cardScope, mount }) {
             card = null;
         }
         else {
-            const { searchPersonas, searchCard } = await import("./gather.js?v=0.68.0");
+            const { searchPersonas, searchCard } = await import("./gather.js?v=0.69.0");
             const list = await searchPersonas(listPersonas(), next);
             const inCard = await searchCard(next).catch(() => null);
             if (mine !== ticket)
@@ -2346,6 +2381,24 @@ function createNativeSearch(block, { cardScope, mount }) {
             bar.remove();
         },
     };
+}
+const ENOUGH = 25;
+function widenPages(total) {
+    if (pagesWidened())
+        return;
+    const select = document.querySelector('#persona_pagination_container .J-paginationjs-size-select');
+    const now = Number.parseInt(select?.value, 10);
+    if (!(now > 0) || total <= now)
+        return;
+    if (now < ENOUGH) {
+        const wanted = [...select.options].find(option => Number.parseInt(option.value, 10) === ENOUGH);
+        if (!wanted)
+            return;
+        select.value = wanted.value;
+    }
+    markPagesWidened();
+    if (now < ENOUGH)
+        select.dispatchEvent(new Event('change', { bubbles: true }));
 }
 const ROW = ':scope > .avatar-container[data-avatar-id]';
 let block = null;
@@ -2409,6 +2462,18 @@ function setSummary(row, text) {
     delete line.dataset.sxFind;
     line.classList.toggle('text_muted', !text);
 }
+function setOwner(row, name) {
+    let line = row.querySelector('.sx-native-owner');
+    if (!name) {
+        line?.remove();
+        return;
+    }
+    if (!line) {
+        line = h('div', { class: 'sx-native-owner' });
+        row.querySelector('.sx-native-summary')?.after(line);
+    }
+    line.textContent = name;
+}
 function setMore(row, persona) {
     if (row.querySelector(':scope > .sx-native-more'))
         return;
@@ -2416,7 +2481,7 @@ function setMore(row, persona) {
     button.addEventListener('click', async (event) => {
         event.stopPropagation();
         event.preventDefault();
-        const { openNativeMenu } = await import("./nativeMenu.js?v=0.68.0");
+        const { openNativeMenu } = await import("./nativeMenu.js?v=0.69.0");
         await openNativeMenu(row.getAttribute('data-avatar-id'));
     });
     row.append(button);
@@ -2458,6 +2523,8 @@ function decorate() {
     const scoped = grouped && scopedCard(cards) !== null;
     const searching = !!String(document.getElementById('persona_search_bar')?.value || '').trim();
     const onFolders = grouped && showingFolders(cards);
+    const onFlat = grouped && showingFlat(cards);
+    const flat = grouped && viewBy() === 'flat';
     const inside = grouped && !scoped && activeGroup() !== null;
     const chats = grouped ? branches?.count() ?? 0 : 0;
     const onBranches = grouped && chats >= 2 && branchScope();
@@ -2465,11 +2532,13 @@ function decorate() {
     branches?.show(onBranches);
     branches?.lines(rows, scoped || (inside && !!here && activeGroup() === here));
     block.classList.toggle('sx-native-mine', scoped || inside);
+    block.classList.toggle('sx-native-flat', onFlat);
     bar?.classList.toggle('sx-native-mine', grouped && !searching);
     parkGrid(grouped && !searching);
     for (const row of rows) {
         const persona = personas.get(row.getAttribute('data-avatar-id'));
         setSummary(row, persona ? personaSummary(persona.id, persona.description) : '');
+        setOwner(row, flat && (onFlat || searching) ? cards.get(row.getAttribute('data-avatar-id')) : '');
         if (persona)
             setMore(row, persona);
         pick?.paintRow(row);
@@ -2477,13 +2546,13 @@ function decorate() {
     }
     if (grouped) {
         folders.paint({
-            state: onBranches ? 'none' : onFolders ? 'folders' : inside ? 'inside' : 'none',
+            state: onBranches ? 'none' : onFlat ? 'flat' : onFolders ? 'folders' : inside ? 'inside' : 'none',
             groups: folderGroups(ids, map),
-            other: viewBy() === 'tag' ? new Set(cards.values()).size > 1 : tagSizes(ids).size > 0,
+            ways: ids.length > 1 ? ['card', ...(tagSizes(ids).size ? ['tag'] : []), 'flat'] : ['card'],
         });
         const order = rows.map(row => map.get(row.getAttribute('data-avatar-id')) ?? UNGROUPED);
         const tidy = order.every((name, index) => index === 0 || name === order[index - 1] || !order.slice(0, index).includes(name));
-        if (tidy && new Set(map.values()).size > 1 && activeGroup() === null && !scoped) {
+        if (tidy && !flat && new Set(map.values()).size > 1 && activeGroup() === null && !scoped) {
             rows.forEach((row, index) => {
                 if (index !== 0 && order[index] === order[index - 1])
                     return;
@@ -2496,6 +2565,8 @@ function decorate() {
     paintCurrent();
     pick?.paintBar();
     observer?.takeRecords();
+    if (onFlat)
+        widenPages(ids.length);
 }
 function onDescriptionInput() {
     clearTimeout(typing);
@@ -2594,11 +2665,11 @@ async function stopNative() {
     bar?.classList.remove('sx-native-bar', 'sx-native-mine');
     bar = null;
     document.getElementById('persona_pagination_container')?.classList.remove('sx-native-onepage');
-    for (const node of block.querySelectorAll('.sx-native-cap, .sx-native-summary, .sx-native-more'))
+    for (const node of block.querySelectorAll('.sx-native-cap, .sx-native-summary, .sx-native-owner, .sx-native-more'))
         node.remove();
     for (const node of block.querySelectorAll('.sx-native-first'))
         node.classList.remove('sx-native-first');
-    block.classList.remove('sx-native-on', 'sx-native-mine');
+    block.classList.remove('sx-native-on', 'sx-native-mine', 'sx-native-flat');
     block = null;
     grouped = false;
     await refreshPersonaList();
@@ -2608,4 +2679,4 @@ const native = Object.freeze(Object.defineProperty({
     startNative,
     stopNative
 }, Symbol.toStringTag, { value: 'Module' }));
-export { setPersonaTitle as $, cardKeyNow as A, chatNow as B, lockPersonaToChat as C, remember as D, forgetBranchNames as E, stripExt as F, renameBranch as G, chatList as H, forgetBranch as I, renameCard as J, forgetCard as K, h as L, iconButton as M, isMachineEntry as N, icon as O, replace as P, HEADING as Q, appendAll as R, growing as S, autoGrow as T, copyText as U, formatCount as V, noteFreeze as W, currentPersona as X, writeCurrentDescription as Y, revealNewest as Z, noteError as _, writePersonaDescription as a, renamePersona as a0, refreshPersonaList as a1, resolveGroup as a2, personaAvatarUrl as a3, personaSummary as a4, readFacts as a5, bindCurrentLorebook as a6, personaAvatarUrl$1 as a7, refreshWorldList as a8, createPersona as a9, UNGROUPED as aA, isCollapsed as aB, toggleCollapsed as aC, nativeEnabled as aD, setNativeEnabled as aE, currentCardName as aF, tagSizes as aG, TAGS_EACH as aH, TAG_MAX as aI, cleanTag as aJ, setTags as aK, deletePersona as aL, sameGreeting as aM, greetingRecord as aN, applyMany as aO, readTrouble as aP, greetingSwipes as aQ, personas as aR, nativeLore as aS, native as aT, assignGroup as aa, switchPersona as ab, seenOf as ac, labelsOf as ad, branchTitles as ae, hasName as af, whenText as ag, cardNow as ah, parseStamp as ai, rememberMany as aj, setBranchNames as ak, LABEL_MAX as al, pageOpen as am, setLabel as an, writePersonaDescriptions as ao, UNGROUPED_LABEL as ap, deletePersonas as aq, tagsOf as ar, summaryLine as as, reloadBookPage as at, UNTAGGED_LABEL as au, viewBy as av, isLongPersona as aw, buildTagGroups as ax, buildGroups as ay, setViewBy as az, bookTask as b, swipeTexts as c, samePlain as d, errorText as e, plainText as f, addSwipe as g, hasSwipes as h, extraGreetings as i, swipeNow as j, showSwipe as k, loadRawWorldBook as l, keepGreeting as m, nextEntryUid as n, readWorldBook as o, plainLines as p, splitSections as q, readPersona as r, saveWorldBook as s, fieldValue as t, listPersonas as u, forgetPersonas as v, worldBookNames as w, forgetPersona as x, currentPersonaId as y, personaById as z };
+export { setPersonaTitle as $, cardKeyNow as A, chatNow as B, lockPersonaToChat as C, remember as D, forgetBranchNames as E, stripExt as F, renameBranch as G, chatList as H, forgetBranch as I, renameCard as J, forgetCard as K, h as L, iconButton as M, isMachineEntry as N, icon as O, replace as P, HEADING as Q, appendAll as R, growing as S, autoGrow as T, copyText as U, formatCount as V, noteFreeze as W, currentPersona as X, writeCurrentDescription as Y, revealNewest as Z, noteError as _, writePersonaDescription as a, renamePersona as a0, refreshPersonaList as a1, resolveGroup as a2, personaAvatarUrl as a3, personaSummary as a4, readFacts as a5, bindCurrentLorebook as a6, personaAvatarUrl$1 as a7, refreshWorldList as a8, createPersona as a9, buildGroups as aA, setViewBy as aB, isCollapsed as aC, toggleCollapsed as aD, nativeEnabled as aE, setNativeEnabled as aF, currentCardName as aG, tagSizes as aH, TAGS_EACH as aI, TAG_MAX as aJ, cleanTag as aK, setTags as aL, deletePersona as aM, sameGreeting as aN, greetingRecord as aO, applyMany as aP, readTrouble as aQ, greetingSwipes as aR, personas as aS, nativeLore as aT, native as aU, assignGroup as aa, switchPersona as ab, seenOf as ac, labelsOf as ad, branchTitles as ae, hasName as af, whenText as ag, cardNow as ah, parseStamp as ai, rememberMany as aj, setBranchNames as ak, LABEL_MAX as al, pageOpen as am, setLabel as an, writePersonaDescriptions as ao, UNGROUPED_LABEL as ap, deletePersonas as aq, tagsOf as ar, summaryLine as as, reloadBookPage as at, UNTAGGED_LABEL as au, viewBy as av, isLongPersona as aw, buildTagGroups as ax, UNGROUPED as ay, sortRecent as az, bookTask as b, swipeTexts as c, samePlain as d, errorText as e, plainText as f, addSwipe as g, hasSwipes as h, extraGreetings as i, swipeNow as j, showSwipe as k, loadRawWorldBook as l, keepGreeting as m, nextEntryUid as n, readWorldBook as o, plainLines as p, splitSections as q, readPersona as r, saveWorldBook as s, fieldValue as t, listPersonas as u, forgetPersonas as v, worldBookNames as w, forgetPersona as x, currentPersonaId as y, personaById as z };

@@ -1,5 +1,10 @@
-import { sxT } from "../textTable.js?v=0.68.0";
+import { sxT } from "../textTable.js?v=0.69.0";
 export const NOTES = Object.freeze([
+    { version: '0.69.0', date: '2026-12-27', items: [
+            sxT("UdfgWJ0IQ01sQNhatucryxpQlUbcocZeih_VdDjO-2G2TWSCy8on0u_lrwh7F_Ak5tg3jGlCYeoz2WGj6gQwYf0qdwOa2nbgsmThntaJOTtSddRDxS7rV5vrOtiqNTNCp1p8obaGRzca7C0HYehqlp7HqfwrzAlvJVCe44BQKjFwsAcx31Vu6-WuEd5sTezdQD-CBoM56BhdRLBjW04"),
+            sxT("-hEiRBzuFwocfObTzrKWmx0w8lJXktBQC2QlAiEPgLJuK45sqrP1JwXwRHffkw0k4nTlL0P2WDSZqF8oIAN6zQ12afP1rqr6kOLN-ixBc8ColGWaL6VVqbLb18HxkI"),
+            sxT("wnQjS8-bgVW6Cu5D1MiycicYiv0mt_ReBBh0VF5MdcTyg4xE7BIF55VQ_P823zgkn1AiUBYbSouPY3xFXEPY-kJxB5o4Yh0-UIfplV5lr8LlQdMj0T_ye67VGS5acVXAxgv"),
+        ] },
     { version: '0.68.0', date: '2026-12-26', items: [
             sxT("-Ryw2w9hWr7XOHzpxp13Adn4QVMGQTWqLyx0L831RGOIQq2K8O3iorLqULjZHb52nznJro5Mz2LB4H6-pkTFs3hOQPfNyn76rr1xz50kTG9TjYTo3UbqdxQ3Q0btBVFOWFyksAM3SjaPQ7lUuszLN9w1PVrZsPxDayo_ILxZDfi2g1OQb4ry-b_QP5dmd5lHcXOZ1iejxAX69Kx1wR-04EZF"),
             sxT("P4mDnIJUEs11nJS90dwLpZ7pOnL4jc4nsda_NdyChQvPcOfAUJ8ZJ9qcCpRvu1gFOFgvpC2jlaMpIOMF1n-UULwjjuXcykqUFxDi5HvAU3UhQ1TlHwIxKPA-klyruR96c1LgqT350j56Ybr6nhAAcnmK9sMR76RJoDsXw7pEtqzOnlE5DGuUasMK5-CYbyVyFAIvrcQckC5PVufoJ8qhFopy-AcXCEUwxxNx78k1Kk4332VXDFV0BxXwwplsdXFCIZ7zQy"),
