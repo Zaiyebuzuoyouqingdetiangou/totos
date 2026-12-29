@@ -1530,4 +1530,4 @@ textarea.sx-field.sx-tpl-text { height: clamp(72px, calc(100vh - 270px), 300px);
 .sx-tpl-item b { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 .sx-tpl-item small { color: var(--sx-text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sx-tpl-file { text-align: center; }
-:root { --sx-style-version: "0.69.0"; }
+:root { --sx-style-version: "0.69.1"; }

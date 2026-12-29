@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.69.0";
-import { w as worldBookNames, l as loadRawWorldBook, s as saveWorldBook, X as currentPersona, u as listPersonas, r as readPersona, a as writePersonaDescription, a2 as resolveGroup, a5 as readFacts, a9 as createPersona, aa as assignGroup, a1 as refreshPersonaList } from "./idle.js?v=0.69.0";
-import { r as refreshWorldListLater } from "./write.js?v=0.69.0";
+import { sxT } from "../textTable.js?v=0.69.1";
+import { w as worldBookNames, l as loadRawWorldBook, s as saveWorldBook, X as currentPersona, u as listPersonas, r as readPersona, a as writePersonaDescription, a2 as resolveGroup, a5 as readFacts, a9 as createPersona, aa as assignGroup, a1 as refreshPersonaList } from "./idle.js?v=0.69.1";
+import { r as refreshWorldListLater } from "./write.js?v=0.69.1";
 const made = new Set();
 function freeCopyName(book) {
     const taken = new Set([...worldBookNames(), ...made]);
@@ -51,12 +51,12 @@ async function splitBook(personaId, book) {
 }
 async function ownStatus(from, to, book) {
     try {
-        const { recordOf, readLooks } = await import("./chat.js?v=0.69.0").then(n => n.df);
+        const { recordOf, readLooks } = await import("./chat.js?v=0.69.1").then(n => n.df);
         const record = recordOf(from);
         const saved = record ? await readLooks(book) : null;
         if (!saved)
             return;
-        const { installStatus, setStatusOn } = await import("./install.js?v=0.69.0");
+        const { installStatus, setStatusOn } = await import("./install.js?v=0.69.1");
         await installStatus({ personaId: to, plan: saved.plan, looks: saved.looks, look: record.look, tod: record.tod, store: record.store });
         if (!record.on)
             await setStatusOn(to, false);
@@ -78,7 +78,7 @@ async function duplicatePersona(id) {
         } });
     if (book)
         await ownStatus(id, newId, book);
-    const { linkOf, setLink } = await import("./chat.js?v=0.69.0").then(n => n.di);
+    const { linkOf, setLink } = await import("./chat.js?v=0.69.1").then(n => n.di);
     if (linkOf(id))
         await setLink(newId, linkOf(id));
     try {
