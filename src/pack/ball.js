@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.69.1";
-import { o as readWorldBook, L as h, p as plainLines, N as isMachineEntry, l as loadRawWorldBook, s as saveWorldBook, X as currentPersona, e as errorText, u as listPersonas, Y as writeCurrentDescription, b as bookTask, O as icon, M as iconButton, V as formatCount, Z as revealNewest, W as noteFreeze, _ as noteError } from "./idle.js?v=0.69.1";
-import { e as getSettings, d as saveDraft, h as readUi, z as clamp, J as viewH, L as topEdge, w as writeUi, M as viewW, N as modalOpen, O as lift, g as getContext, V as VERSION, i as inGroupChat, P as rabbitFace, Q as setBallMood, R as openPlugin, S as tuckBall, m as restoreDraft, G as settleDraft } from "./boot.js?v=0.69.1";
-import { z as cleanCustomGender, N as NPC_COUNT_RANGE, A as sendReply, B as finishKind, C as cleanGreeting, D as oldLocal, E as readJsonOr, F as updateJson, G as dropOldLocal, H as report, I as chatKey, d as currentCharacter, c as characterBookNames, J as cardParts, K as cardPartText, L as ensureBackup, M as writeCardParts, O as touchCard, P as polishIfOn, Q as MARK, R as listCharacters, S as snapPersona, b as currentCardAvatar, T as noteOf, U as catchUp, V as isFreshChat } from "./chat.js?v=0.69.1";
+import { sxT } from "../textTable.js?v=0.70.0";
+import { o as readWorldBook, L as h, p as plainLines, N as isMachineEntry, l as loadRawWorldBook, s as saveWorldBook, X as currentPersona, e as errorText, u as listPersonas, Y as writeCurrentDescription, b as bookTask, O as icon, M as iconButton, V as formatCount, Z as revealNewest, W as noteFreeze, _ as noteError } from "./idle.js?v=0.70.0";
+import { e as getSettings, d as saveDraft, h as readUi, z as clamp, J as viewH, L as topEdge, w as writeUi, M as viewW, N as modalOpen, O as lift, g as getContext, V as VERSION, i as inGroupChat, P as rabbitFace, Q as setBallMood, R as openPlugin, S as tuckBall, m as restoreDraft, G as settleDraft } from "./boot.js?v=0.70.0";
+import { z as cleanCustomGender, N as NPC_COUNT_RANGE, A as sendReply, B as finishKind, C as cleanGreeting, D as oldLocal, E as readJsonOr, F as updateJson, G as dropOldLocal, H as report, I as chatKey, d as currentCharacter, c as characterBookNames, J as cardParts, K as cardPartText, L as ensureBackup, M as writeCardParts, O as touchCard, P as polishIfOn, Q as MARK, R as listCharacters, S as snapPersona, b as currentCardAvatar, T as noteOf, U as catchUp, V as isFreshChat } from "./chat.js?v=0.70.0";
 const THEME_CHOICES = Object.freeze([['host', sxT("2lM9gW2gpX9")], ['light', sxT("rHFwg1Fh7TQ")], ['dark', sxT("rHFwgkEh7TQ")]]);
 function themeChoice() {
     const value = getSettings().theme;
@@ -1035,7 +1035,7 @@ async function storyRange() {
     const mark = Number((await marks())[chat]?.at);
     const start = Number.isInteger(mark) && mark <= total ? mark : Math.max(0, total - FIRST);
     const all = readChatFrom(start);
-    const { storyWindow } = await import("./helper.js?v=0.69.1").then(n => n.j);
+    const { storyWindow } = await import("./helper.js?v=0.70.0").then(n => n.j);
     const messages = storyWindow({ messages: all });
     const count = messages.length;
     const rest = all.length - count;
@@ -1415,6 +1415,11 @@ async function polishItems(items, { said = [], textOf = () => '' } = {}) {
             if (next !== before && next.trim())
                 item.edit = { ...item.edit, after: next };
         }
+        else if (item.line) {
+            const next = await polishIfOn('persona', item.line, { input });
+            if (next.trim() && !next.includes('\n'))
+                item.line = next;
+        }
         else if (item.group?.items?.length) {
             const lines = (await polishIfOn('persona', item.group.items.join('\n'), { input })).split('\n');
             if (lines.length === item.group.items.length && lines.every(line => line.trim()))
@@ -1437,18 +1442,20 @@ const TOOLS = Object.freeze([
         say: sxT("EgqoeHJ9SiwYcD0Vf9XH4or0i0j4BJwL3h7FYkxkk_2NUdYjLUdZ13ofFgtPJ6FOo7u6sj38aDQ"), placeholder: sxT("Scd5aIorBkmfqUsed0KmJOVZ7sBxiZbxzFa") },
     { tool: 'dice', name: sxT("8kLZWvSfv-f"), note: sxT("ihz0ELpXt62nVzjORlcGry"), icon: 'dice', hue: 'lilac', about: sxT("E_jb6hSAnTQy6d7c7n4wBdMzr4m_HJlmc8IVv1vpo1figdaXic-GGAoljyIAeTAECn4UFy"),
         say: sxT("Ne370TdhvOApMhuV0ALvC-zDqMhTu7i2RjPErILbtbsIBPIjd8v"), placeholder: sxT("o6aSMK8K-eonzyW7eMUMStyup9aoPt7o10M4oW3V") },
+    { tool: 'nsfw', name: 'NSFW', note: sxT("CFv8tS88vaDpq5dgpWm"), icon: 'nsfw', hue: 'plum', levels: true, about: sxT("qfSfJCLNKGB3kBeBN4KWzd2rf8OB0wN-31CI4kWNixCOnWbMjGwM419AaddeJMB-kC3WNIbecjgjB_ROS_8rQU0n2LytC2_1mFZkQ7x-"),
+        say: sxT("89wN-Vei5QBgxZoIb381ug4G4B83cuCzckY3Mg_A0uYBFhHof-DA4DcLVOqJU1Ltf19kXfD5stgkIYjnt3qFt-9UKN9"), placeholder: sxT("IAiFf4VypTJe2aFAwkUlF8pqdagMw4") },
 ]);
 const ASKS = Object.freeze(TOOLS.flatMap(item => item.tabs || (item.page ? [] : [item])));
 const PAGES = Object.freeze(TOOLS.filter(item => item.page));
 const HELPERS = [
-    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.69.1").then(n => n.aL)).openGuidedFor },
-    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet8.js?v=0.69.1")).openStatusSheet },
-    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet9.js?v=0.69.1")).openAvatarSheet },
-    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("rBC884Yd3wj-14zzx940M7KgAkImRI"), load: async () => (await import("./sheet7.js?v=0.69.1")).openLooksSheet },
-    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("./moveSheet.js?v=0.69.1")).openMoveSheet },
-    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.69.1")).openLinkSheet },
-    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), load: async () => (await import("./sheet10.js?v=0.69.1")).openCopySheet },
-    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.69.1")).openSlimSheet },
+    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.70.0").then(n => n.aL)).openGuidedFor },
+    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet8.js?v=0.70.0")).openStatusSheet },
+    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet9.js?v=0.70.0")).openAvatarSheet },
+    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("rBC884Yd3wj-14zzx940M7KgAkImRI"), load: async () => (await import("./sheet7.js?v=0.70.0")).openLooksSheet },
+    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("./moveSheet.js?v=0.70.0")).openMoveSheet },
+    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.70.0")).openLinkSheet },
+    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), load: async () => (await import("./sheet10.js?v=0.70.0")).openCopySheet },
+    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.70.0")).openSlimSheet },
 ];
 const BUTTONS = [
     ...[...ASKS, ...PAGES].map(({ name, about }) => ({ name, note: about, where: sxT("mKYF6_lcI8-Bg5RYQzD8VT899QlfeZG4JrPqBw") })),
@@ -1459,7 +1466,7 @@ const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("./helper.js?v=0.69.1").then(n => n.j));
+const loadCore = () => (core ??= import("./helper.js?v=0.70.0").then(n => n.j));
 function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -1485,7 +1492,7 @@ function findItem(itemId) {
     return logOf(state.personaId).find(entry => entry.id === itemId);
 }
 function runItems(run) {
-    return run ? logOf(state.personaId).filter(item => item.run === run && (item.edit || item.keys || item.group)) : [];
+    return run ? logOf(state.personaId).filter(item => item.run === run && (item.edit || item.keys || item.group || item.line)) : [];
 }
 function pairItems(pair) {
     return pair ? logOf(state.personaId).filter(item => item.pair === pair && item.edit) : [];
@@ -1498,7 +1505,7 @@ async function refreshPersona() {
     return persona;
 }
 const said = item => (item.who === 'user' ? item.text : item.head ? '' : [item.text, item.conflict, item.choice, item.edit?.after, item.keys ? (sxT("379OJiFe2kg2E9I_") + String(item.keys.after.join(sxT("4qk")))) : '',
-    item.group ? (sxT("LTSx-M53dEk4qw") + String(item.where) + sxT("PFu9Hw") + String(item.group.items.join(sxT("sF7")))) : '', item.edit || item.keys || item.group ? (item.status === 'written' ? sxT("zok4pGF1qcmWTYEU8VhyWy") : sxT("vN1y_9GLM9NZE0suJQa")) : ''].filter(Boolean).join('\n'));
+    item.group ? (sxT("LTSx-M53dEk4qw") + String(item.where) + sxT("PFu9Hw") + String(item.group.items.join(sxT("sF7")))) : '', item.line ? (sxT("4uExz3g9") + String(item.where) + sxT("PFu9Hw") + String(item.line)) : '', item.edit || item.keys || item.group || item.line ? (item.status === 'written' ? sxT("zok4pGF1qcmWTYEU8VhyWy") : sxT("vN1y_9GLM9NZE0suJQa")) : ''].filter(Boolean).join('\n'));
 function entries(reply, proposal, extra = {}) {
     const now = Date.now();
     if (reply.edits.length <= 1)
@@ -1949,7 +1956,7 @@ async function guarded(item, run) {
 }
 async function writeSupplement(itemId) {
     const item = findItem(itemId);
-    if (!(item?.keys || item?.edit || item?.group) || item.status !== 'proposed')
+    if (!(item?.keys || item?.edit || item?.group || item?.line) || item.status !== 'proposed')
         return true;
     if (!await ownBook(item))
         return false;
@@ -1959,6 +1966,10 @@ async function writeSupplement(itemId) {
     }
     if (item.group) {
         await writeGroup(item);
+        return true;
+    }
+    if (item.line) {
+        await writeLine(item);
         return true;
     }
     await guarded(item, async () => {
@@ -1979,19 +1990,23 @@ async function writeSupplement(itemId) {
     });
     return true;
 }
+function moveBook(item, book) {
+    const from = item.book;
+    for (const other of personaLog(item.personaId))
+        if (other.status === 'proposed' && other.book === from)
+            other.book = book;
+    item.book = book;
+}
 async function ownBook(item) {
     const part = item.keys?.part || item.edit?.part || '';
     if (part === 'desc' || !item.book)
         return true;
-    const { checkShared } = await import("./sharedGuard.js?v=0.69.1");
+    const { checkShared } = await import("./sharedGuard.js?v=0.70.0");
     const book = await checkShared(item.personaId, item.book);
     if (!book)
         return false;
     if (book !== item.book) {
-        for (const other of personaLog(item.personaId))
-            if (other.book === item.book && other.status === 'proposed')
-                other.book = book;
-        item.book = book;
+        moveBook(item, book);
         notify();
     }
     return true;
@@ -2030,13 +2045,21 @@ async function writeKeys(item) {
 async function writeGroup(item) {
     await guarded(item, async () => {
         await samePersona(item);
-        const { addGroup } = await import("./book.js?v=0.69.1");
+        const { addGroup } = await import("./book.js?v=0.70.0");
         const done = await addGroup({ book: item.book, personaName: item.personaName, group: item.group });
         if (done.book !== item.book)
-            for (const other of personaLog(item.personaId))
-                if (other.status === 'proposed' && other.book === item.book)
-                    other.book = done.book;
+            moveBook(item, done.book);
         Object.assign(item, { book: done.book, where: done.title, status: 'written', undo: { at: ++order, ...done.undo } });
+    });
+}
+async function writeLine(item) {
+    await guarded(item, async () => {
+        await samePersona(item);
+        const { addLine } = await import("./book2.js?v=0.70.0");
+        const done = await addLine({ book: item.book, personaName: item.personaName, line: item.line, keys: item.triggers });
+        if (done.book !== item.book)
+            moveBook(item, done.book);
+        Object.assign(item, { book: done.book, status: 'written', undo: { at: ++order, ...done.undo } });
     });
 }
 async function editWritten(itemId, added) {
@@ -2076,11 +2099,13 @@ async function undoSupplement(itemId) {
         await guarded(item, async () => { await swapKeys(item, item.keys.after, item.keys.before); item.status = 'undone'; });
         return;
     }
-    if (item.group) {
+    if (item.group || item.line) {
         await guarded(item, async () => {
             await samePersona(item);
-            const { removeGroup } = await import("./book.js?v=0.69.1");
-            await removeGroup(item.book, item.undo);
+            if (item.line)
+                await (await import("./book2.js?v=0.70.0")).removeLine(item.book, item.undo);
+            else
+                await (await import("./book.js?v=0.70.0")).removeGroup(item.book, item.undo);
             item.status = 'undone';
         });
         return;
@@ -2126,6 +2151,7 @@ const MARKS = {
     check: `<path d="M8.300 6.900C7.300 5 7 3.200 8 2.900c1.100-.3 1.600 1.700 1.700 3.500M12.900 6.900c1-1.900 1.300-3.700.3-4-1.100-.3-1.600 1.700-1.700 3.500"/><circle cx="10.600" cy="12.300" r="5.900"/><path d="M15 16.700l4.600 4.300" stroke-width="2"/>${dot(8.6, 12, 0.8)}${dot(12.6, 12, 0.8)}<path d="M9.900 14q.35.500.7 0 .35.500.7 0" stroke-width="1"/>`,
     wardrobe: '<path d="M12 7.400v-.9c0-.9 1.500-.9 1.500-2.200A1.500 1.500 0 0 0 10.600 4"/><path d="M9.200 7.800L5.900 9.500 3.700 13.300l2.900 1.700 1-1.300v6.600h8.800v-6.600l1 1.300 2.900-1.700-2.200-3.800-3.300-1.700c-.5 1.300-1.500 2-2.800 2s-2.300-.7-2.800-2z"/><path class="sx-tool-dot" d="M12 17.200c-1.500-1.100-2-1.900-1.800-2.700.2-.8 1.300-1 1.800 0 .5-1 1.600-.8 1.800 0 .2.800-.3 1.600-1.800 2.700z"/>',
     dice: `<path d="M11.300 6.200l6.700 3.600v7.100l-6.700 3.600-6.700-3.600V9.800z"/><path d="M4.600 9.800l6.700 3.600L18 9.800M11.300 13.400v7.100"/>${dot(11.3, 9.7, 0.9)}${dot(7.8, 15, 0.8)}${dot(14.7, 15.9, 0.8)}<path class="sx-tool-dot" d="M19.300 2.600l.6 1.600 1.600.6-1.600.6-.6 1.600-.6-1.600-1.600-.6 1.600-.6z"/>`,
+    nsfw: `<path d="M12 19.600c-4.700-3.300-7.300-6.100-7.300-9.300A3.900 3.900 0 0 1 8.600 6.400c1.400 0 2.700.700 3.400 1.900.700-1.200 2-1.900 3.400-1.900a3.900 3.900 0 0 1 3.900 3.900c0 3.200-2.600 6-7.300 9.300z"/>${dot(12, 11.3, 1.15)}<path d="M12 12.300v2.300"/>`,
     tools: '<rect x="4.500" y="4.500" width="6" height="6" rx="1.800"/><rect x="13.500" y="4.500" width="6" height="6" rx="1.800"/><rect x="4.500" y="13.500" width="6" height="6" rx="1.800"/><path d="M16.500 13.200v6.600M13.200 16.500h6.600"/>',
 };
 function toolIcon(name, size = 24) {
@@ -2136,8 +2162,24 @@ function toolIcon(name, size = 24) {
     node.innerHTML = MARKS[name] || '';
     return node;
 }
+const TITLE = 'NSFW';
+const COMMENT = (sxT("qfljf8J4Cp4") + String(TITLE));
+const LEVELS = Object.freeze([['aesthetic', sxT("BYzSjI")], ['detailed', sxT("fhKUDy")], ['explicit', sxT("ppPXt4")]]);
+const known = value => LEVELS.some(([id]) => id === value);
+function getLevel() {
+    const picked = readUi('nsfw');
+    if (known(picked))
+        return picked;
+    const usual = getSettings().adultBodyMode;
+    return known(usual) ? usual : 'aesthetic';
+}
+function setLevel(level) {
+    if (known(level))
+        writeUi('nsfw', level);
+}
+const levelName = (level = getLevel()) => LEVELS.find(([id]) => id === level)?.[1] || LEVELS[0][1];
 let toolsCore = null;
-const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.69.1"));
+const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.70.0"));
 async function askTool(tool, ask = '') {
     const info = ASKS.find(item => item.tool === tool);
     if (!info || getSupplement().status === 'thinking')
@@ -2150,10 +2192,20 @@ async function askTool(tool, ask = '') {
         if (item.status === 'proposed')
             item.status = 'dropped';
     const words = String(ask || '').trim().slice(0, 1000);
-    log.push({ id: `u${Date.now()}`, who: 'user', text: words ? ("" + String(info.name) + sxT("sE7") + String(words)) : info.name });
+    const level = tool === 'nsfw' ? getLevel() : '';
+    const title = level ? `${info.name} · ${levelName(level)}` : info.name;
+    log.push({ id: `u${Date.now()}`, who: 'user', text: words ? ("" + String(title) + sxT("sE7") + String(words)) : title });
     const card = tool === 'draw' ? null : await cardReference(`${words}\n${String(persona.description || '').slice(0, tool === 'all' ? 20000 : 2000)}`.trim()).catch(() => null);
     const why = (sxT("pKCqFFHDHuWZzw") + String(info.name));
     await converse(persona, log, { retryTool: tool, retryAsk: words }, 8000, async (parts) => {
+        if (tool === 'nsfw') {
+            const nsfw = await import("./assistantNsfw.js?v=0.70.0");
+            const have = parts.find(part => part.id !== 'desc' && part.title.trim() === COMMENT);
+            return {
+                request: nsfw.buildNsfwRequest({ parts, card, ask: words, level }),
+                take: raw => { const reply = nsfw.parseNsfwReply(raw, { existing: have?.text || '' }); return withCut(reply, lineItems(reply, persona, why, !!have, nsfw.NSFW_KEYS)); },
+            };
+        }
         const core = await loadTools();
         const request = core.buildToolRequest(tool, { parts, card, ask: words });
         return {
@@ -2205,6 +2257,14 @@ function allItems(reply, proposal, keys, missed) {
     });
     return [lead(reply.say + (missed.length ? (sxT("uv4JdauNak4PUmI_") + String(missed.join(sxT("4qk"))) + sxT("4Kk")) : '')), ...parts,
         ...(keys.length ? [head(sxT("O1OJSnRc"), keys.length), ...keys.map(item => ({ ...item, run }))] : [])];
+}
+function lineItems(reply, persona, why, have, keys) {
+    const now = Date.now();
+    const run = reply.items.length > 1 ? `n${now}` : undefined;
+    return [{ id: `x${now}`, who: 'xiaowa', text: reply.say }, ...reply.items.map((line, index) => ({
+            id: `x${now}-${index}`, who: 'xiaowa', text: '', follow: true, run, line, triggers: keys, where: TITLE, into: have || index > 0,
+            book: persona.lorebook || '', personaId: persona.id, personaName: persona.name || '', status: 'proposed', why,
+        }))];
 }
 function groupItems(reply, persona, why, parts) {
     const now = Date.now();
@@ -2286,7 +2346,12 @@ function toolsPanel({ failed, onPage, onOpen, onChange }) {
             tab.addEventListener('click', () => choose(item, way));
             return tab;
         })) : h('b', { text: item.name });
-        strip.replaceChildren(markOf(item), h('div', null, h('div', { class: 'sx-chat-askhead' }, name, iconButton('close', sxT("HAAoS6Bi"), () => choose(null, null))), h('p', { text: step.tool === 'story' ? storySay(range) : step.say })));
+        const levels = step.levels ? h('div', { class: 'sx-chat-asktabs', attrs: { role: 'tablist', 'aria-label': sxT("MSo_fQn4PE8") } }, LEVELS.map(([id, text]) => {
+            const tab = h('button', { type: 'button', text, attrs: { role: 'tab', 'aria-selected': String(id === getLevel()) } });
+            tab.addEventListener('click', () => { setLevel(id); paintStrip(); });
+            return tab;
+        })) : null;
+        strip.replaceChildren(markOf(item), h('div', null, h('div', { class: 'sx-chat-askhead' }, name, iconButton('close', sxT("HAAoS6Bi"), () => choose(null, null))), levels, h('p', { text: step.tool === 'story' ? storySay(range) : step.say })));
     }
     async function refresh() {
         if (!open && step?.tool !== 'story')
@@ -2361,16 +2426,63 @@ function closedLine(item) {
     use.addEventListener('click', () => writeDropped(item.id));
     return h('p', { class: 'sx-as-meta' }, sxT("ooCh0u89D-6FaI"), use);
 }
-const editing = new Set();
+const editing$1 = new Set();
 const lines = text => String(text || '').split('\n').map(line => line.replace(/^\s*[-*•]\s*/, '').trim()).filter(Boolean);
 function groupCard(item, refresh) {
     const { group } = item;
     const where = h('small', { class: 'sx-chat-where', text: `${item.into ? sxT("fZb3Vw") : sxT("nn47dVpk4UC")} · ${item.where}` });
     const keys = h('p', { class: 'sx-as-meta sx-chat-keyline', text: (sxT("S1DkSjg9") + String(group.keys.join(sxT("4qk"))) + sxT("sUboMrRGiBk")) });
-    if (editing.has(item.id) && item.status === 'proposed')
-        return editor(item, where, keys, refresh);
-    editing.delete(item.id);
+    if (editing$1.has(item.id) && item.status === 'proposed')
+        return editor$1(item, where, keys, refresh);
+    editing$1.delete(item.id);
     const card = h('div', { class: 'sx-as-card' }, where, h('div', { class: 'sx-chat-diff sx-chat-lines', dataset: { kind: 'add' } }, ...group.items.map(text => h('ins', { class: 'sx-chat-add', text }))), keys);
+    if (item.status === 'proposed') {
+        const own = h('button', { type: 'button', class: 'sx-btn', text: sxT("o1Kpps2K"), disabled: !!item.busy });
+        own.addEventListener('click', () => { editing$1.add(item.id); refresh(); });
+        const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: item.busy ? sxT("WuGOSPAm") : sxT("BBKxzdSP"), disabled: !!item.busy });
+        write.addEventListener('click', () => writeSupplement(item.id));
+        card.append(h('div', { class: 'sx-btn-row' }, own, write));
+    }
+    else if (item.status === 'written') {
+        const undo = h('button', { type: 'button', class: 'sx-as-link', text: sxT("FkzIq4"), disabled: !!item.busy });
+        undo.addEventListener('click', () => undoSupplement(item.id));
+        card.append(h('p', { class: 'sx-as-done' }, icon('check', 14), h('span', { text: sxT("MSO5Jfb3pBk") }), undo));
+    }
+    else
+        card.append(closedLine(item));
+    if (item.error)
+        card.append(h('p', { class: 'sx-as-say sx-as-note', text: item.error }));
+    return card;
+}
+function editor$1(item, where, keys, refresh) {
+    const area = h('textarea', { class: 'sx-field sx-as-edit', value: item.group.items.join('\n'), rows: 4, attrs: { 'aria-label': sxT("0Oc6JAxh6u6hDKJIwkUiFoqkp9gMw4") } });
+    const save = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("0zMjkzBi") });
+    const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy") });
+    const fit = () => { area.style.height = 'auto'; area.style.height = `${Math.min(260, area.scrollHeight + 2)}px`; };
+    const check = () => { save.disabled = !lines(area.value).length; };
+    area.addEventListener('input', () => { fit(); check(); });
+    save.addEventListener('click', () => {
+        const next = lines(area.value);
+        if (!next.length)
+            return;
+        item.group = { ...item.group, items: next };
+        item.edited = true;
+        editing$1.delete(item.id);
+        refresh();
+    });
+    cancel.addEventListener('click', () => { editing$1.delete(item.id); refresh(); });
+    check();
+    requestAnimationFrame(() => { fit(); area.focus(); });
+    return h('div', { class: 'sx-as-card' }, where, h('small', { class: 'sx-as-meta sx-chat-keyline', text: sxT("rHdxIlpkYWI") }), area, keys, h('div', { class: 'sx-btn-row' }, cancel, save));
+}
+const editing = new Set();
+const tidy = text => String(text || '').replace(/\s*\n+\s*/g, ' ').replace(/^\s*[-*•]\s*/, '').trim();
+function lineCard(item, refresh) {
+    const where = h('small', { class: 'sx-chat-where', text: `${item.into ? sxT("fZb3Vw") : sxT("nn47dVpk4UC")} · ${item.where}` });
+    if (editing.has(item.id) && item.status === 'proposed')
+        return editor(item, where, refresh);
+    editing.delete(item.id);
+    const card = h('div', { class: 'sx-as-card' }, where, h('div', { class: 'sx-chat-diff sx-chat-lines', dataset: { kind: 'add' } }, h('ins', { class: 'sx-chat-add', text: item.line })));
     if (item.status === 'proposed') {
         const own = h('button', { type: 'button', class: 'sx-btn', text: sxT("o1Kpps2K"), disabled: !!item.busy });
         own.addEventListener('click', () => { editing.add(item.id); refresh(); });
@@ -2389,26 +2501,25 @@ function groupCard(item, refresh) {
         card.append(h('p', { class: 'sx-as-say sx-as-note', text: item.error }));
     return card;
 }
-function editor(item, where, keys, refresh) {
-    const area = h('textarea', { class: 'sx-field sx-as-edit', value: item.group.items.join('\n'), rows: 4, attrs: { 'aria-label': sxT("0Oc6JAxh6u6hDKJIwkUiFoqkp9gMw4") } });
+function editor(item, where, refresh) {
+    const area = h('textarea', { class: 'sx-field sx-as-edit', value: item.line, rows: 3, attrs: { 'aria-label': sxT("077Kij_7NDAWDMB0") } });
     const save = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("0zMjkzBi") });
     const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy") });
     const fit = () => { area.style.height = 'auto'; area.style.height = `${Math.min(260, area.scrollHeight + 2)}px`; };
-    const check = () => { save.disabled = !lines(area.value).length; };
+    const check = () => { save.disabled = !tidy(area.value) || tidy(area.value) === item.line; };
     area.addEventListener('input', () => { fit(); check(); });
     save.addEventListener('click', () => {
-        const next = lines(area.value);
-        if (!next.length)
+        const next = tidy(area.value);
+        if (!next)
             return;
-        item.group = { ...item.group, items: next };
-        item.edited = true;
+        Object.assign(item, { line: next, edited: true });
         editing.delete(item.id);
         refresh();
     });
     cancel.addEventListener('click', () => { editing.delete(item.id); refresh(); });
     check();
     requestAnimationFrame(() => { fit(); area.focus(); });
-    return h('div', { class: 'sx-as-card' }, where, h('small', { class: 'sx-as-meta sx-chat-keyline', text: sxT("rHdxIlpkYWI") }), area, keys, h('div', { class: 'sx-btn-row' }, cancel, save));
+    return h('div', { class: 'sx-as-card' }, where, area, h('div', { class: 'sx-btn-row' }, cancel, save));
 }
 const MAX_TEXT = 1000;
 const row = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
@@ -2507,6 +2618,8 @@ function supplementRoom(body, foot, onPage) {
             return keysCard(item);
         if (item.group)
             return groupCard(item, () => { shown = ''; paint(); });
+        if (item.line)
+            return lineCard(item, () => { shown = ''; paint(); });
         if (editing?.id === item.id && editable(item))
             return editor(item);
         const card = h('div', { class: 'sx-as-card' }, choiceLine(item), changeView(item.edit, item.where || sxT("ei94Dw")));
@@ -2557,7 +2670,7 @@ function supplementRoom(body, foot, onPage) {
         const working = items.some(one => one.busy);
         const waiting = items.filter(one => one.status === 'proposed');
         if (waiting.length) {
-            const all = h('button', { type: 'button', class: 'sx-btn sx-btn-primary sx-chat-all', text: working ? sxT("WuGOSPAm") : (sxT("sn7Gn-_yNLzJKjG_") + String(waiting.length) + " " + String(item.group ? sxT("879") : sxT("qlC")) + sxT("Tz7")), disabled: working });
+            const all = h('button', { type: 'button', class: 'sx-btn sx-btn-primary sx-chat-all', text: working ? sxT("WuGOSPAm") : (sxT("sn7Gn-_yNLzJKjG_") + String(waiting.length) + " " + String(item.group || item.line ? sxT("879") : sxT("qlC")) + sxT("Tz7")), disabled: working });
             all.addEventListener('click', () => writeRun(item.run));
             return all;
         }
@@ -2588,7 +2701,7 @@ function supplementRoom(body, foot, onPage) {
             }
             return row(...parts);
         }
-        const node = row(item.head ? h('p', { class: 'sx-chat-topic', text: item.head }) : null, item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.tally ? h('p', { class: 'sx-as-say sx-chat-tally', text: (sxT("vxqQBR5K9DLpqj2XxlG") + String(item.tally) + sxT("apJzlfrqacW0roJGSRBXef2clbojzy")) }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit || item.keys || item.group ? proposal(item) : null, item.run ? runButtons(item) : null, moreStory(item, busy));
+        const node = row(item.head ? h('p', { class: 'sx-chat-topic', text: item.head }) : null, item.text ? h('p', { class: 'sx-as-say', text: item.text }) : null, item.tally ? h('p', { class: 'sx-as-say sx-chat-tally', text: (sxT("vxqQBR5K9DLpqj2XxlG") + String(item.tally) + sxT("apJzlfrqacW0roJGSRBXef2clbojzy")) }) : null, item.conflict ? h('p', { class: 'sx-as-say sx-chat-clash', text: item.conflict }) : null, item.edit || item.keys || item.group || item.line ? proposal(item) : null, item.run ? runButtons(item) : null, moreStory(item, busy));
         if (item.follow)
             node.classList.add('sx-as-follow');
         return node;
@@ -2796,7 +2909,7 @@ watchSupplement(mood);
 async function loadFlow() {
     if (flow)
         return;
-    flow = await import("./flow2.js?v=0.69.1");
+    flow = await import("./flow2.js?v=0.70.0");
     flow.watchOpening(mood);
 }
 async function toggleSupplement() {
@@ -2896,17 +3009,17 @@ function build(startTab) {
         }
         if (tab === 'cheat') {
             if (!cheats) {
-                cheats = await import("./job2.js?v=0.69.1");
+                cheats = await import("./job2.js?v=0.70.0");
                 cheats.watchCheat(mood);
             }
-            const { cheatRoom } = await import("./page6.js?v=0.69.1");
+            const { cheatRoom } = await import("./page6.js?v=0.70.0");
             if (tab !== 'cheat' || !open)
                 return;
             current = cheatRoom(body);
             return;
         }
         if (tab === 'version') {
-            const { versionRoom } = await import("./page7.js?v=0.69.1");
+            const { versionRoom } = await import("./page7.js?v=0.70.0");
             if (tab !== 'version' || !open)
                 return;
             current = versionRoom(body);
@@ -2914,16 +3027,16 @@ function build(startTab) {
         }
         if (tab === 'greeting') {
             if (!greet) {
-                greet = await import("./flow3.js?v=0.69.1");
+                greet = await import("./flow3.js?v=0.70.0");
                 greet.watchGreeting(mood);
             }
-            const { greetingRoom } = await import("./chatTab.js?v=0.69.1");
+            const { greetingRoom } = await import("./chatTab.js?v=0.70.0");
             if (tab !== 'greeting' || !open)
                 return;
             current = greetingRoom(body, foot);
             return;
         }
-        const [{ openingRoom }] = await Promise.all([import("./chatTab2.js?v=0.69.1"), restoreDraft()]);
+        const [{ openingRoom }] = await Promise.all([import("./chatTab2.js?v=0.70.0"), restoreDraft()]);
         if (tab !== 'opening' || !open)
             return;
         current = openingRoom(body, foot);
@@ -2960,4 +3073,4 @@ const window$1 = Object.freeze(Object.defineProperty({
     showChatWindow,
     toggleSupplement
 }, Symbol.toStringTag, { value: 'Module' }));
-export { ASKS as A, cardReference as B, CUT_REPLY as C, hostTheme as D, themeChoice as E, setThemeChoice as F, changeView as G, HELPERS as H, personaParts as I, sectionOf as J, extractJson as K, assistantParse as L, MAX_TRAIT_CHARS as M, story as N, cardWrite as O, PAGES as P, supplement as Q, tools as R, SPECIAL_WORLDS as S, THEME_CHOICES as T, window$1 as U, applyTheme as a, SPECIAL_RULE_SOURCES as b, MAX_RULES_CHARS as c, parseSwap as d, parseChat as e, settingLabel as f, settingOptionLabel as g, ASSISTANT_SETTINGS as h, bodyHits as i, entryPoints as j, readChatFrom as k, chatLength as l, matchBits as m, speakerNames as n, sectionKeys as o, parseQuiz as p, freshKeys as q, readReply as r, settingsGuideText as s, cleanCustomLength as t, normalizeSpecialWorld as u, buildSpecialWorldPrompt as v, watchTrouble as w, specialWorldUserLine as x, sendWhole as y, cutSuffix as z };
+export { ASKS as A, cardReference as B, CUT_REPLY as C, hostTheme as D, themeChoice as E, setThemeChoice as F, changeView as G, HELPERS as H, personaParts as I, sectionOf as J, TITLE as K, COMMENT as L, MAX_TRAIT_CHARS as M, extractJson as N, assistantParse as O, PAGES as P, story as Q, cardWrite as R, SPECIAL_WORLDS as S, THEME_CHOICES as T, supplement as U, tools as V, window$1 as W, applyTheme as a, SPECIAL_RULE_SOURCES as b, MAX_RULES_CHARS as c, parseSwap as d, parseChat as e, settingLabel as f, settingOptionLabel as g, ASSISTANT_SETTINGS as h, bodyHits as i, entryPoints as j, readChatFrom as k, chatLength as l, matchBits as m, speakerNames as n, sectionKeys as o, parseQuiz as p, freshKeys as q, readReply as r, settingsGuideText as s, cleanCustomLength as t, normalizeSpecialWorld as u, buildSpecialWorldPrompt as v, watchTrouble as w, specialWorldUserLine as x, sendWhole as y, cutSuffix as z };

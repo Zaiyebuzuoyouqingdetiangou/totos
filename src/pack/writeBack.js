@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.69.1";
-import { d as currentCharacter, c as characterBookNames, F as updateJson, aq as readJson } from "./chat.js?v=0.69.1";
-import { l as loadRawWorldBook, s as saveWorldBook, b as bookTask, p as plainLines } from "./idle.js?v=0.69.1";
-import "./boot.js?v=0.69.1";
+import { sxT } from "../textTable.js?v=0.70.0";
+import { d as currentCharacter, c as characterBookNames, F as updateJson, aq as readJson } from "./chat.js?v=0.70.0";
+import { l as loadRawWorldBook, s as saveWorldBook, b as bookTask, p as plainLines } from "./idle.js?v=0.70.0";
+import "./boot.js?v=0.70.0";
 const FILE = 'lorebackups';
 const KEEP = 5;
 const GONE = sxT("rl11xEIcFH64qoxS3Drr-GQ_ZkzbK2EEFcz4mLYSoCHBaTkG");
@@ -11,7 +11,7 @@ async function put({ book, uid }, next) {
     const card = await currentCharacter();
     const mine = card && (await characterBookNames(card)).some(item => item.name === book);
     if (mine) {
-        const { readCardPart, writeCardPart } = await import("./ball.js?v=0.69.1").then(n => n.O);
+        const { readCardPart, writeCardPart } = await import("./ball.js?v=0.70.0").then(n => n.R);
         const target = { kind: 'wb', avatar: card.avatar, book, uid };
         await writeCardPart(target, await readCardPart(target), next);
         return;
