@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.70.0";
-import { L as h, O as icon } from "./idle.js?v=0.70.0";
+import { sxT } from "../textTable.js?v=0.71.0";
+import { L as h, O as icon } from "./idle.js?v=0.71.0";
 const FIRST = 12;
 function cardPicker({ cards, selected = [], multiple = false, currentAvatar = '', onChange, none = '' }) {
     let chosen = selected.filter(avatar => (none && avatar === '') || cards.some(card => card.avatar === avatar));

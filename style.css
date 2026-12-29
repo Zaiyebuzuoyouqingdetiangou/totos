@@ -1293,7 +1293,7 @@ textarea.sx-field.sx-pe-text { height: clamp(180px, calc(100vh - 400px), 70vh); 
 .sx-chat-askhead b { font-size: 14px; font-weight: 600; }
 .sx-chat-askhead .sx-icon-btn { width: 40px; height: 40px; margin: -4px -4px -4px 0; color: var(--sx-text-3); }
 .sx-chat-asktabs { display: flex; flex-wrap: wrap; gap: 0 18px; min-width: 0; }
-.sx-chat-asktabs > button { min-height: 36px; padding: 2px 0 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--sx-text-3); font-size: 14px; white-space: nowrap; }
+.sx-chat-asktabs > button { min-height: 36px; padding: 2px 0 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--sx-text-3); font-size: 14px; white-space: nowrap; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
 .sx-chat-asktabs > button[aria-selected="true"] { border-bottom-color: var(--sx-ink); color: var(--sx-text); font-weight: 600; }
 .sx-chat-asktabs { margin-bottom: 6px; }
 .sx-chat-ask p { margin: 0; color: var(--sx-text-2); font-size: 13px; line-height: 1.55; }
@@ -1533,4 +1533,4 @@ textarea.sx-field.sx-tpl-text { height: clamp(72px, calc(100vh - 270px), 300px);
 .sx-tpl-item b { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 .sx-tpl-item small { color: var(--sx-text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sx-tpl-file { text-align: center; }
-:root { --sx-style-version: "0.70.0"; }
+:root { --sx-style-version: "0.71.0"; }

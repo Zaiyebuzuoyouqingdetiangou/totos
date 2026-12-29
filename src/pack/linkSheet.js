@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.70.0";
-import { L as h, a1 as refreshPersonaList, e as errorText } from "./idle.js?v=0.70.0";
-import { o as openSheet } from "./panel.js?v=0.70.0";
-import { R as listCharacters, b as currentCardAvatar } from "./chat.js?v=0.70.0";
-import { linkedCards, setLinkedCards } from "./personaLinks.js?v=0.70.0";
-import { c as cardPicker } from "./cardPicker.js?v=0.70.0";
-import "./boot.js?v=0.70.0";
-import "./ball.js?v=0.70.0";
+import { sxT } from "../textTable.js?v=0.71.0";
+import { L as h, a1 as refreshPersonaList, e as errorText } from "./idle.js?v=0.71.0";
+import { o as openSheet } from "./panel.js?v=0.71.0";
+import { R as listCharacters, b as currentCardAvatar } from "./chat.js?v=0.71.0";
+import { linkedCards, setLinkedCards } from "./personaLinks.js?v=0.71.0";
+import { c as cardPicker } from "./cardPicker.js?v=0.71.0";
+import "./boot.js?v=0.71.0";
+import "./ball.js?v=0.71.0";
 function linkMessage(name, cards, { added, removed, taken }) {
     const label = avatar => (sxT("XOk") + String(cards.find(card => card.avatar === avatar)?.name || avatar) + sxT("Xqk"));
     const parts = [];
