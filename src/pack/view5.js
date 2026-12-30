@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.72.0";
-import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.72.0";
-import { r as requestHeaders, h as readUi, w as writeUi, e as getSettings } from "./boot.js?v=0.72.0";
-import { d as drawAvatar, b as backendName } from "./backends.js?v=0.72.0";
-import { W as makeShelf, bF as rememberedVerse, k as getJob, Y as sendChat } from "./chat.js?v=0.72.0";
-import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.72.0";
-import { an as loreText, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ak as trackTask } from "./panel.js?v=0.72.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.72.0";
+import { sxT } from "../textTable.js?v=0.72.1";
+import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.72.1";
+import { r as requestHeaders, h as readUi, w as writeUi, e as getSettings } from "./boot.js?v=0.72.1";
+import { d as drawAvatar, b as backendName } from "./backends.js?v=0.72.1";
+import { W as makeShelf, bF as rememberedVerse, k as getJob, Y as sendChat } from "./chat.js?v=0.72.1";
+import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.72.1";
+import { an as loreText, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ak as trackTask } from "./panel.js?v=0.72.1";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.72.1";
 const MAX_SONGS = 200;
 const songs = makeShelf('song', MAX_SONGS);
 const listSongs = () => songs.list();
@@ -84,7 +84,7 @@ async function personaText(id, name, other) {
     const persona = await readPersona(id);
     if (!persona)
         throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-    const { readWholePersona } = await import("./panel.js?v=0.72.0").then(n => n.aG);
+    const { readWholePersona } = await import("./panel.js?v=0.72.1").then(n => n.aG);
     const { description, moved } = await readWholePersona(persona);
     const text = [description, ...moved.filter(item => !LEFT_OUT.has(item.title)).map(item => (sxT("zcLPSbkDCn4") + String(item.title) + sxT("4FumaI") + String(item.body)))].filter(Boolean).join('\n\n');
     return named(text, name, other);
@@ -348,6 +348,143 @@ function createPlayer(src, { onState, onError } = {}) {
         dispose() { alive = false; audio.pause(); audio.removeAttribute('src'); audio.load(); },
     };
 }
+const canEmbed = () => globalThis.isSecureContext !== false;
+function createSunoFrame(suno, title) {
+    const node = canEmbed()
+        ? h('iframe', { class: 'sx-song-suno', src: suno.embed, attrs: { title: (sxT("9BFwfWCzlyn2El_EoRvZz5b8") + String(title)), allow: 'autoplay; encrypted-media', loading: 'lazy' } })
+        : h('div', { class: 'sx-song-away' }, h('a', { class: 'sx-btn sx-btn-primary', href: suno.page, target: '_blank', rel: 'noopener noreferrer', text: sxT("u-5UfYoVUZNBc5sLepDWw-Bg9EQ") }), h('p', { class: 'sx-note', text: globalThis.location?.protocol === 'http:' ? sxT("YAI8JpdtYTAJHGfs_Z1HTPGoDFG_HJlmudHLcl6VBmkqUSV9wBgJ0be5i_5h0APJFiG-p4") : sxT("9KhyefdmpB1IhBJ3t7Tj9IEVClKkbTtkWd0pLtXhbna") }));
+    return { node, dispose() { node.remove(); } };
+}
+const SONG_ID = /^\/(?:song|embed)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
+const SHARE = /^[A-Za-z0-9_-]{4,40}$/;
+const SUNO = /^(?:(?:www|app)\.)?suno\.(?:com|ai)$/i;
+const AUDIO_FILE = /\.(?:mp3|m4a|aac|wav|ogg|opus|flac|webm|mp4)$/i;
+function addressOf(value) {
+    const found = String(value || '').trim().match(new RegExp(sxT("G46E93mdqFVVFw8xgw8XQNiEyrgdKWO6UaM5Ybgia61Y-7kPbd84dH76wF8aBwlI_Ww"), "i"))?.[0] || (/^(?:www\.)?suno\.com\//i.test(String(value || '').trim()) ? `https://${String(value).trim()}` : '');
+    let url;
+    try {
+        url = new URL(found);
+    }
+    catch {
+        throw new Error(sxT("78Mr4mdpjZszmfuP40b674Ac-r0oKIn6yaMvYwHim7KStxpfZtX2mOJBcSx0FMDPmKw"));
+    }
+    if (url.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(url.hostname))
+        throw new Error(sxT("B12xCEK3hUs5GAM2SDAtdhXRSjo5rTwk-DHiJgU3"));
+    return url;
+}
+function readSunoPage(html) {
+    const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    const meta = name => (doc.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.getAttribute('content') || '').replace(/\s+/g, ' ').trim();
+    const heading = (doc.querySelector('title')?.textContent || '').replace(/\s+/g, ' ').replace(/\s*\|\s*Suno\s*$/i, '').trim();
+    const credit = heading.match(/^(.*\S)\s+by\s+(.+)$/);
+    const id = [meta('og:url'), doc.querySelector('link[rel="canonical"]')?.getAttribute('href') || ''].map(link => {
+        try {
+            return SONG_ID.exec(new URL(link).pathname)?.[1] || '';
+        }
+        catch {
+            return '';
+        }
+    }).find(Boolean) || '';
+    let cover = '';
+    try {
+        const url = new URL(meta('og:image'));
+        if (url.protocol === 'https:' && /(?:^|\.)suno\.(?:ai|com)$/i.test(url.hostname))
+            cover = url.href;
+    }
+    catch { }
+    const title = meta('og:title').replace(/\s*\|\s*Suno\s*$/i, '');
+    return { id: id.toLowerCase(), title: (credit && (!title || title === heading) ? credit[1] : title || heading).slice(0, 120), artist: (credit?.[2] || '').slice(0, 80), cover };
+}
+async function visit(url, signal) {
+    const response = await fetch('/api/search/visit', { method: 'POST', headers: { ...requestHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ url, html: false }), signal });
+    if (!response.ok)
+        throw new Error((sxT("K3H5ElOcA11x2bbw9NXKWy") + String(response.status) + sxT("sRWU8I")));
+    return readSunoPage(await response.text());
+}
+function sunoOf(link) {
+    try {
+        const url = new URL(link);
+        const id = SUNO.test(url.hostname) ? SONG_ID.exec(url.pathname)?.[1]?.toLowerCase() : '';
+        const share = url.searchParams.get('sh') || '';
+        return id ? { id, share: SHARE.test(share) ? share : '' } : null;
+    }
+    catch {
+        return null;
+    }
+}
+const withShare = (address, share) => (share ? `${address}?sh=${share}` : address);
+function sunoSong(audio) {
+    const found = audio && audio.kind !== 'file' ? sunoOf(audio.source) || sunoOf(audio.url) : null;
+    return found && { page: withShare(`https://suno.com/song/${found.id}`, found.share), embed: withShare(`https://suno.com/embed/${found.id}`, found.share) };
+}
+async function readSongLink(value, signal) {
+    const url = addressOf(value);
+    if (!SUNO.test(url.hostname)) {
+        if (!AUDIO_FILE.test(url.pathname))
+            throw new Error(sxT("FHrp3GYv_P9heCiHxJWZoZwwwDNHedWWFfvFme9ODw5LnaSXAVCBajnNKJ3uc4iRUKzHh9Kyjjbui_WVoeuFTrOia0zhL1Zc"));
+        await playable(url.href, signal);
+        return { kind: 'link', url: url.href, source: url.href, name: '', cover: '' };
+    }
+    let found = sunoOf(url.href);
+    let page = null;
+    if (!found) {
+        const share = /^\/s\/([A-Za-z0-9_-]{4,40})\/?$/.exec(url.pathname)?.[1];
+        if (!share)
+            throw new Error(sxT("-r5GGHOMiN9RBAayA8DTLk4YTGj_8Jr3Oe8_lyIECS1oPn89m7M1-zxOB_Fd4CTJGeFYzwbPt82340-7"));
+        try {
+            page = await visit(url.href, signal);
+        }
+        catch (error) {
+            if (signal?.aborted)
+                throw error;
+        }
+        if (!page?.id)
+            throw new Error(sxT("fjEv0HFEZ6MopGk5oG4TDDQzPTdRKxCm1I1DEPNnqpQ7eHULejk8tl04Mg0_zGXZn3Qb7ktEYSUddK-kfqJgO-KM4evlHD69DWJUsoo7-9qIbH3EGqAZNYjB65ihyp2NhiItNdmrzYEb8MYw"));
+        found = { id: page.id, share };
+    }
+    const source = withShare(`https://suno.com/song/${found.id}`, found.share);
+    if (!page) {
+        const own = new AbortController();
+        const timer = setTimeout(() => own.abort(), 8000);
+        const stop = () => own.abort();
+        signal?.addEventListener('abort', stop, { once: true });
+        page = await visit(source, own.signal).catch(() => null);
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', stop);
+        if (signal?.aborted)
+            throw new DOMException(sxT("xZCkP4"), 'AbortError');
+    }
+    return { kind: 'suno', url: source, source, name: page?.title || '', cover: page?.cover || '' };
+}
+async function playable(url, signal) {
+    if (await probe(url, signal) === false)
+        throw new Error(sxT("3fhCl2ldFLWfG4LAFLbpFASYqz17qroqEiECz2KMF5wZ4UqD7zu7_uKMgjtYBBNZ1Q98_G7nHyE1oDeDBEZ6m_us"));
+}
+function probe(url, signal) {
+    return new Promise((resolve, reject) => {
+        const audio = new Audio();
+        audio.preload = 'metadata';
+        const finish = (ok, error) => {
+            clearTimeout(timer);
+            signal?.removeEventListener('abort', stop);
+            audio.onloadedmetadata = null;
+            audio.onerror = null;
+            audio.removeAttribute('src');
+            audio.load();
+            if (error)
+                reject(error);
+            else
+                resolve(ok);
+        };
+        const stop = () => finish(false, new DOMException(sxT("xZCkP4"), 'AbortError'));
+        const timer = setTimeout(() => finish(null), 10000);
+        signal?.addEventListener('abort', stop, { once: true });
+        audio.onloadedmetadata = () => finish(true);
+        audio.onerror = () => finish(false);
+        audio.src = url;
+        audio.load();
+    });
+}
 function renderSong(song, { onList, onNew, onCover, onAudio, onSuno, say }) {
     const copy = async (text, what) => {
         if (await copyText(text))
@@ -374,22 +511,26 @@ function renderSong(song, { onList, onNew, onCover, onAudio, onSuno, say }) {
     }
     setCover(song);
     const deck = h('div', { class: 'sx-song-deck' });
-    const player = song.audio ? createPlayer(song.audio.url, {
+    const suno = sunoSong(song.audio);
+    const player = suno ? createSunoFrame(suno, song.title) : song.audio ? createPlayer(song.audio.url, {
         onState: playing => {
             deck.dataset.playing = String(playing);
             if (playing)
                 say('');
         },
-        onError: () => say(song.audio.kind === 'link' ? sxT("E_9qDlbVnQ6wqmGSXyKsMAX3eav7rnC7wZnWqmSR4PI3kN0sOFeflrIlORLq6i5TgqS2RQf-ti_5aTzzm9tttKjs-K0fTvsIWzf") : sxT("o0DuSjkD_pMc_H3adP3PE93on2SsdRjEJcjyOnRmOat9cw_c0x-fUy"), 'error'),
+        onError: () => say(song.audio.kind === 'link' ? sxT("l4JEXfLsGUyZKu797QjpRBFG_1JTqlz-bvu1gcqBfCAOCnB1MC5qn_RyyouMgGycMj5ji_qG1e-XSEn6ASVafI") : sxT("o0DuSjkD_pMc_H3adP3PE93on2SsdRjEJcjyOnRmOat9cw_c0x-fUy"), 'error'),
     }) : null;
-    if (player)
+    const disc = player && !suno;
+    if (disc)
         deck.dataset.audio = '';
-    deck.append(h('div', { class: 'sx-song-record' }, sleeve, player ? h('span', { class: 'sx-song-disc', attrs: { 'aria-hidden': 'true' } }) : null), h('div', { class: 'sx-song-now' }, h('b', { text: song.title }), h('small', { text: [about, player ? gender : ''].filter(Boolean).join(' · ') }), player ? player.node : [song.vocalDescription ? h('button', { type: 'button', class: 'sx-song-voice', attrs: { 'aria-label': sxT("sS2odUOk9-I") }, on: { click: () => copy([gender, song.vocalDescription].filter(Boolean).join(sxT("X67")), sxT("ei3BTI")) } }, h('span', { text: [gender, song.vocalDescription].filter(Boolean).join(' · ') }), icon('copy', 16)) : null, coverLink]));
+    const vocal = [gender, song.vocalDescription].filter(Boolean);
+    const voice = song.vocalDescription ? h('button', { type: 'button', class: 'sx-song-voice', attrs: { 'aria-label': sxT("sS2odUOk9-I") }, on: { click: () => copy(vocal.join(sxT("X67")), sxT("ei3BTI")) } }, h('span', { text: vocal.join(' · ') }), icon('copy', 16)) : null;
+    deck.append(h('div', { class: 'sx-song-record' }, sleeve, disc ? h('span', { class: 'sx-song-disc', attrs: { 'aria-hidden': 'true' } }) : null), h('div', { class: 'sx-song-now' }, h('b', { text: song.title }), h('small', { text: [about, disc ? gender : ''].filter(Boolean).join(' · ') }), disc ? player.node : [voice, player ? null : coverLink]));
     const under = player ? h('div', { class: 'sx-song-under' }, coverLink, link(sxT("yEpZYfLS"), onAudio), link(sxT("uYIrfRGzOwGUEhVJbP8tviAv"), onSuno)) : null;
     const drift = song.focus === 'self' ? driftLines(song.lyrics) : 0;
     const words = h('div', { class: 'sx-song-card sx-song-lyrics' }, h('div', { class: 'sx-song-head' }, h('b', { text: sxT("lkK1Dw") }), h('button', { type: 'button', class: 'sx-suno-copy', attrs: { 'aria-label': sxT("sS2od1t6H2f") }, on: { click: () => copy(song.lyrics, sxT("lkK1Dw")) } }, icon('copy', 16), sxT("PHSQ44"))), song.cut ? h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: sxT("uSf0ePh_8S8_Jj98FD4IPgxxlFkqJKGDEsAxnsSkLh9U1SbIiYE7jkTl5y4JvbTYEMT393vPdgYkZx56xHf") }) : null, drift ? h('p', { class: 'sx-note', text: (sxT("pJaEdAn4xC8") + String(song.owner.name) + sxT("077KiDGuFNAHUVYq") + String(drift) + sxT("N2ElDYj-xNVnysA2rO7n-8Fe-e6ylMOTMYDuqsdntAqZjbD-dXJKDDY5")) }) : null, lyricSections(song.lyrics).map(part => h('section', null, part.title ? h('h4', { text: part.title }) : null, h('p', { text: part.text }))));
     return {
-        nodes: [top, h('div', { class: 'sx-song-card' }, deck, under), words],
+        nodes: [top, h('div', { class: 'sx-song-card' }, deck, suno ? player.node : null, under), words],
         setCover,
         setCount(count) { total.textContent = (sxT("8HiuaI") + String(count) + sxT("v_CG2y")); pick.setAttribute('aria-label', (sxT("AedbJLGuUeNxKlYq") + String(count) + sxT("v_CG2y"))); },
         setBusy(busy) { fresh.disabled = busy; },
@@ -555,6 +696,7 @@ trackTask({
     showing: () => !!document.querySelector('dialog.sx-panel[open] .sx-song-body')?.offsetParent,
 });
 let working = null;
+const addedText = audio => (!audio ? sxT("Ib6wLt0XukE9D3XK") : !sunoSong(audio) ? sxT("5U9PAkYw4A1fITc0t-0yCyJUqVf") : canEmbed() ? sxT("FDI_vSu8lHXlQVX67vT8pNUhh-8ckMnrLMiOopET5P7C5_Q7ZTJReqXTP6aK8zCLxjuxncMZfs8KCI") : sxT("jWZG8jHvlACBqw"));
 function renderSongTab({ getProfile, getTarget = () => 'user' }) {
     const status = h('p', { class: 'sx-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     const body = h('div', { class: 'sx-body sx-song-body' });
@@ -653,9 +795,9 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
             dropPage();
         paint();
     };
-    const sheets = () => import("./sheets.js?v=0.72.0");
-    const suno = async () => (await import("./sunoSheet.js?v=0.72.0")).openSunoSheet(song);
-    const audio = async () => (await sheets()).openAudioSheet(song, next => { say(next.audio ? sxT("5U9PAkYw4A1fITc0t-0yCyJUqVf") : sxT("Ib6wLt0XukE9D3XK"), 'ok'); updated(next); });
+    const sheets = () => import("./sheets.js?v=0.72.1");
+    const suno = async () => (await import("./sunoSheet.js?v=0.72.1")).openSunoSheet(song);
+    const audio = async () => (await sheets()).openAudioSheet(song, next => { say(addedText(next.audio), 'ok'); updated(next); });
     const cover = async () => {
         if (busy()) {
             say(sxT("WzulmdVpl1mLvCxsqU8XOKr6qVf"));
@@ -801,4 +943,4 @@ const view = Object.freeze(Object.defineProperty({
     __proto__: null,
     renderSongTab
 }, Symbol.toStringTag, { value: 'Module' }));
-export { aboutOf as a, dropAudio as b, drawCover as c, deleteSong as d, genderOf as g, isAbout as i, listSongs as l, patchSong as p, readSong as r, uploadAudio as u, view as v };
+export { aboutOf as a, dropAudio as b, readSongLink as c, deleteSong as d, playable as e, drawCover as f, genderOf as g, isAbout as i, listSongs as l, patchSong as p, readSong as r, uploadAudio as u, view as v };

@@ -1,130 +1,12 @@
-import { sxT } from "../textTable.js?v=0.72.0";
-import { L as h, P as replace, e as errorText, S as growing, T as autoGrow } from "./idle.js?v=0.72.0";
-import { o as openSheet, x as fillList, t as tapTwice } from "./panel.js?v=0.72.0";
-import { r as requestHeaders, e as getSettings } from "./boot.js?v=0.72.0";
-import { a as backendStatus, b as backendName } from "./backends.js?v=0.72.0";
-import { l as listSongs, i as isAbout, a as aboutOf, d as deleteSong, r as readSong, p as patchSong, b as dropAudio, u as uploadAudio, c as drawCover } from "./view5.js?v=0.72.0";
-import "./chat.js?v=0.72.0";
-import "./ball.js?v=0.72.0";
-import "./store.js?v=0.72.0";
-const SONG_ID = /^\/(?:song|embed)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
-const SUNO = /^(?:(?:www|app)\.)?suno\.(?:com|ai)$/i;
-const AUDIO_FILE = /\.(?:mp3|m4a|aac|wav|ogg|opus|flac|webm|mp4)$/i;
-function addressOf(value) {
-    const found = String(value || '').trim().match(new RegExp(sxT("G46E93mdqFVVFw8xgw8XQNiEyrgdKWO6UaM5Ybgia61Y-7kPbd84dH76wF8aBwlI_Ww"), "i"))?.[0] || (/^(?:www\.)?suno\.com\//i.test(String(value || '').trim()) ? `https://${String(value).trim()}` : '');
-    let url;
-    try {
-        url = new URL(found);
-    }
-    catch {
-        throw new Error(sxT("78Mr4mdpjZszmfuP40b674Ac-r0oKIn6yaMvYwHim7KStxpfZtX2mOJBcSx0FMDPmKw"));
-    }
-    if (url.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(url.hostname))
-        throw new Error(sxT("B12xCEK3hUs5GAM2SDAtdhXRSjo5rTwk-DHiJgU3"));
-    return url;
-}
-function readSunoPage(html) {
-    const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
-    const meta = name => (doc.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.getAttribute('content') || '').replace(/\s+/g, ' ').trim();
-    const heading = (doc.querySelector('title')?.textContent || '').replace(/\s+/g, ' ').replace(/\s*\|\s*Suno\s*$/i, '').trim();
-    const credit = heading.match(/^(.*\S)\s+by\s+(.+)$/);
-    const id = [meta('og:url'), doc.querySelector('link[rel="canonical"]')?.getAttribute('href') || ''].map(link => {
-        try {
-            return SONG_ID.exec(new URL(link).pathname)?.[1] || '';
-        }
-        catch {
-            return '';
-        }
-    }).find(Boolean) || '';
-    let cover = '';
-    try {
-        const url = new URL(meta('og:image'));
-        if (url.protocol === 'https:' && /(?:^|\.)suno\.(?:ai|com)$/i.test(url.hostname))
-            cover = url.href;
-    }
-    catch { }
-    const title = meta('og:title').replace(/\s*\|\s*Suno\s*$/i, '');
-    return { id: id.toLowerCase(), title: (credit && (!title || title === heading) ? credit[1] : title || heading).slice(0, 120), artist: (credit?.[2] || '').slice(0, 80), cover };
-}
-async function visit(url, signal) {
-    const response = await fetch('/api/search/visit', { method: 'POST', headers: { ...requestHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ url, html: false }), signal });
-    if (!response.ok)
-        throw new Error((sxT("K3H5ElOcA11x2bbw9NXKWy") + String(response.status) + sxT("sRWU8I")));
-    return readSunoPage(await response.text());
-}
-async function readSongLink(value, signal) {
-    const url = addressOf(value);
-    if (!SUNO.test(url.hostname)) {
-        if (!AUDIO_FILE.test(url.pathname))
-            throw new Error(sxT("FHrp3GYv_P9heCiHxJWZoZwwwDNHedWWFfvFme9ODw5LnaSXAVCBajnNKJ3uc4iRUKzHh9Kyjjbui_WVoeuFTrOia0zhL1Zc"));
-        return { urls: [url.href], source: url.href, name: '', artist: '', cover: '' };
-    }
-    let id = SONG_ID.exec(url.pathname)?.[1]?.toLowerCase() || '';
-    let page = null;
-    if (!id) {
-        if (!/^\/s\/[A-Za-z0-9_-]{4,40}\/?$/.test(url.pathname))
-            throw new Error(sxT("-r5GGHOMiN9RBAayA8DTLk4YTGj_8Jr3Oe8_lyIECS1oPn89m7M1-zxOB_Fd4CTJGeFYzwbPt82340-7"));
-        try {
-            page = await visit(url.href, signal);
-        }
-        catch (error) {
-            if (signal?.aborted)
-                throw error;
-        }
-        id = page?.id || '';
-        if (!id)
-            throw new Error(sxT("fjEv0HFEZ6MopGk5oG4TDDQzPTdRKxCm1I1DEPNnqpQ7eHULejk8tl04Mg0_zGXZn3Qb7ktEYSUddK-kfqJgO-KM4evlHD69DWJUsoo7-9qIbH3EGqAZNYjB65ihyp2NhiItNdmrzYEb8MYw"));
-    }
-    const source = `https://suno.com/song/${id}`;
-    if (!page) {
-        const own = new AbortController();
-        const timer = setTimeout(() => own.abort(), 8000);
-        const stop = () => own.abort();
-        signal?.addEventListener('abort', stop, { once: true });
-        page = await visit(source, own.signal).catch(() => null);
-        clearTimeout(timer);
-        signal?.removeEventListener('abort', stop);
-    }
-    return { urls: [`https://cdn1.suno.ai/${id}.mp4`, `https://cdn1.suno.ai/${id}.mp3`], source, name: page?.title || '', artist: page?.artist || '', cover: page?.cover || '' };
-}
-async function playable(urls, signal) {
-    let maybe = '';
-    for (const url of urls) {
-        const heard = await probe(url, signal);
-        if (heard === true)
-            return url;
-        if (heard === null)
-            maybe ||= url;
-    }
-    if (maybe)
-        return maybe;
-    throw new Error(sxT("deod4-fPnMhg3pkQb3JGYveRpIuxlskLRPKWuhE3DUg422a7d7G6gtBhizmLRa0Gzx4wQ21UsTDa1wtF0R7XPLTQfkehqhnlcJPy5BRPXjLwIzYpwZ1sfIIQdIfCV6c7vB0_PvdQpBA7IgZjAaHxG3kQacImUI"));
-}
-function probe(url, signal) {
-    return new Promise((resolve, reject) => {
-        const audio = new Audio();
-        audio.preload = 'metadata';
-        const finish = (ok, error) => {
-            clearTimeout(timer);
-            signal?.removeEventListener('abort', stop);
-            audio.onloadedmetadata = null;
-            audio.onerror = null;
-            audio.removeAttribute('src');
-            audio.load();
-            if (error)
-                reject(error);
-            else
-                resolve(ok);
-        };
-        const stop = () => finish(false, new DOMException(sxT("xZCkP4"), 'AbortError'));
-        const timer = setTimeout(() => finish(null), 10000);
-        signal?.addEventListener('abort', stop, { once: true });
-        audio.onloadedmetadata = () => finish(true);
-        audio.onerror = () => finish(false);
-        audio.src = url;
-        audio.load();
-    });
-}
+import { sxT } from "../textTable.js?v=0.72.1";
+import { L as h, P as replace, e as errorText, S as growing, T as autoGrow } from "./idle.js?v=0.72.1";
+import { o as openSheet, x as fillList, t as tapTwice } from "./panel.js?v=0.72.1";
+import { e as getSettings } from "./boot.js?v=0.72.1";
+import { a as backendStatus, b as backendName } from "./backends.js?v=0.72.1";
+import { l as listSongs, i as isAbout, a as aboutOf, d as deleteSong, r as readSong, p as patchSong, b as dropAudio, c as readSongLink, u as uploadAudio, e as playable, f as drawCover } from "./view5.js?v=0.72.1";
+import "./chat.js?v=0.72.1";
+import "./ball.js?v=0.72.1";
+import "./store.js?v=0.72.1";
 const day = at => { const date = new Date(at); return ("" + String(date.getMonth() + 1) + sxT("Ta9") + String(date.getDate()) + sxT("p7f")); };
 async function openSongList({ who, current, onPick, onDeleted }) {
     let list = await listSongs();
@@ -206,10 +88,7 @@ function openAudioSheet(song, onDone) {
                 own = null;
             }
         }
-        const add = () => work(sxT("L1I4Qna81n1Dkti0ojG"), async (signal) => {
-            const found = await readSongLink(link.value, signal);
-            return { kind: 'link', url: await playable(found.urls, signal), source: found.source, name: found.name, cover: found.cover };
-        });
+        const add = () => work(sxT("L1I4Qna81n1Dkti0ojG"), signal => readSongLink(link.value, signal));
         go.addEventListener('click', add);
         link.addEventListener('keydown', event => {
             if (event.key === 'Enter' && !event.isComposing) {
@@ -225,7 +104,7 @@ function openAudioSheet(song, onDone) {
                     const url = await uploadAudio(song.id, chosen);
                     const audio = { kind: 'file', url, source: '', name: chosen.name.slice(0, 80), cover: '' };
                     try {
-                        await playable([url], signal);
+                        await playable(url, signal);
                     }
                     catch {
                         await dropAudio(audio);
