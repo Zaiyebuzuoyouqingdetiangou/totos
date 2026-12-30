@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.72.1";
-import { L as h, U as copyText, P as replace, O as icon } from "./idle.js?v=0.72.1";
-import { o as openSheet } from "./panel.js?v=0.72.1";
-import { g as genderOf, a as aboutOf } from "./view5.js?v=0.72.1";
-import "./boot.js?v=0.72.1";
-import "./chat.js?v=0.72.1";
-import "./ball.js?v=0.72.1";
-import "./backends.js?v=0.72.1";
-import "./store.js?v=0.72.1";
+import { sxT } from "../textTable.js?v=0.72.2";
+import { L as h, U as copyText, P as replace, O as icon } from "./idle.js?v=0.72.2";
+import { o as openSheet } from "./panel.js?v=0.72.2";
+import { g as genderOf, a as aboutOf } from "./view5.js?v=0.72.2";
+import "./boot.js?v=0.72.2";
+import "./chat.js?v=0.72.2";
+import "./ball.js?v=0.72.2";
+import "./backends.js?v=0.72.2";
+import "./store.js?v=0.72.2";
 const CREATE = 'https://suno.com/create';
 const copied = new Map();
 function vocalHint(song) {

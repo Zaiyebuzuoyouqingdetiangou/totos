@@ -1104,7 +1104,6 @@ dialog.sx-panel[data-dock="full"] .sx-dock .sx-foot, dialog.sx-panel[data-dock="
 .sx-root .sx-song-row:first-child { border-top: 0; }
 .sx-song-row > span { flex: none; width: 72px; color: var(--sx-text-2); }
 .sx-song-row > b { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-.sx-song-row small { display: block; color: var(--sx-text-3); font-size: 12px; font-weight: 400; }
 .sx-song-row > svg { flex: none; color: var(--sx-text-3); }
 .sx-song-own { display: flex; gap: 8px; }
 .sx-song-own > .sx-btn { flex: none; }
@@ -1630,4 +1629,4 @@ textarea.sx-field.sx-tpl-text { height: clamp(72px, calc(100vh - 270px), 300px);
 .sx-tpl-item b { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 .sx-tpl-item small { color: var(--sx-text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sx-tpl-file { text-align: center; }
-:root { --sx-style-version: "0.72.1"; }
+:root { --sx-style-version: "0.72.2"; }

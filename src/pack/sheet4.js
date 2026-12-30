@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.72.1";
-import { w as worldBookNames, L as h, e as errorText } from "./idle.js?v=0.72.1";
-import { o as openSheet } from "./panel.js?v=0.72.1";
-import { C as CHAR_MARK, o as ownedBy, r as refreshBookPage, b as bookRow } from "./bookRow.js?v=0.72.1";
-import { bD as SECTION_FIELDS, bE as npcEntry, a9 as writeMarkedEntries } from "./chat.js?v=0.72.1";
-import "./boot.js?v=0.72.1";
-import "./ball.js?v=0.72.1";
-import "./charTarget.js?v=0.72.1";
-import "./split.js?v=0.72.1";
-import "./avatarPrompt.js?v=0.72.1";
-import "./write.js?v=0.72.1";
-import "./personaLinks.js?v=0.72.1";
+import { sxT } from "../textTable.js?v=0.72.2";
+import { w as worldBookNames, L as h, e as errorText } from "./idle.js?v=0.72.2";
+import { o as openSheet } from "./panel.js?v=0.72.2";
+import { C as CHAR_MARK, o as ownedBy, r as refreshBookPage, b as bookRow } from "./bookRow.js?v=0.72.2";
+import { bD as SECTION_FIELDS, bE as npcEntry, a9 as writeMarkedEntries } from "./chat.js?v=0.72.2";
+import "./boot.js?v=0.72.2";
+import "./ball.js?v=0.72.2";
+import "./charTarget.js?v=0.72.2";
+import "./split.js?v=0.72.2";
+import "./avatarPrompt.js?v=0.72.2";
+import "./write.js?v=0.72.2";
+import "./personaLinks.js?v=0.72.2";
 function npcItems(npcs) {
     const byName = new Map();
     for (const npc of npcs)
