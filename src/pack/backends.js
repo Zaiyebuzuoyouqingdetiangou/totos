@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.71.0";
-import { g as getContext, r as requestHeaders } from "./boot.js?v=0.71.0";
+import { sxT } from "../textTable.js?v=0.72.0";
+import { g as getContext, r as requestHeaders } from "./boot.js?v=0.72.0";
 const BACKENDS = Object.freeze([['baibai', sxT("hFGbkGDe")], ['chatu8', sxT("DEFwKZ0z")]]);
 const backendName = key => (BACKENDS.find(([value]) => value === key) || BACKENDS[0])[1];
 const CHATU8_MODES = new Set(['sd', 'novelai', 'comfyui', 'banana', 'runninghub']);
@@ -124,7 +124,7 @@ function waitChatu8(prompt, signal) {
         }
     });
 }
-async function drawAvatar({ backend, prompt, format, signal }) {
+async function drawAvatar({ backend, prompt, format, signal, folder = sxT("OSjCgmn-Hc4") }) {
     const tagsOnly = format === 'nai45-tags';
     const tags = String(prompt?.tags || '').trim();
     const nl = tagsOnly ? '' : String(prompt?.nl || '').trim();
@@ -134,7 +134,7 @@ async function drawAvatar({ backend, prompt, format, signal }) {
         chatu8();
         const image = await waitChatu8(tagsOnly ? tags : nl || tags, signal);
         try {
-            return await storeImage(image, sxT("OSjCgmn-Hc4"));
+            return await storeImage(image, folder);
         }
         catch {
             return image;

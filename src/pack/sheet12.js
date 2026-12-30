@@ -1,105 +1,87 @@
-import { sxT } from "../textTable.js?v=0.71.0";
-import { aQ as readTrouble, L as h, U as copyText } from "./idle.js?v=0.71.0";
-import { o as openSheet } from "./panel.js?v=0.71.0";
-import { c as loadScriptModule, g as getContext, V as VERSION } from "./boot.js?v=0.71.0";
-import "./chat.js?v=0.71.0";
-import "./ball.js?v=0.71.0";
-const TOP = 6;
-const MOST = 500000;
-const pad = value => String(value).padStart(2, '0');
-const clock = at => { const time = new Date(at); return `${pad(time.getHours())}:${pad(time.getMinutes())}`; };
-function deviceOf(agent = navigator.userAgent, touch = navigator.maxTouchPoints || 0) {
-    const system = /iPhone|iPod/.test(agent) ? 'iPhone' : /iPad/.test(agent) || (/Macintosh/.test(agent) && touch > 1) ? 'iPad' : /Android/.test(agent) ? sxT("0H1F4w") : /Windows/.test(agent) ? 'Windows' : /Macintosh/.test(agent) ? 'Mac' : /Linux/.test(agent) ? 'Linux' : '';
-    const browser = /; wv\)/.test(agent) ? sxT("czsTd1wz-NyjrGqJF7uvZ4") : /Edg(?:e|A|iOS)?\//.test(agent) ? 'Edge' : /Firefox|FxiOS/.test(agent) ? 'Firefox' : /Chrome|CriOS/.test(agent) ? 'Chrome' : /Safari\//.test(agent) && /Version\//.test(agent) ? 'Safari' : sxT("czsTd1wz-NyjrGqJF7uvZ4");
-    const kind = ['iPhone', sxT("0H1F4w")].includes(system) ? sxT("LQL7zw") : system === 'iPad' ? sxT("8Ygqzw") : sxT("tnN-my");
-    return { kind, system, browser };
+import { sxT } from "../textTable.js?v=0.72.0";
+import { L as h, e as errorText } from "./idle.js?v=0.72.0";
+import { o as openSheet, t as tapTwice } from "./panel.js?v=0.72.0";
+import { cJ as changedParts, cK as restoreVersion, cL as listVersions, cM as KEEP } from "./chat.js?v=0.72.0";
+import "./boot.js?v=0.72.0";
+import "./ball.js?v=0.72.0";
+const two = n => String(n).padStart(2, '0');
+function when(at) {
+    const date = new Date(at);
+    const now = new Date();
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const time = `${two(date.getHours())}:${two(date.getMinutes())}`;
+    if (at >= day)
+        return (sxT("i5BRkPla") + String(time));
+    if (at >= day - 86400000)
+        return (sxT("W6dRkPla") + String(time));
+    return ("" + String(date.getMonth() + 1) + sxT("Ta9") + String(date.getDate()) + sxT("EGNuaI") + String(time));
 }
-function sizeOf(value) {
-    let left = MOST;
-    const count = (item, depth) => {
-        if (typeof item === 'string') {
-            const step = Math.max(1, Math.floor(item.length / 64));
-            let seen = 0;
-            let wide = 0;
-            for (let i = 0; i < item.length; i += step) {
-                seen += 1;
-                if (item.charCodeAt(i) > 0x7f)
-                    wide += 1;
-            }
-            return item.length * (1 + (seen ? (2 * wide) / seen : 0)) + 3;
+const entryCount = version => Object.keys(version.entries || {}).length;
+const sizeLine = version => (version.book ? (sxT("2Qp_-i0T40zdyPYq") + String(entryCount(version)) + sxT("27FoW2g33fKeuy")) : sxT("HYfi8Hrb9WU"));
+function fullText(version) {
+    const entries = Object.values(version.entries || {}).sort((a, b) => (Number(a?.displayIndex ?? a?.uid) || 0) - (Number(b?.displayIndex ?? b?.uid) || 0));
+    return h('div', { class: 'sx-hist-full' }, h('section', { class: 'sx-find-part' }, h('h4', { text: sxT("HYfi8Hrb9WU") }), h('div', { class: 'sx-find-line', text: version.description || sxT("PIHu95n4ijU") })), entries.map(entry => h('section', { class: 'sx-find-part' }, h('h4', { text: (sxT("JQSvwyT-mdKb3PYq") + String(String(entry?.comment || (entry?.key || [])[0] || (sxT("Ap2uaI") + String(entry?.uid) + sxT("v_cczw"))).replace(new RegExp(sxT("8EPWWKbbJzHGFjI-3MMx64"), ""), '')) + String(entry?.disable ? sxT("PIHldXpqijU") : '')) }), h('div', { class: 'sx-find-line', text: String(entry?.content || '') }))));
+}
+function openHistory(persona, { onRestored } = {}) {
+    openSheet(("" + String(persona.name || sxT("ei94Dw")) + sxT("srBc6CFS9aToNnN5wOm")), () => {
+        const list = h('div', { class: 'sx-hist-list' }, h('p', { class: 'sx-note', text: sxT("Wun1vgAm") }));
+        const status = h('div', { attrs: { role: 'status' } });
+        let open = -1;
+        let versions = [];
+        async function detail(version) {
+            const box = h('div', { class: 'sx-hist-detail' }, h('p', { class: 'sx-as-meta', text: sxT("WunCmgAm") }));
+            changedParts(persona.id, version).then(n => {
+                const look = h('button', { type: 'button', class: 'sx-btn', text: sxT("efHUVNWi") });
+                const back = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("WWMFdd89D-67Oy"), disabled: n === 0 });
+                const full = h('div');
+                look.addEventListener('click', () => { const shown = !!full.firstChild; full.replaceChildren(shown ? '' : fullText(version)); look.textContent = shown ? sxT("efHUVNWi") : sxT("t8YtVy"); });
+                back.addEventListener('click', async () => {
+                    if (!tapTwice(back, sxT("FwNOqufmzgITsIohjW9")))
+                        return;
+                    back.disabled = look.disabled = true;
+                    try {
+                        const { book } = await restoreVersion(persona.id, version);
+                        status.replaceChildren(h('p', { class: 'sx-note', text: book === 'gone' ? (sxT("Q-pLCqM9kJMuYG3onBlCg-Iste9cdQ79X2Uq04") + String(version.book) + sxT("rSdD8IdjcGmjXzSjd0KNlcVqcHFjaLDnftv")) : sxT("y7cJ3L1qcY3aq-BamjKnkjlJTybc6oXSE3-GgmO6dRlnstEk8HUvQGp89TVR2F09EMT393vPwa40ECyMxHf") }));
+                        open = 0;
+                        onRestored?.();
+                        await load();
+                    }
+                    catch (error) {
+                        status.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error) }));
+                        back.disabled = look.disabled = false;
+                    }
+                });
+                box.replaceChildren(h('p', { class: 'sx-as-meta', text: n ? (sxT("Jq_XgKcUXFQL2I") + String(n) + sxT("27dsR1Y3D-CZlw")) : sxT("F4u8qfvFrjjq7EeXLRQ") }), h('div', { class: 'sx-row-btns' }, look, back), full);
+            }).catch(error => box.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error) })));
+            return box;
         }
-        if (!item || typeof item !== 'object')
-            return 5;
-        left -= 1;
-        if (left < 0 || depth > 100)
-            return 0;
-        const plain = typeof item.toJSON === 'function' ? item.toJSON() : item;
-        if (plain !== item)
-            return count(plain, depth + 1);
-        let total = 2;
-        if (Array.isArray(item))
-            for (const one of item)
-                total += count(one, depth + 1) + 1;
-        else
-            for (const key of Object.keys(item))
-                total += key.length + 4 + count(item[key], depth + 1);
-        return total;
-    };
-    return count(value, 0);
-}
-const safeSize = value => {
-    try {
-        return sizeOf(value);
-    }
-    catch {
-        return 0;
-    }
-};
-const mb = bytes => `${(bytes / 1048576).toFixed(1)} MB`;
-async function versionOfHost() {
-    const shown = String((await loadScriptModule())?.displayVersion || '').split(' ').slice(0, 2).join(' ');
-    return shown.replace(/^SillyTavern/, sxT("wl8k2y")).replace(/^TauriTavern/, 'TT') || sxT("wl8k2y");
-}
-function settingsLine(ctx) {
-    const parts = [[sxT("ei94Dw"), ctx.powerUserSettings], [sxT("3VU4Dw"), ctx.chatCompletionSettings], ...Object.entries(ctx.extensionSettings || {})].map(([name, value]) => [name, safeSize(value)]);
-    const total = parts.reduce((sum, [, size]) => sum + size, 0);
-    const big = parts.filter(([, size]) => size > 0.3 * 1048576).sort((a, b) => b[1] - a[1]).slice(0, 3);
-    return (sxT("ePZN3-3x3Bk") + String(total < 0.05 * 1048576 ? sxT("1eabks9z44nUEuAJbP8u8iDg") : (sxT("FJ0uaI") + String(mb(total)))) + String(big.length ? (sxT("PIeXfAn4urU") + String(big.map(([name, size]) => `${name} ${mb(size)}`).join(sxT("4qk"))) + sxT("Tz7")) : ''));
-}
-function topFreezes(freezes) {
-    const byName = new Map();
-    for (const { ms, what } of freezes) {
-        const item = byName.get(what) || { what, ms: 0, count: 0 };
-        item.ms = Math.max(item.ms, ms);
-        item.count += 1;
-        byName.set(what, item);
-    }
-    return [...byName.values()].sort((a, b) => b.ms - a.ms).slice(0, TOP);
-}
-async function buildReport() {
-    const ctx = getContext() || {};
-    const { freezes, errors } = readTrouble();
-    const { kind, system, browser } = deviceOf();
-    const personas = Object.keys(ctx.powerUserSettings?.personas || {}).length;
-    const top = topFreezes(freezes);
-    return [
-        (sxT("UBby1Vla") + String(VERSION) + " \u00B7 " + String(await versionOfHost())),
-        [`${kind} ${window.innerWidth}×${window.innerHeight}`, system, browser].filter(Boolean).join(' · '),
-        ("" + String(settingsLine(ctx)) + sxT("srBc6CFSKJGo_ZduxlG") + String(ctx.characters?.length || 0) + sxT("P6PopswzNS1JRZpRLZAJ64") + String(personas) + sxT("v_uaP4")),
-        '',
-        sxT("Dh3Gmqb6njbo9nulU4T1vBxn"),
-        ...(top.length ? top.map(({ ms, what, count }) => ("\u00B7 " + String((ms / 1000).toFixed(2)) + sxT("27-R3O_H1n9fzw") + String(what) + String(count > 1 ? (sxT("T67") + String(count) + sxT("IhjLZjyH")) : ''))) : [sxT("6BfrfnsT9LJh9GStk29LYD-O")]),
-        '',
-        (sxT("xogm8Z-6y2y72I") + String(errors.length) + sxT("IhDWEjyH")),
-        ...(errors.length ? errors.slice(-12).reverse().map(({ text, at }) => `· ${clock(at)} ${text}`) : [sxT("GcL7S6EiiUC")]),
-    ].join('\n');
-}
-async function openTroubleSheet() {
-    const text = await buildReport();
-    openSheet(sxT("LwqlZLCdfgrpZsnsBTa"), () => {
-        const copy = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("PHSQ44") });
-        copy.addEventListener('click', async () => { copy.textContent = await copyText(text) ? sxT("sS2odyz-pBk") : sxT("kcsrcpl36ZxtY3blHCWuG9--te3uHocw0Xy7B4"); });
-        return [h('pre', { class: 'sx-report', text }), copy];
+        async function paint() {
+            if (!versions.length) {
+                list.replaceChildren(h('p', { class: 'sx-note', text: sxT("lwJN_kTNKcYKqq3rtYNhXxjuV10csaE-pHAdfhWC6wvD-xs-6IxHn5rErNt7ksm8LmDK0UwA6acUZar74f5afI") }));
+                return;
+            }
+            const rows = [];
+            for (const [index, version] of versions.entries()) {
+                const row = h('button', { type: 'button', class: 'sx-btn sx-hist-row', attrs: { 'aria-expanded': String(index === open) } }, h('b', { text: when(version.at) }), h('small', { text: ("" + String(version.why) + sxT("Gyb_-R_Hhh9fzw") + String(sizeLine(version))) }));
+                row.addEventListener('click', () => { open = open === index ? -1 : index; paint(); });
+                rows.push(row);
+                if (index === open)
+                    rows.push(await detail(version));
+            }
+            list.replaceChildren(...rows);
+        }
+        async function load() {
+            try {
+                versions = await listVersions(persona.id);
+            }
+            catch (error) {
+                list.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error) }));
+                return;
+            }
+            await paint();
+        }
+        load();
+        return [h('p', { class: 'sx-note', text: (sxT("PRsOwdUC5lE-WZNAUhElgi90Yfxv4HzBnN8rlzpyvAIxHIKH7VO95Wb20rYZPsbbQ8BuYGynRTHCt7TcCAR6VvLD") + String(KEEP) + sxT("lfd8n4IeYrJZ9PFGbAsQLxp5W7fPX9DkVSQHzOSPV0BaBd9Gd8v")) }), status, list];
     });
 }
-export { openTroubleSheet };
+export { openHistory };

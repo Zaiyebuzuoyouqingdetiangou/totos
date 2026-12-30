@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.71.0";
-import { W as makeShelf, aI as verseOf } from "./chat.js?v=0.71.0";
-import { t as fieldValue } from "./idle.js?v=0.71.0";
-import { e as getSettings } from "./boot.js?v=0.71.0";
+import { sxT } from "../textTable.js?v=0.72.0";
+import { W as makeShelf, aI as verseOf } from "./chat.js?v=0.72.0";
+import { t as fieldValue } from "./idle.js?v=0.72.0";
+import { e as getSettings } from "./boot.js?v=0.72.0";
 const records = makeShelf('avatar', 24);
 const olds = makeShelf('avatarold', 40);
 function hash(text) {
@@ -14,8 +14,9 @@ function keyOf(output) {
     const text = String(output || '');
     const name = fieldValue(text, sxT("yYS1qI")).split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim();
     const verse = verseOf(text);
-    return `a${hash(name || verse ? `${name}\n${verse}` : text.slice(0, 2000))}`;
+    return name || verse ? keyOfName(name, verse) : `a${hash(text.slice(0, 2000))}`;
 }
+const keyOfName = (name, verse) => `a${hash(`${name}\n${verse}`)}`;
 const blankRecord = () => ({ prompt: null, image: null, chosen: false, personaId: '', name: '' });
 async function readRecord(key) {
     try {
@@ -66,4 +67,4 @@ async function forgetOldAvatars(personaIds) {
         if (had.has(id))
             await olds.remove(id);
 }
-export { blankRecord, forgetOldAvatar, forgetOldAvatars, keepOldAvatar, keyForLore, keyForPersona, keyOf, oldAvatarOf, readRecord, saveRecord, writtenTo };
+export { blankRecord, forgetOldAvatar, forgetOldAvatars, keepOldAvatar, keyForLore, keyForPersona, keyOf, keyOfName, oldAvatarOf, readRecord, saveRecord, writtenTo };

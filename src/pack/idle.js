@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.71.0";
-import { g as getContext, l as loadWorldInfoModule, K as KEEP_KEY, i as inGroupChat, a as loadPersonasModule, s as saveHostSettingsNow, b as saveHostSettings, c as loadScriptModule, r as requestHeaders, d as saveDraft, e as getSettings, f as saveSettings, t as toast, w as writeUi, h as readUi } from "./boot.js?v=0.71.0";
+import { sxT } from "../textTable.js?v=0.72.0";
+import { g as getContext, l as loadWorldInfoModule, K as KEEP_KEY, i as inGroupChat, a as loadPersonasModule, s as saveHostSettingsNow, b as saveHostSettings, c as loadScriptModule, r as requestHeaders, d as saveDraft, e as getSettings, f as saveSettings, t as toast, w as writeUi, h as readUi } from "./boot.js?v=0.72.0";
 const MOST = 40;
 const freezes = [];
 const errors = [];
@@ -55,7 +55,7 @@ async function copyText(text) {
         area.value = text;
         area.setAttribute('readonly', '');
         area.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
-        (document.querySelector('dialog[open].sx-panel') || document.body).append(area);
+        ([...document.querySelectorAll('dialog[open]')].at(-1) || document.body).append(area);
         area.select();
         let ok = false;
         try {
@@ -290,6 +290,7 @@ const ICONS = {
     slim: 'M5 7h14M5 12h10M5 17h6',
     swap: 'M7 8h11l-3-3M17 16H6l3 3',
     copy: 'M9 9h10v10H9zM5 15V5h10',
+    music: 'M9 18V6l11-2v12M6.5 15.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM17.5 13.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z',
     link: 'M10 14a4 4 0 005.660 0l3-3a4 4 0 00-5.660-5.660l-1 1M14 10a4 4 0 00-5.660 0l-3 3a4 4 0 005.660 5.660l1-1',
     camera: 'M4 8h3.2l1.8-2.5h6L16.8 8H20v11H4zM12 10.5a3 3 0 100 6 3 3 0 000-6z',
     eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6z',
@@ -1768,7 +1769,7 @@ function createBranchGlue(block, repaint) {
             }
             if (!on || coming)
                 return;
-            coming = import("./nativeTab.js?v=0.71.0").then(module => {
+            coming = import("./nativeTab.js?v=0.72.0").then(module => {
                 tab = module.createBranchTab();
                 block.before(tab.node);
                 tab.show(wanted);
@@ -1924,7 +1925,7 @@ function watchLocks(onChange) {
     return () => observer.disconnect();
 }
 async function openLockSheet() {
-    const { openSheet } = await import("./panel.js?v=0.71.0").then(n => n.aF);
+    const { openSheet } = await import("./panel.js?v=0.72.0").then(n => n.aF);
     let stop = () => { };
     openSheet(sxT("CjbihhEdDNt8DdKN"), () => {
         const rows = LOCKS.filter(usable).map(lock => {
@@ -1986,12 +1987,12 @@ async function openMore() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openNativeMenu } = await import("./nativeMenu.js?v=0.71.0");
+    const { openNativeMenu } = await import("./nativeMenu.js?v=0.72.0");
     await openNativeMenu(id, { onNative: showNative });
 }
 async function edit() {
     try {
-        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.71.0");
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.72.0");
         await openPersonaEditor({ onNative: showNative });
     }
     catch (error) {
@@ -2031,7 +2032,7 @@ async function readAll() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openSearchRead } = await import("./readSheet.js?v=0.71.0");
+    const { openSearchRead } = await import("./readSheet.js?v=0.72.0");
     const search = document.getElementById('persona_search_bar');
     await openSearchRead(id, { query: String(search?.value || '').trim(), onClose: () => {
             if (search?.value.trim())
@@ -2040,7 +2041,7 @@ async function readAll() {
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("./ball.js?v=0.71.0").then(n => n.Z);
+        const { showChatWindow } = await import("./ball.js?v=0.72.0").then(n => n.Z);
         await showChatWindow('supplement');
     }
     catch (error) {
@@ -2209,7 +2210,7 @@ function createPick(block, redraw) {
     async function remove() {
         const all = new Map(listPersonas().map(persona => [persona.id, persona]));
         const chosen = [...picked].map(id => all.get(id)).filter(Boolean);
-        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.71.0");
+        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.72.0");
         confirmBulkDelete(chosen, { onDone(message) { set(false); toast('success', message); } });
     }
     function paintBar() {
@@ -2315,7 +2316,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const go = items.length ? h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("ceOvu8rw4vv") }) : null;
         go?.addEventListener('click', async () => {
             const query = word;
-            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.71.0");
+            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.72.0");
             openReplaceSheet(items, query, {
                 only: cardScope(),
                 async onDone(result) {
@@ -2336,7 +2337,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const query = word;
         const look = h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("stTjtw") });
         look.addEventListener('click', async () => {
-            const { openCardRead } = await import("./cardRead.js?v=0.71.0");
+            const { openCardRead } = await import("./cardRead.js?v=0.72.0");
             await openCardRead({ query, onClose: run });
         });
         return h('span', { class: 'sx-native-findcard' }, h('span', null, (sxT("KP1LiKE3hn4") + String(card.character.name || sxT("WEHjZbW4")) + sxT("pl-5cLX3mEkfzw")), h('b', { text: String(card.count) }), (sxT("IhDvkrg9") + String(query) + sxT("Xqk"))), look);
@@ -2352,7 +2353,7 @@ function createNativeSearch(block, { cardScope, mount }) {
             card = null;
         }
         else {
-            const { searchPersonas, searchCard } = await import("./gather.js?v=0.71.0");
+            const { searchPersonas, searchCard } = await import("./gather.js?v=0.72.0");
             const list = await searchPersonas(listPersonas(), next);
             const inCard = await searchCard(next).catch(() => null);
             if (mine !== ticket)
@@ -2481,7 +2482,7 @@ function setMore(row, persona) {
     button.addEventListener('click', async (event) => {
         event.stopPropagation();
         event.preventDefault();
-        const { openNativeMenu } = await import("./nativeMenu.js?v=0.71.0");
+        const { openNativeMenu } = await import("./nativeMenu.js?v=0.72.0");
         await openNativeMenu(row.getAttribute('data-avatar-id'));
     });
     row.append(button);
