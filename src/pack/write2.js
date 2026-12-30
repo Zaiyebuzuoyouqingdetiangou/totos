@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.72.2";
-import { X as currentPersona, a6 as bindCurrentLorebook } from "./idle.js?v=0.72.2";
-import { af as newBookName, a9 as writeMarkedEntries } from "./chat.js?v=0.72.2";
-import { w as writeIntoBook } from "./write.js?v=0.72.2";
-import "./boot.js?v=0.72.2";
-import "./ball.js?v=0.72.2";
-import "./personaLinks.js?v=0.72.2";
-import "./panel.js?v=0.72.2";
-import "./split.js?v=0.72.2";
-import "./avatarPrompt.js?v=0.72.2";
+import { sxT } from "../textTable.js?v=0.72.3";
+import { X as currentPersona, a6 as bindCurrentLorebook } from "./idle.js?v=0.72.3";
+import { af as newBookName, a9 as writeMarkedEntries } from "./chat.js?v=0.72.3";
+import { w as writeIntoBook } from "./write.js?v=0.72.3";
+import "./boot.js?v=0.72.3";
+import "./ball.js?v=0.72.3";
+import "./personaLinks.js?v=0.72.3";
+import "./panel.js?v=0.72.3";
+import "./split.js?v=0.72.3";
+import "./avatarPrompt.js?v=0.72.3";
 const MARK = sxT("NszpYOvvGqvfUuTXc7G");
 async function writeBehaviorBook(entries) {
     const list = Object.values(entries || {});

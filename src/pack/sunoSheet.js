@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.72.2";
-import { L as h, U as copyText, P as replace, O as icon } from "./idle.js?v=0.72.2";
-import { o as openSheet } from "./panel.js?v=0.72.2";
-import { g as genderOf, a as aboutOf } from "./view5.js?v=0.72.2";
-import "./boot.js?v=0.72.2";
-import "./chat.js?v=0.72.2";
-import "./ball.js?v=0.72.2";
-import "./backends.js?v=0.72.2";
-import "./store.js?v=0.72.2";
+import { sxT } from "../textTable.js?v=0.72.3";
+import { L as h, U as copyText, P as replace, O as icon } from "./idle.js?v=0.72.3";
+import { o as openSheet } from "./panel.js?v=0.72.3";
+import { g as genderOf, a as aboutOf } from "./view5.js?v=0.72.3";
+import "./boot.js?v=0.72.3";
+import "./chat.js?v=0.72.3";
+import "./ball.js?v=0.72.3";
+import "./backends.js?v=0.72.3";
+import "./store.js?v=0.72.3";
 const CREATE = 'https://suno.com/create';
 const copied = new Map();
 function vocalHint(song) {
@@ -73,7 +73,8 @@ function openSunoSheet(song) {
             }), h('button', { type: 'button', class: 'sx-song-link', on: { click: () => copy('', wholeSong(song)) } }, icon('copy', 16), sxT("a4Y4pu8MQarysEeXDq7")));
         }
         paint();
-        return [note, host, h('div', { class: 'sx-suno-foot sx-row-btns' }, h('a', { class: 'sx-btn', href: CREATE, target: '_blank', rel: 'noopener noreferrer', text: sxT("i17GNfFSOqvbuhxz4gG") }), next)];
+        const link = h('button', { type: 'button', class: 'sx-song-link', on: { click: async () => (await import("./sheet14.js?v=0.72.3")).openLinkSheet() } }, icon('link', 16), sxT("HO0tLdD_5DId3hyuQP4oqrKEvk20zy"));
+        return [note, link, host, h('div', { class: 'sx-suno-foot sx-row-btns' }, h('a', { class: 'sx-btn', href: CREATE, target: '_blank', rel: 'noopener noreferrer', text: sxT("i17GNfFSOqvbuhxz4gG") }), next)];
     }, { className: 'sx-suno-sheet' });
 }
 export { openSunoSheet, sunoItems, wholeSong };

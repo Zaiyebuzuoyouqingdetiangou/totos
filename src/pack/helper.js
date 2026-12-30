@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.72.2";
-import { L as h, X as currentPersona, e as errorText, O as icon, z as personaById, V as formatCount, M as iconButton, P as replace, Z as revealNewest } from "./idle.js?v=0.72.2";
-import { i as isNpcMode, a as isCharMode, o as openSheet, c as countPicker, n as notifyTarget, r as radioGroup, m as momaLabel, M as MAX_INPUT_CHARS, s as symbolKey, T as TARGET_OPTIONS, b as specialState, d as specialLabel, e as ensureCardRow, f as addTarget, g as getRelations, h as saveRelations, R as RELATIONS, t as tapTwice, j as readCurrentReferences, k as isSolo, l as templateNote, p as freshInput, q as nextInput, u as trackHelper, w as watchTarget } from "./panel.js?v=0.72.2";
-import { N as NPC_COUNT_RANGE, n as normalizeNpcCount, d as currentCharacter, k as getJob, W as makeShelf, X as once, J as oldLocal, M as dropOldLocal, O as report, t as startJob, u as watchJob, Y as sendChat } from "./chat.js?v=0.72.2";
-import { e as getSettings, d as saveDraft, P as rabbitFace, T as rabbitSurvey } from "./boot.js?v=0.72.2";
-import { r as readReply, C as CUT_REPLY, S as SPECIAL_WORLDS, s as settingsGuideText, p as parseQuiz, d as parseSwap, e as parseChat, f as settingLabel, g as settingOptionLabel, A as ASKS, P as PAGES, H as HELPERS, h as ASSISTANT_SETTINGS, m as matchBits, i as bodyHits, j as entryPoints, k as readChatFrom, l as chatLength } from "./ball.js?v=0.72.2";
+import { sxT } from "../textTable.js?v=0.72.3";
+import { L as h, X as currentPersona, e as errorText, O as icon, z as personaById, V as formatCount, M as iconButton, P as replace, Z as revealNewest } from "./idle.js?v=0.72.3";
+import { i as isNpcMode, a as isCharMode, o as openSheet, c as countPicker, n as notifyTarget, r as radioGroup, m as momaLabel, M as MAX_INPUT_CHARS, s as symbolKey, T as TARGET_OPTIONS, b as specialState, d as specialLabel, e as ensureCardRow, f as addTarget, g as getRelations, h as saveRelations, R as RELATIONS, t as tapTwice, j as readCurrentReferences, k as isSolo, l as templateNote, p as freshInput, q as nextInput, u as trackHelper, w as watchTarget } from "./panel.js?v=0.72.3";
+import { N as NPC_COUNT_RANGE, n as normalizeNpcCount, d as currentCharacter, k as getJob, W as makeShelf, X as once, J as oldLocal, M as dropOldLocal, O as report, t as startJob, u as watchJob, Y as sendChat } from "./chat.js?v=0.72.3";
+import { e as getSettings, d as saveDraft, P as rabbitFace, T as rabbitSurvey } from "./boot.js?v=0.72.3";
+import { r as readReply, C as CUT_REPLY, S as SPECIAL_WORLDS, s as settingsGuideText, p as parseQuiz, d as parseSwap, e as parseChat, f as settingLabel, g as settingOptionLabel, A as ASKS, P as PAGES, H as HELPERS, h as ASSISTANT_SETTINGS, m as matchBits, i as bodyHits, j as entryPoints, k as readChatFrom, l as chatLength } from "./ball.js?v=0.72.3";
 const blobDataUrl = blob => new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ''));
@@ -797,9 +797,9 @@ async function needPersona() {
         throw new Error(sxT("vsm-H0JZ4lft9X31cDGkBDehkVKdh5lb-f_ovMFXhke2Bfdo9vvtBEy3bsCW8hWPXiYZsZ_PaDQ"));
     return persona;
 }
-const chatWindow = async (tab) => (await import("./ball.js?v=0.72.2").then(n => n.Z)).showChatWindow(tab);
+const chatWindow = async (tab) => (await import("./ball.js?v=0.72.3").then(n => n.Z)).showChatWindow(tab);
 async function supplementFree() {
-    const supplement = await import("./ball.js?v=0.72.2").then(n => n.V);
+    const supplement = await import("./ball.js?v=0.72.3").then(n => n.V);
     if (supplement.getSupplement().status === 'thinking')
         throw new Error(sxT("-Jcew2jzKox2VNeJ2C-uYPWqjAyQfQQJR5LgrAv9je22t0wjXPtMUWCw3rI"));
     return supplement;
@@ -809,16 +809,16 @@ const SKILLS = [
         async start({ ask, leave }) {
             await needPersona();
             const supplement = await supplementFree();
-            if (tool === 'story' && !(await (await import("./ball.js?v=0.72.2").then(n => n.W)).storyRange()).count)
+            if (tool === 'story' && !(await (await import("./ball.js?v=0.72.3").then(n => n.W)).storyRange()).count)
                 throw new Error(sxT("7zb3bPO4F71krbi-hRyq8nhrotX68rRsftv"));
             leave();
             await chatWindow('supplement');
-            (tool === 'story' ? (await import("./ball.js?v=0.72.2").then(n => n.X)).askStory(ask) : (await import("./ball.js?v=0.72.2").then(n => n.Y)).askTool(tool, ask)).catch(() => { });
+            (tool === 'story' ? (await import("./ball.js?v=0.72.3").then(n => n.X)).askStory(ask) : (await import("./ball.js?v=0.72.3").then(n => n.Y)).askTool(tool, ask)).catch(() => { });
         } })),
     ...PAGES.map(({ tool, name, about }) => ({ name, note: about, on: 'card',
         async start({ ask, leave }) {
             if (tool === 'cheat' && ask.trim())
-                (await import("./job2.js?v=0.72.2")).getCheat().draft = ask.trim();
+                (await import("./job2.js?v=0.72.3")).getCheat().draft = ask.trim();
             leave();
             await chatWindow(tool);
         } })),
@@ -835,7 +835,7 @@ const SKILLS = [
         } },
     { name: sxT("MSo9F9ORPE8"), note: sxT("t_KOe8AGqGlrMRTbD6mw0ek6h7u7njw4ioEf1y"), cost: 1, on: 'card',
         async start({ ask, leave }) {
-            const flow = await import("./flow3.js?v=0.72.2");
+            const flow = await import("./flow3.js?v=0.72.3");
             const setup = await flow.greetingSetup();
             if (!setup)
                 throw new Error(sxT("wnh1TI3oQwMJzSnH9U9KleTQSsrmzuA5yHJ_JA6BjEkTm4"));
@@ -848,7 +848,7 @@ const SKILLS = [
     { name: sxT("koI1fylUnUEqn4"), note: sxT("acSQivYwJkg5R3umerx1giGMZmktdX4cm2_1Qy"), on: 'card',
         async start({ leave }) { leave(); await chatWindow('opening'); } },
     { name: sxT("jNigibECPCC"), note: sxT("abi1Vtu37i19_FBob3-hbHlb9yi9GLoW0ULM8Euac2ASVguPneMgse2E3lUy8tOKy7C"), on: '',
-        async start({ fold }) { fold(); (await import("./sheet.js?v=0.72.2").then(n => n.s)).openTemplates(); } },
+        async start({ fold }) { fold(); (await import("./sheet.js?v=0.72.3").then(n => n.s)).openTemplates(); } },
     ...HELPERS.map(({ title, sub, load }) => ({ name: title, note: sub, on: 'persona',
         async start({ api, fold }) {
             const persona = await needPersona();
@@ -1201,10 +1201,10 @@ function createRunner(host) {
         if (getJob().target === 'npc')
             return fail(sxT("eW1e45zBEcxHMM4ejrAzAQ8uGgcCITmxbzfPzYkHj8YXf8go42yyWXWi3DSYA4"));
         try {
-            const [{ writePersona }, { getSettings }] = await Promise.all([import("./write.js?v=0.72.2").then(n => n.f), import("./boot.js?v=0.72.2").then(n => n.ah)]);
+            const [{ writePersona }, { getSettings }] = await Promise.all([import("./write.js?v=0.72.3").then(n => n.f), import("./boot.js?v=0.72.3").then(n => n.ah)]);
             const to = whereTo(action);
             if (to.target === 'lore') {
-                const [{ writeEntryBack }, { planWrite }] = await Promise.all([import("./writeBack.js?v=0.72.2"), import("./split.js?v=0.72.2")]);
+                const [{ writeEntryBack }, { planWrite }] = await Promise.all([import("./writeBack.js?v=0.72.3"), import("./split.js?v=0.72.3")]);
                 host.push({ t: 'done', label: await writeEntryBack(to.source, planWrite(output).fullText), undo: { kind: 'lore', source: to.source } });
                 return true;
             }
@@ -1270,11 +1270,11 @@ function createRunner(host) {
             return;
         try {
             if (entry.undo.kind === 'write') {
-                const { undoLastWrite, undoWriteOf } = await import("./write.js?v=0.72.2").then(n => n.f);
+                const { undoLastWrite, undoWriteOf } = await import("./write.js?v=0.72.3").then(n => n.f);
                 await (entry.undo.personaId ? undoWriteOf(entry.undo.personaId) : undoLastWrite());
             }
             else if (entry.undo.kind === 'lore')
-                await (await import("./writeBack.js?v=0.72.2")).undoEntry(entry.undo.source);
+                await (await import("./writeBack.js?v=0.72.3")).undoEntry(entry.undo.source);
             else if (!undoInside(entry.undo))
                 throw new Error(sxT("sTAC5Ghw6BU-4xH2RFzwwNK0qVf"));
             entry.undone = true;

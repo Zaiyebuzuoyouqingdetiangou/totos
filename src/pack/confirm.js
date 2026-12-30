@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.72.2";
-import { L as h } from "./idle.js?v=0.72.2";
-import { o as openSheet } from "./panel.js?v=0.72.2";
+import { sxT } from "../textTable.js?v=0.72.3";
+import { L as h } from "./idle.js?v=0.72.3";
+import { o as openSheet } from "./panel.js?v=0.72.3";
 function confirmFirst(title, note, onYes) {
     openSheet(title, close => {
         const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy") });

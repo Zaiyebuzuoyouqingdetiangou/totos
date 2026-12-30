@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.72.2";
-import { aQ as readTrouble, L as h, U as copyText } from "./idle.js?v=0.72.2";
-import { o as openSheet } from "./panel.js?v=0.72.2";
-import { c as loadScriptModule, g as getContext, V as VERSION } from "./boot.js?v=0.72.2";
-import "./chat.js?v=0.72.2";
-import "./ball.js?v=0.72.2";
+import { sxT } from "../textTable.js?v=0.72.3";
+import { aQ as readTrouble, L as h, U as copyText } from "./idle.js?v=0.72.3";
+import { o as openSheet } from "./panel.js?v=0.72.3";
+import { c as loadScriptModule, g as getContext, V as VERSION } from "./boot.js?v=0.72.3";
+import "./chat.js?v=0.72.3";
+import "./ball.js?v=0.72.3";
 const TOP = 6;
 const MOST = 500000;
 const pad = value => String(value).padStart(2, '0');

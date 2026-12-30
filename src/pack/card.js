@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.72.2";
-import { q as splitSections, t as fieldValue, L as h, u as listPersonas } from "./idle.js?v=0.72.2";
-import { e as getSettings, h as readUi, w as writeUi } from "./boot.js?v=0.72.2";
-import { af as openRewriteSheet } from "./panel.js?v=0.72.2";
-import { l as likeness } from "./twins.js?v=0.72.2";
-import "./chat.js?v=0.72.2";
-import "./ball.js?v=0.72.2";
+import { sxT } from "../textTable.js?v=0.72.3";
+import { q as splitSections, t as fieldValue, L as h, u as listPersonas } from "./idle.js?v=0.72.3";
+import { e as getSettings, h as readUi, w as writeUi } from "./boot.js?v=0.72.3";
+import { af as openRewriteSheet } from "./panel.js?v=0.72.3";
+import { l as likeness } from "./twins.js?v=0.72.3";
+import "./chat.js?v=0.72.3";
+import "./ball.js?v=0.72.3";
 const NEED = 2;
 const COMMON = 3;
 const MAX_PEOPLE = 3;

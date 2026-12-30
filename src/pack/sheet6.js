@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.72.2";
-import { z as personaById, L as h, V as formatCount, X as currentPersona, e as errorText } from "./idle.js?v=0.72.2";
-import { o as openSheet, r as radioGroup, t as tapTwice } from "./panel.js?v=0.72.2";
-import { e as getSettings, d as saveDraft } from "./boot.js?v=0.72.2";
-import { b as currentCardAvatar, R as listCharacters } from "./chat.js?v=0.72.2";
-import { personasLinkedTo, linkedCards } from "./personaLinks.js?v=0.72.2";
-import { planWrite } from "./split.js?v=0.72.2";
-import { b as backupFor, u as undoWriteOf, a as undoInfo, c as undoLastWrite, d as writePersona } from "./write.js?v=0.72.2";
-import "./ball.js?v=0.72.2";
-import "./avatarPrompt.js?v=0.72.2";
+import { sxT } from "../textTable.js?v=0.72.3";
+import { z as personaById, L as h, V as formatCount, X as currentPersona, e as errorText } from "./idle.js?v=0.72.3";
+import { o as openSheet, r as radioGroup, t as tapTwice } from "./panel.js?v=0.72.3";
+import { e as getSettings, d as saveDraft } from "./boot.js?v=0.72.3";
+import { b as currentCardAvatar, R as listCharacters } from "./chat.js?v=0.72.3";
+import { personasLinkedTo, linkedCards } from "./personaLinks.js?v=0.72.3";
+import { planWrite } from "./split.js?v=0.72.3";
+import { b as backupFor, u as undoWriteOf, a as undoInfo, c as undoLastWrite, d as writePersona } from "./write.js?v=0.72.3";
+import "./ball.js?v=0.72.3";
+import "./avatarPrompt.js?v=0.72.3";
 function openWriteSheet(output, say, task = null, source = null) {
     const settings = getSettings();
     const plan = planWrite(output);
@@ -88,7 +88,7 @@ function openWriteSheet(output, say, task = null, source = null) {
             if (from && !sameAsSlim && await backupFor(from.id))
                 undoButton(from.name, () => undoWriteOf(from.id));
             if (lore) {
-                const { entryBackup, undoEntry } = await import("./writeBack.js?v=0.72.2");
+                const { entryBackup, undoEntry } = await import("./writeBack.js?v=0.72.3");
                 if (await entryBackup(lore))
                     undoButton(lore.title, () => undoEntry(lore));
             }
@@ -111,7 +111,7 @@ function openWriteSheet(output, say, task = null, source = null) {
                 settings.write.link = linkBox.checked;
             saveDraft('write');
             try {
-                const message = target.value === 'lore' ? await (await import("./writeBack.js?v=0.72.2")).writeEntryBack(lore, plan.fullText) : await writePersona({
+                const message = target.value === 'lore' ? await (await import("./writeBack.js?v=0.72.3")).writeEntryBack(lore, plan.fullText) : await writePersona({
                     output, target: target.value === 'from' ? 'persona' : target.value, mode: back() ? 'full' : mode.value, switchTo: settings.write.switchTo !== false,
                     personaId: slim?.personaId || from?.id || '', rename: target.value === 'from', keepBook: back(), group: toCard ? card?.name || '' : '',
                     linkTo: linkRow && !linkRow.hidden && linkBox.checked ? card : null,

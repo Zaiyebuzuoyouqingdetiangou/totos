@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.72.2";
-import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.72.2";
-import { r as requestHeaders, e as getSettings, h as readUi, w as writeUi } from "./boot.js?v=0.72.2";
-import { d as drawAvatar, b as backendName } from "./backends.js?v=0.72.2";
-import { W as makeShelf, bF as rememberedVerse, k as getJob, Y as sendChat } from "./chat.js?v=0.72.2";
-import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.72.2";
-import { an as loreText, aq as readCurrentBooks, E as skippedEntriesOf, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ak as trackTask } from "./panel.js?v=0.72.2";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.72.2";
+import { sxT } from "../textTable.js?v=0.72.3";
+import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.72.3";
+import { r as requestHeaders, e as getSettings, h as readUi, w as writeUi } from "./boot.js?v=0.72.3";
+import { d as drawAvatar, b as backendName } from "./backends.js?v=0.72.3";
+import { W as makeShelf, bF as rememberedVerse, k as getJob, Y as sendChat } from "./chat.js?v=0.72.3";
+import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.72.3";
+import { an as loreText, aq as readCurrentBooks, E as skippedEntriesOf, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ak as trackTask } from "./panel.js?v=0.72.3";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.72.3";
 const MAX_SONGS = 200;
 const songs = makeShelf('song', MAX_SONGS);
 const listSongs = () => songs.list();
@@ -119,7 +119,7 @@ async function personaText(id, name, other) {
     const persona = await readPersona(id);
     if (!persona)
         throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-    const { readWholePersona } = await import("./panel.js?v=0.72.2").then(n => n.aG);
+    const { readWholePersona } = await import("./panel.js?v=0.72.3").then(n => n.aG);
     const { description, moved } = await readWholePersona(persona);
     const text = [description, ...moved.filter(item => !LEFT_OUT.has(item.title)).map(item => (sxT("zcLPSbkDCn4") + String(item.title) + sxT("4FumaI") + String(item.body)))].filter(Boolean).join('\n\n');
     return named(text, name, other);
@@ -830,8 +830,8 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
             dropPage();
         paint();
     };
-    const sheets = () => import("./sheets.js?v=0.72.2");
-    const suno = async () => (await import("./sunoSheet.js?v=0.72.2")).openSunoSheet(song);
+    const sheets = () => import("./sheets.js?v=0.72.3");
+    const suno = async () => (await import("./sunoSheet.js?v=0.72.3")).openSunoSheet(song);
     const audio = async () => (await sheets()).openAudioSheet(song, next => { say(addedText(next.audio), 'ok'); updated(next); });
     const cover = async () => {
         if (busy()) {

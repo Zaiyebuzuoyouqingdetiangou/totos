@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>塑相</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#171513;color:#efe7dc;font:16px/1.7 system-ui,sans-serif;text-align:center}p{padding:0 28px}</style>
+</head>
+<body>
+<p>可以了，关掉这一页，回到酒馆。</p>
+<script>
+try { const line = new BroadcastChannel('totos-suno-back'); line.postMessage(location.search); setTimeout(() => line.close(), 500); } catch (error) { document.querySelector('p').textContent = '把这一页的网址整条复制，贴回塑相。'; }
+</script>
+</body>
+</html>
