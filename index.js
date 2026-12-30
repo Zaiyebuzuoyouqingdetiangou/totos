@@ -1,8 +1,5 @@
-import { sxT } from "./src/textTable.js?v=0.20.0";
-import { mountEntry } from "./src/panel/entry.js?v=0.20.0";
-import { watchFirstMessage } from "./src/host/greetingKeep.js?v=0.20.0";
-import { scheduleNative, watchPersonaLore } from "./src/personaLibrary/autostart.js?v=0.20.0";
-import { scheduleChatBall } from "./src/chatBall/start.js?v=0.20.0";
+import { sxT } from "./src/textTable.js?v=0.72.3";
+import { U as mountEntry, W as scheduleNative, X as watchPersonaLore, Y as scheduleChatBall, Z as watchFirstMessage, _ as startStatusBars, $ as watchCardDelete, a0 as watchNativeEdits, o as startPlayAs, a1 as watchPersonaGone, a2 as startBranches, a3 as startCheats, a4 as startPickRoll, a5 as startCardVersions } from "./src/pack/boot.js?v=0.72.3";
 function start() {
     try {
         mountEntry();
@@ -33,6 +30,60 @@ function start() {
     }
     catch (error) {
         console.error(sxT("wJfbJ12EYfvELjW9Mvx6uq-aCZfhlMF8dBm"), error);
+    }
+    try {
+        startStatusBars();
+    }
+    catch (error) {
+        console.error(sxT("khlelIwxLfPHGvJ2fMnDNqolll0NYiU0kttEJg6h"), error);
+    }
+    try {
+        watchCardDelete();
+    }
+    catch (error) {
+        console.error(sxT("7J3F8yDgFNtsQd8VrRvDED7picrkqerlDfv0acHdldf"), error);
+    }
+    try {
+        watchNativeEdits();
+    }
+    catch (error) {
+        console.error(sxT("Zu1XCX8gnUQsoKCv5kZVxh8bJJEF40ZwzT6REQ-9kCrb8WJL"), error);
+    }
+    try {
+        startPlayAs();
+    }
+    catch (error) {
+        console.error(sxT("khlelIwxLfPHGtW6_MqDNqolaaaAB2f4kttEJg6h"), error);
+    }
+    try {
+        watchPersonaGone();
+    }
+    catch (error) {
+        console.error(sxT("khlelIwxLfPHGN2IQom7v0i7hVDBQS8SkttEJg6h"), error);
+    }
+    try {
+        startBranches();
+    }
+    catch (error) {
+        console.error(sxT("M1fIUYAwr8EhbjQ198kz3aWylS2frVVf"), error);
+    }
+    try {
+        startCheats();
+    }
+    catch (error) {
+        console.error(sxT("NtJE8xlQULRZ3xKO6Rb2HhJUpso3RI"), error);
+    }
+    try {
+        startPickRoll();
+    }
+    catch (error) {
+        console.error(sxT("wJfbJ12EYfvEL_RRpfRNMDZ5SJ8hlnErdBm"), error);
+    }
+    try {
+        startCardVersions();
+    }
+    catch (error) {
+        console.error(sxT("M1fIUYAwr8Ehb1a2BnVq9u_JlS2frVVf"), error);
     }
 }
 if (document.readyState === 'loading')
