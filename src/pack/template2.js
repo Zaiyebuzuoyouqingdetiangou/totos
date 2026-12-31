@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.75.0";
-import { i as isPromptExtractionAttempt } from "./helper.js?v=0.75.0";
+import { sxT } from "../textTable.js?v=0.75.1";
+import { i as isPromptExtractionAttempt } from "./helper.js?v=0.75.1";
 const TEMPLATE_MAX = 12000;
 function normalizeTemplate(value) {
     return typeof value === "string" ? value.replace(/\r\n?/g, "\n").trim().slice(0, TEMPLATE_MAX) : "";

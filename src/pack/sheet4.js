@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.75.0";
-import { L as h, O as icon, X as currentPersona, u as listPersonas, a5 as readFacts, a4 as personaSummary, ar as tagsOf, r as readPersona, e as errorText, c as readWorldBook, N as isMachineEntry, w as worldBookNames } from "./idle.js?v=0.75.0";
-import { o as openSheet, W as readPersonaIn, x as fillList, X as readEntriesIn } from "./panel.js?v=0.75.0";
-import { a as currentGroup, i as characterByAvatar, d as currentCharacter, c as characterBookNames } from "./chat.js?v=0.75.0";
-import { personaRow } from "../guided/pickers.js?v=0.75.0";
-import "./boot.js?v=0.75.0";
-import "./ball.js?v=0.75.0";
+import { sxT } from "../textTable.js?v=0.75.1";
+import { L as h, O as icon, X as currentPersona, u as listPersonas, a5 as readFacts, a4 as personaSummary, ar as tagsOf, r as readPersona, e as errorText, c as readWorldBook, N as isMachineEntry, w as worldBookNames } from "./idle.js?v=0.75.1";
+import { o as openSheet, W as readPersonaIn, x as fillList, X as readEntriesIn } from "./panel.js?v=0.75.1";
+import { a as currentGroup, i as characterByAvatar, d as currentCharacter, c as characterBookNames } from "./chat.js?v=0.75.1";
+import { personaRow } from "../guided/pickers.js?v=0.75.1";
+import "./boot.js?v=0.75.1";
+import "./ball.js?v=0.75.1";
 const USED = sxT("em5Iiwu2Dn0WkEiV");
 const preview = text => text.replace(/^\s*#+\s*/gm, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
 function searchBox(placeholder, onInput) {

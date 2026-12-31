@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.75.0";
-import { g as getContext, q as chatNow, t as toast } from "./boot.js?v=0.75.0";
-import { L as h, O as icon, V as formatCount, e as errorText } from "./idle.js?v=0.75.0";
-import { a_ as labelOf$1, b1 as shown, b2 as clickable, b3 as viewOf, b4 as begin, b5 as end, b0 as leavesOf, b6 as plainName, b7 as follows, b8 as messageVariables, b9 as spicy, ba as cardLists, aR as bare, bb as flat, bc as readFields, bd as minesOf, be as judge, bf as listWith, bg as inOrder, bh as press, bi as near, bj as groupsOf, bk as squeeze, bl as ownerOf, bm as nameOf, aX as pickOption, aN as optionFor, bn as readCard, bo as countsAtOnce, bp as listBeside, bq as luckOf, br as diceNear, aZ as write } from "./chat.js?v=0.75.0";
-import { w as watchAi } from "./roll.js?v=0.75.0";
-import { o as openSheet } from "./panel.js?v=0.75.0";
-import "./job2.js?v=0.75.0";
-import "./ball.js?v=0.75.0";
+import { sxT } from "../textTable.js?v=0.75.1";
+import { g as getContext, q as chatNow, t as toast } from "./boot.js?v=0.75.1";
+import { L as h, O as icon, V as formatCount, e as errorText } from "./idle.js?v=0.75.1";
+import { a_ as labelOf$1, b1 as shown, b2 as clickable, b3 as viewOf, b4 as begin, b5 as end, b0 as leavesOf, b6 as plainName, b7 as follows, b8 as messageVariables, b9 as spicy, ba as cardLists, aR as bare, bb as flat, bc as readFields, bd as minesOf, be as judge, bf as listWith, bg as inOrder, bh as press, bi as near, bj as groupsOf, bk as squeeze, bl as ownerOf, bm as nameOf, aX as pickOption, aN as optionFor, bn as readCard, bo as countsAtOnce, bp as listBeside, bq as luckOf, br as diceNear, aZ as write } from "./chat.js?v=0.75.1";
+import { w as watchAi } from "./roll.js?v=0.75.1";
+import { o as openSheet } from "./panel.js?v=0.75.1";
+import "./job2.js?v=0.75.1";
+import "./ball.js?v=0.75.1";
 const wait = ms => new Promise(resolve => { setTimeout(resolve, ms); });
 const ticks = async () => {
     for (let i = 0; i < 4; i += 1)
@@ -804,6 +804,7 @@ function aim(rows, wishes, lists, rand = Math.random) {
 }
 const LOOK = { least: 24, most: 90, ms: 1600, quiet: 30, long: 12000 };
 const ENDS = [0.99999, 0.00001];
+const SURE = 12;
 async function learnDraw({ die, hold, vault, call, lag = 0, stop }) {
     let held = call;
     const back = async () => {
@@ -863,9 +864,11 @@ async function learnDraw({ die, hold, vault, call, lag = 0, stop }) {
         if (one.stop || stop())
             break;
         tries.push(one);
-        if (tries.length === 3 && tries.every(item => print(item) === print(tries[0])))
+        const same = tries.every(item => print(item) === print(tries[0]));
+        const loose = tries.every(item => ![...item.seq.values()].some(list => list.length));
+        if (same && tries.length >= (loose && spent() < 1500 ? SURE : 3))
             return { told: { ...held, cancel: back } };
-        if (tries.length >= (spent() > 5000 ? 5 : 8) && !known) {
+        if (tries.length >= (spent() > 5000 ? 5 : 8) && !known && !same) {
             known = understand();
             if (!known) {
                 held.go();
