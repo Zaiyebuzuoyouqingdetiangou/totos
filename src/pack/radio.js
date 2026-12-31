@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.75.1";
-import { L as h, O as icon, P as replace } from "./idle.js?v=0.75.1";
-import { a as applyTheme } from "./ball.js?v=0.75.1";
-import { ad as openWindow, y as rabbitPeek, ae as bar, M as viewW, J as viewH, N as modalOpen, af as hideBall, O as lift, B as rabbitState, ag as setBallMusic } from "./boot.js?v=0.75.1";
-import { l as listSongs, r as readSong, a as aboutOf } from "./labels.js?v=0.75.1";
-import { aB as getTrack, aC as watchTrack } from "./panel.js?v=0.75.1";
-import "./chat.js?v=0.75.1";
+import { sxT } from "../textTable.js?v=0.76.0";
+import { L as h, O as icon, P as replace } from "./idle.js?v=0.76.0";
+import { a as applyTheme } from "./ball.js?v=0.76.0";
+import { ad as openWindow, y as rabbitPeek, ae as bar, M as viewW, J as viewH, N as modalOpen, af as hideBall, O as lift, B as rabbitState, ag as setBallMusic } from "./boot.js?v=0.76.0";
+import { l as listSongs, r as readSong, a as aboutOf } from "./labels.js?v=0.76.0";
+import { aB as getTrack, aC as watchTrack } from "./panel.js?v=0.76.0";
+import "./chat.js?v=0.76.0";
 const counted = new Map();
 const NUMBERS = sxT("yutw5dZpluOmvcAPWzA3OV60OqI");
 const versionName = at => (sxT("Yba") + String(NUMBERS[at] || at + 1) + sxT("oby"));
