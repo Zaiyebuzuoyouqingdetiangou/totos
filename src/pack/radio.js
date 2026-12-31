@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.78.0";
-import { L as h, P as replace, O as icon } from "./idle.js?v=0.78.0";
-import { a as applyTheme } from "./ball.js?v=0.78.0";
-import { M as viewW, O as lift, ad as watchBall, y as rabbitPeek, h as readUi, z as clamp, w as writeUi, ae as openWindow, af as bar, J as viewH, L as topEdge, N as modalOpen, ag as hideBall, B as rabbitState, ah as setBallMusic } from "./boot.js?v=0.78.0";
-import { l as lyricSections, w as withSuno, t as toolOf, a as sunoOf, r as readSong, j as linkState, p as patchSong, h as listSongs } from "./account.js?v=0.78.0";
-import { aB as getTrack, aC as watchTrack, aD as syncTo, aE as watchTaps } from "./panel.js?v=0.78.0";
-import "./chat.js?v=0.78.0";
+import { sxT } from "../textTable.js?v=0.78.1";
+import { L as h, P as replace, O as icon } from "./idle.js?v=0.78.1";
+import { a as applyTheme } from "./ball.js?v=0.78.1";
+import { M as viewW, O as lift, ad as watchBall, y as rabbitPeek, h as readUi, z as clamp, w as writeUi, ae as openWindow, af as bar, J as viewH, L as topEdge, N as modalOpen, ag as hideBall, B as rabbitState, ah as setBallMusic } from "./boot.js?v=0.78.1";
+import { l as lyricSections, w as withSuno, t as toolOf, a as sunoOf, r as readSong, j as linkState, p as patchSong, h as listSongs } from "./account.js?v=0.78.1";
+import { aB as getTrack, aC as watchTrack, aD as syncTo, aE as watchTaps } from "./panel.js?v=0.78.1";
+import "./chat.js?v=0.78.1";
 const AGAIN = 24 * 60 * 60 * 1000;
 const TRIES = 20;
 const asking = new Map();

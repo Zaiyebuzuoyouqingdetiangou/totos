@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.78.0";
-import { a5 as readFacts, u as listPersonas, a4 as personaSummary, ar as tagsOf, a2 as resolveGroup, aH as tagSizes, e as errorText, L as h, aJ as TAG_MAX, aK as cleanTag, V as formatCount, aM as deletePersona, x as forgetPersona, a1 as refreshPersonaList, aP as applyMany } from "./idle.js?v=0.78.0";
-import { ak as trackTask, o as openSheet, t as tapTwice } from "./panel.js?v=0.78.0";
-import { P as rabbitFace } from "./boot.js?v=0.78.0";
-import { R as listCharacters, Y as sendChat } from "./chat.js?v=0.78.0";
-import { f as findTwins } from "./twins.js?v=0.78.0";
-import "./ball.js?v=0.78.0";
+import { sxT } from "../textTable.js?v=0.78.1";
+import { a5 as readFacts, u as listPersonas, a4 as personaSummary, ar as tagsOf, a2 as resolveGroup, aH as tagSizes, e as errorText, L as h, aJ as TAG_MAX, aK as cleanTag, V as formatCount, aM as deletePersona, x as forgetPersona, a1 as refreshPersonaList, aP as applyMany } from "./idle.js?v=0.78.1";
+import { ak as trackTask, o as openSheet, t as tapTwice } from "./panel.js?v=0.78.1";
+import { P as rabbitFace } from "./boot.js?v=0.78.1";
+import { S as listCharacters, Z as sendChat } from "./chat.js?v=0.78.1";
+import { f as findTwins } from "./twins.js?v=0.78.1";
+import "./ball.js?v=0.78.1";
 function tidySnapshot() {
     const facts = readFacts();
     const personas = listPersonas().map(persona => ({
@@ -22,7 +22,7 @@ function tidySnapshot() {
     };
 }
 async function askTidy(snapshot, { signal, onText } = {}) {
-    const { buildTidyRequest, parseTidyReply, TIDY_LIMITS } = await import("./assistantTidy.js?v=0.78.0");
+    const { buildTidyRequest, parseTidyReply, TIDY_LIMITS } = await import("./assistantTidy.js?v=0.78.1");
     const request = buildTidyRequest({
         personas: snapshot.personas.map(({ id, name, title, card, tags, links, summary }) => ({ id, name, title, card, tags, links, summary })),
         cards: snapshot.cards, tags: snapshot.tags,

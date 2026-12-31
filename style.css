@@ -2021,4 +2021,4 @@ dialog.sx-panel[data-sx-look="shi"]:not(.sx-fm) .sx-pane { background: var(--sx-
 .sx-root[data-sx-look="shi"] { --sx-card-edge: inset 0 0 0 1px var(--sx-line); }
 .sx-root[data-sx-look="shi"] .sx-song-lyrics { background: var(--sx-shi-da) calc(100% + 62px) calc(100% + 62px) / 210px 210px no-repeat, var(--sx-card); }
 .sx-root[data-sx-look="shi"] .sx-btn-primary:not(:disabled, [data-sx-armed="true"], .sx-btn-danger) { background-image: var(--sx-shi-niu); background-size: 24px 24px; background-position: 50% 50%; }
-:root { --sx-style-version: "0.78.0"; }
+:root { --sx-style-version: "0.78.1"; }

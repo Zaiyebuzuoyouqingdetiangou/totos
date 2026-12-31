@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.78.0";
-import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.78.0";
-import { e as getSettings, h as readUi, w as writeUi } from "./boot.js?v=0.78.0";
-import { d as drawAvatar, b as backendName } from "./backends.js?v=0.78.0";
-import { s as sunoSong, d as driftLines, l as lyricSections, a as sunoOf, L as LinkError, w as withSuno, t as toolOf, r as readSong, p as patchSong, b as wantsSpoken, c as dropSpoken, e as tidyLyrics, f as singLyrics, g as sungLines, h as listSongs, M as MAX_SONGS, i as saveSong } from "./account.js?v=0.78.0";
-import { bF as rememberedVerse, k as getJob, Y as sendChat } from "./chat.js?v=0.78.0";
-import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.78.0";
-import { an as loreText, aq as readCurrentBooks, E as skippedEntriesOf, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ar as trackState, ak as trackTask, as as setTrack, at as isOn } from "./panel.js?v=0.78.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.78.0";
+import { sxT } from "../textTable.js?v=0.78.1";
+import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.78.1";
+import { e as getSettings, h as readUi, w as writeUi } from "./boot.js?v=0.78.1";
+import { d as drawAvatar, b as backendName } from "./backends.js?v=0.78.1";
+import { s as sunoSong, d as driftLines, l as lyricSections, a as sunoOf, L as LinkError, w as withSuno, t as toolOf, r as readSong, p as patchSong, b as wantsSpoken, c as dropSpoken, e as tidyLyrics, f as singLyrics, g as sungLines, h as listSongs, M as MAX_SONGS, i as saveSong } from "./account.js?v=0.78.1";
+import { bG as rememberedVerse, k as getJob, Z as sendChat } from "./chat.js?v=0.78.1";
+import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.78.1";
+import { an as loreText, aq as readCurrentBooks, E as skippedEntriesOf, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ar as trackState, ak as trackTask, as as setTrack, at as isOn } from "./panel.js?v=0.78.1";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.78.1";
 const ROOM = 12000;
 const LEFT_OUT$1 = new RegExp(sxT("Ak01Vj-2HFPWWaZHAXoanT-HB7ZKzc5tG6SoEarkiGMd3K1LsAa9ed6RRW5eAP9E8EVuElla-Vu-odiNwLYLuO0r9L15CQDKt44OiBch-rCMOZ_x_tyQqwAv29oAfOB6OcaJF6J_VWgjTA2ueAiSKkUbqx8IVsdjKPImkCfWA4kEum7UP9Q_OlqFFX03WLk2kRJ53afvwpkixYHLxY3P2rKpHPPSmtDTqmzlNZM-te4xNCACbsxxIm359aiPCL7Lo9Dm8WG0_oAMC7t4UfCBvPlohhdHDVJsH7kzYi8udH6oc966wSPI6AYZQE_l6ggl3pI2Sg0dnjl0tm14GxBtpWQXW6ctZYykKgU"), "i");
 const INTIMATE = /NSFW/i;
@@ -65,7 +65,7 @@ async function personaText(id, name, other) {
     const persona = await readPersona(id);
     if (!persona)
         throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-    const { readWholePersona } = await import("./panel.js?v=0.78.0").then(n => n.aN);
+    const { readWholePersona } = await import("./panel.js?v=0.78.1").then(n => n.aN);
     const { description, moved } = await readWholePersona(persona);
     const text = [description, ...moved.filter(item => !LEFT_OUT.has(item.title)).map(item => (sxT("zcLPSbkDCn4") + String(item.title) + sxT("4FumaI") + String(item.body)))].filter(Boolean).join('\n\n');
     return named(text, name, other);
@@ -79,7 +79,7 @@ async function defaultOther(who) {
     if (who.side === 'char')
         return currentWho();
     const { available, list } = await loreCandidates();
-    const first = available ? list.find(item => item.card) || list.find(item => item.likely) : null;
+    const first = available ? list.find(item => item.card) || list.find(item => item.same) || list.filter(item => item.likely).sort((a, b) => b.hits - a.hits)[0] : null;
     return first ? loreWho(first) : null;
 }
 const isAbout = (entry, who) => !!who && (entry.keys || []).some(key => who.keys.includes(key));
@@ -849,8 +849,8 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
             dropPage();
         paint();
     };
-    const sheets = () => import("./sheets.js?v=0.78.0");
-    const suno = async () => (await import("./sendSheet.js?v=0.78.0")).openSunoSheet(song, { onSend: () => { notice = { text: '', kind: '' }; } });
+    const sheets = () => import("./sheets.js?v=0.78.1");
+    const suno = async () => (await import("./sendSheet.js?v=0.78.1")).openSunoSheet(song, { onSend: () => { notice = { text: '', kind: '' }; } });
     const version = async (audio) => {
         try {
             updated(await patchSong(song.id, { audio }));
