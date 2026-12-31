@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.72.3";
-import { d as currentCharacter, C as cardParts } from "./chat.js?v=0.72.3";
-import { K as COMMENT, L as TITLE, N as cardBooks, k as readChatFrom, l as chatLength, O as editableParts } from "./ball.js?v=0.72.3";
-import { whoIn } from "./cardBook.js?v=0.72.3";
-import "./idle.js?v=0.72.3";
-import "./boot.js?v=0.72.3";
-import "./cardWorld.js?v=0.72.3";
-import "./book2.js?v=0.72.3";
-const loadCore = () => import("./assistantNsfw.js?v=0.72.3");
+import { sxT } from "../textTable.js?v=0.73.0";
+import { d as currentCharacter, C as cardParts } from "./chat.js?v=0.73.0";
+import { K as COMMENT, L as TITLE, N as cardBooks, k as readChatFrom, l as chatLength, O as editableParts } from "./ball.js?v=0.73.0";
+import { whoIn } from "./cardBook.js?v=0.73.0";
+import "./idle.js?v=0.73.0";
+import "./boot.js?v=0.73.0";
+import "./cardWorld.js?v=0.73.0";
+import "./book2.js?v=0.73.0";
+const loadCore = () => import("./assistantNsfw.js?v=0.73.0");
 const mineIn = parts => parts.find(part => part.id !== 'desc' && part.title.trim() === COMMENT);
 const personaLines = (lines, { persona, have, keys, id, extra }) => lines.map((line, index) => ({
     id: `${id}-${index}`, who: 'xiaowa', text: '', follow: true, line, triggers: keys, where: TITLE, into: have || index > 0,

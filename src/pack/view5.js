@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.72.3";
-import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.72.3";
-import { r as requestHeaders, e as getSettings, h as readUi, w as writeUi } from "./boot.js?v=0.72.3";
-import { d as drawAvatar, b as backendName } from "./backends.js?v=0.72.3";
-import { W as makeShelf, bF as rememberedVerse, k as getJob, Y as sendChat } from "./chat.js?v=0.72.3";
-import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.72.3";
-import { an as loreText, aq as readCurrentBooks, E as skippedEntriesOf, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ak as trackTask } from "./panel.js?v=0.72.3";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.72.3";
+import { sxT } from "../textTable.js?v=0.73.0";
+import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.73.0";
+import { r as requestHeaders, e as getSettings, h as readUi, w as writeUi, V as VERSION } from "./boot.js?v=0.73.0";
+import { d as drawAvatar, b as backendName } from "./backends.js?v=0.73.0";
+import { W as makeShelf, bF as rememberedVerse, k as getJob, aq as readJson, a3 as writeJson, Y as sendChat } from "./chat.js?v=0.73.0";
+import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.73.0";
+import { an as loreText, aq as readCurrentBooks, E as skippedEntriesOf, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ak as trackTask } from "./panel.js?v=0.73.0";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.73.0";
 const MAX_SONGS = 200;
 const songs = makeShelf('song', MAX_SONGS);
 const listSongs = () => songs.list();
@@ -59,7 +59,8 @@ async function deleteSong(id) {
     const song = await readSong(id).catch(() => null);
     if (!await songs.remove(id))
         throw new Error(sxT("8vXUk0ZaW9mlEqAPlRiBL4FXqVf"));
-    await dropAudio(song?.audio);
+    for (const audio of [song?.audio, ...(song?.versions || [])])
+        await dropAudio(audio);
 }
 const ROOM = 12000;
 const LEFT_OUT$1 = new RegExp(sxT("Ak01Vj-2HFPWWaZHAXoanT-HB7ZKzc5tG6SoEarkiGMd3K1LsAa9ed6RRW5eAP9E8EVuElla-Vu-odiNwLYLuO0r9L15CQDKt44OiBch-rCMOZ_x_tyQqwAv29oAfOB6OcaJF6J_VWgjTA2ueAiSKkUbqx8IVsdjKPImkCfWA4kEum7UP9Q_OlqFFX03WLk2kRJ53afvwpkixYHLxY3P2rKpHPPSmtDTqmzlNZM-te4xNCACbsxxIm359aiPCL7Lo9Dm8WG0_oAMC7t4UfCBvPlohhdHDVJsH7kzYi8udH6oc966wSPI6AYZQE_l6ggl3pI2Sg0dnjl0tm14GxBtpWQXW6ctZYykKgU"), "i");
@@ -97,7 +98,7 @@ async function loreMaterial(item, name) {
     return [own, ...more.map(entry => (entry.title ? `## ${entry.title}\n${entry.content}` : entry.content))].join('\n\n');
 }
 const personaKey = id => `u:${id}`;
-const plain = name => String(name || '').split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim();
+const plain$1 = name => String(name || '').split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim();
 const named = (text, user, char) => String(text || '').replace(/\{\{user\}\}/gi, user || sxT("SHyPzy")).replace(/\{\{char\}\}/gi, char || sxT("SHyPzy")).replace(/<user>/gi, user || sxT("SHyPzy")).replace(/<char>/gi, char || sxT("SHyPzy"));
 const LEFT_OUT = new Set([sxT("VqYU-B5QkvXq-I"), 'NSFW']);
 function resultWho(output, target) {
@@ -105,7 +106,7 @@ function resultWho(output, target) {
         return null;
     const side = target === 'char' ? 'char' : 'user';
     const written = side === 'user' ? writtenTo({ personaId: '' }, output, id => !!personaById(id)) : '';
-    const name = plain(fieldValue(output, sxT("yYS1qI"))) || personaById(written)?.name || sxT("uXNWE__i");
+    const name = plain$1(fieldValue(output, sxT("yYS1qI"))) || personaById(written)?.name || sxT("uXNWE__i");
     const kept = splitSections(output).filter(item => !LEFT_OUT.has(item.title)).map(item => (item.title ? (sxT("zcLPSbkDCn4") + String(item.title) + sxT("4FumaI") + String(item.body)) : item.body)).join('\n\n');
     return { kind: 'result', name, label: sxT("B1L-W5vS41hKuy"), side, keys: [keyOf(output), ...(written ? [personaKey(written)] : [])],
         text: async (other) => (side === 'user' ? named(kept, name, other) : named(kept, other, name)) };
@@ -113,13 +114,13 @@ function resultWho(output, target) {
 function personaWho({ id, name }, label = '') {
     const own = personaById(id)?.name || name || sxT("uXNWE__i");
     const verse = rememberedVerse(id);
-    return { kind: 'persona', id, name: plain(own), label: label || sxT("QrrsHSny6nn8DdKN"), side: 'user', keys: [personaKey(id), ...(verse ? [keyOfName(plain(own), verse)] : [])], text: other => personaText(id, plain(own), other) };
+    return { kind: 'persona', id, name: plain$1(own), label: label || sxT("QrrsHSny6nn8DdKN"), side: 'user', keys: [personaKey(id), ...(verse ? [keyOfName(plain$1(own), verse)] : [])], text: other => personaText(id, plain$1(own), other) };
 }
 async function personaText(id, name, other) {
     const persona = await readPersona(id);
     if (!persona)
         throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-    const { readWholePersona } = await import("./panel.js?v=0.72.3").then(n => n.aG);
+    const { readWholePersona } = await import("./panel.js?v=0.73.0").then(n => n.aG);
     const { description, moved } = await readWholePersona(persona);
     const text = [description, ...moved.filter(item => !LEFT_OUT.has(item.title)).map(item => (sxT("zcLPSbkDCn4") + String(item.title) + sxT("4FumaI") + String(item.body)))].filter(Boolean).join('\n\n');
     return named(text, name, other);
@@ -128,7 +129,7 @@ async function currentWho() {
     const persona = await currentPersona();
     return persona ? personaWho(persona, sxT("7i-G8aSa6nn8DdKN")) : null;
 }
-const loreWho = item => ({ kind: 'lore', item, name: plain(item.name), label: item.card ? sxT("C1xSB1oP") : (sxT("4Y-GgqRkhn4") + String(item.book) + sxT("Xqk")), side: 'char', keys: [keyForLore(item)], text: async (other) => named(await loreMaterial(item, plain(item.name)), other, plain(item.name)) });
+const loreWho = item => ({ kind: 'lore', item, name: plain$1(item.name), label: item.card ? sxT("C1xSB1oP") : (sxT("4Y-GgqRkhn4") + String(item.book) + sxT("Xqk")), side: 'char', keys: [keyForLore(item)], text: async (other) => named(await loreMaterial(item, plain$1(item.name)), other, plain$1(item.name)) });
 async function defaultOther(who) {
     if (who.side === 'char')
         return currentWho();
@@ -520,12 +521,23 @@ function probe(url, signal) {
         audio.load();
     });
 }
-function renderSong(song, { onList, onNew, onCover, onAudio, onSuno, say }) {
-    const copy = async (text, what) => {
-        if (await copyText(text))
-            say(("" + String(what) + sxT("pOQr-9Y2lACBqw")), 'ok');
-        else
+function renderSong(song, { onList, onNew, onCover, onAudio, onSuno, onVersion, say }) {
+    const tick = button => {
+        const mark = button.querySelector('svg');
+        if (button.dataset.ticked || !mark)
+            return;
+        button.dataset.ticked = '1';
+        const done = icon('check', 16);
+        mark.replaceWith(done);
+        setTimeout(() => { done.replaceWith(mark); delete button.dataset.ticked; }, 2000);
+    };
+    const copy = async (text, what, button) => {
+        if (!await copyText(text)) {
             say(sxT("VSc6M1uPAIx8Pyo1ru4I-FbJH-eJVz88xZ-0P2JY9apPzLwnd8v"), 'error');
+            return;
+        }
+        say(("" + String(what) + sxT("pOQr-9Y2lACBqw")), 'ok');
+        tick(button);
     };
     const about = aboutOf({ name: song.owner.name, focus: song.focus, other: song.other });
     const gender = genderOf(song);
@@ -559,19 +571,707 @@ function renderSong(song, { onList, onNew, onCover, onAudio, onSuno, say }) {
     if (disc)
         deck.dataset.audio = '';
     const vocal = [gender, song.vocalDescription].filter(Boolean);
-    const voice = song.vocalDescription ? h('button', { type: 'button', class: 'sx-song-voice', attrs: { 'aria-label': sxT("sS2odUOk9-I") }, on: { click: () => copy(vocal.join(sxT("X67")), sxT("ei3BTI")) } }, h('span', { text: vocal.join(' · ') }), icon('copy', 16)) : null;
+    const voice = song.vocalDescription ? h('button', { type: 'button', class: 'sx-song-voice', attrs: { 'aria-label': sxT("sS2odUOk9-I") }, on: { click: event => copy(vocal.join(sxT("X67")), sxT("ei3BTI"), event.currentTarget) } }, h('span', { text: vocal.join(' · ') }), icon('copy', 16)) : null;
     deck.append(h('div', { class: 'sx-song-record' }, sleeve, disc ? h('span', { class: 'sx-song-disc', attrs: { 'aria-hidden': 'true' } }) : null), h('div', { class: 'sx-song-now' }, h('b', { text: song.title }), h('small', { text: [about, disc ? gender : ''].filter(Boolean).join(' · ') }), disc ? player.node : [voice, player ? null : coverLink]));
-    const under = player ? h('div', { class: 'sx-song-under' }, coverLink, link(sxT("yEpZYfLS"), onAudio), link(sxT("uYIrfRGzOwGUEhVJbP8tviAv"), onSuno)) : null;
+    const under = player ? h('div', { class: 'sx-song-under' }, coverLink, link(sxT("yEpZYfLS"), onAudio), link(sxT("uYIrfRGzOwGUEhVJbP8tviAv"), onSuno), suno && canEmbed() ? h('a', { class: 'sx-song-link', href: suno.page, target: '_blank', rel: 'noopener noreferrer', text: sxT("RGYodKCzSi2lRDf-KxMbQ4") }) : null) : null;
+    const wait = h('div', { class: 'sx-song-wait', hidden: true, attrs: { role: 'status' } }, icon('music', 20), h('div', null, h('b', { text: sxT("hFsPd2GzUS1JRD671L_Mt4") }), h('small', { text: sxT("HUpFiB-0VQbfGIswQzD87VvGVkiAdqm2_5qFpy") })));
+    const versions = song.versions?.length > 1 ? h('div', { class: 'sx-song-vers', attrs: { role: 'group', 'aria-label': sxT("BerB-lpkNFQ") } }, song.versions.map((audio, at) => h('button', { type: 'button', text: (sxT("Yba") + String(sxT("yutw5dZpluOmvcAPWzA3OV60OqI")[at] || at + 1) + sxT("oby")), attrs: { 'aria-pressed': String(audio.url === song.audio?.url) }, on: { click: () => {
+                if (audio.url !== song.audio?.url)
+                    onVersion(audio);
+            } } }))) : null;
     const drift = song.focus === 'self' ? driftLines(song.lyrics) : 0;
-    const words = h('div', { class: 'sx-song-card sx-song-lyrics' }, h('div', { class: 'sx-song-head' }, h('b', { text: sxT("lkK1Dw") }), h('button', { type: 'button', class: 'sx-suno-copy', attrs: { 'aria-label': sxT("sS2od1t6H2f") }, on: { click: () => copy(song.lyrics, sxT("lkK1Dw")) } }, icon('copy', 16), sxT("PHSQ44"))), song.cut ? h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: sxT("uSf0ePh_8S8_Jj98FD4IPgxxlFkqJKGDEsAxnsSkLh9U1SbIiYE7jkTl5y4JvbTYEMT393vPdgYkZx56xHf") }) : null, drift ? h('p', { class: 'sx-note', text: (sxT("pJaEdAn4xC8") + String(song.owner.name) + sxT("077KiDGuFNAHUVYq") + String(drift) + sxT("N2ElDYj-xNVnysA2rO7n-8Fe-e6ylMOTMYDuqsdntAqZjbD-dXJKDDY5")) }) : null, lyricSections(song.lyrics).map(part => h('section', null, part.title ? h('h4', { text: part.title }) : null, h('p', { text: part.text }))));
+    const words = h('div', { class: 'sx-song-card sx-song-lyrics' }, h('div', { class: 'sx-song-head' }, h('b', { text: sxT("lkK1Dw") }), h('button', { type: 'button', class: 'sx-suno-copy', attrs: { 'aria-label': sxT("sS2od1t6H2f") }, on: { click: event => copy(song.lyrics, sxT("lkK1Dw"), event.currentTarget) } }, icon('copy', 16), sxT("PHSQ44"))), song.cut ? h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: sxT("uSf0ePh_8S8_Jj98FD4IPgxxlFkqJKGDEsAxnsSkLh9U1SbIiYE7jkTl5y4JvbTYEMT393vPdgYkZx56xHf") }) : null, drift ? h('p', { class: 'sx-note', text: (sxT("pJaEdAn4xC8") + String(song.owner.name) + sxT("077KiDGuFNAHUVYq") + String(drift) + sxT("N2ElDYj-xNVnysA2rO7n-8Fe-e6ylMOTMYDuqsdntAqZjbD-dXJKDDY5")) }) : null, lyricSections(song.lyrics).map(part => h('section', null, part.title ? h('h4', { text: part.title }) : null, h('p', { text: part.text }))));
     return {
-        nodes: [top, h('div', { class: 'sx-song-card' }, deck, suno ? player.node : null, under), words],
+        nodes: [top, h('div', { class: 'sx-song-card' }, deck, versions, suno ? player.node : null, wait, under), words],
         setCover,
         setCount(count) { total.textContent = (sxT("8HiuaI") + String(count) + sxT("v_CG2y")); pick.setAttribute('aria-label', (sxT("AedbJLGuUeNxKlYq") + String(count) + sxT("v_CG2y"))); },
         setBusy(busy) { fresh.disabled = busy; },
+        setMaking(making) { wait.hidden = !making; },
         dispose() { player?.dispose(); },
     };
 }
+const WAIT = 25000;
+class LinkError extends Error {
+    constructor(message, kind = 'refused', status = 0) { super(message); this.kind = kind; this.status = status; }
+}
+function isSuno(address) {
+    try {
+        const url = new URL(address);
+        return url.protocol === 'https:' && /(?:^|\.)suno\.com$/.test(url.hostname) && !url.username;
+    }
+    catch {
+        return false;
+    }
+}
+const scrub = text => String(text || '').replace(/<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/[A-Za-z0-9_\-.~+/=]{28,}/g, '…').replace(/\s+/g, ' ').trim().slice(0, 140);
+function wordsOf(text) {
+    let data = null;
+    try {
+        data = JSON.parse(text);
+    }
+    catch {
+        return scrub(text);
+    }
+    const found = [data?.error_description, data?.error?.message, data?.error, data?.detail, data?.message, data].find(value => value && (typeof value === 'string' || value === data));
+    return scrub(typeof found === 'string' ? found : JSON.stringify(found));
+}
+const NO_PROXY = /CORS proxy is disabled/i;
+async function timed(address, { wait = WAIT, until, ...init }, signal) {
+    const own = new AbortController();
+    const stop = () => own.abort();
+    signal?.addEventListener('abort', stop, { once: true });
+    if (signal?.aborted)
+        stop();
+    let late = false;
+    const timer = setTimeout(() => { late = true; stop(); }, wait);
+    try {
+        const response = await fetch(address, { ...init, signal: own.signal });
+        return { status: response.status, ok: response.ok, headers: response.headers, text: await readAll(response, until) };
+    }
+    catch (error) {
+        if (late)
+            throw new LinkError(sxT("6NnmECKoDut8SyjQBDkNky"), 'late');
+        throw error;
+    }
+    finally {
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', stop);
+    }
+}
+async function readAll(response, until) {
+    if (!until || !response.body?.getReader)
+        return response.text();
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let text = '';
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done)
+            return text;
+        text += decoder.decode(value, { stream: true });
+        if (until(text)) {
+            reader.cancel().catch(() => { });
+            return text;
+        }
+    }
+}
+function createNet({ signal, roads: known = {} } = {}) {
+    const roads = new Map(Object.entries(known));
+    const direct = (address, init) => timed(address, { ...init, mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' }, signal);
+    async function relay(address, init) {
+        const answer = await timed(`/proxy/${address}`, { ...init, headers: { ...requestHeaders(), ...init.headers } }, signal);
+        if (NO_PROXY.test(answer.text))
+            throw new LinkError(sxT("LT5PW5fkD-itFDNvVzbjUf_goBPEidLfqXwOPItMOCIb2eRKCTda72Tk"), 'blocked');
+        return answer;
+    }
+    async function send(address, { once = false, ...init } = {}) {
+        if (!isSuno(address))
+            throw new LinkError(sxT("mmWNtM3i8OP_zju7ya-0NtUQH1Ix20u4X7q5jOeejmhuhy"), 'odd');
+        const { host } = new URL(address);
+        const road = roads.get(host);
+        if (road === 'relay') {
+            try {
+                return await relay(address, init);
+            }
+            catch (error) {
+                if (signal?.aborted || error instanceof LinkError)
+                    throw error;
+                throw new LinkError(sxT("RaxC1CVGOPXiBkHdFNLnkpX_WUX46qWW"), 'blocked');
+            }
+        }
+        try {
+            const answer = await direct(address, init);
+            roads.set(host, 'direct');
+            return answer;
+        }
+        catch (error) {
+            if (signal?.aborted || error instanceof LinkError)
+                throw error;
+            if (road === 'direct' || once)
+                throw new LinkError(sxT("7AU0kb194A1fIsa6RFB_OAO_p4w"), 'blocked');
+        }
+        let answer;
+        try {
+            answer = await relay(address, init);
+        }
+        catch (error) {
+            if (signal?.aborted || error instanceof LinkError)
+                throw error;
+            throw new LinkError(sxT("LT5PW5fkD-itFDNvVzbjUf_goBPEidLfqXwCyoLL2z9YqB2YA4k7X4K4"), 'blocked');
+        }
+        if ([404, 405].includes(answer.status) && !roads.has(host))
+            throw new LinkError(sxT("yBtuIvBRqwXqgZ3aSSz1ZM4jSWI-SisO0napnjgb3jVvIwiDLKSTx4"), 'blocked', answer.status);
+        roads.set(host, 'relay');
+        return answer;
+    }
+    return { send, roadOf: address => roads.get(new URL(address).host) || '', roads: () => Object.fromEntries(roads) };
+}
+function primes(count) {
+    const out = [];
+    for (let n = 2; out.length < count; n += 1)
+        if (out.every(p => n % p))
+            out.push(n);
+    return out;
+}
+const fraction = value => ((value - Math.floor(value)) * 4294967296) | 0;
+const PRIMES = primes(64);
+const K = PRIMES.map(p => fraction(Math.cbrt(p)));
+const START = PRIMES.slice(0, 8).map(p => fraction(Math.sqrt(p)));
+const turn = (x, n) => (x >>> n) | (x << (32 - n));
+function sha256(text) {
+    const input = new TextEncoder().encode(text);
+    const size = Math.ceil((input.length + 9) / 64) * 64;
+    const data = new Uint8Array(size);
+    data.set(input);
+    data[input.length] = 128;
+    const view = new DataView(data.buffer);
+    view.setUint32(size - 4, input.length * 8);
+    const hash = [...START];
+    const w = new Int32Array(64);
+    for (let at = 0; at < size; at += 64) {
+        for (let i = 0; i < 16; i += 1)
+            w[i] = view.getInt32(at + i * 4);
+        for (let i = 16; i < 64; i += 1) {
+            const a = w[i - 15];
+            const b = w[i - 2];
+            w[i] = (w[i - 16] + (turn(a, 7) ^ turn(a, 18) ^ (a >>> 3)) + w[i - 7] + (turn(b, 17) ^ turn(b, 19) ^ (b >>> 10))) | 0;
+        }
+        let [a, b, c, d, e, f, g, h] = hash;
+        for (let i = 0; i < 64; i += 1) {
+            const one = (h + (turn(e, 6) ^ turn(e, 11) ^ turn(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+            const two = ((turn(a, 2) ^ turn(a, 13) ^ turn(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+            [h, g, f, e, d, c, b, a] = [g, f, e, (d + one) | 0, c, b, a, (one + two) | 0];
+        }
+        [a, b, c, d, e, f, g, h].forEach((value, i) => { hash[i] = (hash[i] + value) | 0; });
+    }
+    const out = new Uint8Array(32);
+    hash.forEach((value, i) => new DataView(out.buffer).setInt32(i * 4, value));
+    return out;
+}
+const url64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const secret = () => url64(crypto.getRandomValues(new Uint8Array(32)));
+const challengeOf = verifier => url64(sha256(verifier));
+const RESOURCE = 'https://api.suno.com/mcp';
+const SCOPE = 'api:v0 profile:read library:read credits:spend offline_access';
+const NOWHERE = 'http://localhost:43117/suno';
+const json = text => {
+    try {
+        return JSON.parse(text);
+    }
+    catch {
+        return null;
+    }
+};
+function good(answer, what) {
+    if (!answer.ok)
+        throw new LinkError(("" + String(what) + sxT("T67") + String(answer.status) + sxT("Tz7") + String(wordsOf(answer.text) ? (sxT("sE7") + String(wordsOf(answer.text))) : '')), 'refused', answer.status);
+    const data = json(answer.text);
+    if (!data || typeof data !== 'object')
+        throw new LinkError(("" + String(what) + sxT("t2kfZCqZscj4V4E8SP8Zrw")), 'odd');
+    return data;
+}
+const inTT = () => !!globalThis.__TAURITAVERN_HOST__ || !!globalThis.__TAURI_INTERNALS__ || globalThis.location?.protocol === 'tauri:' || globalThis.location?.hostname === 'tauri.localhost';
+function returnAddress() {
+    const { protocol, hostname } = globalThis.location;
+    const home = !inTT() && (protocol === 'https:' || (protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)));
+    return home ? new URL('./back.html', new URL("../sunoLink/auth.js", import.meta.url).href).href.split('?')[0] : NOWHERE;
+}
+async function discover(net) {
+    const about = good(await net.send('https://api.suno.com/.well-known/oauth-protected-resource/mcp'), sxT("QtJJBiB_yDRZ3lz23IpRMatA7G2RHI"));
+    const issuer = (about.authorization_servers || []).find(isSuno);
+    if (!issuer)
+        throw new LinkError(sxT("vuEnJ4ripUoefDCtcWcI9MtViVyDbv9BqkmXoUMirAQ"), 'odd');
+    const { origin, pathname } = new URL(issuer);
+    const doors = good(await net.send(`${origin}/.well-known/oauth-authorization-server${pathname.replace(/\/$/, '')}`), sxT("QtJJBiB_yDRZ3lz23IpRMatAj3X-gy"));
+    for (const key of ['authorization_endpoint', 'token_endpoint', 'registration_endpoint'])
+        if (!isSuno(doors[key]))
+            throw new LinkError(sxT("Hmm9EZUFOd0VK9aEBNaQiddYuHiuQ1cj"), 'odd');
+    return doors;
+}
+async function register(net, doors, back = returnAddress()) {
+    const ask = to => net.send(doors.registration_endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ client_name: 'Suxiang for SillyTavern', redirect_uris: [to], grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none', scope: SCOPE }),
+    });
+    let to = back;
+    let answer = await ask(to);
+    if ([400, 422].includes(answer.status) && to !== NOWHERE) {
+        to = NOWHERE;
+        answer = await ask(to);
+    }
+    const { client_id: client } = good(answer, sxT("9BFwfWCzlyn2E6_lVcmGrjUf"));
+    if (!client)
+        throw new LinkError(sxT("dtDbBCEXAAl10oDZOTOrPRMm"), 'odd');
+    return { client: String(client), back: to };
+}
+function startLogin(doors, { client, back }) {
+    const verifier = secret();
+    const state = secret();
+    const url = new URL(doors.authorization_endpoint);
+    for (const [key, value] of Object.entries({ response_type: 'code', client_id: client, redirect_uri: back, code_challenge: challengeOf(verifier), code_challenge_method: 'S256', state, scope: SCOPE, resource: RESOURCE }))
+        url.searchParams.set(key, value);
+    return { url: url.href, verifier, state, client, back, auto: back !== NOWHERE };
+}
+function readReturn(text, login) {
+    const found = String(text || '').trim();
+    const query = found.includes('?') ? found.slice(found.indexOf('?') + 1).split('#')[0] : found;
+    const params = new URLSearchParams(query.replace(/\s+/g, ''));
+    if (params.get('error'))
+        throw new LinkError(params.get('error') === 'access_denied' ? sxT("iveGt-TV7FiHmalTRNfVctXVsS_Adv4cJxaT2w") : (sxT("ijz668bSuqz4uops6ka") + String(wordsOf(params.get('error_description') || params.get('error')))));
+    const code = params.get('code');
+    if (!code)
+        throw new LinkError(sxT("-rUncc0o28d_KfQFZNo-fh9ATGVl-UGxwA3NhEEz7AMEcEXSoQL1NzZkMv5YyDdJDU1Ts96ydgEOPW0M"), 'odd');
+    if (params.get('state') !== login.state)
+        throw new LinkError(sxT("VwtVliNzcOYQ9H4g58r-QlgUPqxN_qOi9teMv1ICLPSiG40o-GDo5r1nBGHDjgX_7NmIp4"), 'odd');
+    return code;
+}
+async function form(net, address, fields) {
+    const json = net.roadOf(address) === 'relay' && !inTT();
+    return net.send(address, { method: 'POST', once: true, headers: { 'Content-Type': json ? 'application/json' : 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: json ? JSON.stringify(fields) : new URLSearchParams(fields).toString() });
+}
+function passOf(data, before = '') {
+    if (!data.access_token)
+        throw new LinkError(sxT("mSy5bri1SP2dPtzN"), 'odd');
+    return { access: String(data.access_token), refresh: String(data.refresh_token || before), until: Date.now() + (Number(data.expires_in) || 3600) * 1000 };
+}
+async function exchange(net, doors, login, code) {
+    return passOf(good(await form(net, doors.token_endpoint, { grant_type: 'authorization_code', code, redirect_uri: login.back, client_id: login.client, code_verifier: login.verifier, resource: RESOURCE }), sxT("9e2nfQ0VShY4c15SadBaR0iIKv4")));
+}
+async function renew(net, address, { client, refresh }) {
+    return passOf(good(await form(net, address, { grant_type: 'refresh_token', refresh_token: refresh, client_id: client, resource: RESOURCE }), sxT("hFsPd2GzUS1JRSbXA78aTI")), refresh);
+}
+async function revoke(net, address, client, token) {
+    if (!token || !isSuno(address))
+        return;
+    try {
+        await form(net, address, { token, client_id: client });
+    }
+    catch { }
+}
+const PROTOCOL = '2025-06-18';
+function messageOf(text, id) {
+    const tries = [text, ...text.split(/\r?\n\r?\n/).map(part => part.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trim()).join('\n'))];
+    for (const piece of tries) {
+        if (!piece)
+            continue;
+        try {
+            const found = [JSON.parse(piece)].flat().find(item => item?.id === id);
+            if (found)
+                return found;
+        }
+        catch { }
+    }
+    return null;
+}
+function createClient(net, token) {
+    let count = 0;
+    let session = '';
+    let protocol = '';
+    async function post(message, wait) {
+        const headers = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', Authorization: `Bearer ${token}` };
+        if (session)
+            headers['Mcp-Session-Id'] = session;
+        if (protocol)
+            headers['MCP-Protocol-Version'] = protocol;
+        const answer = await net.send(RESOURCE, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', ...message }), until: message.id ? text => !!messageOf(text, message.id) : undefined, ...(wait ? { wait } : {}) });
+        if (!answer.ok)
+            throw new LinkError(`${answer.status}${wordsOf(answer.text) ? (sxT("sE7") + String(wordsOf(answer.text))) : ''}`, 'refused', answer.status);
+        session ||= answer.headers.get('mcp-session-id') || '';
+        return answer;
+    }
+    async function ask(method, params, wait) {
+        const id = count += 1;
+        const { text } = await post({ id, method, params }, wait);
+        const message = messageOf(text, id);
+        if (!message)
+            throw new LinkError(sxT("pILf4DkHH9RHXFuXHKf"), 'odd');
+        if (message.error)
+            throw new LinkError(wordsOf(JSON.stringify(message)), 'refused');
+        return message.result || {};
+    }
+    return {
+        async open() {
+            const hello = await ask('initialize', { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'suxiang', version: VERSION } });
+            protocol = hello.protocolVersion || PROTOCOL;
+            await post({ method: 'notifications/initialized' });
+        },
+        async tools() {
+            const list = [];
+            let cursor;
+            for (let page = 0; page < 5; page += 1) {
+                const result = await ask('tools/list', cursor ? { cursor } : {});
+                list.push(...(result.tools || []));
+                cursor = result.nextCursor;
+                if (!cursor)
+                    break;
+            }
+            return list;
+        },
+        async use(name, args = {}, wait = 0) {
+            const result = await ask('tools/call', { name, arguments: args }, wait);
+            const text = (result.content || []).map(item => item?.text || '').join('\n');
+            if (result.isError)
+                throw new LinkError(wordsOf(text) || sxT("Fp3w8dr3I-8"), 'refused', Number(/\b([45]\d\d)\b/.exec(text)?.[1]) || 0);
+            return result.structuredContent || (() => {
+                try {
+                    return JSON.parse(text);
+                }
+                catch {
+                    return text;
+                }
+            })();
+        },
+    };
+}
+const plain = item => String(item?.name).replace(/[.\-/]/g, '_');
+function toolOf(tools, ...words) {
+    const tool = tools.find(item => new RegExp(`${words.join('_?')}$`, 'i').test(plain(item)));
+    return tool ? { name: tool.name, takes: key => !!tool.inputSchema?.properties?.[key] } : null;
+}
+function creditsLeft(data) {
+    const seen = [];
+    (function walk(value, path) {
+        if (seen.length > 200 || !value || typeof value !== 'object')
+            return;
+        for (const [key, next] of Object.entries(value)) {
+            const at = `${path}.${key}`.toLowerCase();
+            if (typeof next === 'number')
+                seen.push([at, next]);
+            else
+                walk(next, at);
+        }
+    })(data, '');
+    const pick = seen.find(([at]) => /credit/.test(at) && /(?:remaining|left|balance|available)/.test(at));
+    return pick ? pick[1] : null;
+}
+const FILE = 'sunolink';
+const LOGIN_KEEPS = 15 * 60 * 1000;
+const GONE = sxT("pu1gNNqO3CQsoUPH40rdImM5yYJbK2EEGuVOVKmJwBzDiWkG");
+let saved;
+let net = null;
+let live = null;
+let renewing = null;
+async function read() {
+    if (saved === undefined)
+        saved = await readJson(FILE);
+    net ||= createNet({ roads: saved?.roads });
+    return saved;
+}
+async function keep(next) {
+    saved = next;
+    live = null;
+    return writeJson(FILE, next);
+}
+async function linkState() {
+    const now = await read();
+    if (now?.access)
+        return 'on';
+    return now?.login && Date.now() - now.at < LOGIN_KEEPS ? 'login' : 'off';
+}
+const pendingLogin = () => (saved?.login ? { url: saved.login.url, auto: saved.login.auto } : null);
+async function beginLogin() {
+    await read();
+    net = createNet();
+    const doors = await discover(net);
+    const login = startLogin(doors, await register(net, doors));
+    await keep({ login, doors: { token: doors.token_endpoint, revoke: doors.revocation_endpoint || '' }, roads: net.roads(), at: Date.now() });
+    return pendingLogin();
+}
+async function finishLogin(text) {
+    const now = await read();
+    if (!now?.login)
+        throw new LinkError(sxT("81eih8Cxankp5aBvlByUEpyutnGZNPZqwhquhgU3"), 'odd');
+    const code = readReturn(text, now.login);
+    const pass = await exchange(net, { token_endpoint: now.doors.token }, now.login, code);
+    if (!await keep({ client: now.login.client, ...pass, ...now.doors, roads: net.roads() }))
+        throw new LinkError(sxT("j7WetGEXYh0jz3u7wTcFC1sP9SgSamF5qLu0GhdQ5mGTm4"), 'odd');
+}
+async function unlink() {
+    const now = await read();
+    await keep(null);
+    if (now?.access)
+        for (const token of new Set([now.refresh, now.access]))
+            await revoke(net, now.revoke, now.client, token);
+}
+async function fresh(force = '') {
+    const now = await read();
+    if (!now?.access)
+        throw new LinkError(sxT("sozEVX9kMA14cUDL5nVIr9aGqVf"), 'gone');
+    if (now.access !== force && now.until > Date.now() + 60000)
+        return now.access;
+    renewing ||= (async () => {
+        try {
+            if (!now.refresh)
+                throw new LinkError(GONE, 'gone');
+            const pass = await renew(net, now.token, now);
+            await keep({ ...now, ...pass, roads: net.roads() });
+            return pass.access;
+        }
+        catch (error) {
+            if (error.kind !== 'gone' && ![400, 401, 403].includes(error.status))
+                throw error;
+            await keep(null);
+            throw new LinkError(GONE, 'gone');
+        }
+        finally {
+            renewing = null;
+        }
+    })();
+    return renewing;
+}
+async function talk(access) {
+    if (live?.access !== access) {
+        const client = createClient(net, access);
+        await client.open();
+        live = { access, client, tools: await client.tools() };
+    }
+    return live;
+}
+async function withSuno(work) {
+    const access = await fresh();
+    try {
+        return await work(await talk(access));
+    }
+    catch (error) {
+        if (error.status === 401)
+            return work(await talk(await fresh(access)));
+        if (error.status === 404 && live) {
+            live = null;
+            return work(await talk(access));
+        }
+        throw error;
+    }
+}
+const credits = () => withSuno(async ({ client, tools }) => {
+    const tool = toolOf(tools, 'account', 'usage');
+    return tool ? creditsLeft(await client.use(tool.name)) : null;
+});
+const MOST = 12 * 60 * 1000;
+const RESEND = 60 * 60 * 1000;
+const LONG = 75000;
+const jobs = new Set();
+const listeners$1 = new Set();
+let last = { id: '', ok: undefined };
+const emit$1 = change => {
+    for (const fn of listeners$1) {
+        try {
+            fn(change);
+        }
+        catch { }
+    }
+};
+const isMaking = id => jobs.has(id);
+function watchMaking(fn) { listeners$1.add(fn); return () => listeners$1.delete(fn); }
+const lastMade = () => last.id;
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+function songArgs(song, takes, simple = false) {
+    const style = [song.stylePrompt, song.vocalPrompt && !song.stylePrompt.includes(song.vocalPrompt) ? song.vocalPrompt : ''].filter(Boolean);
+    const gender = song.voice !== 'duet' && ['male', 'female'].includes(song.vocalGender) ? song.vocalGender : '';
+    const apart = key => !simple && takes(key);
+    if (gender && !apart('vocal_gender') && !new RegExp(`\\b${gender}\\b`, 'i').test(style.join(' ')))
+        style.push(`${gender} vocal`);
+    if (song.excludePrompt && !apart('negative_style'))
+        style.push(`avoid: ${song.excludePrompt}`);
+    return {
+        lyrics: song.lyrics, title: song.title, ...(style.length ? { style: style.join(', ') } : {}),
+        ...(gender && apart('vocal_gender') ? { vocal_gender: gender } : {}),
+        ...(song.excludePrompt && apart('negative_style') ? { negative_style: song.excludePrompt } : {}),
+    };
+}
+function layer(data, names, depth = 0) {
+    if (!data || typeof data !== 'object' || depth > 4)
+        return null;
+    if (names.some(name => data[name]))
+        return data;
+    for (const next of Object.values(data)) {
+        const found = layer(next, names, depth + 1);
+        if (found)
+            return found;
+    }
+    return null;
+}
+function idsOf(data) {
+    const found = layer(data, ['clip_ids', 'clips', 'ids', 'id', 'audio_id']);
+    const list = found ? found.clip_ids || found.clips?.map(item => item?.id || item) || found.ids || [found.id || found.audio_id] : [];
+    const ids = [list].flat().filter(id => typeof id === 'string' && id);
+    return [...new Set(ids.length ? ids : JSON.stringify(data ?? '').match(UUID) || [])].slice(0, 4);
+}
+function clipsOf(data, ids, title) {
+    const top = layer(data, ['clips', 'status']);
+    const list = [top?.clips || top || []].flat().filter(item => item && typeof item === 'object');
+    return ids.map((id, at) => {
+        const clip = list.find(item => (item.id || item.audio_id) === id) || (ids.length === 1 ? list[at] : null) || {};
+        const page = [clip.song_url, clip.share_url, clip.url, `https://suno.com/song/${id}`].find(address => sunoOf(address)) || '';
+        const cover = Object.entries(clip).find(([key, value]) => /image|cover/i.test(key) && typeof value === 'string' && /^https:\/\/(?:[\w-]+\.)*suno\.(?:ai|com)\//i.test(value))?.[1] || '';
+        return { id, status: clip.error && !clip.status ? '' : String(clip.status || ''), audio: page ? { kind: 'suno', url: page, source: page, name: String(clip.title || title).slice(0, 120), cover } : null };
+    });
+}
+function plainWords(error) {
+    if (!(error instanceof LinkError))
+        return errorText(error);
+    if (error.kind !== 'refused')
+        return error.message;
+    const text = error.message;
+    if (error.status === 402 || /insufficient.{0,20}credit|not enough credit|out of credit/i.test(text))
+        return sxT("R1f7eTL0tkEhbE4lqp-pRfSykJ9GBgLo");
+    if (/insufficient_scope|scope/i.test(text))
+        return sxT("nquDsIUk2YzLeIonQdUJ_RBK6yG84xfgc8dqA5_79dcPIqG7lehdZhUY3rI");
+    if (error.status === 429 || /rate limit|too many/i.test(text))
+        return sxT("pu1gNNqO3CQsoZ7LamSeOvkBLJ5c6dwzhXtZEc1P1cKL9okG");
+    if (/moderat|policy|copyright|not allowed/i.test(text))
+        return (sxT("nquDsIUk2YzLeIon1cxcYvJAG_ePH1fvcawbAK_NuGOsYnhrIR3F_sHHMtC") + String(text));
+    return (sxT("R1f7eTL0tkEhb5azpYdJICPBcJFi5Dj6") + String(text));
+}
+const lost = error => ['blocked', 'late'].includes(error?.kind) || [429, 500, 502, 503, 504].includes(error?.status);
+async function create(song, making) {
+    return withSuno(async ({ client, tools }) => {
+        const tool = toolOf(tools, 'audio', 'create');
+        if (!tool)
+            throw new LinkError(sxT("Rsv_6JqBR-oxyv6Z8zKlCRk8xEF7nz8S7Xz5k-Hhr5KKfF8HudDNfyo7jMLYA4"), 'odd');
+        const keyed = tool.takes('idempotency_key');
+        const send = async (simple) => {
+            const args = { ...songArgs(song, tool.takes, simple), ...(keyed ? { idempotency_key: `${making.key}${simple ? '-s' : ''}` } : {}) };
+            for (let tries = 1;; tries += 1) {
+                try {
+                    return await client.use(tool.name, args, LONG);
+                }
+                catch (error) {
+                    if (!lost(error))
+                        throw error;
+                    if (!keyed)
+                        throw new LinkError(sxT("PMh7ab4VN4_cW_DDPNw6wma8zOdm4b-5ONl0bAk_NkndaoIkC2W20_Naxie2XAjCyHCc_RH_ehpKFm0cp54rBuus"), 'odd');
+                    if (tries >= 4)
+                        throw error;
+                    await sleep(3000 * tries);
+                }
+            }
+        };
+        let data;
+        try {
+            data = await send(false);
+        }
+        catch (error) {
+            const plain = songArgs(song, tool.takes, true);
+            if (error.kind !== 'refused' || !(error.status === 403 || /advanced|negative_style|vocal_gender/i.test(error.message)) || JSON.stringify(plain) === JSON.stringify(songArgs(song, tool.takes)))
+                throw error;
+            try {
+                data = await send(true);
+            }
+            catch (again) {
+                throw again.kind === 'refused' ? error : again;
+            }
+        }
+        const ids = idsOf(data);
+        if (!ids.length)
+            throw new LinkError(sxT("WtmWvV0flHXlQpeF2NxQIuKAxv85q_sGHwQHLzR2r0-zrXseLknhUw0OOZBsZ2SAQ11_LBHQ13fKCI"), 'odd');
+        return ids;
+    });
+}
+const settled = clip => ['complete', 'error'].includes(clip.status);
+async function waitFor(song, ids, until) {
+    let clips = [];
+    let misses = 0;
+    while (Date.now() < until) {
+        const began = Date.now();
+        try {
+            clips = await withSuno(async ({ client, tools }) => {
+                const tool = toolOf(tools, 'audio', 'wait');
+                if (tool?.takes('ids'))
+                    return clipsOf(await client.use(tool.name, { ids, until: 'complete' }, LONG), ids, song.title);
+                const one = toolOf(tools, 'audio', 'retrieve');
+                if (!one)
+                    throw new LinkError(sxT("_GuScpwqcQyeFq5zq7Zu9G79JQY1WlTTslyAde2L8NjZbokG"), 'odd');
+                const found = [];
+                for (const id of ids)
+                    found.push(...clipsOf(await client.use(one.name, { id }), [id], song.title));
+                return found;
+            });
+            misses = 0;
+            if (clips.every(settled))
+                return clips;
+        }
+        catch (error) {
+            misses += 1;
+            if (!lost(error) || misses > 20)
+                throw error;
+        }
+        await sleep(Math.max(1000, 6000 - (Date.now() - began)));
+    }
+    return clips.map(clip => (clip.status === 'streaming' ? { ...clip, status: 'complete' } : clip));
+}
+async function run$1(id, making) {
+    if (jobs.has(id))
+        return;
+    jobs.add(id);
+    emit$1({ id });
+    let ok = false;
+    let error = '';
+    try {
+        const song = await readSong(id);
+        if (!song)
+            throw new Error(sxT("prp9QIR0kfZm2xOE8VhZO4"));
+        if (!making.ids.length) {
+            making = { ...making, ids: await create(song, making) };
+            await patchSong(id, { making });
+        }
+        const clips = await waitFor(song, making.ids, Math.max(making.at + MOST, Date.now() + 2 * 60 * 1000));
+        const good = clips.filter(clip => clip.status === 'complete' && clip.audio).map(clip => clip.audio);
+        if (!good.length) {
+            if (clips.length && clips.every(clip => clip.status === 'error'))
+                throw new LinkError(sxT("pu1gNNqO3CQso_xKQmCH-3h5oaMc6eZxhuKREBYE3oiTWWkG"), 'odd');
+            throw Object.assign(new LinkError(sxT("bkmFB2Hu731t_OAuThNKqjlilgvAOp3rvSLCYtw0ZxkRHA46uKoH31kLxUb1Fa-5XQ9-p4"), 'late'), { keep: true });
+        }
+        const now = await readSong(id);
+        const before = now?.versions?.length ? now.versions : now?.audio ? [now.audio] : [];
+        await patchSong(id, { making: null, audio: good[0], versions: [...before.filter(item => !good.some(next => next.url === item.url)), ...good] });
+        ok = true;
+    }
+    catch (caught) {
+        error = plainWords(caught);
+        if (!caught.keep && !lost(caught) && !(caught.kind === 'gone' && making.ids.length))
+            await patchSong(id, { making: null }).catch(() => { });
+    }
+    finally {
+        jobs.delete(id);
+        last = { id, ok };
+        emit$1({ id, ok, error });
+    }
+}
+async function sendSong(id) {
+    if (jobs.has(id))
+        return;
+    const at = Date.now();
+    let making = { key: `suxiang-${id}-${at.toString(36)}`, at, ids: [] };
+    try {
+        const before = (await readSong(id))?.making;
+        if (before && at - before.at < RESEND)
+            making = { ...before, at, ids: before.ids || [] };
+        await patchSong(id, { making });
+    }
+    catch (error) {
+        emit$1({ id, ok: false, error: errorText(error) });
+        return;
+    }
+    await run$1(id, making);
+}
+function resumeSong(song) {
+    const making = song?.making;
+    if (!making || jobs.has(song.id))
+        return;
+    if (!making.ids?.length && Date.now() - making.at > RESEND) {
+        patchSong(song.id, { making: null }).catch(() => { });
+        return;
+    }
+    run$1(song.id, { ...making, ids: making.ids || [] });
+}
+trackTask({
+    key: 'suno',
+    texts: { busy: sxT("hFsPd2GzUS1JR2Kk-DWjPy"), ok: sxT("9e2nfQ0VShY4cKxmK5haO36KIya"), bad: sxT("9e2nfQ0VShY4c1msvRQ-ugqkro9") },
+    state: () => ({ busy: jobs.size > 0, ok: last.ok }),
+    watch: fn => { listeners$1.add(fn); },
+    showing: () => { const body = document.querySelector('dialog.sx-panel[open] .sx-song-body'); return !!body?.offsetParent && body.dataset.song === last.id; },
+});
 const SONG_LANGUAGES = Object.freeze({ zh: sxT("Ae9pzy"), ja: sxT("EGtxDw"), en: sxT("k0bxDw"), ko: sxT("_gqxDw"), custom: sxT("o1Kppv2r") });
 const SONG_VOICES = Object.freeze(["solo", "duet", "narrator"]);
 const SONG_FOCUS = Object.freeze(["self", "other", "both"]);
@@ -766,6 +1466,8 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
                 say(sxT("prp9QIR0kfZm2xOE8VhZO4"), 'error');
             dropPage();
             song = next;
+            if (next?.making)
+                resumeSong(next);
             paint();
             body.scrollTop = 0;
         }
@@ -830,8 +1532,16 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
             dropPage();
         paint();
     };
-    const sheets = () => import("./sheets.js?v=0.72.3");
-    const suno = async () => (await import("./sunoSheet.js?v=0.72.3")).openSunoSheet(song);
+    const sheets = () => import("./sheets.js?v=0.73.0");
+    const suno = async () => (await import("./sendSheet.js?v=0.73.0")).openSunoSheet(song, { onSend: () => { notice = { text: '', kind: '' }; } });
+    const version = async (audio) => {
+        try {
+            updated(await patchSong(song.id, { audio }));
+        }
+        catch (error) {
+            say(errorText(error), 'error');
+        }
+    };
     const audio = async () => (await sheets()).openAudioSheet(song, next => { say(addedText(next.audio), 'ok'); updated(next); });
     const cover = async () => {
         if (busy()) {
@@ -892,11 +1602,12 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
         else if (song.audio)
             row();
         else
-            row(button(sxT("VvhzutHQ-EkI8w"), audio), button(sxT("uYIrfRGzOwGUEhVJbP8tviAv"), suno, true));
+            row(button(sxT("VvhzutHQ-EkI8w"), audio), isMaking(song.id) ? button(sxT("9BFwfWCzlyn2Ehs2lT7tvC0P"), null, true, true) : button(sxT("uYIrfRGzOwGUEhVJbP8tviAv"), suno, true));
     }
     function paint() {
         paintStatus();
         paintFoot();
+        body.dataset.song = song?.id || '';
         if (!song) {
             form.paint({ who, other, busy: songState().status === 'writing' });
             if (form.node.parentNode !== body)
@@ -904,13 +1615,14 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
             return;
         }
         if (!page) {
-            page = renderSong(song, { onList: openList, onNew: startNew, onCover: cover, onAudio: audio, onSuno: suno, say });
+            page = renderSong(song, { onList: openList, onNew: startNew, onCover: cover, onAudio: audio, onSuno: suno, onVersion: version, say });
             replace(body, page.nodes);
         }
         else
             page.setCover(song);
         page.setCount(list.length);
         page.setBusy(songState().status === 'writing');
+        page.setMaking(isMaking(song.id));
     }
     let last = songState().status;
     const unwatch = watchSong(async (state) => {
@@ -956,6 +1668,25 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
         }
         paint();
     });
+    const unmake = watchMaking(async ({ id, ok, error }) => {
+        if (!alive || song?.id !== id)
+            return;
+        if (ok === undefined) {
+            paint();
+            return;
+        }
+        const next = await readSong(id).catch(() => null);
+        if (!alive || song?.id !== id)
+            return;
+        if (ok)
+            say(sxT("UoO2yZ0o3c6DzR0VR3tHDDpBkWSFlmh7l7PekxtNdSwZP-nkLiVlK8SloOV8ly1ehsvdVYrL42AaESOmxHf"), 'ok');
+        else
+            say(error, 'error');
+        if (next)
+            updated(next);
+        else
+            paint();
+    });
     return {
         status, body, foot,
         repaint() { notice = { text: '', kind: '' }; settle(!song && form.node.isConnected); },
@@ -971,11 +1702,22 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
             }
             settle();
         },
-        dispose() { alive = false; unwatch(); dropPage(); },
+        async showMade() {
+            const id = lastMade();
+            if (!id || song?.id === id)
+                return;
+            picked = true;
+            stay = id;
+            back = null;
+            seq += 1;
+            list = await listSongs().catch(() => list);
+            await show(id);
+        },
+        dispose() { alive = false; unwatch(); unmake(); dropPage(); },
     };
 }
 const view = Object.freeze(Object.defineProperty({
     __proto__: null,
     renderSongTab
 }, Symbol.toStringTag, { value: 'Module' }));
-export { aboutOf as a, dropAudio as b, readSongLink as c, deleteSong as d, playable as e, drawCover as f, genderOf as g, isAbout as i, listSongs as l, patchSong as p, readSong as r, uploadAudio as u, view as v };
+export { aboutOf as a, dropAudio as b, readSongLink as c, deleteSong as d, playable as e, drawCover as f, genderOf as g, pendingLogin as h, isAbout as i, unlink as j, plainWords as k, listSongs as l, credits as m, beginLogin as n, finishLogin as o, patchSong as p, linkState as q, readSong as r, sendSong as s, uploadAudio as u, view as v };
