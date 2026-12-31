@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.77.0";
-import { L as h, P as replace, O as icon } from "./idle.js?v=0.77.0";
-import { a as applyTheme } from "./ball.js?v=0.77.0";
-import { y as rabbitPeek, ad as openWindow, ae as bar, J as viewH, z as clamp, L as topEdge, M as viewW, N as modalOpen, af as hideBall, O as lift, B as rabbitState, ag as setBallMusic } from "./boot.js?v=0.77.0";
-import { c as listSongs, r as readSong, l as lyricSections } from "./songLyrics.js?v=0.77.0";
-import { aB as getTrack, aC as watchTrack } from "./panel.js?v=0.77.0";
-import "./chat.js?v=0.77.0";
+import { sxT } from "../textTable.js?v=0.77.1";
+import { L as h, P as replace, O as icon } from "./idle.js?v=0.77.1";
+import { a as applyTheme } from "./ball.js?v=0.77.1";
+import { y as rabbitPeek, h as readUi, z as clamp, w as writeUi, ad as openWindow, ae as bar, J as viewH, L as topEdge, M as viewW, N as modalOpen, af as hideBall, O as lift, B as rabbitState, ag as setBallMusic } from "./boot.js?v=0.77.1";
+import { c as listSongs, r as readSong, l as lyricSections } from "./songLyrics.js?v=0.77.1";
+import { aB as getTrack, aC as watchTrack } from "./panel.js?v=0.77.1";
+import "./chat.js?v=0.77.1";
 const counted = new Map();
 const NUMBERS = sxT("yutw5dZpluOmvcAPWzA3OV60OqI");
 const versionName = at => (sxT("Yba") + String(NUMBERS[at] || at + 1) + sxT("oby"));
@@ -149,6 +149,73 @@ function createScreen() {
         dispose() { side?.dispose(); side = null; },
     };
 }
+const FAR = 6;
+const SEAT = 26;
+const HOLD = '.sx-fm-roll, .sx-fm-list, .sx-fm-seek, .sx-fm-play';
+function loadSpot() {
+    const saved = readUi('radio');
+    const ok = value => Number.isFinite(value) && value >= 0 && value <= 1;
+    return ok(saved?.x) && ok(saved?.up) ? { x: saved.x, up: saved.up } : null;
+}
+function dragRadio(node, { room, drop }) {
+    let start = null;
+    let moved = false;
+    const down = event => {
+        moved = false;
+        if (event.button !== 0 || event.target.closest(HOLD))
+            return;
+        const box = node.getBoundingClientRect();
+        start = { x: event.clientX, y: event.clientY, left: box.left, foot: box.bottom };
+        follow(true);
+    };
+    const move = event => {
+        if (!start)
+            return;
+        const [dx, dy] = [event.clientX - start.x, event.clientY - start.y];
+        if (!moved && Math.hypot(dx, dy) < FAR)
+            return;
+        if (!moved) {
+            moved = true;
+            node.dataset.drag = '';
+            try {
+                node.setPointerCapture(event.pointerId);
+            }
+            catch { }
+        }
+        const area = room();
+        start.to = { left: clamp(start.left + dx, area.left, area.right), foot: clamp(start.foot + dy, area.top, area.floor) };
+        node.style.left = `${Math.round(start.to.left)}px`;
+        node.style.bottom = `${Math.round(window.innerHeight - start.to.foot)}px`;
+    };
+    const end = () => {
+        const to = start?.to;
+        start = null;
+        follow(false);
+        delete node.dataset.drag;
+        if (!to)
+            return;
+        const area = room();
+        const spot = { x: (to.left - area.left) / Math.max(1, area.right - area.left), up: area.floor - to.foot < SEAT ? 0 : (area.floor - to.foot) / Math.max(1, area.floor - area.top) };
+        const kept = { x: Number(clamp(spot.x, 0, 1).toFixed(4)), up: Number(clamp(spot.up, 0, 1).toFixed(4)) };
+        writeUi('radio', kept, { now: true });
+        drop(kept);
+    };
+    const click = event => {
+        if (moved) {
+            moved = false;
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    };
+    function follow(on) {
+        const method = on ? 'addEventListener' : 'removeEventListener';
+        for (const [type, fn] of [['pointermove', move], ['pointerup', end], ['pointercancel', end]])
+            document[method](type, fn, true);
+    }
+    node.addEventListener('pointerdown', down);
+    node.addEventListener('click', click, true);
+    return () => { follow(false); node.removeEventListener('pointerdown', down); node.removeEventListener('click', click, true); };
+}
 const TALL = 348;
 const SHORT = 222;
 const tall = rows => Math.min(TALL, 184 + rows * 39);
@@ -159,6 +226,7 @@ function startRadio(dialog, { onStop, onSong, play }) {
     let busy = false;
     let alive = true;
     let middle = null;
+    let spot = loadSpot();
     const screen = createScreen();
     const key = (name, onClick, { text = '', label = '' } = {}) => h('button', { type: 'button', class: `sx-fm-key sx-fm-part sx-fm-${name}`, attrs: { 'aria-label': label || null }, on: { click: onClick } }, text ? h('span', { text }) : null);
     const rabbit = key('bunny', () => { fold(); openWindow(); }, { label: sxT("3W9Uf4VKYMYO-I") });
@@ -184,12 +252,14 @@ function startRadio(dialog, { onStop, onSong, play }) {
         strip.querySelector('b').textContent = track.title;
     }
     let height = 0;
+    const room = () => { const floor = bar()?.top ?? viewH() - 12; return { left: 4, right: Math.max(4, viewW() - WIDTH - 4), top: Math.min(floor, topEdge() + HEAD + REST), floor }; };
     function place() {
         if (!out)
             return;
-        const box = bar();
-        const floor = box ? box.top : viewH() - 12;
-        const next = listOpen ? Math.round(clamp(floor - topEdge() - HEAD - 4, SHORT, tall(list.childElementCount))) : REST;
+        const area = room();
+        let floor = area.floor - (spot ? spot.up * (area.floor - area.top) : 0);
+        const next = listOpen ? Math.round(clamp(area.floor - topEdge() - HEAD - 4, SHORT, tall(list.childElementCount))) : REST;
+        floor = Math.min(area.floor, Math.max(floor, topEdge() + HEAD + next));
         if (next !== height || back.dataset.list !== String(listOpen)) {
             height = next;
             back.dataset.list = String(listOpen);
@@ -198,7 +268,7 @@ function startRadio(dialog, { onStop, onSong, play }) {
             replace(front, frontArt(height));
         }
         dialog.style.bottom = `${Math.max(0, Math.round(viewH() - floor))}px`;
-        dialog.style.left = `${Math.round(clamp((middle ?? viewW()) - WIDTH / 2, 10, viewW() - WIDTH - 10))}px`;
+        dialog.style.left = `${Math.round(spot ? area.left + spot.x * (area.right - area.left) : clamp((middle ?? viewW()) - WIDTH / 2, 10, viewW() - WIDTH - 10))}px`;
     }
     let turn = 0;
     async function paintScreen() {
@@ -310,6 +380,7 @@ function startRadio(dialog, { onStop, onSong, play }) {
     lift(strip);
     setBallMusic(unfold);
     showStrip();
+    const undrag = dragRadio(dialog, { room, drop: next => { spot = next; place(); } });
     let shown = getTrack();
     const unwatch = watchTrack(track => {
         if (!alive)
@@ -333,6 +404,7 @@ function startRadio(dialog, { onStop, onSong, play }) {
             alive = false;
             unwatch();
             screen.dispose();
+            undrag();
             listen(false);
             setBallMusic(null);
             hideBall(false);

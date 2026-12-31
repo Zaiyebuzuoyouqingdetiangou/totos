@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.77.0";
-import { r as readPersona, y as currentPersonaId } from "./idle.js?v=0.77.0";
-import { t as toast } from "./boot.js?v=0.77.0";
+import { sxT } from "../textTable.js?v=0.77.1";
+import { r as readPersona, y as currentPersonaId } from "./idle.js?v=0.77.1";
+import { t as toast } from "./boot.js?v=0.77.1";
 async function panel(page) {
-    const { openPanel, panelApi } = await import("./panel.js?v=0.77.0").then(n => n.aR);
+    const { openPanel, panelApi } = await import("./panel.js?v=0.77.1").then(n => n.aR);
     if (!panelApi())
         await openPanel('side', page || 'library');
     return panelApi();
@@ -10,7 +10,7 @@ async function panel(page) {
 const bridge = {
     async ready() { await panel('main'); },
     async go(name) {
-        const { panelApi } = await import("./panel.js?v=0.77.0").then(n => n.aR);
+        const { panelApi } = await import("./panel.js?v=0.77.1").then(n => n.aR);
         const api = panelApi();
         if (api)
             return api.go(name);
@@ -22,7 +22,7 @@ const bridge = {
 };
 async function openNativeMenu(id, { onNative } = {}) {
     try {
-        const [persona, inUse, { openRowMenu }] = await Promise.all([readPersona(id), currentPersonaId(), import("./rowMenu.js?v=0.77.0")]);
+        const [persona, inUse, { openRowMenu }] = await Promise.all([readPersona(id), currentPersonaId(), import("./rowMenu.js?v=0.77.1")]);
         if (!persona) {
             toast('warning', sxT("o0mq1Rc-jQ-t2BiYKYPd4X-A7KTSDA3w0naAuDM7m9PsJo_XvxAfUy"));
             return;
