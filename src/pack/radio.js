@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.74.0";
-import { L as h, O as icon, P as replace } from "./idle.js?v=0.74.0";
-import { ad as openWindow, y as rabbitPeek, ae as bar, M as viewW, J as viewH, N as modalOpen, af as hideBall, O as lift, B as rabbitState, ag as setBallMusic } from "./boot.js?v=0.74.0";
-import { l as listSongs, r as readSong, a as aboutOf } from "./labels.js?v=0.74.0";
-import { aB as getTrack, aC as watchTrack } from "./panel.js?v=0.74.0";
-import "./chat.js?v=0.74.0";
-import "./ball.js?v=0.74.0";
+import { sxT } from "../textTable.js?v=0.75.0";
+import { L as h, O as icon, P as replace } from "./idle.js?v=0.75.0";
+import { a as applyTheme } from "./ball.js?v=0.75.0";
+import { ad as openWindow, y as rabbitPeek, ae as bar, M as viewW, J as viewH, N as modalOpen, af as hideBall, O as lift, B as rabbitState, ag as setBallMusic } from "./boot.js?v=0.75.0";
+import { l as listSongs, r as readSong, a as aboutOf } from "./labels.js?v=0.75.0";
+import { aB as getTrack, aC as watchTrack } from "./panel.js?v=0.75.0";
+import "./chat.js?v=0.75.0";
 const counted = new Map();
 const NUMBERS = sxT("yutw5dZpluOmvcAPWzA3OV60OqI");
 const versionName = at => (sxT("Yba") + String(NUMBERS[at] || at + 1) + sxT("oby"));
@@ -164,7 +164,8 @@ function startRadio(dialog, { onStop, onSong, play }) {
     lift(dialog);
     mark();
     document.body.append(strip);
-    strip.dataset.sxTheme = dialog.dataset.sxTheme || '';
+    applyTheme(strip);
+    applyTheme(document.querySelector('.sx-chat-ball'));
     lift(strip);
     setBallMusic(unfold);
     showStrip();
