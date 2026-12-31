@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.77.1";
-import { L as h, P as replace, e as errorText, S as growing, T as autoGrow } from "./idle.js?v=0.77.1";
-import { o as openSheet, x as fillList, t as tapTwice } from "./panel.js?v=0.77.1";
-import { e as getSettings } from "./boot.js?v=0.77.1";
-import { a as backendStatus, b as backendName } from "./backends.js?v=0.77.1";
-import { i as isAbout, a as aboutOf, r as readSongLink, p as playable, d as drawCover } from "./view5.js?v=0.77.1";
-import { c as listSongs, f as deleteSong, r as readSong, p as patchSong, g as dropAudio, u as uploadAudio } from "./songLyrics.js?v=0.77.1";
-import "./chat.js?v=0.77.1";
-import "./ball.js?v=0.77.1";
-import "./store.js?v=0.77.1";
+import { sxT } from "../textTable.js?v=0.78.0";
+import { L as h, P as replace, e as errorText, S as growing, T as autoGrow } from "./idle.js?v=0.78.0";
+import { o as openSheet, x as fillList, t as tapTwice } from "./panel.js?v=0.78.0";
+import { e as getSettings } from "./boot.js?v=0.78.0";
+import { a as backendStatus, b as backendName } from "./backends.js?v=0.78.0";
+import { i as isAbout, a as aboutOf, d as drawCover } from "./view5.js?v=0.78.0";
+import { h as listSongs, k as deleteSong, r as readSong, p as patchSong, m as dropAudio, n as readSongLink, u as uploadAudio, o as playable } from "./account.js?v=0.78.0";
+import "./chat.js?v=0.78.0";
+import "./ball.js?v=0.78.0";
+import "./store.js?v=0.78.0";
 const day = at => { const date = new Date(at); return ("" + String(date.getMonth() + 1) + sxT("Ta9") + String(date.getDate()) + sxT("p7f")); };
 async function openSongList({ who, current, onPick, onDeleted }) {
     let list = await listSongs();

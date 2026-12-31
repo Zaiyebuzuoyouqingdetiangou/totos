@@ -1,5 +1,5 @@
-import { g as getContext } from "./boot.js?v=0.77.1";
-import { a8 as refreshWorldList } from "./idle.js?v=0.77.1";
+import { g as getContext } from "./boot.js?v=0.78.0";
+import { a8 as refreshWorldList } from "./idle.js?v=0.78.0";
 const embeddedBook = character => !!character?.data?.character_book?.entries?.length;
 const canBindCard = () => typeof getContext()?.writeExtensionField === 'function';
 async function bindCardBook(book) {

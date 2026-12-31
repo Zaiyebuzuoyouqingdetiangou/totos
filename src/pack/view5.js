@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.77.1";
-import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.77.1";
-import { e as getSettings, h as readUi, w as writeUi, r as requestHeaders, V as VERSION } from "./boot.js?v=0.77.1";
-import { d as drawAvatar, b as backendName } from "./backends.js?v=0.77.1";
-import { d as driftLines, l as lyricSections, r as readSong, p as patchSong, w as wantsSpoken, a as dropSpoken, t as tidyLyrics, s as singLyrics, b as sungLines, c as listSongs, M as MAX_SONGS, e as saveSong } from "./songLyrics.js?v=0.77.1";
-import { bF as rememberedVerse, k as getJob, aq as readJson, a3 as writeJson, Y as sendChat } from "./chat.js?v=0.77.1";
-import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.77.1";
-import { an as loreText, aq as readCurrentBooks, E as skippedEntriesOf, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ar as trackState, ak as trackTask, as as setTrack, at as isOn } from "./panel.js?v=0.77.1";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.77.1";
+import { sxT } from "../textTable.js?v=0.78.0";
+import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.78.0";
+import { e as getSettings, h as readUi, w as writeUi } from "./boot.js?v=0.78.0";
+import { d as drawAvatar, b as backendName } from "./backends.js?v=0.78.0";
+import { s as sunoSong, d as driftLines, l as lyricSections, a as sunoOf, L as LinkError, w as withSuno, t as toolOf, r as readSong, p as patchSong, b as wantsSpoken, c as dropSpoken, e as tidyLyrics, f as singLyrics, g as sungLines, h as listSongs, M as MAX_SONGS, i as saveSong } from "./account.js?v=0.78.0";
+import { bF as rememberedVerse, k as getJob, Y as sendChat } from "./chat.js?v=0.78.0";
+import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.78.0";
+import { an as loreText, aq as readCurrentBooks, E as skippedEntriesOf, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ar as trackState, ak as trackTask, as as setTrack, at as isOn } from "./panel.js?v=0.78.0";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.78.0";
 const ROOM = 12000;
 const LEFT_OUT$1 = new RegExp(sxT("Ak01Vj-2HFPWWaZHAXoanT-HB7ZKzc5tG6SoEarkiGMd3K1LsAa9ed6RRW5eAP9E8EVuElla-Vu-odiNwLYLuO0r9L15CQDKt44OiBch-rCMOZ_x_tyQqwAv29oAfOB6OcaJF6J_VWgjTA2ueAiSKkUbqx8IVsdjKPImkCfWA4kEum7UP9Q_OlqFFX03WLk2kRJ53afvwpkixYHLxY3P2rKpHPPSmtDTqmzlNZM-te4xNCACbsxxIm359aiPCL7Lo9Dm8WG0_oAMC7t4UfCBvPlohhdHDVJsH7kzYi8udH6oc966wSPI6AYZQE_l6ggl3pI2Sg0dnjl0tm14GxBtpWQXW6ctZYykKgU"), "i");
 const INTIMATE = /NSFW/i;
@@ -43,7 +43,7 @@ async function loreMaterial(item, name) {
     return [own, ...more.map(entry => (entry.title ? `## ${entry.title}\n${entry.content}` : entry.content))].join('\n\n');
 }
 const personaKey = id => `u:${id}`;
-const plain$1 = name => String(name || '').split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim();
+const plain = name => String(name || '').split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim();
 const named = (text, user, char) => String(text || '').replace(/\{\{user\}\}/gi, user || sxT("SHyPzy")).replace(/\{\{char\}\}/gi, char || sxT("SHyPzy")).replace(/<user>/gi, user || sxT("SHyPzy")).replace(/<char>/gi, char || sxT("SHyPzy"));
 const LEFT_OUT = new Set([sxT("VqYU-B5QkvXq-I"), 'NSFW']);
 function resultWho(output, target) {
@@ -51,7 +51,7 @@ function resultWho(output, target) {
         return null;
     const side = target === 'char' ? 'char' : 'user';
     const written = side === 'user' ? writtenTo({ personaId: '' }, output, id => !!personaById(id)) : '';
-    const name = plain$1(fieldValue(output, sxT("yYS1qI"))) || personaById(written)?.name || sxT("uXNWE__i");
+    const name = plain(fieldValue(output, sxT("yYS1qI"))) || personaById(written)?.name || sxT("uXNWE__i");
     const kept = splitSections(output).filter(item => !LEFT_OUT.has(item.title)).map(item => (item.title ? (sxT("zcLPSbkDCn4") + String(item.title) + sxT("4FumaI") + String(item.body)) : item.body)).join('\n\n');
     return { kind: 'result', name, label: sxT("B1L-W5vS41hKuy"), side, keys: [keyOf(output), ...(written ? [personaKey(written)] : [])],
         text: async (other) => (side === 'user' ? named(kept, name, other) : named(kept, other, name)) };
@@ -59,13 +59,13 @@ function resultWho(output, target) {
 function personaWho({ id, name }, label = '') {
     const own = personaById(id)?.name || name || sxT("uXNWE__i");
     const verse = rememberedVerse(id);
-    return { kind: 'persona', id, name: plain$1(own), label: label || sxT("QrrsHSny6nn8DdKN"), side: 'user', keys: [personaKey(id), ...(verse ? [keyOfName(plain$1(own), verse)] : [])], text: other => personaText(id, plain$1(own), other) };
+    return { kind: 'persona', id, name: plain(own), label: label || sxT("QrrsHSny6nn8DdKN"), side: 'user', keys: [personaKey(id), ...(verse ? [keyOfName(plain(own), verse)] : [])], text: other => personaText(id, plain(own), other) };
 }
 async function personaText(id, name, other) {
     const persona = await readPersona(id);
     if (!persona)
         throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-    const { readWholePersona } = await import("./panel.js?v=0.77.1").then(n => n.aL);
+    const { readWholePersona } = await import("./panel.js?v=0.78.0").then(n => n.aN);
     const { description, moved } = await readWholePersona(persona);
     const text = [description, ...moved.filter(item => !LEFT_OUT.has(item.title)).map(item => (sxT("zcLPSbkDCn4") + String(item.title) + sxT("4FumaI") + String(item.body)))].filter(Boolean).join('\n\n');
     return named(text, name, other);
@@ -74,7 +74,7 @@ async function currentWho() {
     const persona = await currentPersona();
     return persona ? personaWho(persona, sxT("7i-G8aSa6nn8DdKN")) : null;
 }
-const loreWho = item => ({ kind: 'lore', item, name: plain$1(item.name), label: item.card ? sxT("C1xSB1oP") : (sxT("4Y-GgqRkhn4") + String(item.book) + sxT("Xqk")), side: 'char', keys: [keyForLore(item)], text: async (other) => named(await loreMaterial(item, plain$1(item.name)), other, plain$1(item.name)) });
+const loreWho = item => ({ kind: 'lore', item, name: plain(item.name), label: item.card ? sxT("C1xSB1oP") : (sxT("4Y-GgqRkhn4") + String(item.book) + sxT("Xqk")), side: 'char', keys: [keyForLore(item)], text: async (other) => named(await loreMaterial(item, plain(item.name)), other, plain(item.name)) });
 async function defaultOther(who) {
     if (who.side === 'char')
         return currentWho();
@@ -277,136 +277,6 @@ function createSunoFrame(suno, title) {
         : h('div', { class: 'sx-song-away' }, h('a', { class: 'sx-btn sx-btn-primary', href: suno.page, target: '_blank', rel: 'noopener noreferrer', text: sxT("u-5UfYoVUZNBc5sLepDWw-Bg9EQ") }), h('p', { class: 'sx-note', text: globalThis.location?.protocol === 'http:' ? sxT("YAI8JpdtYTAJHGfs_Z1HTPGoDFG_HJlmudHLcl6VBmkqUSV9wBgJ0be5i_5h0APJFiG-p4") : sxT("9KhyefdmpB1IhBJ3t7Tj9IEVClKkbTtkWd0pLtXhbna") }));
     return { node, dispose() { node.remove(); } };
 }
-const SONG_ID = /^\/(?:song|embed)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
-const SHARE = /^[A-Za-z0-9_-]{4,40}$/;
-const SUNO = /^(?:(?:www|app)\.)?suno\.(?:com|ai)$/i;
-const AUDIO_FILE = /\.(?:mp3|m4a|aac|wav|ogg|opus|flac|webm|mp4)$/i;
-function addressOf(value) {
-    const found = String(value || '').trim().match(new RegExp(sxT("G46E93mdqFVVFw8xgw8XQNiEyrgdKWO6UaM5Ybgia61Y-7kPbd84dH76wF8aBwlI_Ww"), "i"))?.[0] || (/^(?:www\.)?suno\.com\//i.test(String(value || '').trim()) ? `https://${String(value).trim()}` : '');
-    let url;
-    try {
-        url = new URL(found);
-    }
-    catch {
-        throw new Error(sxT("78Mr4mdpjZszmfuP40b674Ac-r0oKIn6yaMvYwHim7KStxpfZtX2mOJBcSx0FMDPmKw"));
-    }
-    if (url.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(url.hostname))
-        throw new Error(sxT("B12xCEK3hUs5GAM2SDAtdhXRSjo5rTwk-DHiJgU3"));
-    return url;
-}
-function readSunoPage(html) {
-    const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
-    const meta = name => (doc.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.getAttribute('content') || '').replace(/\s+/g, ' ').trim();
-    const heading = (doc.querySelector('title')?.textContent || '').replace(/\s+/g, ' ').replace(/\s*\|\s*Suno\s*$/i, '').trim();
-    const credit = heading.match(/^(.*\S)\s+by\s+(.+)$/);
-    const id = [meta('og:url'), doc.querySelector('link[rel="canonical"]')?.getAttribute('href') || ''].map(link => {
-        try {
-            return SONG_ID.exec(new URL(link).pathname)?.[1] || '';
-        }
-        catch {
-            return '';
-        }
-    }).find(Boolean) || '';
-    let cover = '';
-    try {
-        const url = new URL(meta('og:image'));
-        if (url.protocol === 'https:' && /(?:^|\.)suno\.(?:ai|com)$/i.test(url.hostname))
-            cover = url.href;
-    }
-    catch { }
-    const title = meta('og:title').replace(/\s*\|\s*Suno\s*$/i, '');
-    return { id: id.toLowerCase(), title: (credit && (!title || title === heading) ? credit[1] : title || heading).slice(0, 120), artist: (credit?.[2] || '').slice(0, 80), cover };
-}
-async function visit(url, signal) {
-    const response = await fetch('/api/search/visit', { method: 'POST', headers: { ...requestHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ url, html: false }), signal });
-    if (!response.ok)
-        throw new Error((sxT("K3H5ElOcA11x2bbw9NXKWy") + String(response.status) + sxT("sRWU8I")));
-    return readSunoPage(await response.text());
-}
-function sunoOf(link) {
-    try {
-        const url = new URL(link);
-        const id = SUNO.test(url.hostname) ? SONG_ID.exec(url.pathname)?.[1]?.toLowerCase() : '';
-        const share = url.searchParams.get('sh') || '';
-        return id ? { id, share: SHARE.test(share) ? share : '' } : null;
-    }
-    catch {
-        return null;
-    }
-}
-const withShare = (address, share) => (share ? `${address}?sh=${share}` : address);
-function sunoSong(audio) {
-    const found = audio && audio.kind !== 'file' ? sunoOf(audio.source) || sunoOf(audio.url) : null;
-    return found && { page: withShare(`https://suno.com/song/${found.id}`, found.share), embed: withShare(`https://suno.com/embed/${found.id}`, found.share) };
-}
-async function readSongLink(value, signal) {
-    const url = addressOf(value);
-    if (!SUNO.test(url.hostname)) {
-        if (!AUDIO_FILE.test(url.pathname))
-            throw new Error(sxT("FHrp3GYv_P9heCiHxJWZoZwwwDNHedWWFfvFme9ODw5LnaSXAVCBajnNKJ3uc4iRUKzHh9Kyjjbui_WVoeuFTrOia0zhL1Zc"));
-        await playable(url.href, signal);
-        return { kind: 'link', url: url.href, source: url.href, name: '', cover: '' };
-    }
-    let found = sunoOf(url.href);
-    let page = null;
-    if (!found) {
-        const share = /^\/s\/([A-Za-z0-9_-]{4,40})\/?$/.exec(url.pathname)?.[1];
-        if (!share)
-            throw new Error(sxT("-r5GGHOMiN9RBAayA8DTLk4YTGj_8Jr3Oe8_lyIECS1oPn89m7M1-zxOB_Fd4CTJGeFYzwbPt82340-7"));
-        try {
-            page = await visit(url.href, signal);
-        }
-        catch (error) {
-            if (signal?.aborted)
-                throw error;
-        }
-        if (!page?.id)
-            throw new Error(sxT("fjEv0HFEZ6MopGk5oG4TDDQzPTdRKxCm1I1DEPNnqpQ7eHULejk8tl04Mg0_zGXZn3Qb7ktEYSUddK-kfqJgO-KM4evlHD69DWJUsoo7-9qIbH3EGqAZNYjB65ihyp2NhiItNdmrzYEb8MYw"));
-        found = { id: page.id, share };
-    }
-    const source = withShare(`https://suno.com/song/${found.id}`, found.share);
-    if (!page) {
-        const own = new AbortController();
-        const timer = setTimeout(() => own.abort(), 8000);
-        const stop = () => own.abort();
-        signal?.addEventListener('abort', stop, { once: true });
-        page = await visit(source, own.signal).catch(() => null);
-        clearTimeout(timer);
-        signal?.removeEventListener('abort', stop);
-        if (signal?.aborted)
-            throw new DOMException(sxT("xZCkP4"), 'AbortError');
-    }
-    return { kind: 'suno', url: source, source, name: page?.title || '', cover: page?.cover || '' };
-}
-async function playable(url, signal) {
-    if (await probe(url, signal) === false)
-        throw new Error(sxT("3fhCl2ldFLWfG4LAFLbpFASYqz17qroqEiECz2KMF5wZ4UqD7zu7_uKMgjtYBBNZ1Q98_G7nHyE1oDeDBEZ6m_us"));
-}
-function probe(url, signal) {
-    return new Promise((resolve, reject) => {
-        const audio = new Audio();
-        audio.preload = 'metadata';
-        const finish = (ok, error) => {
-            clearTimeout(timer);
-            signal?.removeEventListener('abort', stop);
-            audio.onloadedmetadata = null;
-            audio.onerror = null;
-            audio.removeAttribute('src');
-            audio.load();
-            if (error)
-                reject(error);
-            else
-                resolve(ok);
-        };
-        const stop = () => finish(false, new DOMException(sxT("xZCkP4"), 'AbortError'));
-        const timer = setTimeout(() => finish(null), 10000);
-        signal?.addEventListener('abort', stop, { once: true });
-        audio.onloadedmetadata = () => finish(true);
-        audio.onerror = () => finish(false);
-        audio.src = url;
-        audio.load();
-    });
-}
 function renderSong(song, { onList, onNew, onCover, onAudio, onSuno, onVersion, say }) {
     const tick = button => {
         const mark = button.querySelector('svg');
@@ -484,462 +354,6 @@ function renderSong(song, { onList, onNew, onCover, onAudio, onSuno, onVersion, 
         dispose() { player?.dispose(); },
     };
 }
-const WAIT = 25000;
-class LinkError extends Error {
-    constructor(message, kind = 'refused', status = 0) { super(message); this.kind = kind; this.status = status; }
-}
-function isSuno(address) {
-    try {
-        const url = new URL(address);
-        return url.protocol === 'https:' && /(?:^|\.)suno\.com$/.test(url.hostname) && !url.username;
-    }
-    catch {
-        return false;
-    }
-}
-const scrub = text => String(text || '').replace(/<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/[A-Za-z0-9_\-.~+/=]{28,}/g, '…').replace(/\s+/g, ' ').trim().slice(0, 140);
-function wordsOf(text) {
-    let data = null;
-    try {
-        data = JSON.parse(text);
-    }
-    catch {
-        return scrub(text);
-    }
-    const found = [data?.error_description, data?.error?.message, data?.error, data?.detail, data?.message, data].find(value => value && (typeof value === 'string' || value === data));
-    return scrub(typeof found === 'string' ? found : JSON.stringify(found));
-}
-const NO_PROXY = /CORS proxy is disabled/i;
-async function timed(address, { wait = WAIT, until, ...init }, signal) {
-    const own = new AbortController();
-    const stop = () => own.abort();
-    signal?.addEventListener('abort', stop, { once: true });
-    if (signal?.aborted)
-        stop();
-    let late = false;
-    const timer = setTimeout(() => { late = true; stop(); }, wait);
-    try {
-        const response = await fetch(address, { ...init, signal: own.signal });
-        return { status: response.status, ok: response.ok, headers: response.headers, text: await readAll(response, until) };
-    }
-    catch (error) {
-        if (late)
-            throw new LinkError(sxT("6NnmECKoDut8SyjQBDkNky"), 'late');
-        throw error;
-    }
-    finally {
-        clearTimeout(timer);
-        signal?.removeEventListener('abort', stop);
-    }
-}
-async function readAll(response, until) {
-    if (!until || !response.body?.getReader)
-        return response.text();
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let text = '';
-    for (;;) {
-        const { done, value } = await reader.read();
-        if (done)
-            return text;
-        text += decoder.decode(value, { stream: true });
-        if (until(text)) {
-            reader.cancel().catch(() => { });
-            return text;
-        }
-    }
-}
-function createNet({ signal, roads: known = {} } = {}) {
-    const roads = new Map(Object.entries(known));
-    const direct = (address, init) => timed(address, { ...init, mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' }, signal);
-    async function relay(address, init) {
-        const answer = await timed(`/proxy/${address}`, { ...init, headers: { ...requestHeaders(), ...init.headers } }, signal);
-        if (NO_PROXY.test(answer.text))
-            throw new LinkError(sxT("LT5PW5fkD-itFDNvVzbjUf_goBPEidLfqXwOPItMOCIb2eRKCTda72Tk"), 'blocked');
-        return answer;
-    }
-    async function send(address, { once = false, ...init } = {}) {
-        if (!isSuno(address))
-            throw new LinkError(sxT("mmWNtM3i8OP_zju7ya-0NtUQH1Ix20u4X7q5jOeejmhuhy"), 'odd');
-        const { host } = new URL(address);
-        const road = roads.get(host);
-        if (road === 'relay') {
-            try {
-                return await relay(address, init);
-            }
-            catch (error) {
-                if (signal?.aborted || error instanceof LinkError)
-                    throw error;
-                throw new LinkError(sxT("RaxC1CVGOPXiBkHdFNLnkpX_WUX46qWW"), 'blocked');
-            }
-        }
-        try {
-            const answer = await direct(address, init);
-            roads.set(host, 'direct');
-            return answer;
-        }
-        catch (error) {
-            if (signal?.aborted || error instanceof LinkError)
-                throw error;
-            if (road === 'direct' || once)
-                throw new LinkError(sxT("7AU0kb194A1fIsa6RFB_OAO_p4w"), 'blocked');
-        }
-        let answer;
-        try {
-            answer = await relay(address, init);
-        }
-        catch (error) {
-            if (signal?.aborted || error instanceof LinkError)
-                throw error;
-            throw new LinkError(sxT("LT5PW5fkD-itFDNvVzbjUf_goBPEidLfqXwCyoLL2z9YqB2YA4k7X4K4"), 'blocked');
-        }
-        if ([404, 405].includes(answer.status) && !roads.has(host))
-            throw new LinkError(sxT("yBtuIvBRqwXqgZ3aSSz1ZM4jSWI-SisO0napnjgb3jVvIwiDLKSTx4"), 'blocked', answer.status);
-        roads.set(host, 'relay');
-        return answer;
-    }
-    return { send, roadOf: address => roads.get(new URL(address).host) || '', roads: () => Object.fromEntries(roads) };
-}
-function primes(count) {
-    const out = [];
-    for (let n = 2; out.length < count; n += 1)
-        if (out.every(p => n % p))
-            out.push(n);
-    return out;
-}
-const fraction = value => ((value - Math.floor(value)) * 4294967296) | 0;
-const PRIMES = primes(64);
-const K = PRIMES.map(p => fraction(Math.cbrt(p)));
-const START = PRIMES.slice(0, 8).map(p => fraction(Math.sqrt(p)));
-const turn = (x, n) => (x >>> n) | (x << (32 - n));
-function sha256(text) {
-    const input = new TextEncoder().encode(text);
-    const size = Math.ceil((input.length + 9) / 64) * 64;
-    const data = new Uint8Array(size);
-    data.set(input);
-    data[input.length] = 128;
-    const view = new DataView(data.buffer);
-    view.setUint32(size - 4, input.length * 8);
-    const hash = [...START];
-    const w = new Int32Array(64);
-    for (let at = 0; at < size; at += 64) {
-        for (let i = 0; i < 16; i += 1)
-            w[i] = view.getInt32(at + i * 4);
-        for (let i = 16; i < 64; i += 1) {
-            const a = w[i - 15];
-            const b = w[i - 2];
-            w[i] = (w[i - 16] + (turn(a, 7) ^ turn(a, 18) ^ (a >>> 3)) + w[i - 7] + (turn(b, 17) ^ turn(b, 19) ^ (b >>> 10))) | 0;
-        }
-        let [a, b, c, d, e, f, g, h] = hash;
-        for (let i = 0; i < 64; i += 1) {
-            const one = (h + (turn(e, 6) ^ turn(e, 11) ^ turn(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
-            const two = ((turn(a, 2) ^ turn(a, 13) ^ turn(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
-            [h, g, f, e, d, c, b, a] = [g, f, e, (d + one) | 0, c, b, a, (one + two) | 0];
-        }
-        [a, b, c, d, e, f, g, h].forEach((value, i) => { hash[i] = (hash[i] + value) | 0; });
-    }
-    const out = new Uint8Array(32);
-    hash.forEach((value, i) => new DataView(out.buffer).setInt32(i * 4, value));
-    return out;
-}
-const url64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const secret = () => url64(crypto.getRandomValues(new Uint8Array(32)));
-const challengeOf = verifier => url64(sha256(verifier));
-const RESOURCE = 'https://api.suno.com/mcp';
-const SCOPE = 'api:v0 profile:read library:read credits:spend offline_access';
-const NOWHERE = 'http://localhost:43117/suno';
-const json = text => {
-    try {
-        return JSON.parse(text);
-    }
-    catch {
-        return null;
-    }
-};
-function good(answer, what) {
-    if (!answer.ok)
-        throw new LinkError(("" + String(what) + sxT("T67") + String(answer.status) + sxT("Tz7") + String(wordsOf(answer.text) ? (sxT("sE7") + String(wordsOf(answer.text))) : '')), 'refused', answer.status);
-    const data = json(answer.text);
-    if (!data || typeof data !== 'object')
-        throw new LinkError(("" + String(what) + sxT("t2kfZCqZscj4V4E8SP8Zrw")), 'odd');
-    return data;
-}
-const inTT = () => !!globalThis.__TAURITAVERN_HOST__ || !!globalThis.__TAURI_INTERNALS__ || globalThis.location?.protocol === 'tauri:' || globalThis.location?.hostname === 'tauri.localhost';
-function returnAddress() {
-    const { protocol, hostname } = globalThis.location;
-    const home = !inTT() && (protocol === 'https:' || (protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)));
-    return home ? new URL('./back.html', new URL("../sunoLink/auth.js", import.meta.url).href).href.split('?')[0] : NOWHERE;
-}
-async function discover(net) {
-    const about = good(await net.send('https://api.suno.com/.well-known/oauth-protected-resource/mcp'), sxT("QtJJBiB_yDRZ3lz23IpRMatA7G2RHI"));
-    const issuer = (about.authorization_servers || []).find(isSuno);
-    if (!issuer)
-        throw new LinkError(sxT("vuEnJ4ripUoefDCtcWcI9MtViVyDbv9BqkmXoUMirAQ"), 'odd');
-    const { origin, pathname } = new URL(issuer);
-    const doors = good(await net.send(`${origin}/.well-known/oauth-authorization-server${pathname.replace(/\/$/, '')}`), sxT("QtJJBiB_yDRZ3lz23IpRMatAj3X-gy"));
-    for (const key of ['authorization_endpoint', 'token_endpoint', 'registration_endpoint'])
-        if (!isSuno(doors[key]))
-            throw new LinkError(sxT("Hmm9EZUFOd0VK9aEBNaQiddYuHiuQ1cj"), 'odd');
-    return doors;
-}
-async function register(net, doors, back = returnAddress()) {
-    const ask = to => net.send(doors.registration_endpoint, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ client_name: 'Suxiang for SillyTavern', redirect_uris: [to], grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none', scope: SCOPE }),
-    });
-    let to = back;
-    let answer = await ask(to);
-    if ([400, 422].includes(answer.status) && to !== NOWHERE) {
-        to = NOWHERE;
-        answer = await ask(to);
-    }
-    const { client_id: client } = good(answer, sxT("9BFwfWCzlyn2E6_lVcmGrjUf"));
-    if (!client)
-        throw new LinkError(sxT("dtDbBCEXAAl10oDZOTOrPRMm"), 'odd');
-    return { client: String(client), back: to };
-}
-function startLogin(doors, { client, back }) {
-    const verifier = secret();
-    const state = secret();
-    const url = new URL(doors.authorization_endpoint);
-    for (const [key, value] of Object.entries({ response_type: 'code', client_id: client, redirect_uri: back, code_challenge: challengeOf(verifier), code_challenge_method: 'S256', state, scope: SCOPE, resource: RESOURCE }))
-        url.searchParams.set(key, value);
-    return { url: url.href, verifier, state, client, back, auto: back !== NOWHERE };
-}
-function readReturn(text, login) {
-    const found = String(text || '').trim();
-    const query = found.includes('?') ? found.slice(found.indexOf('?') + 1).split('#')[0] : found;
-    const params = new URLSearchParams(query.replace(/\s+/g, ''));
-    if (params.get('error'))
-        throw new LinkError(params.get('error') === 'access_denied' ? sxT("iveGt-TV7FiHmalTRNfVctXVsS_Adv4cJxaT2w") : (sxT("ijz668bSuqz4uops6ka") + String(wordsOf(params.get('error_description') || params.get('error')))));
-    const code = params.get('code');
-    if (!code)
-        throw new LinkError(sxT("-rUncc0o28d_KfQFZNo-fh9ATGVl-UGxwA3NhEEz7AMEcEXSoQL1NzZkMv5YyDdJDU1Ts96ydgEOPW0M"), 'odd');
-    if (params.get('state') !== login.state)
-        throw new LinkError(sxT("VwtVliNzcOYQ9H4g58r-QlgUPqxN_qOi9teMv1ICLPSiG40o-GDo5r1nBGHDjgX_7NmIp4"), 'odd');
-    return code;
-}
-async function form(net, address, fields) {
-    const json = net.roadOf(address) === 'relay' && !inTT();
-    return net.send(address, { method: 'POST', once: true, headers: { 'Content-Type': json ? 'application/json' : 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: json ? JSON.stringify(fields) : new URLSearchParams(fields).toString() });
-}
-function passOf(data, before = '') {
-    if (!data.access_token)
-        throw new LinkError(sxT("mSy5bri1SP2dPtzN"), 'odd');
-    return { access: String(data.access_token), refresh: String(data.refresh_token || before), until: Date.now() + (Number(data.expires_in) || 3600) * 1000 };
-}
-async function exchange(net, doors, login, code) {
-    return passOf(good(await form(net, doors.token_endpoint, { grant_type: 'authorization_code', code, redirect_uri: login.back, client_id: login.client, code_verifier: login.verifier, resource: RESOURCE }), sxT("9e2nfQ0VShY4c15SadBaR0iIKv4")));
-}
-async function renew(net, address, { client, refresh }) {
-    return passOf(good(await form(net, address, { grant_type: 'refresh_token', refresh_token: refresh, client_id: client, resource: RESOURCE }), sxT("hFsPd2GzUS1JRSbXA78aTI")), refresh);
-}
-async function revoke(net, address, client, token) {
-    if (!token || !isSuno(address))
-        return;
-    try {
-        await form(net, address, { token, client_id: client });
-    }
-    catch { }
-}
-const PROTOCOL = '2025-06-18';
-function messageOf(text, id) {
-    const tries = [text, ...text.split(/\r?\n\r?\n/).map(part => part.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trim()).join('\n'))];
-    for (const piece of tries) {
-        if (!piece)
-            continue;
-        try {
-            const found = [JSON.parse(piece)].flat().find(item => item?.id === id);
-            if (found)
-                return found;
-        }
-        catch { }
-    }
-    return null;
-}
-function createClient(net, token) {
-    let count = 0;
-    let session = '';
-    let protocol = '';
-    async function post(message, wait) {
-        const headers = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', Authorization: `Bearer ${token}` };
-        if (session)
-            headers['Mcp-Session-Id'] = session;
-        if (protocol)
-            headers['MCP-Protocol-Version'] = protocol;
-        const answer = await net.send(RESOURCE, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', ...message }), until: message.id ? text => !!messageOf(text, message.id) : undefined, ...(wait ? { wait } : {}) });
-        if (!answer.ok)
-            throw new LinkError(`${answer.status}${wordsOf(answer.text) ? (sxT("sE7") + String(wordsOf(answer.text))) : ''}`, 'refused', answer.status);
-        session ||= answer.headers.get('mcp-session-id') || '';
-        return answer;
-    }
-    async function ask(method, params, wait) {
-        const id = count += 1;
-        const { text } = await post({ id, method, params }, wait);
-        const message = messageOf(text, id);
-        if (!message)
-            throw new LinkError(sxT("pILf4DkHH9RHXFuXHKf"), 'odd');
-        if (message.error)
-            throw new LinkError(wordsOf(JSON.stringify(message)), 'refused');
-        return message.result || {};
-    }
-    return {
-        async open() {
-            const hello = await ask('initialize', { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'suxiang', version: VERSION } });
-            protocol = hello.protocolVersion || PROTOCOL;
-            await post({ method: 'notifications/initialized' });
-        },
-        async tools() {
-            const list = [];
-            let cursor;
-            for (let page = 0; page < 5; page += 1) {
-                const result = await ask('tools/list', cursor ? { cursor } : {});
-                list.push(...(result.tools || []));
-                cursor = result.nextCursor;
-                if (!cursor)
-                    break;
-            }
-            return list;
-        },
-        async use(name, args = {}, wait = 0) {
-            const result = await ask('tools/call', { name, arguments: args }, wait);
-            const text = (result.content || []).map(item => item?.text || '').join('\n');
-            if (result.isError)
-                throw new LinkError(wordsOf(text) || sxT("Fp3w8dr3I-8"), 'refused', Number(/\b([45]\d\d)\b/.exec(text)?.[1]) || 0);
-            return result.structuredContent || (() => {
-                try {
-                    return JSON.parse(text);
-                }
-                catch {
-                    return text;
-                }
-            })();
-        },
-    };
-}
-const plain = item => String(item?.name).replace(/[.\-/]/g, '_');
-function toolOf(tools, ...words) {
-    const tool = tools.find(item => new RegExp(`${words.join('_?')}$`, 'i').test(plain(item)));
-    return tool ? { name: tool.name, takes: key => !!tool.inputSchema?.properties?.[key] } : null;
-}
-function creditsLeft(data) {
-    const seen = [];
-    (function walk(value, path) {
-        if (seen.length > 200 || !value || typeof value !== 'object')
-            return;
-        for (const [key, next] of Object.entries(value)) {
-            const at = `${path}.${key}`.toLowerCase();
-            if (typeof next === 'number')
-                seen.push([at, next]);
-            else
-                walk(next, at);
-        }
-    })(data, '');
-    const pick = seen.find(([at]) => /credit/.test(at) && /(?:remaining|left|balance|available)/.test(at));
-    return pick ? pick[1] : null;
-}
-const FILE = 'sunolink';
-const LOGIN_KEEPS = 15 * 60 * 1000;
-const GONE = sxT("pu1gNNqO3CQsoUPH40rdImM5yYJbK2EEGuVOVKmJwBzDiWkG");
-let saved;
-let net = null;
-let live = null;
-let renewing = null;
-async function read() {
-    if (saved === undefined)
-        saved = await readJson(FILE);
-    net ||= createNet({ roads: saved?.roads });
-    return saved;
-}
-async function keep(next) {
-    saved = next;
-    live = null;
-    return writeJson(FILE, next);
-}
-async function linkState() {
-    const now = await read();
-    if (now?.access)
-        return 'on';
-    return now?.login && Date.now() - now.at < LOGIN_KEEPS ? 'login' : 'off';
-}
-const pendingLogin = () => (saved?.login ? { url: saved.login.url, auto: saved.login.auto } : null);
-async function beginLogin() {
-    await read();
-    net = createNet();
-    const doors = await discover(net);
-    const login = startLogin(doors, await register(net, doors));
-    await keep({ login, doors: { token: doors.token_endpoint, revoke: doors.revocation_endpoint || '' }, roads: net.roads(), at: Date.now() });
-    return pendingLogin();
-}
-async function finishLogin(text) {
-    const now = await read();
-    if (!now?.login)
-        throw new LinkError(sxT("81eih8Cxankp5aBvlByUEpyutnGZNPZqwhquhgU3"), 'odd');
-    const code = readReturn(text, now.login);
-    const pass = await exchange(net, { token_endpoint: now.doors.token }, now.login, code);
-    if (!await keep({ client: now.login.client, ...pass, ...now.doors, roads: net.roads() }))
-        throw new LinkError(sxT("j7WetGEXYh0jz3u7wTcFC1sP9SgSamF5qLu0GhdQ5mGTm4"), 'odd');
-}
-async function unlink() {
-    const now = await read();
-    await keep(null);
-    if (now?.access)
-        for (const token of new Set([now.refresh, now.access]))
-            await revoke(net, now.revoke, now.client, token);
-}
-async function fresh(force = '') {
-    const now = await read();
-    if (!now?.access)
-        throw new LinkError(sxT("sozEVX9kMA14cUDL5nVIr9aGqVf"), 'gone');
-    if (now.access !== force && now.until > Date.now() + 60000)
-        return now.access;
-    renewing ||= (async () => {
-        try {
-            if (!now.refresh)
-                throw new LinkError(GONE, 'gone');
-            const pass = await renew(net, now.token, now);
-            await keep({ ...now, ...pass, roads: net.roads() });
-            return pass.access;
-        }
-        catch (error) {
-            if (error.kind !== 'gone' && ![400, 401, 403].includes(error.status))
-                throw error;
-            await keep(null);
-            throw new LinkError(GONE, 'gone');
-        }
-        finally {
-            renewing = null;
-        }
-    })();
-    return renewing;
-}
-async function talk(access) {
-    if (live?.access !== access) {
-        const client = createClient(net, access);
-        await client.open();
-        live = { access, client, tools: await client.tools() };
-    }
-    return live;
-}
-async function withSuno(work) {
-    const access = await fresh();
-    try {
-        return await work(await talk(access));
-    }
-    catch (error) {
-        if (error.status === 401)
-            return work(await talk(await fresh(access)));
-        if (error.status === 404 && live) {
-            live = null;
-            return work(await talk(access));
-        }
-        throw error;
-    }
-}
-const credits = () => withSuno(async ({ client, tools }) => {
-    const tool = toolOf(tools, 'account', 'usage');
-    return tool ? creditsLeft(await client.use(tool.name)) : null;
-});
 const MOST = 12 * 60 * 1000;
 const RESEND = 60 * 60 * 1000;
 const LONG = 75000;
@@ -1435,8 +849,8 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
             dropPage();
         paint();
     };
-    const sheets = () => import("./sheets.js?v=0.77.1");
-    const suno = async () => (await import("./sendSheet.js?v=0.77.1")).openSunoSheet(song, { onSend: () => { notice = { text: '', kind: '' }; } });
+    const sheets = () => import("./sheets.js?v=0.78.0");
+    const suno = async () => (await import("./sendSheet.js?v=0.78.0")).openSunoSheet(song, { onSend: () => { notice = { text: '', kind: '' }; } });
     const version = async (audio) => {
         try {
             updated(await patchSong(song.id, { audio }));
@@ -1661,4 +1075,4 @@ const view = Object.freeze(Object.defineProperty({
     __proto__: null,
     renderSongTab
 }, Symbol.toStringTag, { value: 'Module' }));
-export { aboutOf as a, pendingLogin as b, plainWords as c, drawCover as d, credits as e, beginLogin as f, genderOf as g, finishLogin as h, isAbout as i, linkState as l, playable as p, readSongLink as r, sendSong as s, unlink as u, view as v };
+export { aboutOf as a, drawCover as d, genderOf as g, isAbout as i, plainWords as p, sendSong as s, view as v };

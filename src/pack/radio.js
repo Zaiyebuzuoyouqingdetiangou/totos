@@ -1,10 +1,277 @@
-import { sxT } from "../textTable.js?v=0.77.1";
-import { L as h, P as replace, O as icon } from "./idle.js?v=0.77.1";
-import { a as applyTheme } from "./ball.js?v=0.77.1";
-import { y as rabbitPeek, h as readUi, z as clamp, w as writeUi, ad as openWindow, ae as bar, J as viewH, L as topEdge, M as viewW, N as modalOpen, af as hideBall, O as lift, B as rabbitState, ag as setBallMusic } from "./boot.js?v=0.77.1";
-import { c as listSongs, r as readSong, l as lyricSections } from "./songLyrics.js?v=0.77.1";
-import { aB as getTrack, aC as watchTrack } from "./panel.js?v=0.77.1";
-import "./chat.js?v=0.77.1";
+import { sxT } from "../textTable.js?v=0.78.0";
+import { L as h, P as replace, O as icon } from "./idle.js?v=0.78.0";
+import { a as applyTheme } from "./ball.js?v=0.78.0";
+import { M as viewW, O as lift, ad as watchBall, y as rabbitPeek, h as readUi, z as clamp, w as writeUi, ae as openWindow, af as bar, J as viewH, L as topEdge, N as modalOpen, ag as hideBall, B as rabbitState, ah as setBallMusic } from "./boot.js?v=0.78.0";
+import { l as lyricSections, w as withSuno, t as toolOf, a as sunoOf, r as readSong, j as linkState, p as patchSong, h as listSongs } from "./account.js?v=0.78.0";
+import { aB as getTrack, aC as watchTrack, aD as syncTo, aE as watchTaps } from "./panel.js?v=0.78.0";
+import "./chat.js?v=0.78.0";
+const AGAIN = 24 * 60 * 60 * 1000;
+const TRIES = 20;
+const asking = new Map();
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const songLines = lyrics => lyricSections(lyrics).flatMap((part, at) => part.text.split('\n').map(line => line.trim()).filter(Boolean).map((text, i) => ({ text, gap: at > 0 && i === 0 })));
+const letters = text => [...String(text ?? '').normalize('NFKC').toLowerCase()].filter(char => /[\p{L}\p{N}]/u.test(char));
+const seconds = (word, names) => {
+    for (const name of names) {
+        const value = word?.[name];
+        if (typeof value === 'number' && Number.isFinite(value))
+            return /ms$/.test(name) ? value / 1000 : value;
+    }
+    return null;
+};
+function wordsIn(data, depth = 0) {
+    if (!data || typeof data !== 'object' || depth > 4)
+        return [];
+    if (Array.isArray(data))
+        return data.length && data.every(item => item && typeof item === 'object') && ['word', 'text'].some(key => typeof data[0][key] === 'string') ? data : [];
+    for (const next of Object.values(data)) {
+        const found = wordsIn(next, depth + 1);
+        if (found.length)
+            return found;
+    }
+    return [];
+}
+function lineTimes(words, lines) {
+    const stream = [];
+    for (const item of words) {
+        const start = seconds(item, ['start_s', 'start', 'start_time', 'startS', 'start_ms']);
+        const end = seconds(item, ['end_s', 'end', 'end_time', 'endS', 'end_ms']);
+        if (start === null || end === null || end < start)
+            continue;
+        const chars = letters(String(item.word ?? item.text ?? '').replace(/\[[^\]]*\]/g, ' '));
+        chars.forEach((char, i) => stream.push({ char, start: start + (end - start) * i / chars.length, end: start + (end - start) * (i + 1) / chars.length }));
+    }
+    const times = lines.map(() => null);
+    let from = 0;
+    lines.forEach((line, at) => {
+        const want = letters(line);
+        if (!want.length)
+            return;
+        const far = Math.min(stream.length, from + Math.max(40, want.length * 4));
+        let best = { score: 0 };
+        for (let begin = from; begin < far; begin += 1) {
+            if (stream[begin].char !== want[0] && stream[begin].char !== want[1])
+                continue;
+            let i = begin;
+            let score = 0;
+            let last = begin;
+            for (const char of want) {
+                let step = i;
+                while (step < stream.length && step < i + 3 && stream[step].char !== char)
+                    step += 1;
+                if (step < stream.length && stream[step].char === char) {
+                    score += 1;
+                    last = step;
+                    i = step + 1;
+                }
+            }
+            if (score > best.score)
+                best = { score, begin, last };
+            if (score === want.length)
+                break;
+        }
+        if (best.score / want.length < 0.6)
+            return;
+        times[at] = [stream[best.begin].start, stream[best.last].end];
+        from = best.last + 1;
+    });
+    const known = times.filter(Boolean).length;
+    if (!known || known < lines.length * 0.4)
+        return null;
+    for (let at = 0; at < times.length; at += 1) {
+        if (times[at])
+            continue;
+        let next = at;
+        while (next < times.length && !times[next])
+            next += 1;
+        const left = at ? times[at - 1][1] : Math.max(0, times[next][0] - 4 * (next - at));
+        const right = next < times.length ? times[next][0] : left + 4 * (next - at);
+        const step = Math.max(0, right - left) / (next - at);
+        for (let i = at; i < next; i += 1)
+            times[i] = [left + step * (i - at), left + step * (i - at + 1)];
+        at = next - 1;
+    }
+    return times.map(pair => pair.map(value => Math.round(value * 100) / 100));
+}
+function lengthIn(data, depth = 0) {
+    if (!data || typeof data !== 'object' || depth > 4)
+        return 0;
+    for (const [key, value] of Object.entries(data)) {
+        if (/duration/i.test(key) && Number(value) > 0)
+            return Number(value) > 3600 ? Number(value) / 1000 : Number(value);
+        const found = lengthIn(value, depth + 1);
+        if (found)
+            return found;
+    }
+    return 0;
+}
+async function ask(clip, lines) {
+    return withSuno(async ({ client, tools }) => {
+        const tool = toolOf(tools, 'lyrics', 'alignment');
+        if (!tool)
+            return null;
+        for (let tries = 0; tries < TRIES; tries += 1) {
+            const data = await client.use(tool.name, { id: clip }, 60000);
+            const words = wordsIn(data);
+            if (words.length) {
+                const times = lineTimes(words, lines);
+                if (!times)
+                    return null;
+                const one = toolOf(tools, 'audio', 'retrieve');
+                const length = lengthIn(data) || (one ? lengthIn(await client.use(one.name, { id: clip }).catch(() => null)) : 0);
+                return { lines: times, length: length > times.at(-1)[1] ? Math.round(length * 10) / 10 : 0 };
+            }
+            if (!/process|pending|queue|running|progress/i.test(String(data?.status || (typeof data === 'string' ? data : ''))))
+                return null;
+            await sleep(4000);
+        }
+        throw new Error(sxT("lkSBfXFkpBk"));
+    });
+}
+function timingOf(song, clip) {
+    const kept = clip && song?.timing?.[clip];
+    if (!kept)
+        return null;
+    if (kept.none)
+        return Date.now() - kept.at < AGAIN ? kept : null;
+    return kept.lines?.length === songLines(song.lyrics).length ? kept : null;
+}
+async function getTiming(id, link) {
+    const clip = sunoOf(link)?.id;
+    const song = clip ? await readSong(id).catch(() => null) : null;
+    if (!song)
+        return { state: 'none' };
+    const lines = songLines(song.lyrics).map(line => line.text);
+    if (!lines.length)
+        return { state: 'none' };
+    const kept = timingOf(song, clip);
+    if (kept)
+        return kept.none ? { state: 'none' } : { state: 'ok', ...kept };
+    if (await linkState().catch(() => 'off') !== 'on')
+        return { state: 'off' };
+    if (!asking.has(clip)) {
+        asking.set(clip, (async () => {
+            try {
+                const found = await ask(clip, lines);
+                const now = await readSong(id);
+                if (now)
+                    await patchSong(id, { timing: { ...now.timing, [clip]: { at: Date.now(), ...(found || { none: true }) } } });
+                return found ? { state: 'ok', ...found } : { state: 'none' };
+            }
+            catch (error) {
+                if (error?.kind === 'refused' && ![429, 500, 502, 503, 504].includes(error.status)) {
+                    const now = await readSong(id).catch(() => null);
+                    if (now)
+                        await patchSong(id, { timing: { ...now.timing, [clip]: { at: Date.now(), none: true } } }).catch(() => { });
+                    return { state: 'none' };
+                }
+                return { state: 'bad' };
+            }
+            finally {
+                asking.delete(clip);
+            }
+        })());
+    }
+    return asking.get(clip);
+}
+const LINGER = 1.2;
+function followSong(beats, onBeat) {
+    let timer = 0;
+    let last = '';
+    function look() {
+        clearTimeout(timer);
+        const clock = getTrack()?.clock;
+        if (!clock)
+            return;
+        const now = clock.at() + 0.05;
+        let at = -1;
+        while (at + 1 < beats.length && beats[at + 1].start <= now)
+            at += 1;
+        const over = at >= 0 ? beats[at].end + LINGER : 0;
+        const running = clock.running();
+        const sung = at >= 0 && running && now < over;
+        const mark = `${at}${sung}`;
+        if (mark !== last) {
+            last = mark;
+            onBeat(at, sung);
+        }
+        if (!running || document.hidden)
+            return;
+        const next = Math.min(sung ? over : Infinity, beats[at + 1]?.start ?? Infinity);
+        if (next < Infinity)
+            timer = setTimeout(look, Math.max(60, (next - now) * 1000 + 20));
+    }
+    const unwatch = watchTrack(look);
+    document.addEventListener('visibilitychange', look);
+    look();
+    return () => { clearTimeout(timer); unwatch(); document.removeEventListener('visibilitychange', look); };
+}
+const SIZE = 12.5;
+const GAP = 3.5;
+const HIGH = 38;
+const NS$1 = 'http://www.w3.org/2000/svg';
+let ruler = null;
+function widthOf(text) {
+    ruler ||= document.createElement('canvas').getContext('2d');
+    ruler.font = `600 ${SIZE}px "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", serif`;
+    return ruler.measureText(text).width + [...text].length * GAP;
+}
+const most = () => Math.min(236, viewW() - 110);
+function splitBeat(beat, room = most()) {
+    if (widthOf(beat.text) <= room)
+        return [beat];
+    const chars = [...beat.text];
+    const half = chars.length / 2;
+    let cut = Math.ceil(half);
+    chars.forEach((char, i) => {
+        if (new RegExp(sxT("tCdvjgYbQng4mPGLvQBFYIkQgm-mRU48RXGL-OXhG5Efx7JhpHv"), "").test(char) && Math.abs(i + 1 - half) < Math.min(Math.abs(cut - half) || half * 0.6, half * 0.6))
+            cut = i + 1;
+    });
+    if (cut <= 0 || cut >= chars.length)
+        return [beat];
+    const middle = beat.start + (beat.end - beat.start) * cut / chars.length;
+    return [{ ...beat, text: chars.slice(0, cut).join('').trim(), end: middle }, { ...beat, text: chars.slice(cut).join('').trim(), start: middle }].filter(item => item.text).flatMap(item => splitBeat(item, room));
+}
+const wave = (width, y) => `M2 ${y + 4}C${width * 0.16} ${y - 10} ${width * 0.31} ${y - 10} ${width * 0.46} ${y}C${width * 0.61} ${y + 10} ${width * 0.76} ${y + 10} ${width - 2} ${y - 2}`;
+function createSinger() {
+    const node = h('div', { class: 'sx-root sx-fm-sing', hidden: true, attrs: { 'aria-hidden': 'true' } });
+    document.body.append(node);
+    applyTheme(node);
+    lift(node);
+    let count = 0;
+    let width = 0;
+    function place() {
+        if (node.hidden)
+            return;
+        const ball = document.querySelector('.sx-chat-ball')?.getBoundingClientRect();
+        if (!ball?.width) {
+            node.style.visibility = 'hidden';
+            return;
+        }
+        node.style.visibility = '';
+        const left = ball.left - width - 2 >= 4 || ball.left > viewW() - ball.right ? Math.max(4, ball.left - width - 2) : Math.min(viewW() - width - 4, ball.right + 2);
+        node.style.left = `${Math.round(left)}px`;
+        node.style.top = `${Math.round(Math.max(2, ball.bottom - HIGH - 4))}px`;
+    }
+    const unwatch = watchBall(place);
+    return {
+        sing(text) {
+            node.hidden = !text;
+            if (!text)
+                return;
+            width = Math.ceil(Math.max(70, widthOf(text) + 14));
+            const svg = document.createElementNS(NS$1, 'svg');
+            for (const [key, value] of Object.entries({ viewBox: `0 0 ${width} ${HIGH}`, width, height: HIGH }))
+                svg.setAttribute(key, value);
+            const id = `sx-fm-tune-${count += 1}`;
+            svg.innerHTML = `<path id="${id}" d="${wave(width, 17)}" fill="none"/><path class="sx-fm-tune" d="${wave(width, 23)}"/><text><textPath href="#${id}" startOffset="5"></textPath></text>`;
+            svg.querySelector('textPath').textContent = text;
+            node.replaceChildren(svg);
+            place();
+        },
+        dispose() { unwatch(); node.remove(); },
+    };
+}
 const counted = new Map();
 const NUMBERS = sxT("yutw5dZpluOmvcAPWzA3OV60OqI");
 const versionName = at => (sxT("Yba") + String(NUMBERS[at] || at + 1) + sxT("oby"));
@@ -74,12 +341,33 @@ const disc = () => pic(46, 46, '<path class="sx-fm-blob" d="M22 3.200C33.500 2.4
 const WAY = 'M65 52.500C78 51 92 53.600 108 52.200C124 50.900 140 53.400 173 51.900';
 const way = () => pic(188, 88, `<path class="sx-fm-todo" d="${WAY}"/><path class="sx-fm-gone" d="${WAY}"/><g class="sx-fm-me"><path d="M-3.200-4.800C-5.600-10-5.400-14.600-2.900-14.800C-.6-14.900-.4-10-.8-5.800M1.200-5.800C1-10 1.800-14.400 4-14.100C6.300-13.700 5.500-9 3.600-4.700"/><path d="M-7.200 .8C-7.400-3.900-4-6.200 .1-6.200C4.200-6.200 7.300-3.800 7.200 .8C7.100 4.500 4 5.700 0 5.700C-4 5.700-7.100 4.500-7.200 .8Z"/><circle class="sx-fm-eye" cx="-2.700" cy="0" r="1.100"/><circle class="sx-fm-eye" cx="2.700" cy="0" r="1.100"/></g>`, 'sx-fm-over sx-fm-way');
 const clock = seconds => { const total = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`; };
-function words(lyrics) {
-    const text = lyricSections(lyrics).map(part => part.text).join('\n\n');
-    const roll = h('div', { class: 'sx-fm-roll', attrs: { tabindex: '0', 'aria-label': sxT("lkK1Dw") } }, h('p', { text: text || sxT("k62_Z7GLPgwf7R6shmG") }));
+const TIPS = { off: sxT("KqOBCuxYQvzGL1hZDJB4XFY4kHn3-EjOI58"), wait: sxT("r88CYGF0ucEEUctN7iVcb4"), none: sxT("R1f7eTL0tkEhb5azJpbwhrbguHJ878vV"), bad: sxT("8v42t6c3CzCaSntnydirLN6pmv4") };
+const STILL = 4000;
+function words(lyrics, { times = null, tip = '' } = {}) {
+    const lines = songLines(lyrics);
+    let touched = 0;
+    let now = -1;
+    const rows = lines.map((line, at) => h(times ? 'button' : 'p', { ...(times ? { type: 'button', on: { click: () => { touched = 0; syncTo(times[at][0]); } } } : {}), class: `sx-fm-line${line.gap ? ' sx-fm-gap2' : ''}`, text: line.text }));
+    const roll = h('div', { class: 'sx-fm-roll', dataset: { live: String(!!times) }, attrs: { tabindex: '0', 'aria-label': sxT("lkK1Dw") } }, tip ? h('p', { class: 'sx-fm-tip', text: tip }) : null, rows.length ? rows : h('p', { class: 'sx-fm-line', text: sxT("k62_Z7GLPgwf7R6shmG") }));
     const mark = () => { roll.dataset.end = String(roll.scrollTop + roll.clientHeight > roll.scrollHeight - 4); };
     roll.addEventListener('scroll', mark, { passive: true });
-    return { nodes: [roll, earEdge()], ready: mark, dispose() { } };
+    for (const type of ['pointerdown', 'wheel', 'touchmove'])
+        roll.addEventListener(type, () => { touched = performance.now(); }, { passive: true });
+    return {
+        nodes: [roll, earEdge()], ready: mark, dispose() { },
+        line(at) {
+            if (!times || at === now)
+                return;
+            rows[now]?.removeAttribute('aria-current');
+            now = at;
+            rows[at]?.setAttribute('aria-current', 'true');
+            if (touched && performance.now() - touched < STILL)
+                return;
+            const row = rows[Math.max(0, at)];
+            if (row)
+                roll.scrollTo({ top: row.offsetTop - (roll.clientHeight - row.offsetHeight) / 2, behavior: 'smooth' });
+        },
+    };
 }
 function player(audio, title) {
     const key = h('button', { type: 'button', class: 'sx-fm-play', on: { click: () => {
@@ -138,14 +426,15 @@ function createScreen() {
     let side = null;
     return {
         nodes,
-        show({ track, lyrics }) {
+        show({ track, lyrics, times = null, state = '' }) {
             side?.dispose();
             const audio = track.embed ? null : track.node.querySelector('audio');
-            side = lyrics !== null ? words(lyrics) : audio ? player(audio, track.title) : { nodes: [edge()], ready() { }, dispose() { } };
+            side = lyrics !== null ? words(lyrics, { times, tip: times || !track.embed ? '' : TIPS[state] || '' }) : audio ? player(audio, track.title) : { nodes: [edge()], ready() { }, dispose() { } };
             face.dataset.side = lyrics !== null ? 'words' : audio ? 'own' : 'suno';
             replace(face, side.nodes);
             side.ready();
         },
+        line(at) { side?.line?.(at); },
         dispose() { side?.dispose(); side = null; },
     };
 }
@@ -271,15 +560,48 @@ function startRadio(dialog, { onStop, onSong, play }) {
         dialog.style.left = `${Math.round(spot ? area.left + spot.x * (area.right - area.left) : clamp((middle ?? viewW()) - WIDTH / 2, 10, viewW() - WIDTH - 10))}px`;
     }
     let turn = 0;
-    async function paintScreen() {
+    let song = null;
+    let timing = { state: '' };
+    let unfollow = null;
+    let sung = '';
+    const singer = createSinger();
+    const sing = () => singer.sing(out ? '' : sung);
+    function paintScreen() {
         const track = getTrack();
         if (!track)
             return;
         wordsKey.setAttribute('aria-pressed', String(wordsOpen));
+        screen.show({ track, lyrics: wordsOpen ? song?.lyrics || '' : null, times: timing.lines, state: timing.state });
+        screen.line(at);
+    }
+    let at = -1;
+    async function load() {
+        const track = getTrack();
         const mine = turn += 1;
-        const lyrics = wordsOpen ? (await readSong(track.id).catch(() => null))?.lyrics || '' : null;
-        if (alive && mine === turn && getTrack() === track)
-            screen.show({ track, lyrics });
+        const old = () => !alive || mine !== turn;
+        unfollow?.();
+        [unfollow, song, timing, at, sung] = [null, null, { state: track?.embed ? 'wait' : '' }, -1, ''];
+        sing();
+        if (!track)
+            return;
+        const found = await readSong(track.id).catch(() => null);
+        if (old())
+            return;
+        song = found;
+        paintScreen();
+        if (!track.embed || !song)
+            return;
+        const got = await getTiming(track.id, track.url);
+        if (old())
+            return;
+        timing = got;
+        if (wordsOpen)
+            paintScreen();
+        if (!got.lines)
+            return;
+        track.clock.setLength(got.length);
+        const beats = songLines(song.lyrics).flatMap((line, i) => splitBeat({ line: i, text: line.text, start: got.lines[i][0], end: got.lines[i][1] }));
+        unfollow = followSong(beats, (beat, on) => { at = beats[beat]?.line ?? -1; sung = on ? beats[beat].text : ''; screen.line(at); sing(); });
     }
     const outside = event => {
         if (!dialog.contains(event.target))
@@ -310,6 +632,10 @@ function startRadio(dialog, { onStop, onSong, play }) {
         strip.hidden = true;
         listen(true);
         place();
+        watchTaps(true);
+        sing();
+        if (['off', 'bad'].includes(timing.state))
+            load();
     }
     function fold() {
         if (!out)
@@ -322,6 +648,8 @@ function startRadio(dialog, { onStop, onSong, play }) {
         dialog.inert = true;
         hideBall(false);
         showStrip();
+        watchTaps(false);
+        sing();
     }
     function top() {
         try {
@@ -374,6 +702,8 @@ function startRadio(dialog, { onStop, onSong, play }) {
     lift(dialog);
     mark();
     paintScreen();
+    load();
+    watchTaps(false);
     document.body.append(strip);
     applyTheme(strip);
     applyTheme(document.querySelector('.sx-chat-ball'));
@@ -395,6 +725,9 @@ function startRadio(dialog, { onStop, onSong, play }) {
             if (track?.embed)
                 wordsOpen = false;
             paintScreen();
+            load();
+            if (!out)
+                watchTaps(false);
         }
     });
     return {
@@ -403,6 +736,9 @@ function startRadio(dialog, { onStop, onSong, play }) {
                 return;
             alive = false;
             unwatch();
+            unfollow?.();
+            singer.dispose();
+            watchTaps(true);
             screen.dispose();
             undrag();
             listen(false);
