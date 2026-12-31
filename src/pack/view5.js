@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.76.0";
-import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.76.0";
-import { e as getSettings, h as readUi, w as writeUi, r as requestHeaders, V as VERSION } from "./boot.js?v=0.76.0";
-import { d as drawAvatar, b as backendName } from "./backends.js?v=0.76.0";
-import { L as LANGUAGES, f as focusOptions, v as voiceOptions, a as aboutOf, g as genderOf, c as coverOf, r as readSong, p as patchSong, l as listSongs, M as MAX_SONGS, s as saveSong } from "./labels.js?v=0.76.0";
-import { bF as rememberedVerse, k as getJob, aq as readJson, a3 as writeJson, Y as sendChat } from "./chat.js?v=0.76.0";
-import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.76.0";
-import { an as loreText, aq as readCurrentBooks, E as skippedEntriesOf, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ar as trackState, ak as trackTask, as as setTrack, at as isOn } from "./panel.js?v=0.76.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.76.0";
+import { sxT } from "../textTable.js?v=0.77.0";
+import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.77.0";
+import { e as getSettings, h as readUi, w as writeUi, r as requestHeaders, V as VERSION } from "./boot.js?v=0.77.0";
+import { d as drawAvatar, b as backendName } from "./backends.js?v=0.77.0";
+import { d as driftLines, l as lyricSections, r as readSong, p as patchSong, w as wantsSpoken, a as dropSpoken, t as tidyLyrics, s as singLyrics, b as sungLines, c as listSongs, M as MAX_SONGS, e as saveSong } from "./songLyrics.js?v=0.77.0";
+import { bF as rememberedVerse, k as getJob, aq as readJson, a3 as writeJson, Y as sendChat } from "./chat.js?v=0.77.0";
+import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.77.0";
+import { an as loreText, aq as readCurrentBooks, E as skippedEntriesOf, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ar as trackState, ak as trackTask, as as setTrack, at as isOn } from "./panel.js?v=0.77.0";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.77.0";
 const ROOM = 12000;
 const LEFT_OUT$1 = new RegExp(sxT("Ak01Vj-2HFPWWaZHAXoanT-HB7ZKzc5tG6SoEarkiGMd3K1LsAa9ed6RRW5eAP9E8EVuElla-Vu-odiNwLYLuO0r9L15CQDKt44OiBch-rCMOZ_x_tyQqwAv29oAfOB6OcaJF6J_VWgjTA2ueAiSKkUbqx8IVsdjKPImkCfWA4kEum7UP9Q_OlqFFX03WLk2kRJ53afvwpkixYHLxY3P2rKpHPPSmtDTqmzlNZM-te4xNCACbsxxIm359aiPCL7Lo9Dm8WG0_oAMC7t4UfCBvPlohhdHDVJsH7kzYi8udH6oc966wSPI6AYZQE_l6ggl3pI2Sg0dnjl0tm14GxBtpWQXW6ctZYykKgU"), "i");
 const INTIMATE = /NSFW/i;
@@ -65,7 +65,7 @@ async function personaText(id, name, other) {
     const persona = await readPersona(id);
     if (!persona)
         throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-    const { readWholePersona } = await import("./panel.js?v=0.76.0").then(n => n.aL);
+    const { readWholePersona } = await import("./panel.js?v=0.77.0").then(n => n.aL);
     const { description, moved } = await readWholePersona(persona);
     const text = [description, ...moved.filter(item => !LEFT_OUT.has(item.title)).map(item => (sxT("zcLPSbkDCn4") + String(item.title) + sxT("4FumaI") + String(item.body)))].filter(Boolean).join('\n\n');
     return named(text, name, other);
@@ -83,6 +83,23 @@ async function defaultOther(who) {
     return first ? loreWho(first) : null;
 }
 const isAbout = (entry, who) => !!who && (entry.keys || []).some(key => who.keys.includes(key));
+const LANGUAGES = Object.freeze([['zh', sxT("Ae9pzy")], ['ja', sxT("EGtxDw")], ['en', sxT("k0bxDw")], ['ko', sxT("_gqxDw")], ['custom', sxT("o1Kppv2r")]]);
+const focusOptions = (who, other) => [
+    { value: 'self', title: ("" + String(who) + sxT("_LJAXy")), sub: sxT("UvM6hRj7L8Dgrbw7dEmplZ-fmHf4cq3wBum") },
+    ...(other ? [{ value: 'other', title: ("" + String(who) + sxT("gCn7NzsW") + String(other)), sub: ("" + String(other) + sxT("Nl9") + String(who) + sxT("fJUvnm0PveNeD0Ln")) }, { value: 'both', title: ("" + String(who) + sxT("MlG") + String(other)), sub: sxT("PqmTBj7mlrDaZrSZpMw") }] : []),
+];
+const voiceOptions = (who, other) => [
+    { value: 'solo', title: ("" + String(who) + sxT("5pLAqy")), sub: sxT("Up5skgOcG-Xp2opRlVhQQw") },
+    ...(other ? [{ value: 'duet', title: sxT("14aJGGl3mdmE84"), sub: ("" + String(who) + sxT("MlG") + String(other) + sxT("bFKG4FG-rWzIzSj4lTU")) }] : []),
+    { value: 'narrator', title: sxT("NoZKJh-68ACE84"), sub: sxT("UGPiZAisF5pX28qJGrj2BI") },
+];
+function aboutOf({ name, focus, other }) {
+    if (focus === 'other' && other)
+        return (sxT("0PU") + String(name) + sxT("gCn7NzsW") + String(other));
+    return focus === 'both' && other ? (sxT("0PU") + String(name) + sxT("MlG") + String(other)) : (sxT("0PU") + String(name) + sxT("_LJAXy"));
+}
+const genderOf = song => ({ male: sxT("tttBTI"), female: sxT("8YpBTI") })[song.vocalGender] || '';
+const coverOf = song => song.image?.path || song.image?.dataUrl || song.audio?.cover || '';
 let draft = '';
 const languageName = pref => (pref.language === 'custom' ? pref.customLanguage || sxT("o1Kppv2r") : LANGUAGES.find(([key]) => key === pref.language)?.[1] || sxT("Ae9pzy"));
 function readPrefs() {
@@ -177,93 +194,6 @@ function createForm({ onWho, onOther, onChange, say }) {
             direction.value = draft;
     }
     return { node, paint, values: other => ({ ...effective(pref, other), direction: direction.value.trim() }), clear() { direction.value = ''; draft = ''; } };
-}
-const SECTION_TAG = /^(Intro|Verse(?:\s+\d+)?|(?:Pre[- ]|Post[- ]|Final )?Chorus(?:\s+\d+)?|Bridge(?:\s+\d+)?|Outro|Instrumental|Interlude|Break|Solo|Hook)(?:\s*[-–—:|,]\s*(.+))?$/i;
-const DRESSED_TAG = /^((?:[A-Za-z]+\s+){1,3})(Intro|Outro|Interlude|Break|Solo|Bridge|Hook|Build|Drop)(?:\s*[-–—:|,]\s*(.+))?$/i;
-const VOCAL_TAG = new RegExp(sxT("zYiFZfPN6klH29gB737m2aep1wvXe2W-tLz6JEDMC9ptQFbIxi8OVYmVF-z6h1g603HFP0rs3rbP_xj35FxRv6_Leo7LvBzB4L30gCr1sSkolaEDeomuoyrxewnpNxLVMyVlGbCk29ZzqxhAQiTFDgqSq_erAC5zOKGKxeq0QRDbrtzrm0OXAT6C7VAHkVMEA57_g_r6-qATzv4UUeJvuyOAACfjj2vu4xmCYL9a7Oxm0Wy_BSj2WN3gJTWr5LQmZY6wsq6zaKPou6SFEMglbaetyxn9G04skZaKEnFsOGAiBXkqYEBJtDHlpjDXj8ZU4zZUAIqpZFEBYax6CCKO-IOAf__yuUOyLjmsewt_hsM4WUNx6OT5lW1x07_zMXN0ASP0UBeR563XDE4U8tyyB4PHbjJJfdLkgJlYIqDHCZjuk2lo8lL71w9u_UttJjrr4wegEV8-O0r1pDymqrSC2aeNWXCvEB7QCjK0TtXcGYeDVIjxK3xeJM91sLYHHpKXo0-AW4xhvu7nPaFakIINnQrVnlYH5j_iFbOCJek2Xw84rh1Y4YfWHxHfYV-1tIdiUsXtuhCsBVVVaaqb2An9r4wd1guaidoE8j2SsfJmnS01vQYK_zgA43KvDw24VF9RWrtVMXW8zTvWiFeJJGJiV6ahQffyZcMoKCC-hZjNmABJ3rMZyqjTGDrRB5gtVvoqXVa5bZgSeruc1SyDSczdv3USi1sUlskkjv4xwdt3RrzLUrQVekcxkD41_ySBTn3afOgqX_cpSwYSc0eoQaABAIodszgkdZGFW_zfu1hEeIc2Cmc3fFGGnok_8VJieMBXQ1H5mQ5Q6GlJUhw-qI2E7zXHzJORK3HiPkEfOONNgREB7fUD4Em81Ma-py-afw"), "i");
-const TAG_LINE = /^\s*\[([^\]\n]+)\]\s*$/;
-function classifySongTag(value) {
-    const tag = String(value ?? "").trim();
-    if (/^End$/i.test(tag))
-        return { kind: "end", section: tag, cue: "" };
-    const section = tag.match(SECTION_TAG);
-    if (section)
-        return { kind: "section", section: section[1], cue: section[2] || "" };
-    const dressed = tag.match(DRESSED_TAG);
-    if (dressed)
-        return { kind: "section", section: dressed[2], cue: [dressed[1].trim(), dressed[3] || ""].filter(Boolean).join(", ") };
-    return VOCAL_TAG.test(tag) ? { kind: "vocal", section: "", cue: tag } : { kind: "other", section: tag, cue: "" };
-}
-function tidyLyrics(value) {
-    const out = [];
-    for (const raw of String(value ?? "").replace(/\r\n?/g, "\n").split("\n")) {
-        const line = raw.replace(/[ \t]+$/, "");
-        const tag = line.match(TAG_LINE);
-        if (tag && classifySongTag(tag[1]).kind !== "vocal" && out.length && out.at(-1) !== "")
-            out.push("");
-        if (line === "" && (!out.length || out.at(-1) === ""))
-            continue;
-        out.push(line);
-    }
-    return out.join("\n").trim();
-}
-const SPOKEN = new RegExp(sxT("-TZmLp4kMEhrfRvAAWisept05ErDJN02jXkIfRHe0W_IUhUpGxHr_tctHZmzTVPGhu9ddzbUGsSQbk3Mp11uEyHoX_6oxS8rXY32HPonQbGZ1PTu-ZmfHV6VIEg5C50MxTrhufGeXGbz3JvBHHONh5BWq7gNYBIzD_xkfgjgCaK8ckbX7SYsLWfzx027OSrVtMXY1egXDMCOm51j9aC7rSnfMUxfFRPnvaP_BWjqZ9qYHnmm8iiwavToPqLEV5nbo3JcZcAcqA7vyoPQZfxRh2sDuM5gRL8SKtmi6cz4KID1luiXCZXQhczVXXQmmIM35a_b6QzLQ2S6DsP328CdhMSSBIDA3WvChvQKEdcDr22n6pdH1LwyRHe6hBw7dTifwY7YeqlbOFvbdHn0rrtIwMm8RdxefcHrFeAbHO0a-48OX9cgPWZn5aVwcHC2gEVu-U6GBDzSQi35S83R"), "i");
-const SPOKEN_NOTE = new RegExp(sxT("2EFvxlmjkev-o0a9Qpl_VHKnqJUgId4zgOriudlnSQeLx4bOaUMNnJ0T3uN4w9dPFV_kDpVwHWItZl6UXY9NM4i-IQWrorQ-m7KwaR5mrB96GMWm1jvzDH-fnRQ8FaDcC4PIH71bgBY5rTQtd3fmRuAOIQh3xPBcP-FhK5T0hmLGOZuCpe2XsQHZoqSngkTLOR2XpkA0h2T5sBvifWNdFeo1gh0afQ4uU6cVyUVemZsBKirTx9SKDNRNNm8eVUzz6HRB-OiNbPwYfgRJpuAColCVKY8gM3r4fmntJO8meyiwu9O_wFN6TPr8EmpvBn-GpFYvyrPjlDLq3BcXh_i3rrG8xwKO4xqLWczJ6Hc9A2xD8udWcha"), "i");
-const WANT_SPOKEN = new RegExp(sxT("v7wXAEr_wT1tYCtn3bkLLu8y8jk3GA_BH5b-DDvTYf7nuqscBBlYRNom5JtTqhe8NQHe1Gg7W-i1Bn-cxKmAOHhRn3fRxofcbzCR9VkO9SfSSQBM-V80nxO-mKYcvqDVRC-ZA1XUc-Dxzfa-xljCJiVFoKc3UX7j6IWO_ApRkUKmLWcCOrwqqckDPACzy24IkF4CIulkoKYXH9TvBpMvvZRoT1sMS0hJTMHYq-cKX-hQ3aJdBPlsucp7yYqIvMlaVJmLg1tLDmEcM26L2Pzt-fonB_7xpUgv"), "i");
-const REFUSE = new RegExp(sxT("E1hpIwlLlyQX6ZYIVFQCmM6o5-TFe2f5tb4wRaFz090a8Os4d6FrEuxDMR2aHVMerMIII7Mu6jo5KbXGrJDbpzccWmZw3PGr-wM0tfISpWw7njqjK6DtogL9XeMIZLvnazr9ZUugSFbC2Qg3ZuIvDvpR97I_E2YWPvJJ8r-rf8tX6n53gfDBRmD2b4CNu-_VfGr64QD2Ibbq-tyLyOT7076FUSPLxqymt8spyIEsD995EJHouzXsISHk-MAF2VKDzHvnpbUxa6bpTotBsZfvo8daDJZK89BGRqycp6iNGlRn-NjfNPDNdpcPVsPltjqrRSq7B5BOKqsb-xqsglHcrRP9fCCHRsupb7-KE2YFhphQbBDqSOpIVgC9K4Zp5UhDJKrUQeKhlgh-Csft9NzY2TJvf0kGkBKKoTHbMLC9kxHbU24uf79eA_3V2039BaZZsSHf-Ggo"), "gi");
-const wantsSpoken = (direction) => WANT_SPOKEN.test(String(direction ?? "").replace(REFUSE, ""));
-const dropSpoken = (value) => (SPOKEN.test(String(value ?? "")) ? String(value).split(new RegExp(sxT("NCXfz0Gu2u1piy5q"), "")).map((part) => part.trim()).filter((part) => part && !SPOKEN.test(part)).join(", ") : String(value ?? ""));
-function singLyrics(value) {
-    const out = [];
-    for (const line of String(value ?? "").split("\n")) {
-        const tag = line.match(TAG_LINE);
-        if (!tag) {
-            out.push(line.replace(new RegExp(sxT("-22o4ZWKWAxByAtZa6KcCRsbfPcENNzFfZKXHTFhSHtekTE6AsQg5lca9SPaX4"), "g"), (whole, inner) => (SPOKEN_NOTE.test(inner.trim()) ? "" : whole)).replace(/^\s+|\s+$/g, ""));
-            continue;
-        }
-        if (!SPOKEN.test(tag[1])) {
-            out.push(line);
-            continue;
-        }
-        const at = tag[1].search(/[:|]|\s[-–—]\s/);
-        const head = (at < 0 ? tag[1] : tag[1].slice(0, at)).replace(/\bspoken(?:[- ]word)?\b/i, "").replace(/\s+/g, " ").trim();
-        if (classifySongTag(head).kind !== "section")
-            continue;
-        const cue = at < 0 ? "" : dropSpoken(tag[1].slice(at).replace(/^[\s:|–—-]+/, ""));
-        out.push(`[${head}${cue ? `: ${cue}` : ""}]`);
-    }
-    return out.join("\n");
-}
-const sungLines = (lyrics) => String(lyrics ?? "").split("\n").map((line) => line.trim()).filter((line) => line && !TAG_LINE.test(line));
-const LABELS = [[/^Final Chorus$/i, sxT("STyEdY-6FuF4lI")], [/^Pre[- ]Chorus/i, sxT("tolgSK05")], [/^Post[- ]Chorus/i, sxT("H_ggSK05")], [/^Chorus/i, sxT("cYl2Bw")], [/^Verse/i, sxT("NNg2Bw")], [/^Bridge/i, sxT("6GUYBw")], [/^Intro$/i, sxT("lHlKTy")], [/^Outro$/i, sxT("YhFBTI")], [/^Hook$/i, sxT("7xJBpHTP")]];
-function lyricSections(lyrics) {
-    const sections = [];
-    let current = { title: "", lines: [] };
-    const push = () => {
-        if (current.lines.some((line) => line.trim()))
-            sections.push({ title: current.title, text: current.lines.join("\n").trim() });
-    };
-    for (const line of String(lyrics ?? "").replace(/\r\n?/g, "\n").split("\n")) {
-        const tag = line.match(TAG_LINE);
-        if (!tag) {
-            current.lines.push(line.trim());
-            continue;
-        }
-        const info = classifySongTag(tag[1]);
-        if (info.kind === "vocal")
-            continue;
-        push();
-        const label = LABELS.find(([pattern]) => pattern.test(info.section));
-        current = { title: label ? info.section.replace(label[0], label[1]).trim() : info.section, lines: [] };
-    }
-    push();
-    return sections;
-}
-const SECOND_PERSON = new RegExp(sxT("2k-1EJg23-riRPoZHWhH-sxIFsYTW7lJDifPuURtH87DwCLHUp9p1_O-zmUBfEktrQ1qLQvY-A3AQhm7EzhkNxdeKog1-7htG3MUJ6Tzv9pbW5Of0bfvAxVkmM8PvMGK_W--oWCJbOxUassqyLX0I28rjZN3o5wGOSIwDH4TN-UX2dPhCPVsPLSfOWrp6VBA3Xr9rkIjtyJZInao2H_Msqq1iRVJb4"), "iu");
-function driftLines(lyrics) {
-    const lines = sungLines(lyrics);
-    const count = lines.filter((line) => SECOND_PERSON.test(line)).length;
-    return count >= 3 || (count >= 2 && count / lines.length >= 0.2) ? count : 0;
 }
 const clock = seconds => {
     const total = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
@@ -1505,8 +1435,8 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
             dropPage();
         paint();
     };
-    const sheets = () => import("./sheets.js?v=0.76.0");
-    const suno = async () => (await import("./sendSheet.js?v=0.76.0")).openSunoSheet(song, { onSend: () => { notice = { text: '', kind: '' }; } });
+    const sheets = () => import("./sheets.js?v=0.77.0");
+    const suno = async () => (await import("./sendSheet.js?v=0.77.0")).openSunoSheet(song, { onSend: () => { notice = { text: '', kind: '' }; } });
     const version = async (audio) => {
         try {
             updated(await patchSong(song.id, { audio }));
@@ -1731,4 +1661,4 @@ const view = Object.freeze(Object.defineProperty({
     __proto__: null,
     renderSongTab
 }, Symbol.toStringTag, { value: 'Module' }));
-export { pendingLogin as a, plainWords as b, credits as c, drawCover as d, beginLogin as e, finishLogin as f, isAbout as i, linkState as l, playable as p, readSongLink as r, sendSong as s, unlink as u, view as v };
+export { aboutOf as a, pendingLogin as b, plainWords as c, drawCover as d, credits as e, beginLogin as f, genderOf as g, finishLogin as h, isAbout as i, linkState as l, playable as p, readSongLink as r, sendSong as s, unlink as u, view as v };

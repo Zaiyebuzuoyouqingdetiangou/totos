@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.76.0";
+import { sxT } from "../textTable.js?v=0.77.0";
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const W = 64;
 const H = 52;
@@ -118,7 +118,7 @@ function buildBallButton({ onDrop, onOpen, onClosed }) {
     });
     return node;
 }
-const VERSION = '0.76.0';
+const VERSION = '0.77.0';
 const WAIT_MS = 4000;
 let pending$1 = null;
 function styleVersion() {
@@ -256,6 +256,155 @@ function topEdge() {
     const box = document.getElementById('top-settings-holder')?.getBoundingClientRect() || document.getElementById('top-bar')?.getBoundingClientRect();
     return box && box.height > 0 && box.top < 24 && box.bottom < 120 && box.width > window.innerWidth / 3 ? Math.round(box.bottom) : 0;
 }
+const NEAR = 24;
+const WIDE = 90;
+const LOOK = 60;
+const NATIVE = '#chat, .mes, .mes_block, .mes_text, .mes_reasoning, .mes_reasoning_details, .mes_media_wrapper, .swipe_left, .swipeRightBlock, .ch_name, .mesAvatarWrapper';
+const SOLID = new Set(['IFRAME', 'IMG', 'CANVAS', 'VIDEO']);
+const seen = colour => !!colour && colour !== 'transparent' && !/,\s*0\)$|\/\s*0%?\)$/.test(colour);
+function framed(node) {
+    if (SOLID.has(node.tagName))
+        return true;
+    const style = getComputedStyle(node);
+    if (style.visibility === 'hidden' || Number(style.opacity) < 0.05)
+        return false;
+    return (parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== 'none' && seen(style.borderTopColor)) || seen(style.backgroundColor) || style.backgroundImage !== 'none' || style.boxShadow !== 'none';
+}
+function skin(root) {
+    const line = [root];
+    for (let i = 0; i < line.length && i < LOOK; i += 1) {
+        const node = line[i];
+        if (node.nodeType !== 1 || node.tagName === 'STYLE' || node.tagName === 'SCRIPT')
+            continue;
+        const box = node.getBoundingClientRect();
+        if (box.width >= WIDE && box.height >= 22 && framed(node))
+            return node;
+        line.push(...(node.shadowRoot?.children || []), ...node.children);
+    }
+    return null;
+}
+function blockOf(node) {
+    if (!node?.closest?.('#chat') || node.matches(NATIVE))
+        return null;
+    let at = node;
+    while (at.parentElement && !at.parentElement.matches(NATIVE))
+        at = at.parentElement;
+    return at.parentElement ? at : null;
+}
+function kindOf(block) {
+    const name = [...block.classList].find(item => !/\d/.test(item));
+    const mark = [...block.attributes].map(item => item.name).find(item => item.startsWith('data-') && !/\d/.test(item));
+    const plain = /^(div|span|p|section|article)$/i.test(block.localName);
+    if (!name && !mark && plain)
+        return '';
+    return `${block.localName}${name ? `.${CSS.escape(name)}` : mark ? `[${mark}]` : ''}`;
+}
+function boxUnder({ left, top, width, height }) {
+    const middle = left + width / 2;
+    const feet = top + height;
+    let best = null;
+    for (let y = feet - 18; y <= feet + NEAR; y += 6) {
+        for (const node of document.elementsFromPoint?.(middle, y) || []) {
+            const block = blockOf(node);
+            const frame = block && skin(block);
+            if (!frame)
+                continue;
+            const box = frame.getBoundingClientRect();
+            const gap = Math.abs(box.top - feet);
+            if (gap <= NEAR && middle >= box.left && middle <= box.right && (!best || gap < best.gap))
+                best = { block, kind: kindOf(block), gap, box };
+        }
+    }
+    return best;
+}
+function createPerch(changed) {
+    let kind = '';
+    let block = null;
+    let frame = null;
+    let count = 0;
+    let timer = 0;
+    let news = null;
+    let size = null;
+    const all = () => {
+        try {
+            return kind ? document.querySelectorAll(`#chat ${kind}`) : [];
+        }
+        catch {
+            return [];
+        }
+    };
+    function look() {
+        timer = 0;
+        const list = all();
+        const latest = [...list].reverse().find(item => skin(item)) || null;
+        if (!block?.isConnected || list.length > count)
+            use(latest);
+        count = list.length;
+        changed();
+    }
+    const later = () => {
+        if (!timer)
+            timer = setTimeout(look, 500);
+    };
+    function use(next) {
+        if (next === block)
+            return;
+        size?.disconnect();
+        block = next;
+        frame = null;
+        if (!block || typeof ResizeObserver !== 'function')
+            return;
+        size = new ResizeObserver(changed);
+        size.observe(block);
+        const message = block.closest('.mes');
+        if (message)
+            size.observe(message);
+    }
+    const tapped = () => {
+        for (const ms of [60, 420])
+            setTimeout(changed, ms);
+    };
+    function listen(on) {
+        const method = on ? 'addEventListener' : 'removeEventListener';
+        document[method]('scroll', changed, { capture: true, passive: true });
+        document[method]('click', tapped, true);
+        news?.disconnect();
+        news = null;
+        if (!on || typeof MutationObserver !== 'function')
+            return;
+        news = new MutationObserver(later);
+        const chat = document.getElementById('chat');
+        if (chat)
+            news.observe(chat, { childList: true, subtree: true });
+    }
+    return {
+        sit(next, now = null) { kind = next; count = all().length; listen(true); use((now?.isConnected && now) || [...all()].reverse().find(item => skin(item)) || null); },
+        leave() { kind = ''; use(null); size?.disconnect(); clearTimeout(timer); timer = 0; listen(false); },
+        again() {
+            if (kind) {
+                block = null;
+                count = 0;
+                look();
+            }
+        },
+        spot({ top, bottom, x, ball, width, height }) {
+            if (!block?.isConnected)
+                return null;
+            if (!frame?.isConnected || !frame.getClientRects().length)
+                frame = skin(block);
+            if (!frame)
+                return null;
+            const box = frame.getBoundingClientRect();
+            if (box.top - height < top || box.top > bottom - 8)
+                return null;
+            const left = box.left + Math.min(1, Math.max(0, x)) * Math.max(0, box.width - width);
+            const hit = (document.elementsFromPoint?.(left + width / 2, box.top + 6) || []).find(node => node !== ball && !ball.contains(node));
+            if (hit && !block.contains(hit) && !hit.contains(block))
+                return null;
+            return { left, top: box.top - height + 2 };
+        },
+    };
+}
 const POS_KEY = 'totos_ball_v2';
 const SIDES = ['bottom', 'left', 'right', 'top'];
 const num = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
@@ -265,6 +414,8 @@ function loadPos() {
     const saved = readUi('ball', POS_KEY);
     if (saved && SIDES.includes(saved.side))
         return { side: saved.side, x: num(saved.x, 0.82), y: num(saved.y, 0.42) };
+    if (saved?.side === 'box' && typeof saved.on === 'string' && saved.on)
+        return { side: 'box', x: num(saved.x, 0.82), y: num(saved.y, 0.42), on: saved.on, at: num(saved.at, 0.8) };
     return { side: 'bottom', x: 0.82, y: 0.42 };
 }
 function bar() {
@@ -274,7 +425,14 @@ function bar() {
 function dropPos(pos, { left, top, width, height }) {
     const box = bar();
     const side = nearestEdge({ x: left + width / 2, y: top + height / 2 }, { left: 0, right: viewW(), top: topEdge(), ...(box ? { bottom: box.top } : {}) });
-    const next = { ...pos, side };
+    const under = boxUnder({ left, top, width, height });
+    if (under && (!box || under.gap <= Math.abs(box.top - top - height))) {
+        const at = clamp((left - under.box.left) / Math.max(1, under.box.width - width), 0, 1);
+        if (under.kind)
+            writeUi('ball', { side: 'box', x: Number(num(pos.x, 0.82).toFixed(4)), y: Number(num(pos.y, 0.42).toFixed(4)), on: under.kind, at: Number(at.toFixed(4)) }, { now: true });
+        return { side: 'box', x: pos.x, y: pos.y, on: under.kind, at, block: under.block };
+    }
+    const next = { x: pos.x, y: pos.y, side };
     if (side === 'bottom')
         next.x = clamp((left - box.left) / Math.max(1, box.width - width), 0, 1);
     else if (side === 'top')
@@ -299,25 +457,6 @@ function spotFor(pos, side, { width, height }) {
     }
     return { left: Math.round(clamp(left, 0, viewW() - width)), top: Math.round(clamp(top, 0, viewH() - height)) };
 }
-const KEY$4 = 'totos';
-const SIZE = 38;
-const AWAY = 'sx-chat-ball-on';
-let ball = null;
-let shell = null;
-let opening = null;
-let pos = null;
-let mood = 'rest';
-let music = null;
-let radioOut = false;
-let frame = 0;
-let observer = null;
-let wanted = false;
-let guard = null;
-let settle = [];
-let chatOff = null;
-let last = 'off';
-let missedStart = false;
-let startError = '';
 const isOpen = node => {
     try {
         return node.matches(':popover-open');
@@ -337,9 +476,39 @@ function lift(node) {
     if (!isOpen(node))
         node.removeAttribute('popover');
 }
-const sideNow = () => (pos.side === 'bottom' && !bar() ? 'right' : pos.side);
-function paintRabbit() {
-    const side = sideNow();
+function who(node) {
+    const tag = node.tagName.toLowerCase();
+    const cls = typeof node.className === 'string' ? node.className.trim().split(/\s+/)[0] : '';
+    return `${tag}${node.id ? `#${node.id}` : ''}${cls ? `.${cls}` : ''}`;
+}
+const KEY$4 = 'totos';
+const SIZE = 38;
+const AWAY = 'sx-chat-ball-on';
+let ball = null;
+let shell = null;
+let opening = null;
+let pos = null;
+let mood = 'rest';
+let music = null;
+let radioOut = false;
+let frame = 0;
+let observer = null;
+let wanted = false;
+let guard = null;
+let settle = [];
+let chatOff = null;
+let last = 'off';
+let missedStart = false;
+let startError = '';
+const sideNow = () => (pos.side !== 'bottom' && pos.side !== 'box' ? pos.side : bar() ? 'bottom' : 'right');
+const perch = createPerch(() => schedule());
+const follows = () => {
+    if (pos.side === 'box')
+        perch.sit(pos.on, pos.block);
+    else
+        perch.leave();
+};
+function paintRabbit(side = sideNow()) {
     ball.dataset.side = side;
     ball.dataset.mood = mood;
     ball.replaceChildren(rabbitPeek({ size: SIZE, side, mood, music: !!music }));
@@ -352,23 +521,34 @@ function place() {
     const vh = viewH();
     if (!vw || !vh)
         return;
+    if (pos.side === 'box' && !ball.dataset.drag) {
+        const on = perch.spot({ top: topEdge(), bottom: bar()?.top ?? vh, x: pos.at, ball, width: ball.offsetWidth, height: ball.offsetHeight });
+        if (on) {
+            if (ball.dataset.side !== 'bottom')
+                paintRabbit('bottom');
+            put(on);
+            return;
+        }
+    }
+    if (ball.dataset.drag)
+        return;
     if (ball.dataset.side !== sideNow())
         paintRabbit();
-    const { left, top } = spotFor(pos, ball.dataset.side, { width: ball.offsetWidth, height: ball.offsetHeight });
-    ball.style.left = `${left}px`;
-    ball.style.top = `${top}px`;
+    put(spotFor(pos, ball.dataset.side, { width: ball.offsetWidth, height: ball.offsetHeight }));
 }
+const put = ({ left, top }) => { ball.style.left = `${Math.round(left)}px`; ball.style.top = `${Math.round(top)}px`; };
 const schedule = () => {
     if (!frame)
         frame = requestAnimationFrame(place);
 };
 function drop(event, start) {
     pos = dropPos(pos, { left: event.clientX - start.dx, top: event.clientY - start.dy, width: ball.offsetWidth, height: ball.offsetHeight });
+    follows();
     paintRabbit();
     schedule();
 }
 async function openWindow() {
-    opening ??= import("./ball.js?v=0.76.0").then(n => n.a2);
+    opening ??= import("./ball.js?v=0.77.0").then(n => n.a2);
     try {
         const { toggleSupplement } = await opening;
         await toggleSupplement();
@@ -388,8 +568,10 @@ function setBallMood(next) {
     if (mood === next)
         return;
     mood = next;
-    if (ball)
+    if (ball) {
         paintRabbit();
+        schedule();
+    }
 }
 function setBallMusic(open) {
     music = open;
@@ -427,11 +609,6 @@ function toTop() {
     catch { }
     if (!isOpen(ball))
         ball.removeAttribute('popover');
-}
-function who(node) {
-    const tag = node.tagName.toLowerCase();
-    const cls = typeof node.className === 'string' ? node.className.trim().split(/\s+/)[0] : '';
-    return `${tag}${node.id ? `#${node.id}` : ''}${cls ? `.${cls}` : ''}`;
 }
 function check() {
     if (!wanted)
@@ -563,7 +740,7 @@ function follow(on) {
     try {
         const ctx = globalThis.SillyTavern?.getContext?.();
         const type = ctx?.eventTypes?.CHAT_CHANGED;
-        const onChat = () => { observeBar(); place(); heal(); };
+        const onChat = () => { observeBar(); perch.again(); place(); heal(); };
         if (type && typeof ctx.eventSource?.on === 'function') {
             ctx.eventSource.on(type, onChat);
             chatOff = () => {
@@ -600,6 +777,7 @@ function setChatBall(on) {
         document.body.append(ball);
         lift(ball);
         follow(true);
+        follows();
         schedule();
     }
     if (on && !guard && typeof MutationObserver === 'function') {
@@ -612,6 +790,7 @@ function setChatBall(on) {
         if (ball.isConnected)
             ball.remove();
         follow(false);
+        perch.leave();
         last = 'off';
     }
 }
@@ -650,7 +829,7 @@ async function openPlugin(view = 'side') {
         checkRabbit();
     }
     catch { }
-    loading ??= import("./panel.js?v=0.76.0").then(n => n.aS);
+    loading ??= import("./panel.js?v=0.77.0").then(n => n.aS);
     try {
         const { openFromEntry } = await loading;
         await openFromEntry(view);
@@ -851,7 +1030,7 @@ async function onReceived(id, type) {
     if (!ctx.chatMetadata?.[KEEP_KEY])
         return;
     try {
-        (await import("./idle.js?v=0.76.0").then(n => n.aR)).restoreGreeting(ctx, first);
+        (await import("./idle.js?v=0.77.0").then(n => n.aR)).restoreGreeting(ctx, first);
     }
     catch (error) {
         console.error(sxT("M1fIUYAwr8Ehbjw_RY1m3LNoyNbyQf1K"), error);
@@ -893,7 +1072,7 @@ const KEY$3 = 'totos';
 const LORE_BUTTON = '#persona_lore_button';
 function watchPersonaLore() {
     let lore = null;
-    const load = () => (lore ||= import("./idle.js?v=0.76.0").then(n => n.aT));
+    const load = () => (lore ||= import("./idle.js?v=0.77.0").then(n => n.aT));
     document.addEventListener('pointerdown', event => {
         if (!event.target?.closest?.(LORE_BUTTON))
             return;
@@ -921,7 +1100,7 @@ function watchPersonaGone() {
         timer = setTimeout(() => {
             const ids = waiting;
             waiting = [];
-            import("./chat.js?v=0.76.0").then(n => n.dc).then(module => module.forgetGone(ids)).catch(error => console.warn(sxT("Zu1XCX8gnUQsoDlAUPo5eMa_8beN5TMvS4nEEYyckCrohSbZ"), error));
+            import("./chat.js?v=0.77.0").then(n => n.dc).then(module => module.forgetGone(ids)).catch(error => console.warn(sxT("Zu1XCX8gnUQsoDlAUPo5eMa_8beN5TMvS4nEEYyckCrohSbZ"), error));
         }, 60);
     });
 }
@@ -939,7 +1118,7 @@ function scheduleNative() {
                     return;
                 if (!document.getElementById('user_avatar_block'))
                     return;
-                const { startNative } = await import("./idle.js?v=0.76.0").then(n => n.aU);
+                const { startNative } = await import("./idle.js?v=0.77.0").then(n => n.aU);
                 await startNative();
             }
             catch (error) {
@@ -990,14 +1169,14 @@ function loadStyles() {
                 throw new Error(sxT("OiMAiwpnV8e8ZFiV"));
             applyStyle(record.code, String(data.css), record.style);
         })
-            .catch(() => import("./install.js?v=0.76.0").then(module => module.rebuildStyle(record.code)).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmB3hCseLyEiyQPpI"), error)));
+            .catch(() => import("./install.js?v=0.77.0").then(module => module.rebuildStyle(record.code)).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmB3hCseLyEiyQPpI"), error)));
     }
 }
 function flipTod(box, code) {
     const night = (box.querySelector(':scope > details')?.getAttribute('data-night') || '') === '' ? sxT("PlC") : '';
     for (const details of document.querySelectorAll(`#chat [data-sxcode="${code}"] > details`))
         details.setAttribute('data-night', night);
-    import("./chat.js?v=0.76.0").then(n => n.dg).then(module => module.pickTod(code, night ? 'night' : 'day')).catch(error => console.warn(sxT("NtJE8xlQULRZ3x6Za20Z3SuhZagNHy"), error));
+    import("./chat.js?v=0.77.0").then(n => n.dg).then(module => module.pickTod(code, night ? 'night' : 'day')).catch(error => console.warn(sxT("NtJE8xlQULRZ3x6Za20Z3SuhZagNHy"), error));
 }
 const each = (scope, selector, run) => {
     for (const node of scope.querySelectorAll(selector))
@@ -1047,7 +1226,7 @@ function onClick(event) {
         return;
     }
     const look = Number(dot.getAttribute('data-sxlook'));
-    import("./chat.js?v=0.76.0").then(n => n.dg).then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
+    import("./chat.js?v=0.77.0").then(n => n.dg).then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
 }
 function onRendered(messageId) {
     foldOlder();
@@ -1059,18 +1238,18 @@ function onRendered(messageId) {
     const block = document.querySelector(`#chat .mes[mesid="${id}"] .mes_text`);
     if (!block || block.querySelector('[data-sxcode]'))
         return;
-    import("./chat.js?v=0.76.0").then(n => n.dg).then(module => module.rescue(id)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
+    import("./chat.js?v=0.77.0").then(n => n.dg).then(module => module.rescue(id)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
 }
 function onChatChanged() {
     if (checkedOld)
         return;
     checkedOld = true;
-    import("./chat.js?v=0.76.0").then(n => n.df).then(store => store.hasOldInstalls() && import("./install.js?v=0.76.0").then(install => install.upgradeOldInstalls()))
+    import("./chat.js?v=0.77.0").then(n => n.df).then(store => store.hasOldInstalls() && import("./install.js?v=0.77.0").then(install => install.upgradeOldInstalls()))
         .catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
 }
 function startStatusBars() {
     if (Object.values(records()).some(record => record?.store === 'mvu'))
-        import("./chat.js?v=0.76.0").then(n => n.dh).then(module => module.startMvuStatus()).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmBuG1sJDyEiyQPpI"), error));
+        import("./chat.js?v=0.77.0").then(n => n.dh).then(module => module.startMvuStatus()).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmBuG1sJDyEiyQPpI"), error));
     if (started$3 || !Object.keys(records()).length)
         return;
     const context = ctx();
@@ -1110,8 +1289,8 @@ function watchCardDelete() {
             if (!mine?.box.checked || payload?.character?.avatar !== mine.avatar)
                 return;
             try {
-                const { removeBackup } = await import("./chat.js?v=0.76.0").then(n => n.d7);
-                const { dropVersions } = await import("./chat.js?v=0.76.0").then(n => n.d9);
+                const { removeBackup } = await import("./chat.js?v=0.77.0").then(n => n.d7);
+                const { dropVersions } = await import("./chat.js?v=0.77.0").then(n => n.d9);
                 await removeBackup(mine.avatar);
                 await dropVersions(mine.avatar);
             }
@@ -1119,10 +1298,10 @@ function watchCardDelete() {
         });
 }
 async function offer(avatar) {
-    const { hasBackup } = await import("./chat.js?v=0.76.0").then(n => n.d7);
+    const { hasBackup } = await import("./chat.js?v=0.77.0").then(n => n.d7);
     if (!await hasBackup(avatar))
         return;
-    const { noteOf } = await import("./chat.js?v=0.76.0").then(n => n.d9);
+    const { noteOf } = await import("./chat.js?v=0.77.0").then(n => n.d9);
     const add = native => {
         const host = native.closest('label') || native;
         if (host.parentElement?.querySelector('.sx-del-backup'))
@@ -1175,10 +1354,10 @@ function watchNativeEdits() {
 }
 async function snapLater(ids, why) {
     try {
-        const list = (await ids(await import("./idle.js?v=0.76.0").then(n => n.aS))).filter(Boolean);
+        const list = (await ids(await import("./idle.js?v=0.77.0").then(n => n.aS))).filter(Boolean);
         if (!list.length)
             return;
-        const { snapPersonas } = await import("./chat.js?v=0.76.0").then(n => n.d5);
+        const { snapPersonas } = await import("./chat.js?v=0.77.0").then(n => n.d5);
         await snapPersonas(list, why);
     }
     catch { }
@@ -1195,7 +1374,7 @@ function startPlayAs() {
     started$2 = true;
     ctx.eventSource.on(type, async (lore) => {
         try {
-            (await import("./chat.js?v=0.76.0").then(n => n.dj)).hideOwn(lore, await (await import("./idle.js?v=0.76.0").then(n => n.aS)).currentPersonaId());
+            (await import("./chat.js?v=0.77.0").then(n => n.dj)).hideOwn(lore, await (await import("./idle.js?v=0.77.0").then(n => n.aS)).currentPersonaId());
         }
         catch (error) {
             console.warn(sxT("Zu1XCX8gnUQso2xBF8iWMbh5EJEnKScmXOdA1sYS-oDG8SbZ"), error);
@@ -1248,7 +1427,7 @@ const KEY$2 = 'totos';
 let started$1 = false;
 let entered = '';
 let ahead = false;
-const later$1 = name => (...args) => { import("./chat.js?v=0.76.0").then(n => n.dk).then(module => module[name](...args)).catch(error => console.warn(sxT("wJfbJ12EYfvELjSn0c89uTUnHiGhl9NHdBm"), error)); };
+const later$1 = name => (...args) => { import("./chat.js?v=0.77.0").then(n => n.dk).then(module => module[name](...args)).catch(error => console.warn(sxT("wJfbJ12EYfvELjSn0c89uTUnHiGhl9NHdBm"), error)); };
 const note = later$1('onSeen');
 function look$1() {
     const ctx = globalThis.SillyTavern.getContext();
@@ -1376,7 +1555,7 @@ function notStarted() {
     return Array.isArray(chat) && chat.length > 0 && !chat.some(message => message?.is_user);
 }
 let live = null;
-const goLive = () => (live ??= import("./chat.js?v=0.76.0").then(n => n.dl).then(module => { module.startLive(); return module; }).catch(error => { live = null; throw error; }));
+const goLive = () => (live ??= import("./chat.js?v=0.77.0").then(n => n.dl).then(module => { module.startLive(); return module; }).catch(error => { live = null; throw error; }));
 function onEnter$1() {
     if (live || !getContext()?.chatMetadata?.[KEY$1])
         return;
@@ -1483,7 +1662,7 @@ function saveSettings() {
     saveHostSettings();
 }
 let draft = null;
-const loadDraft = () => (draft ??= import("./chat.js?v=0.76.0").then(n => n.dm).catch(error => { draft = null; throw error; }));
+const loadDraft = () => (draft ??= import("./chat.js?v=0.77.0").then(n => n.dm).catch(error => { draft = null; throw error; }));
 function saveDraft(...keys) {
     const { drafted } = getSettings();
     const now = Date.now();
@@ -1515,7 +1694,7 @@ const pickingRolls = () => getSettings().pickRoll === true;
 async function setPickingRolls(on) {
     getSettings().pickRoll = !!on;
     saveSettings();
-    const { startWatch, stopWatch } = await import("./chat.js?v=0.76.0").then(n => n.dn);
+    const { startWatch, stopWatch } = await import("./chat.js?v=0.77.0").then(n => n.dn);
     if (on)
         startWatch();
     else
@@ -1524,7 +1703,7 @@ async function setPickingRolls(on) {
 function startPickRoll() {
     if (!getContext() || !pickingRolls())
         return;
-    import("./chat.js?v=0.76.0").then(n => n.dn).then(({ startWatch }) => startWatch()).catch(error => console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error));
+    import("./chat.js?v=0.77.0").then(n => n.dn).then(({ startWatch }) => startWatch()).catch(error => console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error));
 }
 const KEY = 'totos';
 const CHAT_KEY = 'totosCard';
@@ -1535,7 +1714,7 @@ function look() {
     const note = avatar ? ctx.extensionSettings?.[KEY]?.cardVersions?.[avatar] : null;
     return note && typeof note === 'object' && typeof ctx.chatMetadata === 'object' && ctx.chatMetadata ? { ctx, avatar, note } : null;
 }
-const later = name => (...args) => { import("./chat.js?v=0.76.0").then(n => n.dp).then(module => module[name](...args)).catch(error => console.warn(sxT("M1fIUYAwr8Ehb1a2BnVq9u_JlSKK_lVf"), error)); };
+const later = name => (...args) => { import("./chat.js?v=0.77.0").then(n => n.dp).then(module => module[name](...args)).catch(error => console.warn(sxT("M1fIUYAwr8Ehb1a2BnVq9u_JlSKK_lVf"), error)); };
 function onSent() {
     const at = look();
     if (!at || at.note.perChat || at.ctx.chatMetadata[CHAT_KEY] === String(at.note.id || ''))

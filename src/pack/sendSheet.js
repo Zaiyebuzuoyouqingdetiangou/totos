@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.76.0";
-import { L as h, U as copyText, P as replace, O as icon } from "./idle.js?v=0.76.0";
-import { o as openSheet, t as tapTwice } from "./panel.js?v=0.76.0";
-import { w as writeUi, h as readUi } from "./boot.js?v=0.76.0";
-import { a as pendingLogin, u as unlink, b as plainWords, c as credits, e as beginLogin, f as finishLogin, s as sendSong, l as linkState } from "./view5.js?v=0.76.0";
-import { g as genderOf, a as aboutOf } from "./labels.js?v=0.76.0";
-import "./chat.js?v=0.76.0";
-import "./ball.js?v=0.76.0";
-import "./backends.js?v=0.76.0";
-import "./store.js?v=0.76.0";
+import { sxT } from "../textTable.js?v=0.77.0";
+import { L as h, U as copyText, P as replace, O as icon } from "./idle.js?v=0.77.0";
+import { o as openSheet, t as tapTwice } from "./panel.js?v=0.77.0";
+import { w as writeUi, h as readUi } from "./boot.js?v=0.77.0";
+import { g as genderOf, a as aboutOf, b as pendingLogin, u as unlink, c as plainWords, e as credits, f as beginLogin, h as finishLogin, s as sendSong, l as linkState } from "./view5.js?v=0.77.0";
+import "./chat.js?v=0.77.0";
+import "./ball.js?v=0.77.0";
+import "./backends.js?v=0.77.0";
+import "./songLyrics.js?v=0.77.0";
+import "./store.js?v=0.77.0";
 const CREATE = 'https://suno.com/create';
 const copied = new Map();
 function vocalHint(song) {
