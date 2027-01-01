@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as readWorldBook, d as swipeTexts, f as samePlain, g as plainText, h as hasSwipes, i as addSwipe, j as extraGreetings, k as swipeNow, m as showSwipe, o as keepGreeting, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, H as chatList, I as forgetBranch, J as renameCard, K as forgetCard } from "./idle.js?v=0.82.0";
-import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, j as loadReasoningModule, k as loadRegexModule, f as saveSettings, w as writeUi, h as readUi, m as restoreDraft$1, n as saveSettingsNow, o as startPlayAs, b as saveHostSettings, p as personaFromMessage, F as FREE, q as chatNow$1, u as cheatsOf, v as notStarted, x as saveCheats } from "./boot.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as readWorldBook, d as swipeTexts, f as samePlain, g as plainText, h as hasSwipes, i as addSwipe, j as extraGreetings, k as swipeNow, m as showSwipe, o as keepGreeting, H as HEADING, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, I as chatList, J as forgetBranch, K as renameCard, L as forgetCard, M as switchPersona } from "./idle.js?v=0.84.0";
+import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, j as loadReasoningModule, k as loadRegexModule, f as saveSettings, w as writeUi, h as readUi, m as restoreDraft$1, n as saveSettingsNow, o as startPlayAs, b as saveHostSettings, p as personaFromMessage, F as FREE, q as chatNow$1, u as cheatsOf, v as notStarted, x as saveCheats, y as penOf } from "./boot.js?v=0.84.0";
 function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
@@ -134,7 +134,7 @@ async function openCharacter(avatar) {
     if (currentCardAvatar() !== avatar)
         throw new Error(sxT("Zs-9xCsoBVUsG_QxJBZT4-FNZUBxtAvOb-YYxhP97qwoDWrlmXzMNi06fp0zcoFoZyKaUpQBx2v0h_D94_SNXx-RZa-qDjPVRxIo4VcXvYdjqw"));
 }
-const MARK$1 = sxT("qfljf8J4Cp4");
+const MARK$2 = sxT("qfljf8J4Cp4");
 const FALLBACK_ENTRY = Object.freeze({
     key: [], keysecondary: [], comment: '', content: '', constant: false, vectorized: false, selective: true, selectiveLogic: 0,
     addMemo: true, order: 100, position: 0, disable: false, ignoreBudget: false, excludeRecursion: false, preventRecursion: false,
@@ -147,7 +147,7 @@ async function entryTemplate() {
 }
 const createdHere = new Set();
 function freeBookName(personaName, verse = '') {
-    const base = (verse ? `${MARK$1}${verse}` : (sxT("UBby1_Ya") + String(personaName || sxT("ei94Dw")))).replace(/[\\/:*?"<>|]/g, '');
+    const base = (verse ? `${MARK$2}${verse}` : (sxT("UBby1_Ya") + String(personaName || sxT("ei94Dw")))).replace(/[\\/:*?"<>|]/g, '');
     const taken = new Set([...worldBookNames(), ...createdHere]);
     if (!taken.has(base))
         return base;
@@ -196,22 +196,22 @@ async function writeNow(bookName, mark, items, keepOthers, drop) {
 const SECTION_FIELDS = Object.freeze({ excludeRecursion: true, preventRecursion: true, selective: true });
 const toItem = section => ({ title: section.title, keys: section.keys, content: (sxT("0hL8qFK3r5syGAc2Z0AtdclR0w-Dx6jB8cZQqbmb") + String(section.title) + sxT("4FumaI") + String(section.body)), fields: { ...SECTION_FIELDS } });
 function writeSectionsToBook(bookName, sections) {
-    return writeMarkedEntries(bookName, MARK$1, sections.map(toItem));
+    return writeMarkedEntries(bookName, MARK$2, sections.map(toItem));
 }
 async function ownEntries(bookName) {
     const data = bookName ? await loadRawWorldBook(bookName) : null;
-    const list = Object.values(data?.entries || {}).filter(entry => typeof entry?.comment === 'string' && entry.comment.startsWith(MARK$1));
+    const list = Object.values(data?.entries || {}).filter(entry => typeof entry?.comment === 'string' && entry.comment.startsWith(MARK$2));
     return { data, list };
 }
 async function addSectionsToBook(bookName, sections) {
     const had = new Set((await ownEntries(bookName)).list.map(entry => entry.comment));
-    await writeMarkedEntries(bookName, MARK$1, sections.map(toItem), { keepOthers: true });
-    return sections.map(section => section.title).filter(title => !had.has(`${MARK$1}${title}`));
+    await writeMarkedEntries(bookName, MARK$2, sections.map(toItem), { keepOthers: true });
+    return sections.map(section => section.title).filter(title => !had.has(`${MARK$2}${title}`));
 }
 function setSectionBodies(bookName, sections) {
     return bookTask(async () => {
         const { data, list } = await ownEntries(bookName);
-        const found = sections.map(section => [section, list.find(item => item.comment.slice(MARK$1.length).trim() === section.title)]);
+        const found = sections.map(section => [section, list.find(item => item.comment.slice(MARK$2.length).trim() === section.title)]);
         const lost = found.find(([, entry]) => !entry);
         if (lost)
             throw new Error((sxT("4Y-GgqRkhn4") + String(bookName) + sxT("c54vnKWX5SYoK3ZK") + String(lost[0].title) + sxT("dEKYnUkcu7TIqa3W39xslPmF7NEk4wAwpOEVDAH1KdzibokG")));
@@ -226,7 +226,7 @@ function setSectionBodies(bookName, sections) {
 function removeSections(bookName, titles) {
     return bookTask(async () => {
         const { data, list } = await ownEntries(bookName);
-        const gone = list.filter(entry => titles.includes(entry.comment.slice(MARK$1.length)));
+        const gone = list.filter(entry => titles.includes(entry.comment.slice(MARK$2.length)));
         if (!gone.length)
             return 0;
         for (const entry of gone)
@@ -496,7 +496,7 @@ function withVersion(data, id, version, keep) {
     const used = new Set(list.flatMap(item => [item.desc, ...Object.values(item.refs || {})]));
     return { id, v: 2, pool: Object.fromEntries(Object.entries(pool).filter(([key]) => used.has(key))), list };
 }
-const KEEP$1 = 20;
+const KEEP$2 = 20;
 const QUIET$1 = 30 * 60 * 1000;
 const fileOf = id => `persona-history-${shortHash(id)}`;
 const lastAt = new Map();
@@ -533,7 +533,7 @@ async function snapPersona(id, why, { force = false } = {}) {
             const last = latestAt(current);
             if (!force && last && now - last < QUIET$1)
                 return undefined;
-            const next = withVersion(current, id, { at: now, why: String(why || sxT("NGQL44")), ...shape }, KEEP$1);
+            const next = withVersion(current, id, { at: now, why: String(why || sxT("NGQL44")), ...shape }, KEEP$2);
             if (!next)
                 return undefined;
             saved = true;
@@ -595,7 +595,7 @@ async function restoreVersion(id, version) {
 }
 const store$3 = Object.freeze(Object.defineProperty({
     __proto__: null,
-    KEEP: KEEP$1,
+    KEEP: KEEP$2,
     changedParts,
     dropHistories,
     listVersions,
@@ -769,16 +769,25 @@ function limitTrouble(message) {
     const text = String(message || '');
     return VAGUE.test(text) && !NOT_LIMIT.test(text) && !inputTooLong(text);
 }
-const BLOCK$1 = /content_filter|safety|prohibited|blocklist|spii|recitation|refusal|blocked|moderation|flagged/i;
+const BLOCK$2 = /content_filter|safety|prohibited|blocklist|spii|recitation|refusal|blocked|moderation|flagged/i;
 const LENGTH = /^(?:length|max_tokens|max_output_tokens)$/i;
 const THOUGHT = /^(?:reasoning|reasoning_text|analysis|thinking|thought|redacted_thinking)$/i;
 function finishKind(finish) {
     const text = String(finish || '');
-    if (BLOCK$1.test(text))
+    if (BLOCK$2.test(text))
         return 'blocked';
     if (LENGTH.test(text))
         return 'length';
     return '';
+}
+const HOPELESS = new RegExp((sxT("kL1tlKNKDo_HNOPhT59tsjDep0_msp2VcIrI9fZn8Lt8M5ybZdv9ysrSNmxHNMV0VsHLli9QUGIsBD2OiZfIriGkqtL54TFdQWKP2rBmD5ODSJo2Lc_HFaljXFW7XuhQnj91Zt9gSDp7LHBw6qlHmD_wy2Eulz_vEwsCLQCZN3u39sV87Jfxud5edPsB_1ccqlIWeQiAQvbmSGXw5xzNZQlfZ1bZfWSrZ2GC2slCX57EWDpsD3JH3BQDjjNVv9wk5_2MRugmOd-uHglcd-rJ2-H2Y4Moj8ftjgvwdAWXlIuD9ye86Vb-BPjd2T_iopJjOwRZQWNfOikqUgutzv1643O733gCOyrY2Sa_-2-8W9ElWzV1MjE4RTQytRBzETDwiLfz1JjtQBAP77Atm4XRoKyAiTwRPmXQcGOJQLeLxS1HNxGcWFYu89_S") + String(INPUT_TOO_LONG.source)), 'i');
+function dropKind(error) {
+    const text = [error, error?.cause, error?.original, error?.original?.cause].map(item => item?.message || '').join('\n');
+    if (error?.reason === 'blocked' || BLOCK$2.test(text) || text.includes(sxT("E8LjP4")))
+        return 'blocked';
+    if (error?.reason === 'thinking')
+        return 'length';
+    return HOPELESS.test(text) ? 'refused' : 'dropped';
 }
 function partsText(value) {
     if (typeof value === 'string')
@@ -844,7 +853,7 @@ async function readRaw(json, source) {
 function emptyError({ reasoning = '', finish = '', block = '', thought = 0 } = {}, { plain = false, retryPlain = false } = {}) {
     let reason = 'empty';
     let message;
-    if (block || BLOCK$1.test(finish)) {
+    if (block || BLOCK$2.test(finish)) {
         reason = 'blocked';
         message = (sxT("EbPS5UP79wqiAz4lBZGydTLCE8kGBgE6") + String(block || finish) + sxT("nQn6-qfEmnffGopMWxZ3FZhJVcAEhr0B1G3ZjCPc045Hmjc-W7Tdq6VTcqQ1mq7tDLK0gTP0"));
     }
@@ -1321,6 +1330,16 @@ function paramFields(parsed, source, host = {}) {
         out.reasoning_effort = HOST_EFFORT[parsed.effort];
     return out;
 }
+const LABEL$3 = new RegExp(sxT("NPNz2-Fd7RD1wm-6ZCJuhwC85jbaQgKaZb4xu6RvlJS4htxbZCn6nfS0jDQOyRNnDrA0tlk90MTpu3Fc37FpyBfvM42kqosMYJr6hxxtBEXp_r1qiOOgrVHVovmK9uJTSmh_97v9E5gczMbuNVpF3ZNyHPxyxPRFRCVPE4"), "i");
+const ADDRESS = /https?:\/\/\S+/i;
+function splitHostError(raw) {
+    const text = String(raw ?? '');
+    const hit = text.match(LABEL$3);
+    if (!hit)
+        return null;
+    const said = text.slice(hit.index + hit[0].length).split(/\r?\n/).map(line => line.trim()).filter(line => line && !ADDRESS.test(line));
+    return { text: text.slice(0, hit.index).trimEnd(), message: said.join(' ').slice(0, 400) || sxT("j-lAi0MCFcV6DEZRZR1dCQRXq3sF_4") };
+}
 const learned = new Map();
 const SMALL = 6000;
 let plainNext = '';
@@ -1363,10 +1382,7 @@ async function sendReply({ system, user, maxTokens, signal, onText, exact = fals
             const result = await sendThroughProfile(ctx, connection, messages, limit, !plain, signal, profileParams(ctx, connection, params));
             if (!plain || typeof result === 'function')
                 return readStream(result, seen);
-            const raw = await readRaw(result, sourceOf(connection));
-            if (raw.text)
-                seen(raw.text);
-            return raw;
+            return shown$1(await readRaw(result, sourceOf(connection)), seen);
         }
         let reqPayload = { ...backendPayload(), stream: !plain, messages, max_tokens: limit };
         Object.assign(reqPayload, paramFields(params, reqPayload.chat_completion_source, { body: reqPayload.custom_include_body, exclude: reqPayload.custom_exclude_body }));
@@ -1375,10 +1391,7 @@ async function sendReply({ system, user, maxTokens, signal, onText, exact = fals
         const result = await ctx.ChatCompletionService.processRequest(reqPayload, {}, !plain, signal || null);
         if (!plain || typeof result === 'function')
             return readStream(result, seen);
-        const raw = await readRaw(result, sourceOf(connection));
-        if (raw.text)
-            seen(raw.text);
-        return raw;
+        return shown$1(await readRaw(result, sourceOf(connection)), seen);
     };
     let limit = exact ? maxTokens : outputRoom(maxTokens, hostMax(connection), params?.maxOutput);
     if (!exact && learned.has(key))
@@ -1464,9 +1477,7 @@ function sendThroughProfile(ctx, connection, messages, maxTokens, stream, signal
 async function readStream(result, onText) {
     if (typeof result !== 'function') {
         const text = typeof result?.content === 'string' ? result.content : '';
-        if (text)
-            onText?.(text);
-        return { text, reasoning: typeof result?.reasoning === 'string' ? result.reasoning : '' };
+        return shown$1({ text, reasoning: typeof result?.reasoning === 'string' ? result.reasoning : '' }, onText);
     }
     let text = '';
     let reasoning = '';
@@ -1475,10 +1486,21 @@ async function readStream(result, onText) {
             reasoning = chunk.state.reasoning;
         if (typeof chunk?.text === 'string' && chunk.text !== text) {
             text = chunk.text;
+            const failed = splitHostError(text);
+            if (failed)
+                return shown$1({ text, reasoning }, onText, failed);
             onText?.(text);
         }
     }
     return { text, reasoning };
+}
+function shown$1(reply, onText, failed = splitHostError(reply.text)) {
+    const text = failed ? failed.text : reply.text;
+    if (text)
+        onText?.(text);
+    if (failed)
+        throw new Error(failed.message);
+    return reply;
 }
 function stripWrapping(raw) {
     return String(raw ?? "").replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").replace(/```(?:json)?/gi, "");
@@ -1786,7 +1808,7 @@ function applyGender(text, genderMode) {
 }
 const CUSTOM_RULES = text => (sxT("5Oc-caqxVYvzeFXrWtrMG2YLLnK55I8RbFfPTvSdFSYUPlVaClOVUGoc03I") + String(text) + sxT("N5g1iUwgdcN158x6YGyyG45TkLjLzIMIYn4hEw3A3Uo5LUQh5hmFm1o5YYC422wNIe0BXJS1SOddo6T6flDZ4031wiwFshH5YWGxA5lgyuKeEStQ30QGNg5yCFrDAOLG4NiMFxOzRzR87lBbZrz2uxbOLqH0UOkGjTIpx-OliROJ9KHVHB1nXiu2cvZu_3_1xhmxo8RE4raWw1nhCsKLTzAfI8bchyM7yd2wMUDFLXICAPFTuxLMSGNpEGze0Wg-I8gK5dzvDnNJgv4rSU58H9Q7VERnThn7kGgLlVmsMYtuVYNeAbH3CPRMlFid6xwiJtyigE9zZQCBgox6ivHb71TpFr2J94Y5D8BRfcJGgy9MNpKPlbndOYadt3d1N5uUuaJqxvLmjY3MVXN-FIdiWNZhPjbbTrttS3EKpqIxWI6IhFBHa-ajrzpj8to4pFC-dWg6B6f6oPySBazG49iF3KTO4k72721fSGZOonXs1O807wEy8VU-Yvd3BbJ4stsF4r8LWfz_qploU9PD2izOe8VwzhWH8O-xkhSWWuU85rWt04QqCRvXxZhTjZrU1yO3O3hWesQDaIFhdxhOyyvXkhCjaN5WyKO5Kagb5odWbzF4YOCAh6o2P3fRuVlOjHrVxhhwgqA_mKfKsdRNIzT0A6AzsFqVmZB2nXcVlaP-DzgR6BiYUxH3HqX88MKlJj3y9OvL7uZNaPbIkB5IDovLZ-wNB0263bWjjmqq8ouFnna7bA7Z7QxBhTuLbig8sHdxmT5BSoDJwAWgtKRrCuMzR6LAiCURiAyqokWVcaKl4YsbVwOmgZvAmt17TP6CHbnKuI5lD3hQvajC7cbh_TQa91qWaW3vvgNJizeu7Fh6Z8lKZRVNNiVPpZh4knEFE2US_RXIO1LRmP1UAd_2E3iI1KwueMG_3o1Euct3oOxLjcEPsX8RpbnWUwqQj4RSx-eCFML2sDsz9LXu7a8zSzsQ-Va_OSKuej1yWz-S81jDC-mPbJlNcjQlP6K8LhilVpp5zQeJVVKoe74kCEj1-7642bpd3BSNRtmDMiHqjqOfUjNr6yqYWZsL0N33e9VLY49cPA2EPnTiMgilVwqr9FNl9K9Hu2M7-LxRo7b75bTUlRd8tVdlwmrDwOwuTKxMwtv5JmZbZBK69ZUXre_y-8dxJ89iKSkzXEcckuwCMYloIRlYJMo4LZcZ6mxbSHuJwVvK5w6pJYB-tFEfw5AydE2lH-tGu9MMQszr4u45ARXnGZMATwNQ5K6fr3Xbtyrav1Cv9pGotsIp8dPFnrHMDwGpPO_lgm_Wfx_MpBJKjz2M9B1SPraTzKPjNcJCw9A_TEpIZqhQUfhIAsGDVsPXziX1ok8ipKQ8_1DFYTUWU41ydJzHsJIlFAv-SIb5y2QwEKA_LTw1Kgj-4B7xXDHpjdFaHg3QSXKc0bmEaJcqviuL1SdPq3acqxyhdyUOPESnQMKglCQdK8pt4D82UP9t-4MKXe6izT1qoYiGYkpIhTg9QpaFqqcABPJCJtDue14IVAOp-Li5YiiOj5PJsur8g0T9cnsHAo8xJLdY7cSGghWEYkmIQLCB_-K7hfgB"));
 const SHARED_RULES = (sxT("BgqjRa602K9fOpQGLa01tjaaIO1ZZmfWSiFAWYQ16JooOoTVifqc0bDG2TNsmsKdVDyRwjd4cW_Or--sEglMGpMB5cpmuO91BVC-gMBgtPaor1hwTg_YFfoE0x0sUAKBan-xLUCggEyyhoL7sBCOg6J-keTmhylWiPHWIwtw9R1AdKY07g9oEDZ4L8hvfxtr8bnSoI8vham3NXxLXz13c86PlLXQ9nFX0LhmN-xJlQRFReycaAc9BdQVmLZpZdxTyLrnQAS1zgOY59kpG1DLk5Bpy6oamGA1YS3j290lvBGAoHXVygFQwFATIKdTNIMVWEKm9e7JIVkMT4tTstpqHGCCiSNjGWJ_8SPFVVDwP7QipynhTlfZOkdzJag-4pKYJIf"));
-const RULES = Object.freeze({
+const RULES$1 = Object.freeze({
     male: (sxT("bzZzbULnzJ-Vnw60ZZfjuWeCZ3jBLyby0syAwZd8Toiowla5wVScRiA1KK-wT2E6cq2X3I2VnUGadu2Ys9CWZsFYNXsryVgYEWYhSZ_A2M8PM0l55TOr1JdpYEtnWZnrL3Lgq-QmHcrqmDN33XiAawTgPQFjHpwR6hl--cwixJqxvJCKDS_xP9l9BCLdU7iTckfnpFS0GE0Z2ddquzT9CVGyfUzbLJqEhCTYTcW_Ss0XQ__cff2NxHwvognY0X89dMVD6O0PTvZNTa9A2cWSVXVGUFnZoGQ35dNx8QcRi41_rWLK_cLzkurTjT7HHK5ne7lCh5aprkatnLKMjMkhmLoCsLqRHLiHdzgx3MhAfPHlYEL6_PyPVIqdGH5ImNFtKDgbaNfP0_4Tfkt7I_jQ7z-k7AjQdkdfKd0acadU1WnyqO4ZHrIJENdgqEfflBWdjglraIz0w2UeCMXYXCZrcHKu7LL-1seki_LPnwiPEkVPfVXLA_HOhYIxV77MJX18l5RUijldaNu8E-X36ZOXY2Sso0ooF675ZGXjTGiPPrJ17QLq9brZiZiJIKArYnJeoE-J-LQFCBtUhgR2uziNKDoPJ7TfZ-EU0ChEHUfVNR7E8djdSKt1oUInmTbaYaDnv379SzgpUosQ4y3L78OCOqyTEGu7QpuBoHm8Z9jHvYb7Z03Az5GmVMY6aXLsPaOklmkTy8p7UO3yGD63tM5XupJoTyVqCzgrexXtJqQOZ6ShR9Ec_ZW97lDXiUHUgCOHp9UjtJ0Ep5eZIP0QCT6MjMmG1Nx6DTiCZJUgiZwSGfuS4VlbpZaoDYq93EmlnVeToDl7HHBk-C0FBS2aNOhJQ_UH-KUlXxKZPlw0GYU5cpciC_pINp2Yvg9FNcFyDDf-KhTive3s")),
     variant: ({ name, record, look, body }, pronoun) => (sxT("wt9wlzoS9eQ6QHz3q7T39RzV8Vy3bTtk4BDfhUYXLta") + String(name) + sxT("1FfnxbEaLQtCd1uUxTIhzb5a") + String(look) + sxT("pYxwGf5oUfywrw") + String(pronoun) + sxT("oers-djFHXAQ5hTQzqDQYOvYmhm87sszdtvpuOLrD29wjcNqf4NVYpqT9cOZnwt9NQA5PEQ9_BRsFbAAuJTxupySbTGyGJnCjhW08kyalBp4FdsnHvuLjf6eboFDh2A6QpfdyNRyXkQDAVfzi8DZyAkKfB7q3KYpH51Ru7GwY63Com0JNWHTYXrUpAteI4") + String(record) + sxT("rSFQyYNbLZ86rhDGiKI7wP1fZe1odFb24F4") + String(look) + sxT("rvLdSbvDwe4") + String(body) + sxT("TIvbXHl6HbMZfRnmLidfRDgvPTJV2QWsO6vcWZk-i2G7cRIYkoLATYNjmH0sjabXb60CNWs35TkH03KHoVfJhwln24_HjRcwo-SIekrAiAvfwQSHLU5zq9bfCz6Za_ZdvEyvTrI_f8_8c2hMlBsff0aUxWA6WwQY6-B5dFNyFzTLgAdgGA2vfE6ZmB_3J9ERX007aEhqVlbEqRDtE-myKzaRK3xgIn0IHOYLpfL8U9FCrGbHt0P9ZlqLSMntkqTRTyzPcGglZVI8OlETbvWtG-bnzyskII") + String(name) + sxT("E51h-SGF1P5SWxndhhpq3IcE5wUQIk3i9yTY83JDm2nluJ4seSQ9swU0IPIRGpjxJlPfNpp6JdItIYB6h_JsWJm3WS-q9sKB4-d4p_ChOOZRBWpAsdAxIqRpNbk-rIytqxSg97_kTJtlLRJ4Bs_gYp6RSc1n93IM") + String(look) + sxT("w_XfTK9IBlpncboYqK6rRhuxij65qfDNg4KTMOKo-u8R_3wdcb7DGHp-LTb6TF9UqmtpPYjTcse0BKtr2ODdd1hSseaowIFwZu5w174T6JHSL7D4taBE8DPlMRA_4Qc57_a3tSkEfDvIHu4Zud6MmcgBJ2Zf5BN793_jtxLEPOCR3-iE4uYofkMlvClZ1QyYkz6LS0WtZSSeh_kbMiWHTTBg8sBirbZfiMnOr15E5JM0cNRnYFgwSMLr2O4vjLsJ7mE48HXoyCO1gHLl8D83wiVSGrg8sqaCHnIqG8ADrlchR9tLUmIHelsYOrH80PV-y6wqiEVrxgnMe2ZUoBibMCGS3OJeruDNqyvlX2Tl4jaZ4BY-8JsQ1BWZxjP31bEh9D95IBLm-tS-5XjeZETINoq8H-j4yCpinereE-t7Lj7RHH7sniNh0lZ1zovo24") + String(name) + sxT("MtYbHtvGCCRS7mjRvzU_I5VnrHQHyUKLZEawP4Kq8YvbIKiJEq31o0ZMTtrce78h19FLnqRWKdndZwAJsPUnuOcCxSDjJkCZBSoRJ7MXq3BiUS30RAU"))
 });
@@ -1796,7 +1818,7 @@ function buildGenderPrompt(genderMode, customGender = "") {
     const profile = PROFILES[mode];
     if (!profile && !custom)
         return "";
-    const body = custom ? CUSTOM_RULES(custom) : mode === "male" ? RULES.male : RULES.variant(VARIANTS[mode], profile.pronoun);
+    const body = custom ? CUSTOM_RULES(custom) : mode === "male" ? RULES$1.male : RULES$1.variant(VARIANTS[mode], profile.pronoun);
     return (sxT("D4-NQT8mizEFCVku5JGuJ4cxeClUz_u5GeP8RaR85nNIipEQ3IE8nZvq4O82gjfapiZgGg6Di18GNbrYtdeaSfvGzHGsOP0AjBRiegdgLgJP1qrHgZv-hqtIWLoZ0qpZBlaoyRJ86nDvY1pt9jYMZLorBs1oeKn-_MWNJmfkCMD64GA1CYSZn71ANjIF6aLiLvy0qJfalzae7zu3M9M6UmiemkGdyvxkTvb7QZFqD28XMm6zJbVYk3nId1RRzyY8W8Dg-2o5lBlDKr3qgM-gZ9TTs3EGj8AKQh9f_AQT") + String(body) + String(SHARED_RULES) + "\n");
 }
 function genderUserLine(genderMode, customGender = "") {
@@ -1819,7 +1841,7 @@ const NPC_FIELDS = Object.freeze([sxT("ZNY99JEpXC4"), sxT("aP8"), sxT("4N2v-RKn4
 const NPC_HIDDEN_FIELD = sxT("aP8");
 const OPEN$1 = /<char\s+name\s*=\s*(?:"([^"\n>]*)"|“([^”\n>]*)”|'([^'\n>]*)'|([^\s>]*))\s*>/gi;
 const CLOSE$2 = /<\/char\s*>/i;
-const LABEL$1 = new RegExp(sxT("Yg4fCuDX0ofsJpHh4-ZuHdKCpIbOyadOf7IYluinEaIukmzo-vJzgDC0rW_PvGOLcV8jqldQ_mgpcRsdRB0WdTi3yYq_OgBI3kHO-jvBxpEq5wChkL_p3KbB0jEZVtlqN_40KMJJaoZXlgocBwJcl8F3pcsk6NS-atOXKB7JGiAJCI2hCPfW5qBLJ317222fYoTiKL6S6ls1qlDm1fXVI6yaI1DLgCLs2JSfJfXlCyUDNYbDyHxg-KvkZuLUtlx7PLl8W9JKMzFatIRpoJOGNU9h"), "i");
+const LABEL$2 = new RegExp(sxT("Yg4fCuDX0ofsJpHh4-ZuHdKCpIbOyadOf7IYluinEaIukmzo-vJzgDC0rW_PvGOLcV8jqldQ_mgpcRsdRB0WdTi3yYq_OgBI3kHO-jvBxpEq5wChkL_p3KbB0jEZVtlqN_40KMJJaoZXlgocBwJcl8F3pcsk6NS-atOXKB7JGiAJCI2hCPfW5qBLJ317222fYoTiKL6S6ls1qlDm1fXVI6yaI1DLgCLs2JSfJfXlCyUDNYbDyHxg-KvkZuLUtlx7PLl8W9JKMzFatIRpoJOGNU9h"), "i");
 function looksLikeNpcBatch(text) {
     return /<char\s+name\s*=/i.test(String(text ?? ""));
 }
@@ -1840,7 +1862,7 @@ function parseNpcs(text) {
             const clean = line.trim();
             if (!clean)
                 continue;
-            const hit = clean.match(LABEL$1);
+            const hit = clean.match(LABEL$2);
             if (hit)
                 fields.push({ label: new RegExp(sxT("xuuvK4"), "").test(hit[1]) ? sxT("tsAHSx7DQi4") : hit[1], text: hit[2].trim() });
             else if (fields.length && fields[fields.length - 1].label)
@@ -2701,13 +2723,13 @@ function pair(old, fresh) {
 }
 const nameOf$2 = avatar => `card-versions-${shortHash(avatar)}`;
 const NAME_MAX = 30;
-const KEEP = 30;
+const KEEP$1 = 30;
 const text = value => (typeof value === 'string' ? value : '');
 const newId = () => `v${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const clean$1 = (value, avatar) => {
     const mine = value?.avatar === avatar ? value : {};
     const list = (Array.isArray(mine.list) ? mine.list : []).filter(item => item && text(item.id) && text(item.name))
-        .map(item => ({ id: item.id, name: item.name, at: Number(item.at) || 0, ...(item.auto ? { auto: true } : {}), parts: cleanParts(item.parts) }));
+        .map(item => ({ id: item.id, name: item.name, at: Number(item.at) || 0, ...(item.auto ? { auto: true } : {}), ...(typeof item.only === 'string' ? { only: item.only } : {}), parts: cleanParts(item.parts) }));
     const has = id => id === '' || list.some(item => item.id === id);
     return { avatar, using: has(text(mine.using)) ? text(mine.using) : '', perChat: mine.perChat === true, list, ...(typeof mine.pending === 'string' && has(mine.pending) ? { pending: mine.pending } : {}) };
 };
@@ -2723,7 +2745,7 @@ const notes = () => {
 };
 function noteOf(avatar) {
     const mine = notes()[avatar];
-    return plain(mine) ? { id: text(mine.id), name: text(mine.name), count: Number(mine.count) || 0, more: Number(mine.more) || 0, perChat: mine.perChat === true } : null;
+    return plain(mine) ? { id: text(mine.id), name: text(mine.name), count: Number(mine.count) || 0, more: Number(mine.more) || 0, perChat: mine.perChat === true, only: mine.only === true } : null;
 }
 function setNote(avatar, file) {
     const all = notes();
@@ -2732,7 +2754,7 @@ function setNote(avatar, file) {
         delete all[avatar];
     else {
         const mine = file.list.find(item => item.id === file.using);
-        all[avatar] = { id: file.using, name: mine?.name || '', count: mine ? Object.keys(mine.parts).length : 0, more: file.list.length - (mine ? 1 : 0), ...(file.perChat ? { perChat: true } : {}) };
+        all[avatar] = { id: file.using, name: mine?.name || '', count: mine ? Object.keys(mine.parts).length : 0, more: file.list.length - (mine ? 1 : 0), ...(file.perChat ? { perChat: true } : {}), ...(file.list.some(item => item.only !== undefined) ? { only: true } : {}) };
     }
     if (JSON.stringify(all[avatar] ?? null) !== before)
         saveSettings();
@@ -2768,7 +2790,7 @@ async function keepOld(avatar, old, character) {
 }
 const store$2 = Object.freeze(Object.defineProperty({
     __proto__: null,
-    KEEP,
+    KEEP: KEEP$1,
     NAME_MAX,
     dropVersions,
     keepOld,
@@ -2810,7 +2832,7 @@ async function liveParts(character, backup) {
     return { now: flatten$1(cardFields(character), books), books };
 }
 const same = (a, b) => { const keys = Object.keys(a); return keys.length === Object.keys(b).length && keys.every(key => a[key] === b[key]); };
-async function settle$4(avatar) {
+async function settle$5(avatar) {
     const backup = await readBackup(avatar);
     if (!backup)
         return null;
@@ -2821,6 +2843,7 @@ async function settle$4(avatar) {
     const base = flatten$1(backup.fields, booksIn(backup));
     if (file.pending !== undefined)
         file = await finish$1(avatar, file, base, character, backup);
+    const was = file.using;
     const { now, books } = await liveParts(character, backup);
     const diff = changed(base, now);
     const mine = file.list.find(item => item.id === file.using);
@@ -2844,7 +2867,7 @@ async function settle$4(avatar) {
         file.using = fresh.id;
         await saveVersions(file);
     }
-    return { avatar, character, backup, base, now, books, file };
+    return { avatar, character, backup, base, now, books, file, turned: file.using !== was };
 }
 async function apply(avatar, base, parts, now) {
     const { card, books } = splitWrites(toWrite(base, parts, now));
@@ -2875,10 +2898,12 @@ async function finish$1(avatar, file, base, character, backup) {
     await saveVersions(file);
     return file;
 }
-async function switchTo(avatar, id) {
+async function switchTo(avatar, id, only = '') {
     const chat = chatKey();
+    if (only && only !== chat)
+        return null;
     await ensureNotGenerating();
-    const at = await settle$4(avatar);
+    const at = await settle$5(avatar);
     if (!at)
         throw new Error(sxT("prZopTbuOTz8S1jNQHcZO4"));
     const { file, base, character, backup } = at;
@@ -2904,13 +2929,15 @@ async function switchTo(avatar, id) {
         delete file.pending;
         await saveVersions(file);
     }
-    markChat(avatar, chat, true);
+    markChat(avatar, chat, { now: true });
     return at;
 }
-function markChat(avatar, chat, now = false) {
+function markChat(avatar, chat, { now = false, turned = false } = {}) {
     const ctx = getContext();
     const note = noteOf(avatar);
     if (!ctx?.chatMetadata || currentCardAvatar() !== avatar || chatKey() !== chat || !note || ctx.chatMetadata[CHAT_KEY] === note.id)
+        return;
+    if (!now && !turned && (note.perChat || note.only) && typeof ctx.chatMetadata[CHAT_KEY] === 'string')
         return;
     ctx.chatMetadata[CHAT_KEY] = note.id;
     const save = (now && ctx.saveMetadata) || ctx.saveMetadataDebounced || ctx.saveMetadata;
@@ -2924,19 +2951,47 @@ const done = async (run) => {
         notify();
     }
 };
-const useVersion = (avatar, id) => done(() => switchTo(avatar, id));
+const useVersion = (avatar, id, chat = '') => done(() => switchTo(avatar, id, chat));
 const forkVersion = avatar => done(async () => {
     const chat = chatKey();
     await ensureNotGenerating();
     const { file } = await open(avatar);
-    if (file.list.length >= KEEP)
-        throw new Error((sxT("BqmQNGGnrVOSQQNLxlG") + String(KEEP) + sxT("EXfpD96J4zphq6mTlHHq9CSyjHae4gLo")));
+    if (file.list.length >= KEEP$1)
+        throw new Error((sxT("BqmQNGGnrVOSQQNLxlG") + String(KEEP$1) + sxT("EXfpD96J4zphq6mTlHHq9CSyjHae4gLo")));
     const fresh = { id: newId(), name: freeName(file.list.map(item => item.name), (sxT("Ap2uaI") + String(file.list.length + 1) + sxT("v_cDQ4"))), at: Date.now(), parts: { ...partsOf$1(file, file.using) } };
     file.list.unshift(fresh);
     file.using = fresh.id;
     await saveVersions(file);
-    markChat(avatar, chat, true);
+    markChat(avatar, chat, { now: true });
     return fresh.id;
+});
+const forkForChat = (avatar, name) => done(async () => {
+    const chat = chatKey();
+    await ensureNotGenerating();
+    const { file } = await open(avatar);
+    const using = file.list.find(item => item.id === file.using);
+    if (using?.only !== undefined && getContext()?.chatMetadata?.[CHAT_KEY] === using.id)
+        return { id: using.id, fresh: false };
+    if (file.list.length >= KEEP$1)
+        throw new Error((sxT("BqmQNGGnrVOSQQNLxlG") + String(KEEP$1) + sxT("f_tMUeruQ3PO1hIeQVd0pyVcvM0PdHBAFMRnoVabIsrIG2u9AThfUy")));
+    const fresh = { id: newId(), name: freeName(file.list.map(item => item.name), name), at: Date.now(), only: using?.only ?? file.using, parts: { ...partsOf$1(file, file.using) } };
+    file.list.unshift(fresh);
+    file.using = fresh.id;
+    await saveVersions(file);
+    markChat(avatar, chat, { now: true });
+    return { id: fresh.id, fresh: true };
+});
+const dropOnly = (avatar, id) => done(async () => {
+    const at = await settle$5(avatar);
+    const mine = at?.file.list.find(item => item.id === id);
+    if (mine?.only === undefined || !same(mine.parts, partsOf$1(at.file, mine.only)))
+        return false;
+    if (at.file.using === id)
+        await switchTo(avatar, at.file.list.some(item => item.id === mine.only) ? mine.only : '');
+    const file = await readVersions(avatar);
+    file.list = file.list.filter(item => item.id !== id);
+    await saveVersions(file);
+    return true;
 });
 const renameVersion = (avatar, id, name) => done(async () => {
     const file = await readVersions(avatar);
@@ -2961,7 +3016,7 @@ const setPerChat = (avatar, on) => done(async () => {
     const file = await readVersions(avatar);
     file.perChat = !!on;
     await saveVersions(file);
-    markChat(avatar, chat, true);
+    markChat(avatar, chat, { now: true });
 });
 async function open(avatar) {
     const character = await characterByAvatar(avatar);
@@ -2972,7 +3027,7 @@ async function open(avatar) {
         if (worldBookNames().includes(name))
             books.push(name);
     await ensureBackup(avatar, books);
-    return settle$4(avatar);
+    return settle$5(avatar);
 }
 const countOf = (base, parts) => Object.entries(parts).reduce((sum, [key, text]) => sum + hunks(base[key] ?? '', text).length, 0);
 async function lookVersions() {
@@ -2980,8 +3035,8 @@ async function lookVersions() {
     if (!avatar)
         return null;
     const chat = chatKey();
-    const { file, character, base, books, now } = await inLine(() => open(avatar));
-    markChat(avatar, chat);
+    const { file, character, base, books, now, turned } = await inLine(() => open(avatar));
+    markChat(avatar, chat, { turned });
     return { avatar, name: String(character.name || ''), using: file.using, perChat: file.perChat, base, now, books,
         list: file.list.map(item => ({ id: item.id, name: item.name, at: item.at, count: countOf(base, item.parts), parts: item.parts })) };
 }
@@ -2991,14 +3046,14 @@ function touchCard(avatar) {
     clearTimeout(touching.get(avatar));
     touching.set(avatar, setTimeout(() => {
         touching.delete(avatar);
-        inLine(() => settle$4(avatar)).then(() => { markChat(avatar, chat); notify(); }).catch(() => { });
+        inLine(() => settle$5(avatar)).then(at => { markChat(avatar, chat, { turned: at?.turned }); notify(); }).catch(() => { });
     }, 1200));
 }
 async function catchUp(avatar) {
     const chat = chatKey();
     if (!avatar || noteOf(avatar) || !await hasBackup(avatar))
         return false;
-    await inLine(() => settle$4(avatar));
+    await inLine(() => settle$5(avatar));
     markChat(avatar, chat);
     return !!noteOf(avatar);
 }
@@ -3007,6 +3062,8 @@ const job$1 = Object.freeze(Object.defineProperty({
     CHAT_KEY,
     catchUp,
     deleteVersion,
+    dropOnly,
+    forkForChat,
     forkVersion,
     lookVersions,
     markChat,
@@ -3021,7 +3078,7 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
     if (flavor?.on === false || !String(text || '').trim())
         return text;
     try {
-        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.82.0").then(n => n.c);
+        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.84.0").then(n => n.c);
         const options = { before, own: ownWordsOf(input), world: String(input?.worldMode || ''), rules: flavor?.rules };
         return (await (kind === 'story' ? polishStory : polishPersona)(text, options)).text;
     }
@@ -3030,6 +3087,14 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
         return text;
     }
 }
+function named$1(text, head = false) {
+    const { name1, name2 } = getContext() || {};
+    const clean = String(text || '').replace(/\{\{user\}\}|<user>/gi, name1 || '{{user}}').replace(/\{\{char\}\}|<char>/gi, name2 || '{{char}}').replace(/\*\*/g, '');
+    return head ? clean.replace(new RegExp(sxT("Dk0V35HFFS9uW2Ojx_Gku29ZYYJ46EkRqxMJ5EhBr71FAYlEsr_LSCaAOrVrH9RvvOrWs_jGUCIJcq81wJVEII"), ""), '').replace(new RegExp(sxT("X4HkSwmDoi4"), "g"), sxT("sE7")) : clean;
+}
+const lineOf = ({ lead, pieces, tail }, side = 'now') => lead + pieces.map(piece => piece[side]).join('') + tail;
+const STATE = { written: sxT("SpkomzOTF9OuTWT7dyReqtY_"), denied: sxT("yXk7MnZPC1Qja4"), open: sxT("yXk7MdC9uELLhI") };
+const penSaid = (pen, items) => [("" + String(pen.by) + sxT("smZS6Q9HIeU6-P8rWSnMTxOevdGFLqkU1BbY2OCpv1BH-i7E3B-kWD0U2ILxUy")), ...items.map(({ stroke, show, status }) => ("" + String(stroke.where) + sxT("TOW28I") + String(lineOf(show, 'old').trim()) + sxT("HQmi0rg9") + String(lineOf(show).trim()) + sxT("Xqk") + String(show.grow) + sxT("T67") + String(STATE[status] || STATE.open) + sxT("Tz7")))].join('\n');
 function oldLocal(key) {
     try {
         const raw = globalThis.localStorage?.getItem(key);
@@ -3050,6 +3115,152 @@ function once(fn) {
     return () => {
         running ??= Promise.resolve().then(fn).catch(error => { console.warn(sxT("Zu1XCX8gnUQsoSYkTltb-2kCUZlXS2EEJ1t4mJXmwAYia4qU"), error); });
         return running;
+    };
+}
+function undoRecord(before, after) {
+    let head = 0;
+    const max = Math.min(before.length, after.length);
+    while (head < max && before[head] === after[head])
+        head += 1;
+    let tail = 0;
+    while (tail < max - head && before[before.length - 1 - tail] === after[after.length - 1 - tail])
+        tail += 1;
+    return { before, after, head, tail };
+}
+const PADS = [[24, 24], [12, 12], [6, 6], [16, 0], [0, 16], [6, 0], [0, 6], [0, 0]];
+const KEEP = PADS[0][0];
+function smallUndo({ before, after, head, tail }) {
+    const from = Math.max(0, head - KEEP);
+    const cut = text => text.slice(from, Math.min(text.length, text.length - tail + KEEP));
+    return { before: cut(before), after: cut(after), head: head - from, tail: Math.min(tail, KEEP) };
+}
+function revertIn(text, undo) {
+    if (text === undo.after)
+        return undo.before;
+    const newEnd = undo.after.length - undo.tail;
+    const oldEnd = undo.before.length - undo.tail;
+    for (const [left, right] of PADS) {
+        const start = Math.max(0, undo.head - left);
+        const from = undo.after.slice(start, Math.min(undo.after.length, newEnd + right));
+        const at = from ? text.indexOf(from) : -1;
+        if (at < 0 || at !== text.lastIndexOf(from))
+            continue;
+        const to = undo.before.slice(start, Math.min(undo.before.length, oldEnd + right));
+        return text.slice(0, at) + to + text.slice(at + from.length);
+    }
+    return null;
+}
+async function writeMessage(at, text) {
+    const ctx = getContext();
+    const message = ctx?.chat?.[at];
+    if (!message)
+        throw new Error(sxT("0UvGBpCxs3jQY32XhmG"));
+    const helper = tavernHelper();
+    if (helper?.setChatMessages) {
+        await helper.setChatMessages([{ message_id: at, message: text }], { refresh: 'affected' });
+        return;
+    }
+    message.mes = text;
+    if (Array.isArray(message.swipes))
+        message.swipes[message.swipe_id ?? 0] = text;
+    try {
+        ctx.updateMessageBlock?.(at, message);
+    }
+    catch { }
+    await ctx.saveChat?.();
+}
+const NAME = '[\\p{L}][\\p{L}\\p{N}_.:·-]*';
+const ASIDE = new RegExp(sxT("mbnGXNCEokaOBnZohNjaOysUdTKACamWmNrqZjJ4qjp017bujL9tzPnewoON8tHBtkYdvIn2uXj7AbuxdNqamfqFznQIPG4hy0Rk8Ys8d8jgwmwAjmszkjjwhiTPJM5fRgYT1rG2G8cef27XL01xCdDpmOOijLV4fDaFGOvx9tEt-u-GP10aeLPzHicML-NfFWNuVvZwshImTqtAZW0ySrMbx59LY218_dRZivWPxqjAwVOZfKsK--tywX4l4FkBELOMlc4vaBt8i_5mEeXRBWiEkhRZ7kieJ5a"), "i");
+const PAGES = [/(?:<!DOCTYPE[^>]*>\s*)?<(html|body)\b[\s\S]*?<\/\1>/gi, /```[^\n]*\n[\s\S]*?```/g, /<(script|style|svg|iframe)\b[\s\S]*?<\/\1>/gi, /<!--[\s\S]*?-->/g, /<%[\s\S]*?%>/g];
+function hiddenIn(raw, hide) {
+    const off = new Uint8Array(raw.length);
+    const cover = (from, to) => off.fill(1, from, to);
+    for (const pattern of PAGES)
+        for (const found of raw.matchAll(pattern))
+            cover(found.index, found.index + found[0].length);
+    const names = new Set(hide.map(name => String(name).toLowerCase()));
+    const aside = name => names.has(name) || ASIDE.test(name);
+    const tags = [...raw.matchAll(new RegExp(`<(/?)(${NAME})(?:\\s[^<>]*)?(/?)>`, 'gu'))].filter(found => !off[found.index]);
+    const open = [];
+    for (const found of tags) {
+        const name = found[2].toLowerCase();
+        const end = found.index + found[0].length;
+        cover(found.index, end);
+        if (!aside(name) || found[3])
+            continue;
+        if (!found[1]) {
+            open.push({ name, at: found.index });
+            continue;
+        }
+        const from = open.findLastIndex(item => item.name === name);
+        cover(from < 0 ? 0 : open[from].at, end);
+        open.length = Math.max(0, from);
+    }
+    if (open.length)
+        cover(open[0].at, raw.length);
+    return off;
+}
+function seenText(raw, hide = getSettings().sight.hide) {
+    const source = String(raw ?? '');
+    const off = hiddenIn(source, Array.isArray(hide) ? hide : []);
+    const at = [];
+    let text = '';
+    for (let i = 0; i < source.length; i += 1)
+        if (!off[i]) {
+            text += source[i];
+            at.push(i);
+        }
+    return { text, at };
+}
+function putBack(raw, seen, next) {
+    if (next === seen.text)
+        return raw;
+    const { head, tail } = undoRecord(seen.text, next);
+    const end = seen.text.length - tail;
+    const from = head ? seen.at[head - 1] + 1 : (seen.at[0] ?? raw.length);
+    const start = end > head ? seen.at[head] : from;
+    const stop = end > head ? seen.at[end - 1] + 1 : from;
+    if (stop - start !== end - head)
+        return null;
+    return raw.slice(0, start) + next.slice(head, next.length - tail) + raw.slice(stop);
+}
+function latestFloor() {
+    const chat = getContext()?.chat;
+    for (let at = Array.isArray(chat) ? chat.length - 1 : -1; at >= 0; at -= 1) {
+        const message = chat[at];
+        if (!message || message.is_system || typeof message.mes !== 'string')
+            continue;
+        const { text } = seenText(message.mes);
+        if (text.trim())
+            return { at, who: message.is_user ? 'user' : 'char', name: String(message.name || '').trim(), text };
+    }
+    return null;
+}
+function walk$1(raw, texts) {
+    let now = raw;
+    for (const text of texts) {
+        now = putBack(now, seenText(now), text);
+        if (now === null)
+            return null;
+    }
+    return now;
+}
+function openFloor(at) {
+    const raw = getContext()?.chat?.[at]?.mes;
+    if (typeof raw !== 'string')
+        throw new Error(sxT("8Pf35Xb9y3u6WE_llTPbY_Dl"));
+    return {
+        text: seenText(raw).text,
+        can: texts => walk$1(raw, texts) !== null,
+        async save(next, texts) {
+            const text = walk$1(raw, texts);
+            if (text === null)
+                throw new Error(sxT("Vb-w0PDUH_5ZRcEwYzwSoyKOKvA3jbSOdlOG22v9PLKXTDfud8v"));
+            const ctx = getContext();
+            if (ctx.chatMetadata)
+                ctx.chatMetadata.tainted = true;
+            await writeMessage(at, text);
+        },
     };
 }
 const FILE$1 = 'last';
@@ -3076,7 +3287,7 @@ async function readLast() {
 let back = null;
 function bringBack() {
     back ??= (async () => {
-        const [{ takeInflight }, { getJob, restoreJob }, { resumeGuided }] = await Promise.all([Promise.resolve().then(() => inflight), Promise.resolve().then(() => job), import("./panel.js?v=0.82.0").then(n => n.aT)]);
+        const [{ takeInflight }, { getJob, restoreJob }, { resumeGuided }] = await Promise.all([Promise.resolve().then(() => inflight), Promise.resolve().then(() => job), import("./ball.js?v=0.84.0").then(n => n.ci)]);
         if (readUi(HAS))
             expectFiles([FILE$1]);
         const fresh = getJob().status === 'idle' && !getJob().output;
@@ -3232,9 +3443,9 @@ function partOf(text, name) {
     const at = line ? line.index : text.indexOf(name);
     return at > 0 ? text.slice(at) : text;
 }
-const LABEL = names => new RegExp((sxT("6BYWPJMvEl9oecBHcnMjomK0a5Jj1qHtNN4SmeEXIQEpm_vcBqsIKBYosc1mv-PlgmwsBLSADVL7iZdVOScwTNcb4OEFn4h-") + String(names) + sxT("ql--LMTBljFUbKXgws3uHRmjOZVr8p1Id1RQyTf6926q83Ck0O4bCmZawyOSQsb0RVWbRaFkodpGxz1c-PUJqlNIArsHPZrJuCcwRoMeYREdmGi-nNRcM4L-")), 'i');
-const SEX = LABEL(sxT("AcF-hhMYrvzkL1hZmnArXdDWRAltv-I02ev"));
-const AGE = LABEL(sxT("1df508q3CpERV-X2sM5NVB1RgjaN76KBQAk8qOIb"));
+const LABEL$1 = names => new RegExp((sxT("6BYWPJMvEl9oecBHcnMjomK0a5Jj1qHtNN4SmeEXIQEpm_vcBqsIKBYosc1mv-PlgmwsBLSADVL7iZdVOScwTNcb4OEFn4h-") + String(names) + sxT("ql--LMTBljFUbKXgws3uHRmjOZVr8p1Id1RQyTf6926q83Ck0O4bCmZawyOSQsb0RVWbRaFkodpGxz1c-PUJqlNIArsHPZrJuCcwRoMeYREdmGi-nNRcM4L-")), 'i');
+const SEX = LABEL$1(sxT("AcF-hhMYrvzkL1hZmnArXdDWRAltv-I02ev"));
+const AGE = LABEL$1(sxT("1df508q3CpERV-X2sM5NVB1RgjaN76KBQAk8qOIb"));
 function guessGender(text, name = '') {
     const part = partOf(String(text || ''), name).replace(/\bfemale\b/gi, sxT("CgC")).replace(/\bmale\b/gi, sxT("z3f"));
     const said = part.match(SEX)?.[1] || '';
@@ -3275,6 +3486,182 @@ function isAbout(title, name) {
         return true;
     const bare = raw.replace(new RegExp(sxT("L1LAvTAahvjkB8AyzMShsd2JOhCJsHX2-6cLjCghn8busV0sMnHDvyNrPLtc39MPWbk3y6f56CdUPhQVGWkwx4rHZt9"), ""), '').replace(new RegExp(sxT("CshYw7GCfBtjo8EHasdB_0mmNvvcztQgA_aFz1Z1KxJbPE19NjGxm26JJb-E685TyKSPRzk-AL4v4_fXVXQpr2Ai78pIJH_wGBf"), "i"), '');
     return bare.startsWith(name) && new RegExp(sxT("eOucsRQkMhvFeRYr4NriGVVLvZK65-plYawLLda932MMck63VT0jGZrI2DI"), "").test(bare.slice(name.length));
+}
+const END_MARK = sxT("_PFh-hMBbdQ6qw");
+const endRule = (again = false) => (sxT("9fyJ3wJzwxXmQc9uySQ2yf4AESYk9R987gD317D5k-X-HI81EgBojPeJC-FCBCOZ") + String(END_MARK) + sxT("0-1Ysnr7pMjWRoVtbZm-plPOPVyFop616sW0jF8ZIcK0g_2cVHTcjNrec9GmSrUi") + String(again ? sxT("OgVwPs63uGWImBdmEzCYSUKdQf1qLrz2MGbACYL0N_mGmRjKdXiH20Y5") : ''));
+const REWORK_MAX = 36000;
+const reworkNote = ({ instruction, previous }) => (sxT("BxUVwqbKLdGkHCVH_8XoD-QAO4noX3Ih6pPkvBTB2tkaaJ7h4nrfv513rQVVOyvdUPhUQH8sCYgsbq_yt0JxMUGMDGdetMWr7t7a_NgRVUMJGzLhbWzoQ2pIk-xxOTxZhp-rIiSFZ40HYO9ybVPSUTmrbkxMD9eK8riSd5Gm6y911sb1Nx_N2DWHFarYhVzqduzdsHgRRvbuhteZt4z3SpGE4qJYG-MfFBLIklkentsVCcpY9F34iFa012evfVwV4ikf6mB2kUynA_hE") + String(String(instruction ?? '').trim()) + sxT("X1lJvYuKXHEYiqo38f7eouUOFxM36gNMmkbX91JY8Ud56rhaVDb5h-VZeXBIshsKVKXp8Qn0Qxo-PJ7Vy2pyx7pH1t9") + String(String(previous ?? '').trim().slice(-REWORK_MAX)) + "\n>>>");
+const halfNote = soFar => (sxT("IyV--vWKDYXSFjXUMci01U9Cyiv8tOCx5q1zd6R2X0NaUSHYg8X5RKcXuBXTMbFyTxyB2iWeMX9pwI") + String(soFar) + sxT("OyCg1i1yqoT-vyyTezMNGWDF2fnLBbgN9AeMhLgIa6eWmM-NA_XoYZWUyLy4ETFoH2OlDZIWWA2WL6TW43EO5Mvk2uAvqzGIR_6jBAHzNHsjqw"));
+const MARK$1 = new RegExp(sxT("-2DIcCeaia0xGQaR-1_GTRGR-ZApEa6RvopIPYU9SjMqwIbFU5pPa8fM-cWvCcsNG5hcECm7w-kTDb0m6Ro-D02jIQjCMfVwCA8_Z02IFhy09AgyjiIr5NXRHazOiB4lABz8ln8SJCSczvVBktmhs97_1X6mNnXpI9KxruDT"), "g");
+const LOOSE_MARK = new RegExp(sxT("FIHUojiE4wPNMZaggBpb1BdsDk9TJp8ooqAgSvXCUl6dbYsExaaLctF8Gv8miq-zTaDl258mwtoO-r34cCBuEao6AK2jcT3aOCyKV0SB_sOwmL53kGuiLkosQcTW7-L9njguz9DHsijj5_7O-n5Qs0JDCpTme6B-jXq-hdh_zCrP3Y7BO8oaM6HbpdqwC5RvX1YnfBnYT6xx8hmEfzfZQirY32lOvvx_KQzWDFOZ"), "gm");
+const HALF_MARK = new RegExp(sxT("i5ScSBsHlfv7ng9h9eMUEeaZwGHMx7MptzqkT9NUsYVc-K2Ejlr6B10xhfneqrtqM9wCADruAEQn7DBh8sse5bm2kr69Y8fl_7ST9gnHmV9"), "");
+const AFTER$1 = 120;
+function cutMark(raw) {
+    const text = String(raw ?? '');
+    if (!text.includes(sxT("uZ8pzy")) && !text.endsWith(sxT("4EcL4y")))
+        return { text, ended: false };
+    const last = [...text.matchAll(MARK$1), ...text.matchAll(LOOSE_MARK)].sort((a, b) => a.index - b.index).at(-1);
+    if (!last) {
+        const half = text.match(HALF_MARK);
+        return half ? { text: text.slice(0, half.index), ended: half[0].includes(sxT("uZ8pzy")) } : { text, ended: false };
+    }
+    const after = text.slice(last.index + last[0].length);
+    const ended = after.trim().length <= AFTER$1 && !after.split('\n').some(line => HEADING.test(line) || /^[ \t]*#{1,6}[ \t]/.test(line) || /<char\s/i.test(line));
+    return { text: (ended ? text.slice(0, last.index) : text).replace(MARK$1, '').replace(LOOSE_MARK, ''), ended };
+}
+const CLOSED = new RegExp(sxT("_owrUEJFpwRVzg1gVodx3xKBOgkJsjeRbKl3kwvc-KlGxUvczcr5R80l_VZslVleO0vIVNtLzyALG5O7iQf"), "");
+const BARE_ITEM = new RegExp(sxT("UVa7MTr9KvRVKU9FPhlhjCzJ1ene5lVnJEtadmbclrkxn8S_bOdt_doRuryxWHzuTxDirycL"), "");
+const BARE_HASH = /(^|\n)[ \t]*#{1,6}$/;
+const RULES = /(?:\n[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*)+$/;
+const LABEL = new RegExp(sxT("ECxaEweHF-ssprLZKRinM4xwU0tuqvBUgSfOopnp_k7AzCiH9J391_z-i4rjSsDQJk1niz8YeU9HCpG7gdhiswuipT07-4VtprMAJ8_zO9p4Wpbf2jffAx-k5XJOv99KRWdGi34JQOoFa4iq2sT2IV8rMZYpo5aGXeRCDnCTh-ED2H1h7gDyPbufQzpYK3NAaGAcj6wjISfAvhwoN4V5F7J17e11_4"), "");
+const lastLineOf = text => text.slice(text.lastIndexOf('\n') + 1);
+function halfway(raw) {
+    const line = lastLineOf(String(raw ?? '').trimEnd().replace(RULES, '').trimEnd()).trim();
+    if (!line)
+        return false;
+    if (BARE_ITEM.test(line) || new RegExp(sxT("bvuXiPQz77hcuaZWg7d6NzaQ_1II2Mo4EXJMsfcs_W7nk4"), "").test(line) || HEADING.test(line))
+        return true;
+    if ((line.match(/\*\*/g) || []).length % 2)
+        return true;
+    const label = line.match(LABEL);
+    if (label && new RegExp(sxT("xcL_r9wDAS4"), "").test(line) && !line.slice(label[0].length).replace(new RegExp(sxT("YJJVBuD_UsI-38UuJlqq_yV-V4c224"), ""), '').trim())
+        return true;
+    return !CLOSED.test(line);
+}
+const REPEAT = 600;
+const BLOCK$1 = new RegExp(sxT("_8yG42w4lUFo7UxjhIHyheDDeQSt70-VY9mfyWcUF-trWK9VGAx74PfQi8FlwQIA7h63R5a2EqrABiis_TFbnzmPFWPwzccKTdzhM2nhI_hyPOhsV8RRl-RcYw8ftdvMcaHIcIUbpm8m3oGv50nHXz4kZmwEsiPNvVN5Xlq25FwfYKPPnd-pUN3Jt4uQNcjIAFfkYGoiCypGmFnDh-6iEgCqbdyqVXPOWM7zApYo9SAfZ9nsoP6TwQxOV2M158fJtz8ePy7Umhj2LIaBzzTux10P2taFdkTl1u1KUbsvl5q--pjvWEjomfYolazMBUyw"), "");
+const firstLineOf = text => text.split('\n', 1)[0];
+const titleOf$1 = line => line.match(HEADING)?.[1] || '';
+function findTitle(text, title) {
+    let at = -1;
+    let latest = '';
+    let from = 0;
+    for (const line of text.split('\n')) {
+        const own = titleOf$1(line);
+        if (own)
+            latest = own;
+        if (own === title)
+            at = from;
+        from += line.length + 1;
+    }
+    return at < 0 ? null : { at, last: latest === title };
+}
+function sameStart(a, b) {
+    const [left, right] = [a, b].map(text => text.trimStart());
+    const [one, two] = [left, right].map(text => firstLineOf(text).match(LABEL)?.[1]);
+    return one || two ? one === two : left.slice(0, 6) === right.slice(0, 6);
+}
+function glue(head, tail) {
+    let left = String(head ?? '').trimEnd();
+    const right = String(tail ?? '').trim();
+    if (!left.trim() || !right)
+        return left.trim() ? left : right;
+    for (let size = Math.min(right.length, REPEAT); size >= 4; size -= 1)
+        if (left.endsWith(right.slice(0, size)))
+            return left + right.slice(size);
+    const title = titleOf$1(firstLineOf(right));
+    if (title) {
+        if (BARE_HASH.test(left)) {
+            if (!right.startsWith('#'))
+                return `${left} ${right}`;
+            left = left.replace(BARE_HASH, '').trimEnd();
+        }
+        const found = findTitle(left, title);
+        if (!found)
+            return left ? `${left}\n\n${right}` : right;
+        const old = left.slice(found.at);
+        const [was, now] = [old, right].map(text => text.slice(firstLineOf(text).length));
+        if (!was.trim() || sameStart(was, now))
+            return right.length >= old.length ? left.slice(0, found.at) + right : left;
+        return found.last ? glue(left, now) : `${left}\n\n${right}`;
+    }
+    const line = lastLineOf(left);
+    if (BARE_ITEM.test(line))
+        return `${left} ${right.replace(new RegExp(sxT("LGjyBV-uOj22_uJOIFZt6yBX4aBm2vaYxueQcatVu9kIyyTofQVB5sgn68eNjg_QsAQsj4"), ""), '')}`;
+    const label = line.match(LABEL)?.[1];
+    if (label && halfway(left) && firstLineOf(right).match(LABEL)?.[1] === label)
+        return left.slice(0, left.length - line.length) + right;
+    if (/[A-Za-z][,.;:!?)]?$/.test(left) && /^[A-Za-z(]/.test(right))
+        return `${left} ${right}`;
+    if (BLOCK$1.test(right))
+        return left + (/^[ \t]*#/.test(right) || /\n[ \t]*\n[^\n]*$/.test(left) ? '\n\n' : '\n') + right;
+    return halfway(left) && !titleOf$1(line) ? left + right : `${left}\n\n${right}`;
+}
+const ROUNDS = 1;
+const SCRAP = 200;
+const settle$4 = (finalize, text) => {
+    try {
+        return finalize ? finalize(text) : text.trim();
+    }
+    catch {
+        return text.trim();
+    }
+};
+async function sendText({ system, user, maxTokens, finalize, next, unfinished = halfway, join = glue, place = 'user', signal, onText }) {
+    const first = { system, user, maxTokens, finalize };
+    let request = first;
+    let done = '';
+    let scrap = null;
+    for (let rounds = 0;; rounds += 1) {
+        const before = done;
+        let raw = '';
+        let cut = '';
+        let error = null;
+        try {
+            const reply = await sendReply({
+                system: request.system, user: request.user, maxTokens: request.maxTokens, signal,
+                [place]: request[place] + endRule(request !== first),
+                onText(text) { raw = text; onText?.(join(before, cutMark(text).text), rounds); },
+            });
+            raw = reply.text;
+            cut = finishKind(reply.finish);
+        }
+        catch (caught) {
+            if (!before && !raw.trim()) {
+                if (!scrap)
+                    throw caught;
+                return { ...scrap, rounds, ...(signal?.aborted ? { cut: 'stopped', error: null } : { cut: dropKind(caught), error: caught }) };
+            }
+            error = caught;
+            cut = dropKind(caught);
+        }
+        const { text, ended } = cutMark(raw);
+        const piece = settle$4(request.finalize, text);
+        done = join(before, piece);
+        const result = { text: done, cut, rounds, ended, error };
+        if (signal?.aborted)
+            return { ...result, cut: 'stopped', error: null };
+        if (ended)
+            return { ...result, cut: '', error: null };
+        if (!cut && unfinished(done, rounds > 0))
+            result.cut = 'short';
+        if (!result.cut || ['blocked', 'refused'].includes(result.cut) || rounds >= ROUNDS)
+            return result;
+        if (done.length < SCRAP) {
+            scrap = result;
+            done = '';
+            continue;
+        }
+        try {
+            request = next(done);
+        }
+        catch (caught) {
+            return { ...result, error: caught };
+        }
+    }
+}
+const stop = text => (new RegExp(sxT("JFPyWml2IjA8R1f-dXM664"), "").test(text) ? text : ("" + String(text) + sxT("4Kk")));
+function cutNote({ cut, rounds = 0, error = null }) {
+    if (!cut || cut === 'stopped')
+        return '';
+    const tried = rounds ? sxT("_tn-rdBvWOOLsMWbuqn2n_nskrzyzJUAnjXoOWNlagGTm4") : '';
+    if (error)
+        return stop(errorText(error)) + tried;
+    if (cut === 'blocked')
+        return sxT("fsf4CRJQlhZFggsao9WnzSovh7xPOKz_zumRsyWJEoHKtai0ysYFylQ61mvl-aqBGbsZQI28aDQ");
+    if (cut === 'length')
+        return (sxT("B5PAivoraeMIDUsevdlVbu5PmQ4DiOFGftv") + String(tried));
+    return tried;
 }
 const INFLIGHT_FILE = 'inflight';
 const OLD_KEY$1 = 'totos_inflight_v1';
@@ -3564,7 +3951,8 @@ const listeners = new Set();
 let controller = null;
 let lastSaved = 0;
 let starting = false;
-const BLANK = Object.freeze({ status: 'idle', kind: '', text: '', output: '', error: '', symbol: '', startedAt: 0, revising: false, carry: null, task: null, target: 'user', greeting: false, count: 0, template: '', source: null, was: [] });
+let rework = null;
+const BLANK = Object.freeze({ status: 'idle', kind: '', text: '', output: '', error: '', symbol: '', startedAt: 0, revising: false, carry: null, task: null, target: 'user', greeting: false, count: 0, template: '', source: null, was: [], round: 0 });
 const state = { ...BLANK };
 const CARRY_KEYS = ['genderMode', 'customGender', 'worldMode', 'wealthMode', 'healthMode', 'nonHumanMode'];
 function looksLikeChar(text) {
@@ -3587,12 +3975,6 @@ function emit() {
         }
         catch { }
     }
-}
-function joinOutput(kind, base, text) {
-    if (kind !== 'continue')
-        return text;
-    const head = String(base).trimEnd();
-    return text.trim() ? (head ? `${head}\n\n${text.trim()}` : text.trim()) : String(base);
 }
 function loadOutput(output, { status = 'done', symbol = '', revise = false, task = null, edited = false, source = null } = {}) {
     if (state.status === 'running')
@@ -3637,10 +4019,13 @@ async function startJob(kind, input, { task, scene } = {}) {
     if (state.status === 'running' || starting)
         throw new Error(sxT("D6SxauvwrSA0ZG4zmRIpkI0yJjT6Y_IcPik6hgU3"));
     starting = true;
+    const how = kind === 'rewrite' ? { instruction: input.rewriteInstruction, previous: input.previousOutput } : kind === 'continue' && rework?.at === state.startedAt ? rework : null;
     let request;
+    let text;
     try {
-        const { buildRequest } = await import("./request.js?v=0.82.0");
-        request = buildRequest(kind, input);
+        const { buildRequest } = await import("./request.js?v=0.84.0");
+        text = await import("./unfinished.js?v=0.84.0");
+        request = kind === 'continue' && how ? text.carryOnRequest(input, input.previousOutput, how) : buildRequest(kind, input);
     }
     finally {
         starting = false;
@@ -3668,10 +4053,11 @@ async function startJob(kind, input, { task, scene } = {}) {
     state.template = state.target === 'npc' ? '' : String(input.template || '');
     if (scene !== undefined && kind !== 'generate')
         keepScene(scene, input);
-    Object.assign(state, { status: 'running', kind, text: '', output: kind === 'continue' ? base : '', was: [], error: '', symbol: String(input.symbol || ''), startedAt: Date.now() });
+    Object.assign(state, { status: 'running', kind, text: '', output: kind === 'continue' ? base : '', was: [], error: '', round: 0, symbol: String(input.symbol || ''), startedAt: Date.now() });
+    rework = how && { ...how, at: state.startedAt };
     lastSaved = 0;
     emit();
-    run$1(kind, base, request, controller, task !== undefined, input);
+    run$1({ kind, base, request, own: controller, fresh: task !== undefined, input, text });
 }
 const polish = (text, kind, base, input) => polishIfOn('persona', text, { before: kind === 'continue' ? base : '', input });
 function keepScene(scene, input) {
@@ -3687,62 +4073,56 @@ function keepScene(scene, input) {
         state.carry = rest.playAs ? rest : null;
     }
 }
-async function run$1(kind, base, request, own, fresh, input) {
-    let raw = '';
-    const send = maxTokens => sendChat({
-        system: request.system,
-        user: request.user,
-        maxTokens,
-        signal: own.signal,
-        onText(text) {
-            raw = text;
-            state.text = text;
-            state.output = joinOutput(kind, base, text);
-            const now = Date.now();
-            if (now - lastSaved > 3000) {
-                lastSaved = now;
-                saveInflight({ kind, symbol: state.symbol, output: state.output, at: now, job: metaOf$1(state) });
-            }
-            emit();
-        },
-    });
+async function run$1({ kind, base, request, own, fresh, input, text: { looksUnfinished, joinPeople, carryOnRequest } }) {
+    const join = input.target === 'npc' ? joinPeople : glue;
+    const whole = text => (kind === 'continue' ? join(base, text) : text);
+    const how = rework;
+    let reply = { text: '', cut: 'stopped' };
+    let trouble = null;
     try {
-        raw = await send(request.maxTokens);
-        const clean = request.finalize(raw);
-        if (!clean.trim())
-            throw new Error(sxT("ZaciA2wWUcOufnY8FKJJPDfl-bkryyqqFUe5pHLb71Fdq2CdzpDEve3ZlaBg-s8rd8O3aKp0MP194Y67bZEh6hPdO7AKOa5Bzl7fjI"));
-        finish('done', kind, base, await polish(clean, kind, base, input));
+        reply = await sendText({
+            system: request.system, user: request.user, maxTokens: request.maxTokens, finalize: request.finalize, signal: own.signal,
+            join,
+            unfinished: (text, again) => looksUnfinished(whole(text), { kind, input, closing: request.closing, again: again || kind === 'continue' }),
+            next: text => carryOnRequest(input, whole(text), how),
+            onText(text, round) {
+                Object.assign(state, { text, output: whole(text), round });
+                const now = Date.now();
+                if (now - lastSaved > 3000) {
+                    lastSaved = now;
+                    saveInflight({ kind, symbol: state.symbol, output: state.output, at: now, job: metaOf$1(state) });
+                }
+                emit();
+            },
+        });
+        if (!reply.text.trim() && reply.cut !== 'stopped') {
+            throw new Error(reply.ended && kind === 'continue' ? sxT("3k8Jc1HiQmm0qhMxWmHmGR8RaknbK2EE1OqGVaQcpCZx62kG") : sxT("ZaciA2wWUcOufnY8FKJJPDfl-bkryyqqFUe5pHLb71Fdq2CdzpDEve3ZlaBg-s8rd8O3aKp0MP194Y67bZEh6hPdO7AKOa5Bzl7fjI"));
+        }
     }
     catch (error) {
-        const stopped = own.signal.aborted;
-        let partial = '';
-        try {
-            partial = raw.trim() ? request.finalize(raw) : '';
-        }
-        catch {
-            partial = raw;
-        }
-        partial = await polish(partial, kind, base, input);
-        if (partial.trim()) {
-            finish(stopped ? 'stopped' : 'interrupted', kind, base, partial, stopped ? '' : errorText(error));
-        }
-        else {
-            clearInflight();
-            Object.assign(state, { status: stopped ? 'idle' : 'error', text: '', output: kind === 'generate' || fresh ? '' : base, error: stopped ? '' : errorText(error, sxT("E1kMMIZ251wBqw")) });
-            if (fresh)
-                state.task = null;
-            keepLast(state);
-            emit();
-        }
+        trouble = error;
     }
-    finally {
-        if (controller === own)
-            controller = null;
+    const stopped = own.signal.aborted;
+    const text = trouble ? '' : await polish(reply.text, kind, base, input);
+    if (text.trim()) {
+        finish(stopped ? 'stopped' : reply.cut ? 'interrupted' : 'done', text, whole(text), stopped ? '' : cutNote(reply));
     }
+    else {
+        clearInflight();
+        Object.assign(state, { status: stopped ? 'idle' : 'error', text: '', round: 0, output: kind === 'generate' || fresh ? '' : base, error: stopped ? '' : errorText(trouble, sxT("E1kMMIZ251wBqw")) });
+        if (fresh)
+            state.task = null;
+        keepLast(state);
+        emit();
+    }
+    if (controller === own)
+        controller = null;
 }
-function finish(status, kind, base, text, error = '') {
+function finish(status, text, output, error = '') {
     clearInflight();
-    Object.assign(state, { status, text, output: joinOutput(kind, base, text), error });
+    if (status === 'done')
+        rework = null;
+    Object.assign(state, { status, text, output, error, round: 0 });
     addHistory({ output: state.output, symbol: state.symbol });
     keepLast(state);
     emit();
@@ -3778,11 +4158,15 @@ async function forgetGone(ids) {
         return 0;
     const settings = getSettings();
     if (gone.some(id => settings.statusBars[id]))
-        await quiet$1(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.82.0")).retireStatuses(gone));
+        await quiet$1(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.84.0")).retireStatuses(gone));
     await quiet$1(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$3)).dropHistories(gone));
-    await quiet$1(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.82.0")).forgetOldAvatars(gone));
+    await quiet$1(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.84.0")).forgetOldAvatars(gone));
     let touched = forgetPersonas(gone) > 0;
     for (const id of gone) {
+        if (id in settings.penCopies) {
+            delete settings.penCopies[id];
+            touched = true;
+        }
         if (id in settings.verses) {
             delete settings.verses[id];
             touched = true;
@@ -3859,10 +4243,10 @@ function statusPages(plan) {
 }
 const STATUS_PLAN_RULES = (sxT("IDKqpNmmqDqnrZ0JiVKBVT-bNxF56C1EAAYOWb5QQpwxd_lZ4IV4YoGzPX3crywCtIQaaJMJ17UdNybBC_qrgKMgs-C9GT6b1YEg1r1iD8Vd_SfZKoOZKjs1PhuIKYA-zBRyuL6qbaVNlH9YPEEFSvmZqQDLUxqPk4uG1t3S8ufMtVmHP3TTw79UiCdg7NzCORhMfR_9UacLE2I6bz1ZR9yD8k8ltclxwSdGtGuY6S_IuOSPTaBtRrftEVF76HmemQU_IZquM9--vM33jW_EfdZlRRHLodO84pEyB4DgK3f-obTZAVyhRK9R6r7YKicb0Aw7x-U3DZ6qm-by01sfYZCOC814YSWyxeJeyXrS7AkfRs6uwugbq_9hZooU92hIN0IiJoCks0qt7LV6yFXa-rxXrww9E64NaM2N-RF0VoxCgVMnDv8g0y8R24h-mREj5DfpSYpoX1s1s6nKwHYPs3FZDzwpYf3tgW5Pw3x5Lwm4TV8RfPGY1i6dMDJ2ssRL_wnP0o0qUVoves5kBqSmdS1yg6AYUKV8u4B6VrTDq5BHMvjE6wdYxnrUNkm172rJi1MW0o1Ovqz8zJeb6WnFdiOOK8WLDHYqUVKDDlKe23YGJWpx1P7tOoS6AV1_K8GV57BoqM2jAeFwk3-fIMNn01-tELfEimIYfgNaZioV_8NWYricO3-ek5sRIXiFx4ItTv0uqw_xmMhs5BxFGIUM6x7JBevSszHEkqfpO-BJgVR6djmJfRQmZVhrXWledvpLTDKO1CO--OBtfZU6rqICleFBACnbEdVRZ1tyVHhChjuYIw3qRoJc3Xt1K9hDPx6RXdcCIZ5sG3wizAx52PdFL93Y2VE-JUGuvP3zgMgavb8pKTPQpzZ9Myco1cuAbdLC7BMOOIsw-2XKmFjmncKtLmiCIrr3jBNt27hJcdyzAL3AHmrSnih2LY7-veEYVjfledpMhz41qGp8dBgXVyH-6b-eMlGgq1kHyO6PffFcjQy2Q3h0f0Q09vUEeFN1q1PmToQULWUzHSbjFy6AoM8-obop0ynDJLB2lP5MpG1OceOmB0GWvukTY9uABLn4ZZWjgJem_MX2G3IzP8wKedgzRIshYd2phxpaUi_jINTggWPpsEpMiP7_ms7Kg7x0z-qgTTzMViCYOasQl_ZXWgCgbQsFV4w83pbArN8OvO3qvzTz6l_GjeYr31f7FMjhI9jCeHtVyxM4y07v6fVfEMADJNnu70KgcoSIp_CAbZdJWWYVE74eHGD-2uOhf-h-mSaRSVkMVCfnj-5JGOsicetnAoxxL-tnpHYJkhP_fzGGrgVSmPPfsZT7V0OMhCN4HAsJCCCv5iyYVRlxo0GwcvhQ1ZFg7oBjpI_xAm3ugqEhT040Bkx4Gcks1kJj5YPEFgFAPeceHoK6adf6KIX8WWP_PeMkgCA4QLJe5Q5ZYH-aUdXH_2mr4TOPzXdEPT2sKhHoEkLZ6ql9wYTx7ItBvC6o0QEeYPOw7VOdzZdtVCnOt_9M5BxP4j7QZINr7x9I37Ck2tQYbVgq4g_gl00a-llroP_6yZSsh_BksXasqpwPuezQhdulMEjIi8LNU-BjWRJn6oIekkFtWxvfGPYJYWNPCiRGhY5uxaZKiI9hUIOl0KuLhZTi2gU8P_x-owVwf0XS0wmADGX7NLsdu2ajpqatRBUA-oJftbrEWUz5DUSbclGyhWLSO7FkfWWkUU6aFAjgztTSsOLv5uch9CB60tjJS0uuu3VAwEHgp0oXDvvyh1OaSuGO3R5kObkPPSEM4zZV4RjAZf6mJl6hfZgxWrP2r2zu1r8oyGM-LuKieXthAExytwO0VSPrB0LJw_rd8F-D3GhxGm4t5sq7-AtjR84UBJPqVstIDqfQ-PUH2hSYfgfEwMyBRc4dxrKuoTOcgZRSOwvYrfoPolX33NWJX0JOfGo7XjQcVC9Zx9vMY3w5F-udWaRGEXpx5VbJkZqBykfAIsweb5r2983mppgLtWzmEn6vC2Hjag6Jo2v9Q-TqhWMtR-ACAHoZSUUlZkzBh7xFNaiqjXqylzwVKHykwrOAMqpW0yhU0J1sMzrXNcrn7EDfZpbwXUF6SgVEmXYf64zJtP26ToGWTOD71-pShD1GaNcF-_A1L2wj_n43Iznxd7ECZttgLkHnwfCXq6VsMvDurL6YqWMlh8nc9zWzLbztT2PebNqmskye9pynPbx9-KmHFXpzuHp3ga1h7s7hEhfmoLm47YuTUtpVL-1YLqnw4B7iO9iHSLF8PugKXAi-TNTQg71QLfJTi6uzbU9gui6szctxIPerrpc0MvqjznzyOpvy5_l1G0wHWJf99bh--nWwaAMmhCGeGZsb8Fi6-mQRMhS45JqWxRnt3qCCG19BoWfoXY-PHQiZ7cqi_QI96bTsv7dKwLA8UNHj3Um2_pNWuCQgrkjsd9JWRG9U3wh0sgFU_S-iFA-rDcf0oK3ResZFvWPSvZZdzxgoH6SCgFsBBan83Xdes2OAgdaXSAXg6YxflWXUGbc7uhNFLp38zMiQb9qjhystAR3dzDcJ240wbFLOy34BQD9r-MoKeS3aZgtwfK7JSI6VmEtZe7xHnYCX3jFvpUEDkG7-Xa4GLH4fEYC3bIfg1Jsvzr8woEIoscIMyF93wRcshmZjPfjoygC1cAyXRo_VCEC4o0y1zh7p3oJ5UTMtJwu_B8KuN31SUDvYiDVIEc--5ARb21f4GEffuPr3DU9j8KV4Anm0TC7in0MLuixrzZwfHFHh_DD1hprrfVjd9k7BN_wZsOtyXqWvuQ6GpoIemsYbk-_hOnskMlv46ioADCCiFsXWf3ZGGv3Qns0oBixhJVkcF_5IRMKZ18ExzLSD3nIzXVVfOTA5TypSSqUfY9V6gLd3uEaa6XwccsjJDOHbtwmzLLuhZp1yoKnfvHL81SEuZqu_xlxWcIgleALPhhddymAFwCRPxr2BkTJCiVZYyAP8yDxMOigbgY2gIuBfZCpcxOeRgrCEVOAyAe52k1JcbwMUBzC4vc4lw-B2PKHBZRYrkZP5KE5SX2BFy-_tNb3t-Nj5m53czIc1JFz8JQlkUwM1LStH8JKmnfM7d6z2Sar2_e_OGYOrWNlCZMnW8JxVHccsbJzM8DZnVkfsca0s1cyio2K5TyMXmmKu5Jz1o4-rCuW1E97mKeR5k3vD0_wSyu6DsOr03WdmWp3s7CZUZdOpABizNRrXEl4ny8yQb897rTjDJMnV6RXSB_2yP_krKYTAf6fGAPpTUzOIR42mDGhOblTQbByeK5L8-TmZcxoRp50iEN4OWtfrCxe3JDaalabqzQWL_InRs7Ew4PqixG9RYcYn2_JwLG5kFxHPmOXV3hM6ZR9ClQbTnLmyZ4hkgEtoonCAoN3cqMhq-689FPZFq5GJt19-xqEww4aDrATAPOy6OGpWC4eior62EPBEqQTT4xomSYcLZZj9zdOZ8Oh0Iy6yae2d6IoqWWaBraFIs5UMjzsbtPM3Lo91J7yr2NO4hoiGe9sYyN329cY9BQLf6K9stOeJsFhlGRpCRmyYUAioHcG-vdJziU8sCvs5sLDwmzuze42yO3TZ-b6Ue4SBsVHj0gPuyeFuB4ZErPp6EMtXKPog08U2ihPIFzbAmo8fgIu10GySC22_fvDcujcr3pW39aI_kf9GZZV2VjJufi3u0OwIfwZBiNTdl3N4QtUVARP4Jkt523Xe5_jW4KoOCyYcwtHxBYqpJdJrXtSZFpBCegsnVXvYSOHPAWwC6Q84Uy1hD4_Zd64K7CrMXY87Ujtnl1-eOwv2Esh8KmJbF9YkpEJ3MuGe8AwpIf5On2VldeAojwHk7R6YtknYLs2fHGJ3_7Sq314Whv2zPzbQbnRAIF5nX5vsXACZQ5EPq_xh-9BJTBrv-WmMbq0lu4DS3oESuODbVq-FfkNx84BwfzbnRAeDjBGSw9pVQFoOapBeedGDHUmLOtB7wG9TcPVlyWhXHTWtNvusiMdGeLwm9UBPx4NaEenMgUF42VexH0sjKSTWfkCEQlEAtiW8XPeX_SJIX-Dq9301qLmxS8wiJk1YnizXeyAj3vBkNUGq06ojsezyArcRRxRp_QZEEPnsNVjORDvnk0drJWD7gO7hTg78cbyD-up_PM_nvaoWqQ6tQ5suyOoT8AQ6Lez77m6cSFkn4GhLuLMMqSPEvx5b05gX3qBVQfuvh4q-AWnyvshokoropvnW5YLE812-1zOO2SBwtJi8gGiPtBBhrnz2UG57sN-egcHm5FAryKzUDnpjGjL7qqkGkdTfDZRM3t8t0ngb3wSgA8cZ8kps-vIWhz0o7S0RkWzLb6PdqXVg1bDPJ7bEl6BpRTcYRjTobqm5Vtnluk5-1OLN4Fyz2wrhFfvK3LxCLQ0K8tQD1_eIDrDELSQQCa8KdWDB0g6KYfsy6ahtXx6Me6MhA-xmMDFcJyCIpGznQRRPptTtRvWvABrb403tbJ7VNqGS4k16U4A2o293-Yew2FlgIiE7iEywhBrhd3w4azQUir8b-WSekELngAiARwDd3XXverDB1Buju1ThhS8jwRUARdcsdJXZ7REU_xI26pyMO8-KHecoaqRRATq1l-85K9NNe8hqvOA0nuFf_EOUAq5Yjb60-hKsCJQaDe2RWQD3ebkcDslkm8P-uf3sg0lj2FXZqZkCkxJBDkWEcrOTHZTHGOeoMq4V3nijtDKzm7wT5z9y-J8zZjVkW-uqXpI_lny0axZwXU9fXxa9M9NmPbAg1urPe26IE24ELxy7vPlrMOQ9Nfvs4FZof0d09BebBmL7u2wu-xXnE8tPgdTyCz5pXNk57tJ9JA0_l6dDo5EYhb26kYQklUrlLDggOVH7GbD6m88hMpwpHz0rLRXr7IsFeDMHdgnPQIfgTKsYDNBwma_UFxo1URsdMy5aP0ztrdZQ6s4Z8xqQQO_V3RKuk20GG3lmTsrSzHyh1oBf5fCwN4d2bPIQR6NR6bhheLEsAQn5NFqvDsiqGgz3oc-egnE1zI7Ft-4xc803-Kb07XEY5XGciWhpTTIj37e_8-jHstEWEz76pnkAi5_GpLsFiSLIz3yNz011hqQHIk8-6F3qzyEuVTgdpzs2n8EuaSM1Zjmto8_SAmRsvDWK4DqHi6svWtb5z9oxuXwMFHp_PIpVmtIes6jjbF4jfpCrkfD9M7XJAsbl-slrGsy98xBtCRGAopWfeycr242nghtTxvYq9wjYjA9CkAUsEmepZLflAke6SxpOcgKzryiyUyVwTc1z4iXaTKz4NqgWYdSoPyitG9k6sgud9Rxh7X-uVDhcLRqlz-V-en2k0A_Agu9RPhjkxc3IO4PcBIirlZ6Z4JYW9fj-kvhpiaz66-QJ22qglaCIxcbKp8nxiJ4vOg8Ei9RiibV75qQDfP769GierIfGcU1Maj7dzJdNXYvAPT0DKjAX4TP-vI1yhnl3SLR4808gGdpZJDaPuZ7CPBEWBIlDApG1A0-q1yuVJeEtclo3yFpqm-k3qLXyXF6ardLUGfozIJIEJl0a5JCzRSWLoaSo39Fc-6lPCWQrw0sz_CMPfy5t8w4MjKNo1cE6zI1CSvRfKFxe4B-j-tbweN0ewCeYeD0_jZChjrYB37j9CBMAxa2V72gUupM97NTGUlzG9Ry9qWN8kXs9ciDuB9a4wljYhy2qOpfUtq5wwC7jtQQqrqWZsHUbziH4IsAzreyR5RSFUKRpK5n35qUTdP-UgE8xHBkrXS0gx3M4LK10fGTAsyE1cxebjggSFYCNoYO3_xYf2W9IoxAo3sGeND-3SbgYSHYOtHduyoB_TTgDUvCVTcfYVGjA8VhVcw9WOHqn0_a689LtdwqlWuGUK7qM4901_Yaa2FzrnWFdVd_WkSE-frHZezohStdjWyCJ8N1aTfsI0DrXi-hs-h10HzH_0FUPpKJeoN4crXsRQqjqeyzC2s-TQP1P-3huXf7R3KOVYobnuGGVLE5gX69Hp-bXioKCBPO-_fZN8O4RA4Tq83vK88JCGpY-xKNG4998omcqjNvxaAXVjKIWrXzJVMgOPrL9OECztduRl6u72pi-bNli_nF6adgrbDCyFdNN-8iFdbsx2DC-uOIEhD3JIjn9hS0yhJuRWHTcc6Y0hTsZvYpqHfoeCMyvgnmcQCm69nnppqisr0_ZAocqNvSOyXw0c7D2htVWUlI0Sw-a7zkB2LTtYECJ4BInrh_imfo5qpZ3ZkuBJFmIIEQ_ZEmvk5MsU2iGGPE7LxxelMv1h9kNriMA13MNfhD8Ns_DUO_a0YTf_46yxPMBXEUmpb4TwtxT7CbGsn_i_kP0ksaUU5YjOqUIORsOYPNIJ18LItmRya282udPpxiirznoLBkzYYWYw0wcyqKm7Jp1L2yKK1NNowZV-SPx1T5wrgXH_RnnClkCSqEMO3avud_Gn0Ruh_A4L2heu1VC9reBxe4"));
 const STATUS_PLAN_FORMAT = (sxT("sx1nrRyCfccK5u76fn7oBfc6oydeTsPNK_xg0I-8mv2sQfdqqYTdzxFFGykk2Db0GiAcXsZqel7hcSuZVYvRGZdazccpbSmr_A8e9zhWYXc7bJfmvwlfHK6Mtbp_Iu1-so8nyV1DcqqPJlVAonjZ3_hwanyW2bnjn6uCSJZWMCUAnk2CUBME7VeXAjxenjbZZOzAX-R8WAIGPhXBq4qKkegZwsp_6zFDRMdkbJxbEtelTmB1IZle5Gm58Sc9p9cpZAtwO6W47oT1fu0yQO7EqM6qegYh74_cy0IVIAZ7MKbe8RsZMRTAhNKCC5IuH4-ZWYnwNIT1n2vjXPCkiK04fiEWMmTePv2JgPYmeUK2QNy9k5HNMoPtsyZMcd0QOugWtmXlTdjms_QTTgi_qD6NMPLseNmHmUpLdpLUFg22mpBqaOEH-Iz8714xPqkFkJs0J3yoO0SEZTiIqiXDba9akpuClgFeym-39Tyj-0QNvy4PvH_gzdwDrY5nxA35mgHTNkApFoiWibtiL50T3_TsUTRWEgi3wa5yQ7uvJA7ymC9HdwRL8jI27ZUssWoTexTZCZP_UjONsHpqXGx1yo6MmtioreOF_YWFcbPyoaw4aIISSrLTY4VaRcsUx7c5KZlZkdDuHBs6abnSKxn-5plR2CLNLnU3Lbs-AKVrIVBpUiN5SwfBmDMhDWoZXtOwyEXgGXWYC9Y7Gjh5y2M-9ZQT1-mdwx0EWHxvTmCEFMpZ1-_XmJ1Pp184jWDDFcZraWU7_HGDqlhnND2fEevuWoheHmCJkAQT5PUUzRW-Aq8E3F0neqr71oEoYO4VK28KGL1Kuwg2wJ0Dn3zKf6YDVwRfV1BCFQasoYA9fRHWHmAH-HqsjU8leBQOfzuzwCo5mfV0FKzgFeagdx36SmWZM7WyKXSoysIbK5aLG7sb6gcV"));
-const line$1 = (value, max) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+const line$2 = (value, max) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const MOVES_MAX = 80;
 function clip$1(value, max) {
-    const text = line$1(value, 1000);
+    const text = line$2(value, 1000);
     if (text.length <= max)
         return text;
     const head = text.slice(0, max);
@@ -3884,7 +4268,7 @@ function cleanItem(raw) {
     if (name.length < 1 || TAKEN$1.has(name))
         return null;
     const gauge = new RegExp(sxT("VVkClCKBf-oPyzKZizyoC9ob2kWljpEFnYylHPFhFZQ-kXE66DQJ5o1ap3Zpiw"), "i").test(String(raw.kind || "")) || (!Array.isArray(raw.states) && raw.low && raw.high);
-    const item = { name, moves: clip$1(raw.moves, MOVES_MAX), note: clip$1(raw.note, 20) || sxT("05zQEKDi"), only: line$1(raw.only, 120) };
+    const item = { name, moves: clip$1(raw.moves, MOVES_MAX), note: clip$1(raw.note, 20) || sxT("05zQEKDi"), only: line$2(raw.only, 120) };
     if (gauge) {
         const start = Math.round(Number(raw.start));
         return { ...item, kind: sxT("NYa8X4"), low: label$1(raw.low, 8) || sxT("xD7"), high: label$1(raw.high, 8) || sxT("Dhw"), start: Number.isFinite(start) ? Math.min(100, Math.max(0, start)) : 50 };
@@ -3899,11 +4283,11 @@ function cleanLook$1(raw) {
     if (!raw || typeof raw !== "object")
         return null;
     const name = label$1(raw.name, 8);
-    const shape = line$1(raw.shape, 500);
+    const shape = line$2(raw.shape, 500);
     if (!name || !shape)
         return null;
-    const art = line$1(raw.art, 80);
-    return { name, from: line$1(raw.from, 80), ...(art ? { art } : {}), shape, day: line$1(raw.day, 160), night: line$1(raw.night, 160), motion: line$1(raw.motion, 100) || sxT("kaf"), strip: line$1(raw.strip, 100) };
+    const art = line$2(raw.art, 80);
+    return { name, from: line$2(raw.from, 80), ...(art ? { art } : {}), shape, day: line$2(raw.day, 160), night: line$2(raw.night, 160), motion: line$2(raw.motion, 100) || sxT("kaf"), strip: line$2(raw.strip, 100) };
 }
 function cleanPages$1(raw, items) {
     const taken = new Set(items.map(item => item.name));
@@ -3912,13 +4296,13 @@ function cleanPages$1(raw, items) {
         if (!one || typeof one !== "object" || pages.length >= STATUS_PAGE_MAX)
             continue;
         const name = label$1(one.name, 6);
-        const parts = (Array.isArray(one.parts) ? one.parts : []).map(part => line$1(part, 16).replace(new RegExp(sxT("8jza6hurzOzCuuxzvPG"), "g"), "")).filter(Boolean).slice(0, STATUS_PART_MAX);
+        const parts = (Array.isArray(one.parts) ? one.parts : []).map(part => line$2(part, 16).replace(new RegExp(sxT("8jza6hurzOzCuuxzvPG"), "g"), "")).filter(Boolean).slice(0, STATUS_PART_MAX);
         if (!name || TAKEN$1.has(name) || taken.has(name) || !parts.length)
             continue;
         taken.add(name);
-        const tap = line$1(one.tap, 100);
-        const start = line$1(one.start, 200).replace(/["<>]/g, "").replace(new RegExp(sxT("gi2-fvDVVhNCcUtnjnVor39GYmf"), "g"), sxT("l67"));
-        pages.push({ name, what: line$1(one.what, 100), parts, tap: new RegExp(sxT("OtFfA5-YoCAEAWxZr5_niuBWunzibZw03ev"), "").test(tap) ? "" : tap, start });
+        const tap = line$2(one.tap, 100);
+        const start = line$2(one.start, 200).replace(/["<>]/g, "").replace(new RegExp(sxT("gi2-fvDVVhNCcUtnjnVor39GYmf"), "g"), sxT("l67"));
+        pages.push({ name, what: line$2(one.what, 100), parts, tap: new RegExp(sxT("OtFfA5-YoCAEAWxZr5_niuBWunzibZw03ev"), "").test(tap) ? "" : tap, start });
     }
     return pages;
 }
@@ -3942,13 +4326,13 @@ function parseStatusPlan(raw, { pick, keep: fallback, pages: fallbackPages } = {
     const look = cleanLook$1(data.look) || cleanLook$1(listed[Math.round(Number(pick ?? data.pick)) - 1]) || listed.map(cleanLook$1).find(Boolean);
     if (!look)
         throw new Error(sxT("xUsSc4Yh58DkWX2hJWN87EZ1YkZCcCmco4GA04"));
-    const ideas = (Array.isArray(data.ideas) ? data.ideas : []).map(idea => line$1(typeof idea === "string" ? idea : idea?.idea, 160)).filter(Boolean).slice(0, 3);
+    const ideas = (Array.isArray(data.ideas) ? data.ideas : []).map(idea => line$2(typeof idea === "string" ? idea : idea?.idea, 160)).filter(Boolean).slice(0, 3);
     const none = value => (new RegExp(sxT("OtFfA5-YoCAEAWxZr5_niuBWunzibZw03ev"), "").test(value) ? "" : value);
     return {
-        routine: none(line$1(data.routine, 400)),
-        wardrobe: none(line$1(data.wardrobe, 240)),
-        home: none(line$1(data.home, 160)),
-        routes: none(line$1(data.routes, 400)),
+        routine: none(line$2(data.routine, 400)),
+        wardrobe: none(line$2(data.wardrobe, 240)),
+        home: none(line$2(data.home, 160)),
+        routes: none(line$2(data.routes, 400)),
         items,
         keep: keepOf(data.keep, fallback),
         pages: cleanPages$1(Array.isArray(data.pages) ? data.pages : fallbackPages, items),
@@ -4055,10 +4439,10 @@ const CARD_CLOCK = Object.freeze([sxT("p8Nr44"), sxT("EGNWTy")]);
 const TAKEN = new Set([...CARD_CLOCK, sxT("tZpK4I"), sxT("XPG"), sxT("T79")]);
 const CARD_PLAN_RULES = (sxT("jthJ7c4_qWKNtvJa71kFxdHI_p8rqKyqeuhDfcYVDdnvoeh4oBxBEq1y8OwK2SxOFgHI9-HiyXo6lk9_Q-j6qKb39y18wPftzblycMIlLQJtQYFQYLMyHWL4KrgNMkZ2qO3pcfAJdYXrA8rYXQH_BAi2Iq6DDgKvJvYbMboBhpHq6WCYk0IVk_IwHSMYiiA4-NaswPJ1U9wIwsM8WmSprfxY5wV4aNQwG3i-0uLtQ5jIz22cphrtIEtwcBm1g7Cox5C6JtPtBqlk-UX8degCo01cwgren_hBpkAvYdXF9cdiyu_deZZfO9HgSvWnET0pI8aU6VZcIxp1Lmlw1vM_iigK5AgbTx0zo1WSl_yFRLEf50cQc_axUpq_ldHHe5HJotETBCFq8cdbc2xb2qpHia14LdpP9BppxBWYFUxh2fMELMPpsAZAoZ5kt8vT29VU1oCngRjr-aaXHGaE1l7JWWYgS3alV8SkJ76jikjZF8ERpVFiT54AIDUQIuH0Oi2aAb-CoWvscJiEyf5AlSyFLqJBkAd_lIdhUYWWmFDQi9C1fQE5b3nGmTRH9UQz1JjflBizOHJn74iyGI7wckJ7PJLHaubc9bVEkSc5GIPYb-V_Wa5CgAzsMbG2VHTIJThAS-dMfJJYLLf55OTH7m1LV92oG_f_iVeSvCmYYw1-vCF3aJ2IRHIcsT2KaBHo978n_2xF8kgRFGE1kn_vmr1yhN3-ue6X8Q7uelRKGqFS5G4t55cCDd0T_mMpvos6tsZcY5XYsTSA0tnaIxiYHBy6KUCDszpEIUkp_zRcsiSuNNDAuosnD_nCVNjbVIoWOKFf1DOLDO4d3uYL3AJyjVMwwcfglnYUGn1kmkDU2Ca1K57doqMgbMiFKKuP-U74kuz6x8a_oZS_tCsCXjBpMa1dq74Tuji1F7q6BM-oQL9p5893pNGIG9hCazdu_tCwriwpTemnyhpajzqqyth2d6hs9bAohkPUmy7aMqDSBN3M_5s-2aR52_J7qrM1o8qnyfebCiQ21MTeCcqz4sztB1SgL7E1T57W5bnOMZ5scxQjP0T0xKW_6zjgmQkFUWr3VKeV8w5Rj-tk-CxmNqcfUIcK4z6n_iWUEmQsd_A9BYze2Xj_k75LMBS_SQuKh6tWkQKE2ZX2mf798XXfMpo_ztj6HUij1qZUVI3Ny92paclmT2fOvtTbTbyaj77R3scVF_KMcis9OM2CysV4oIh4U8j1C-aG5vPY-qDQVz1OcoALWXpgx9ysLPskkqIzZCeh_FKSmBFUfXWOYPB_XJRV0gWUA00t5_d_im6aIIreWcZeiol-EthGpxHHfspYf7U89oyTNKriXkdH7Ou549uLpHo5BSEBjeuy8ZHYSeVr_rHkpyrV0hpaPoWC2uD8GpGEvM2_DTVb5u24sBNksbLtgIAmOfv6kaFtd0Cm1h68rEtKrCz9CwZ_crFhA8CIu_Mby_A1guFuzWLO7yQuxU9W29lBXsVnuJy9-B-B5KRs2455ZGHTXIhHxSUuh1X_6fmi5y8G2NWp7HTZ4fyk7o6wYn2AfIZick_zNiVYx_66fktmiSamLJiP2t8Zm2irOMvpv3Wnhc3hApGLpU53Lgqm-fFOFNphFkfYIwHpmkA-NewUCfzhihQ0FbjF0m-cR_PGKP-GKyu4tRHibZB8ZtN3m1TQeRnFRqjUp3LeqlhLd7kY18zNgX6g-eifLkVJM-O49TB7fZIBarkl8x4MaUfNTHn8QSoLE3dXG95pY_J_wuQR2ag5hlYvO3eERZVSRWsA5JPJZ8OdEODApSM-K5lfsuGHPfL7JMKI8-Ftm39WTg2G85Db9p3TaO_082SIhzpvrNwiBdVE5wnaOATKu23K8Rk2ZF0x9NdYbfphr9U5JZCzyR7Qqba0IOlrAEfZeHCAyV-lBdEkkwGiKDWsCMp_KoJSTLMo1gop1oIUX7u4XgUe-u2iKotZy3z7-iCMeUFw_kr1JKR7-XWQKQkQOHft44NekuPjHRKh5Z0gwc2Y3ai1i-0ALaaEfFvHQ3yhwA99NrIvsC-MNYUMoJaBSXMbbFc53FfR1uYHHFKp_kPr6BGT-OTsesTOeF7shK_foIxG7tCV2fTCKmYAzVUsrX6nV1vAOIpoR1tV_ESdXKzYmIXb1J-ZA7Qvj3Ts52EAxUCCGskTS3nWgwpx4Zp06TsCWfmdnClH6Xl14CKodXEBksmPfCyrzXCMdnX56zjEVML2vIdfbrYruFd_l6MCycUfBPmRgsdGzLNO2CcjdAWwz1iEyZs0qqM099XXP6Gx1rYNbRGLd0DPVsyb4RweYCPF-TYjMuYMXQU7yhrynfvOkEBg4bs7fEtju-3quWQjBWoplEkJyldSQriTZe2qD1vCfFnqDzmMjQmf_4ox0XPpGtbkLS__-3UvzsTschJMWdPqscmR_omt92aoBKcOx5G_7_ukMOP1ficNJtiRxR9Q7r2V5EAmG4oo2fSt7BqbSPFmg4kBuBYTB6K1peH7yzoBdQ9SqLvD6bwFYhFNE0VXizPXbv2jS2RFNMvtDlEnw0sCyHdxwEW0f2UrTYtPFRRyOeIV3Uphdew-qmRtpoRsuoG8nSY4NTHVXxwYWpOdN4mS0C9CjlnNS8dWQCa3ETPxyUyURd9FZtDrfS71koHjuBevKmuMnvqXSZ_0WyrSTMvw5V3dDPD7V4gwStbFbPayemAkS0dc0nVKLtFebqW7uaCMceVGWg4hgDGHx_YJBAkYC2LWn_UbH8HrWqW78wLpX6vjXO3cQdNHJfJb7hp5tuMK17e1-JCHcZGX_0taQufD_DrMfRcaio_HpbrHwoRMbYRXnudZZxDGl-_InPmnf0yAnyjnHWtXc82qiZOTvsxg1ig-1LM1otawHnbI15urcv5F2uMvrSKR3cabCzdACoEbGC692UGi2rhf3K_TEzUkRUsfGQNJ2qr-ZS_YPZhVcumefzJj7CWxA-DTOSBwEd8nVheJWR7lHsZnZmhRkJ4VdsyjfX60UFsU6UvDQLlLPbibBbRWq3FcQ9zrHv6sM6YV5YHzCXp8N2GpUXQTb9p5P-r6aTKuCfoIeDz4TRjRgi9dU_VmINpU3lbzV3I1zt4fHnlmRYE7hSItI9TLtzxp8e5pk5YH3Oca3bgOPuNXZfIKdxYM4I9w5uCD7HxLOsf974-IQDBGnuSANsv9CUP6qr8VzaEPxXhMOZwX8JONzfcksPpB7MvogHY_xpbomuZu8eNTL2pvjGoO-G21nIPSjDA5WjI4IjQ4lEyBMtfEbrvI4lA1igas3LA9N88Ow0_AGui4i7CyN9vUxfIsuX-x6wHfUBpXJlGOU0TBwMnFIVDRD8kca_51tNwkp7J4EiL4LMfR4Urjoebv7CzXCicTPdbvCpFPoO-TeLkGFBpznXpoyGYL3_jDSaJFxGAkovb0qGDVZuC-dh4WJZg3TZDLGWGKUm5dVSMSJmuOtMZILvlMYbnGtSRg2TmJ0Q7fgPj7cttVtwZS53DIArHNcb4BhnQU8gdlUgT6AkqdU-IvFy43I1kL6Q3UIxQJyjSPAQO0h22DpKeetBt3EphH_sqiJF0SJHyjPGrzPQTdWjdvRKaqvoZoIsgBNUXS3_AJ7HBA66LaUbWZu67-0Ja1BIGtH-dxUobMfwU-mAgHosHm-bV3SxLZCV7xl8U3MqpUOu7zKrV9LEfCdoiZb1bVmQvmkU-bJ0jAGNkh3NkvPKVlQu9j_dGwK5dNIr14e8fty8-UHL2S1RzAhUcmjmbjISV9wZq5wj0lhuyDHuQarXsnsU3XPZaznxVsG2K5T606UJwzDcklBJ_RVSfAAbcG446OrTWuDn5AMfZt_P3RDofe6UKMiYXDrEZ_peofEtDJVU3-2cbKB7i-mWWtRvblRQ_iM_y1BfaIlJ1SOzEcVfaytP8lIosxn6xUEe-hwyxLqUMAvAETkaOufEPZSGp9lHhIEWXklNUYXoiBf2Nik6NABHrse4tDteht9SSSzMw-Yzenc2ivmvy132p2Lqb9eVMFdc8vOI83_B1wvf5r6-BIC2wXsL6f8LcVwIGfFv0o7mOzJguWllkl9r8lIyHDyHyBlagNKB7eFKFg46dLHdNI1wUPMBg-KzLFcDRLkmKiNS3ldxdYXrnxBzELOwaNYU8M-svtmdzo8usPMwxq0P-srRKIZOGsr7tprvcvVBfqqu53n1LqVg8ObkbLTpasD4msIia658wKgrVdhgNMh3o_iu1eO2ya9MhPwdIgYzYeRlDoA8SnS4Rq2meMjYBxGKoX0XUrQ0wEnd1m-WX4BKTCxWKcz5JRYn1Ltb_8FiIMAhxZgmTO-XwPf8-e9TYJbaapH63U3-xdGeCU02pwcHVmMmp-0I8SoKo9zzAqv38HKJL_PDOzE6WZyav6N4qu8GC5mIkEWWbwgCyQ4Zy5NbIVgVtX5q3_Wzs8_N2GUb3zbVHL7JpbgW83xvqIjXApwGeXwnrcbBVDDdATsLEQZi_exWt93AjimRMitM9KB2WiIP02WnQ-47iiWD5o2m_1Ie20nyzSzEAq-NO1Ckpn_ajWi1F7Rey8ULrD8HgyPiapxPfYOjp2fy78L3FRfVxldWTjkBuXB3k8MBlcnNstPR5xRTgXvcAiHzgEo5Z6ZPdhNhOPaaDBKS4qkxCYz0qoln6u3aJL8xf0ijvsxvZ2QiXWpknjKeOsrMgsc7uCXYZFJZOMf4EtEcInoT1l79_8cN88xhPVmYrW7tSV182AT0PU6a7AmaLEbZqAZQNfHQZ7DM0R0o3uHleavgJbJQ-MGjkUqyhuX8dmuHiPn6T4HOJ89KnpuQS5YAJ30yE67n5lO_EpffjjHYOBR8uH8PVimwNwya3YVvF3KvQOZTBDOQE6eXt3CUpC_JbYHPilJXDK_R6PF7CGirxnB25SWVn5Honpbu0rkazaYGfGvtfPF7G-gi8Itz9emwbg57PatntkN97JuSKOtCEst4rcQL0BWeD0irZdb8lG04kfPNoFh2R5kkk8Q76e4H9Uiuwx4cjfrSvnUvSdtZTeGvHcKjoI460s6FB652tfTq0Tzh5uOYxQHWrZRKF33pYFyND92D0rthr-2ljjwibhy-xWYccq5SuQlHNhIn7iWz_lB7m9Wg-nd0H7vRXjBDXeHq_3vwDezReOFHRAvtqAdj5L616ml6ebaHXHEmKs-50PsFUp09PwzuWgcaLEh3gioJDRZ8ks4CfgceUSErAkw6NHi0BrQSMeL_rzBXhNQsqLDE_DG2-Po1CRnTqeP-i-WUUvIrG_kNvyHluay22wdOaJ3AplpzIiTCaIOXn5omwtGHJUzbdR6UPqvHkW9MsZUVusRbusGMGFpHv10vXhf5jgHczAPUS7dETB0vuq1gwY5xkUhMZftC36CDU_3P3z1-MDHa3cHuCkT6kogNugw34fOaDMwyVCUpOv_AXqxZRBVLZVeunadmsF-GyP1XwCcDGn-Yu431UNiBLWYkEIJqWcBW2pvbpjBdP5r-Txw206CtSRZR5UlwD6e5kBzFQjlK1__AmIkYD5wbr4lsticYqpBLnqZlo_0WvMsKhymSy8wUcpdUPy-hz0ANtoxdf_MCIPpLE5a4edgK3xF-sMuVjrVTtlrO10YZJQHBhJnooZpObGVI-8BBqqpwL8EBf8Dwgb_IMRXfkMyZUFbPXEiPaGJdyRBb5akLUnpuk1LUsYmsx1ogNJG_3HRsMtQQiGcrTSSpm-RHS6z_tM5EL_0sw1s_qbBpC8Vb-ZNc3l4npeU_-kd3ur3LQxaPK6MyRKtWK23nN97KaSgL7eYMfn50Pou_fu1L3-DdugX3z6WyqMalAMQgxRgnoLZ7UIpLrgbq75g0_d-Cgd8WbI9LlnVH2M5KswfJ2oD2g7J5bt87ADWVEweP1qAClNoVdfvUjuSXkkN1dzluJlsaDgAIaanRllgih4lVCG0nWyUmkuox-GbyUqw9QOFpcmRqA1RtMgzAUhWCn-MvrX1R_2CWqDjtFR9r9S4xsK5ob_yszJOlxd1JLHx_y1dRghGeSrG0YPZxmJHd3tT5K9tB-uvPmkocAWtpqNYzrb6-KJwptsqoWTpWL2I4"));
 const CARD_PLAN_FORMAT = (sxT("WpDJf-cmQ-DIXbvaFeDI4-HvES06HtDiztPn6VdUIVtKH775xrejuYiM3MKy0sfTy5TQlz46uu11Tj0wdtiPtp2agc6hosya2_paKF5AIXfip11BS4tU5wvrgAHM0daGHW5_YXLfyHFchOQWkDs0DYVeXLL84Yr5EmxQ1jd9iDGYbEla309qOUqaOrrZIOyEQsgNYNaPQ6fCCHJ_vgzv6dw__lzHwvSDi1wH7Ni-bL-NVdXwIpcTpjPl-YMST7NO37SpVZuqLwxZqJOgONxWhDaMheI13XwWbAQoDI2PIy3wpq3odbly8i5klxGCVCXwuBof9csxw3Bd8h59NFr6E-wnb5tWgAv1-WmNFvTpbgN2N14bQ8azqxw7gWwkHt1SejF3OJkJQtJSJodlIy5mH9xk_YpRyTRyAZakBdT7TIbTZKTlcg9XmLG2ez3vSlTlxAtBPE8KYenC5uTpmWj41Cl_4gfpeixup0jrt-Hmd6XHaLfaL4jbnJfxbkg6j81-BTb_OwAcaf_tqwbYHH5T_qZgX4m2VMrRLq0VYSAaWQATBylvNdFpQdJuCc_bZKerdKQt8HKvnl29fKSYoYASV443na1xwEO9cCMQmsC46q50_U9QSGymeyN3GVW1GcSOSHHOKpPBZKTSRHWE39vnDfIbbIheST8_MotlvIdu7RF-BpQxxCyktE0adxS_wNDrv6ObKtAcxYGb1k7lL2lNKd6n5vo4IcmOf92DGTrRdyCtQtKJjPajEzsFkAUuezx1--oV5yXbf6zI6yAlZ9e7ijB88v_ZtDTWDzqu-1dXhP-lbEmCxRysmMUIWR9RQIco90B8kOOKN7wyQIxSl1l6QaQMEre2d_GgLrnJ45YUyXmm5ZD4_hWQpOfDduU8i6wyhI_CIB0U28uQM9JoVP6EpsuQFmoEiUB2uBp6grOBxPPxJOfKP-JNh0jShitJmy3TDPekIojTOcyjUeecuEypW3Q1fnMgUuB8lx0N3GrD2vFOvQDjHa1lz9GgTxzwbZRwCWUZAPvwB7hNJNyL3T43mfmJeTRixo5J_FWk8TJdbggqSU73FMtxdZD7w9FJ4r-6hhVluBfM43EsTtZ_uVC23FGo50Clf_qA4Qv0Gu3HzHA3ua051kqtQ01DEYdsD0nzwz-wZG6O4QyqP9zyNVd-hOF9WHQIO4"));
-const line = (value, max) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+const line$1 = (value, max) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const WHEN_MAX = 90;
 function clip(value, max) {
-    const text = line(value, 1000);
+    const text = line$1(value, 1000);
     if (text.length <= max)
         return text;
     const head = text.slice(0, max);
@@ -4069,7 +4453,7 @@ const cardLabel = (value, max = 8) => {
     const name = String(value ?? "").replace(new RegExp(sxT("oyA-CP2MLxJ5qiqdXrCGEn0rwb7r6QGAOuhXZdZxfhSh8jT9Behwe6F8e7JMD-BehZYLUAeenaofx7ECa9gT-Z2fqy-hYuZR1cwg7vFL1EWOOULllgS5pSqHHC9jmab_7av"), "g"), "").replace(/^_+/, "").slice(0, max);
     return /^\d+$/.test(name) ? (sxT("Yba") + String(name)).slice(0, max) : name;
 };
-const cardValue = (value, max = 60) => line(value, 400).replace(/["<>]/g, "").replace(new RegExp(sxT("gi2-fvDVVhNCcUtnjnVor39GYmf"), "g"), sxT("X67")).slice(0, max);
+const cardValue = (value, max = 60) => line$1(value, 400).replace(/["<>]/g, "").replace(new RegExp(sxT("gi2-fvDVVhNCcUtnjnVor39GYmf"), "g"), sxT("X67")).slice(0, max);
 function kindOf(raw) {
     const kind = String(raw?.kind || "");
     if (new RegExp(sxT("sh4zeXW0AQUib2qRD_-jkSh_9vXh6qeW"), "i").test(kind))
@@ -4112,7 +4496,7 @@ function cleanVar(raw, taken, { field = false } = {}) {
             return null;
     }
     else
-        spec.what = line(raw.what, 24) || name;
+        spec.what = line$1(raw.what, 24) || name;
     if (!field) {
         spec.start = cardVarValue({ ...spec, start: undefined }, raw.start);
         spec.when = clip(raw.when, WHEN_MAX);
@@ -4142,7 +4526,7 @@ function cleanList(raw, taken) {
         if (key && !(key in rows))
             rows[key] = Object.fromEntries(fields.map(field => [field.name, cardVarValue(field, from[field.name] ?? "")]));
     }
-    return { name, of: line(raw.of, 60), max, fields, start: rows, when: clip(raw.when, WHEN_MAX) };
+    return { name, of: line$1(raw.of, 60), max, fields, start: rows, when: clip(raw.when, WHEN_MAX) };
 }
 function cleanPages(raw, vars, lists) {
     const names = new Set([...vars, ...lists].map(one => one.name));
@@ -4156,8 +4540,8 @@ function cleanPages(raw, vars, lists) {
         if (!name || TAKEN.has(name) || pages.some(page => page.name === name) || !holds.length)
             continue;
         holds.forEach(item => free.delete(item));
-        const tap = line(one.tap, 100);
-        pages.push({ name, what: line(one.what, 120), holds, tap: new RegExp(sxT("OtFfA5-YoCAEAWxZr5_niuBWunzibZw03ev"), "").test(tap) ? "" : tap });
+        const tap = line$1(one.tap, 100);
+        pages.push({ name, what: line$1(one.what, 120), holds, tap: new RegExp(sxT("OtFfA5-YoCAEAWxZr5_niuBWunzibZw03ev"), "").test(tap) ? "" : tap });
     }
     return pages;
 }
@@ -4165,11 +4549,11 @@ function cleanLook(raw) {
     if (!raw || typeof raw !== "object")
         return null;
     const name = cardLabel(raw.name);
-    const shape = line(raw.shape, 600);
+    const shape = line$1(raw.shape, 600);
     if (!name || !shape)
         return null;
-    const art = line(raw.art, 80);
-    return { name, from: line(raw.from, 80), ...(art ? { art } : {}), shape, face: raw.face === true || new RegExp(sxT("PnDItn2Vl6iKmbMTmi-KZrbkMh3jE-vmws7ne4"), "i").test(String(raw.face ?? "")), day: line(raw.day, 160), night: line(raw.night, 160), motion: line(raw.motion, 100) || sxT("kaf"), strip: line(raw.strip, 100) };
+    const art = line$1(raw.art, 80);
+    return { name, from: line$1(raw.from, 80), ...(art ? { art } : {}), shape, face: raw.face === true || new RegExp(sxT("PnDItn2Vl6iKmbMTmi-KZrbkMh3jE-vmws7ne4"), "i").test(String(raw.face ?? "")), day: line$1(raw.day, 160), night: line$1(raw.night, 160), motion: line$1(raw.motion, 100) || sxT("kaf"), strip: line$1(raw.strip, 100) };
 }
 function cardClock(text) {
     const [when = "", tail = ""] = String(text ?? "").split(new RegExp(sxT("xcl8SoYtAS4"), ""));
@@ -4195,7 +4579,7 @@ function parseCardPlan(raw, { pick, before } = {}) {
         time: clock.when ? ("" + String(clock.when) + sxT("l67") + String(clock.night ? sxT("PlC") : sxT("p7f"))) : before?.time || "",
         vars, lists,
         pages: cleanPages(Array.isArray(data.pages) ? data.pages : before?.pages, vars, lists),
-        ideas: (Array.isArray(data.ideas) ? data.ideas : []).map(idea => line(typeof idea === "string" ? idea : idea?.idea, 160)).filter(Boolean).slice(0, 3),
+        ideas: (Array.isArray(data.ideas) ? data.ideas : []).map(idea => line$1(typeof idea === "string" ? idea : idea?.idea, 160)).filter(Boolean).slice(0, 3),
         looks: [look],
     };
 }
@@ -5144,7 +5528,7 @@ async function pickLook(code, look) {
         return;
     busy$1 = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.82.0");
+        const { switchLook } = await import("./install.js?v=0.84.0");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -5168,7 +5552,7 @@ async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.82.0");
+            const { setTod } = await import("./install.js?v=0.84.0");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
@@ -5179,7 +5563,7 @@ async function pickTod(code, tod) {
         todBusy = false;
     }
 }
-const live$1 = Object.freeze(Object.defineProperty({
+const live$2 = Object.freeze(Object.defineProperty({
     __proto__: null,
     pickLook,
     pickTod
@@ -5553,13 +5937,13 @@ async function fillLast(id) {
     if (next !== chat[id].mes)
         await tavernHelper()?.setChatMessages?.([{ message_id: id, message: next }], { refresh: 'affected' });
 }
-let started$2 = false;
+let started$3 = false;
 function startMvuStatus() {
     const ctx = getContext();
     const types = ctx?.eventTypes || {};
-    if (started$2 || typeof ctx?.eventSource?.on !== 'function')
+    if (started$3 || typeof ctx?.eventSource?.on !== 'function')
         return;
-    started$2 = true;
+    started$3 = true;
     const safe = (name, run) => async (...args) => {
         try {
             await run(...args);
@@ -5854,7 +6238,7 @@ const isBox = value => !!value && typeof value === 'object' && !Array.isArray(va
 const copy = value => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 const alike = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const dig = (stat, keys) => keys.reduce((at, key) => (at && typeof at === 'object' && Object.hasOwn(at, key) ? at[key] : undefined), stat);
-function put$2(stat, keys, value) {
+function put$1(stat, keys, value) {
     const last = keys[keys.length - 1];
     const home = dig(stat, keys.slice(0, -1));
     if (!home || typeof home !== 'object' || last === '__proto__')
@@ -5988,7 +6372,7 @@ function planned(stat) {
         return stat;
     const next = copy(stat);
     for (const { keys, value } of held)
-        put$2(next, keys, copy(value));
+        put$1(next, keys, copy(value));
     return next;
 }
 function readVars() {
@@ -6005,7 +6389,7 @@ async function writeCells(at, steps) {
             const next = copy(vars || {});
             if (next.stat_data)
                 for (const { keys, to } of steps)
-                    put$2(next.stat_data, keys, copy(to));
+                    put$1(next.stat_data, keys, copy(to));
             return next;
         }, { type: 'message', message_id: at.floor });
         return;
@@ -6013,7 +6397,7 @@ async function writeCells(at, steps) {
     const ctx = getContext();
     const next = copy(ctx.chatMetadata.variables || {});
     for (const { keys, to } of steps)
-        put$2(next, keys, copy(to));
+        put$1(next, keys, copy(to));
     ctx.chatMetadata.variables = next;
     await ctx.saveMetadata?.();
 }
@@ -6155,7 +6539,7 @@ function applyRules(stat, before, rules) {
                 const to = settle$2(rule, before ? dig(before, at) : undefined, now, stat, at);
                 if (to === undefined || alike(to, now))
                     continue;
-                put$2(stat, at, Array.isArray(to) ? [...to] : to);
+                put$1(stat, at, Array.isArray(to) ? [...to] : to);
                 moved.push({ keys: at, from: now, to });
             }
         }
@@ -6195,29 +6579,12 @@ function recentMessages(say = '', most = 4) {
     }
     return list;
 }
-async function put$1(at, text) {
-    const helper = tavernHelper();
-    if (helper?.setChatMessages) {
-        await helper.setChatMessages([{ message_id: at, message: text }], { refresh: 'affected' });
-        return;
-    }
-    const ctx = getContext();
-    const message = ctx.chat[at];
-    message.mes = text;
-    if (Array.isArray(message.swipes))
-        message.swipes[message.swipe_id ?? 0] = text;
-    try {
-        ctx.updateMessageBlock?.(at, message);
-    }
-    catch { }
-    await ctx.saveChat?.();
-}
 async function editText({ at, before, after }) {
     const old = String(getContext()?.chat?.[at]?.mes ?? '');
     if (!old.includes(before))
         throw new Error(sxT("ebcqXkrIxW85Sz0Bg20rugbhnr5cLeYxRvgoOHNRpmwTm4"));
     const next = old.split(before).join(after);
-    await put$1(at, next);
+    await writeMessage(at, next);
     return { chat: chatNow$1(), at, before: old, after: next };
 }
 async function undoText(undo) {
@@ -6225,7 +6592,7 @@ async function undoText(undo) {
         throw new Error(sxT("ODxHxLKDWza3EbBIL47fZOnLXfL7fQSGH_mCTrKYFJ0q5ZkvXlRNKm4D3rI"));
     if (getContext()?.chat?.[undo.at]?.mes !== undo.after)
         throw new Error(sxT("Sw36lPDURftG6evT-Kv8yihk0Xtaey6WYdGMLohhbna"));
-    await put$1(undo.at, undo.before);
+    await writeMessage(undo.at, undo.before);
 }
 const safe = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const LINK = sxT("jwDL-BM5UAZ9VABFpeoCIJ0yaCiX37IMWjN4oQfaKgr2Mw2i-z9QUlTOihA9Vm_5PKyw28oiZx9vwI");
@@ -6295,10 +6662,10 @@ async function tellOpening(pairs) {
     if (next !== last.mes)
         await editText({ at: chat.length - 1, before: last.mes, after: next });
 }
-const form = () => import("./form.js?v=0.82.0");
-const PROMPT = 'totos_cheats';
-const IN_CHAT = 1;
-const DEPTH = 1;
+const form = () => import("./form.js?v=0.84.0");
+const PROMPT$1 = 'totos_cheats';
+const IN_CHAT$1 = 1;
+const DEPTH$1 = 1;
 const rulesOf = own => [...own.locks.map(({ keys, value }) => ({ kind: 'keep', paths: [keys], value })), ...own.on.filter(item => item.kind !== 'story')];
 const swipeOf = floor => getContext()?.chat?.[floor]?.swipe_id ?? 0;
 let seen = null;
@@ -6337,7 +6704,7 @@ async function settle$1({ once = false } = {}) {
             try {
                 const to = item.find ? castLike(cell.value, item.value, item.find) : item.value;
                 const now = dig(next, cell.keys);
-                if (fitsValue(now, to) || !put$2(next, cell.keys, copy(to)))
+                if (fitsValue(now, to) || !put$1(next, cell.keys, copy(to)))
                     continue;
                 steps.push({ keys: cell.keys, to });
                 said.push({ path: cell.keys.filter(key => typeof key === 'string').join('.'), from: now, to });
@@ -6388,8 +6755,8 @@ function lastStat(from) {
 function tellStory() {
     const ctx = getContext();
     const text = cheatStoryText(cheatsOf().on.filter(item => item.kind === 'story'));
-    if (text || ctx?.extensionPrompts?.[PROMPT])
-        ctx?.setExtensionPrompt?.(PROMPT, text, IN_CHAT, DEPTH, false, 0);
+    if (text || ctx?.extensionPrompts?.[PROMPT$1])
+        ctx?.setExtensionPrompt?.(PROMPT$1, text, IN_CHAT$1, DEPTH$1, false, 0);
 }
 async function onGenerate(type, options, dryRun) {
     tellStory();
@@ -6404,13 +6771,13 @@ function onShown() {
         late = setTimeout(() => { settle$1().catch(error => console.warn(sxT("7J3F8yDgFNtsQWIexWLGKPdQK5z8sFngRdPml2hhvCQ"), error)); }, 1500);
 }
 function enter() { clearTimeout(late); seen = null; tellStory(); look$1(); }
-let started$1 = false;
-function startLive() {
+let started$2 = false;
+function startLive$1() {
     const ctx = getContext();
     const types = ctx?.eventTypes || {};
-    if (started$1 || typeof ctx?.eventSource?.on !== 'function')
+    if (started$2 || typeof ctx?.eventSource?.on !== 'function')
         return;
-    started$1 = true;
+    started$2 = true;
     const on = (type, run) => {
         if (type)
             ctx.eventSource.on(type, async (...args) => {
@@ -6434,12 +6801,12 @@ function startLive() {
     on('mag_variable_update_ended', onUpdated);
     on('mag_before_message_update', onSaving);
 }
-const live = Object.freeze(Object.defineProperty({
+const live$1 = Object.freeze(Object.defineProperty({
     __proto__: null,
     enter,
     look: look$1,
     settle: settle$1,
-    startLive,
+    startLive: startLive$1,
     tellStory
 }, Symbol.toStringTag, { value: 'Module' }));
 const FILE = 'draft';
@@ -6488,13 +6855,13 @@ function look(file) {
 }
 const kept = settings => Object.fromEntries(Object.entries(others).filter(([key, item]) => !touched.has(key) && Number(item?.at) > (Number(settings.drafted[key]) || 0)));
 let busy = null;
-let again = false;
+let again$1 = false;
 async function write$1({ leaving = false } = {}) {
     clearTimeout(timer);
     timer = 0;
     since = 0;
     if (busy && !leaving) {
-        again = true;
+        again$1 = true;
         return;
     }
     const work = (async () => {
@@ -6518,8 +6885,8 @@ async function write$1({ leaving = false } = {}) {
         if (busy === work)
             busy = null;
     }
-    if (again) {
-        again = false;
+    if (again$1) {
+        again$1 = false;
         await write$1();
     }
 }
@@ -7692,7 +8059,7 @@ function spicy(rand = Math.random) {
 }
 const SHELLS = '.TH-render, .xiaobaix-iframe-wrapper, .mes_text, [data-tt-runtime-slot-id], [script_id]';
 let on = false;
-let started = false;
+let started$1 = false;
 const heard = new WeakSet();
 const pageOf = frame => {
     try {
@@ -7745,7 +8112,7 @@ function onClick(event) {
     event.stopImmediatePropagation();
     if (doc === document)
         wrapRandom(window);
-    import("./flow.js?v=0.82.0").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
+    import("./flow.js?v=0.84.0").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
 }
 function listen(win) {
     if (heard.has(win.document))
@@ -7789,11 +8156,11 @@ function reloadKeepers() {
 }
 function startWatch() {
     on = true;
-    if (started) {
+    if (started$1) {
         rescan();
         return;
     }
-    started = true;
+    started$1 = true;
     reloadKeepers();
     rescan();
     new MutationObserver(list => {
@@ -7842,23 +8209,36 @@ async function onEnter() {
     const ctx = getContext();
     const avatar = currentCardAvatar();
     const note = noteOf(avatar);
-    if (!note?.perChat || !ctx?.chatMetadata)
+    if (!(note?.perChat || note?.only) || !ctx?.chatMetadata)
         return;
     const chat = chatKey();
     const noted = ctx.chatMetadata[CHAT_KEY];
-    let want = typeof noted === 'string' ? noted : (Array.isArray(ctx.chat) && ctx.chat.some(message => message?.is_user) ? '' : note.id);
     try {
-        const mine = want ? (await readVersions(avatar)).list.find(item => item.id === want) : null;
-        if (want && !mine)
-            want = '';
+        const { list } = await readVersions(avatar);
+        const find = id => list.find(item => item.id === id);
+        const shared = id => {
+            let at = find(id);
+            for (let left = list.length; at?.only !== undefined && left > 0; left -= 1)
+                at = find(at.only);
+            return at?.id || '';
+        };
+        let want;
+        if (typeof noted === 'string' && (note.perChat || find(noted)?.only !== undefined))
+            want = find(noted) ? noted : '';
+        else
+            want = note.perChat && Array.isArray(ctx.chat) && ctx.chat.some(message => message?.is_user) ? '' : shared(note.id);
         if (chatKey() !== chat)
             return;
         if (want !== noteOf(avatar)?.id) {
-            await useVersion(avatar, want);
-            toast('info', want ? (sxT("prZ8EwSzFclOUGqJ23ZjO4") + String(mine.name) + sxT("vBP_OTbu5fU_TYEU8VhZO4")) : sxT("9K8L6hEOyAFBbmQxLTJcyw497GvpqUOF_6fUhgZXbna"));
+            await useVersion(avatar, want, chat);
+            if (chatKey() !== chat) {
+                await onEnter();
+                return;
+            }
+            toast('info', want ? (sxT("prZ8EwSzFclOUGqJ23ZjO4") + String(find(want).name) + sxT("vBP_OTbu5fU_TYEU8VhZO4")) : sxT("9K8L6hEOyAFBbmQxLTJcyw497GvpqUOF_6fUhgZXbna"));
         }
         else
-            markChat(avatar, chat);
+            markChat(avatar, chat, { turned: true });
     }
     catch (error) {
         toast('warning', (sxT("mmWNt9BzTq5hXA2a1Wjxu_nsWaG60aF5NbGOolKtJlQiPy") + String(errorText(error))));
@@ -7875,4 +8255,102 @@ const follow = Object.freeze(Object.defineProperty({
     onCardRenamed,
     onEnter
 }, Symbol.toStringTag, { value: 'Module' }));
-export { noteOf as $, cleanCustomGender as A, stripWrapping as B, objectStarts as C, objectEnd as D, parseObject as E, salvageJson as F, sendReply as G, finishKind as H, replyCut as I, joinReply as J, cardParts as K, cardPartText as L, ensureBackup as M, NPC_COUNT_RANGE as N, writeCardParts as O, touchCard as P, polishIfOn as Q, cleanGreeting as R, oldLocal as S, readJsonOr as T, updateJson as U, dropOldLocal as V, report as W, chatKey as X, MARK$1 as Y, listCharacters as Z, snapPersona as _, currentGroup as a, fitsText as a$, catchUp as a0, makeShelf as a1, once as a2, sendChat as a3, setSectionBodies as a4, cardScripts as a5, isMvuScript as a6, openCharacter as a7, findRegexString as a8, SCRIPT_COUNT as a9, freeBookName as aA, writeSectionsToBook as aB, rememberVerse as aC, setSectionsEnabled as aD, removeSections as aE, VERSE_TITLE as aF, unfoldVerse as aG, cleanVerse as aH, setAutoLock as aI, autoLockOn as aJ, snapPersonas as aK, normalizeGenderMode as aL, applyGender as aM, buildGenderPrompt as aN, genderUserLine as aO, goneRegexString as aP, verseOf as aQ, controlsIn as aR, screenRoots as aS, panelRoots as aT, commitLabel as aU, optionFor as aV, itemFor as aW, shownIn as aX, named as aY, bare as aZ, holds as a_, assembleLook as aa, pageCss as ab, writeJson as ac, styleFile as ad, statusMvuRoot as ae, statusMvuValues as af, statusMvuRules as ag, MVU_TITLES as ah, writeMarkedEntries as ai, MARK as aj, RULE_TITLE as ak, LOOKS_TITLE as al, statusRuleText as am, recordOf as an, newBookName as ao, MOTION as ap, LAYOUT as aq, RULE_VERSION as ar, codeFor as as, saveRecord as at, readLooks as au, removeJson as av, dropRecord as aw, statusRecords as ax, isOldInstall as ay, readJson as az, currentCardAvatar as b, readParams as b$, litIn as b0, itemText as b1, press$1 as b2, pickOption as b3, addOption as b4, write as b5, labelOf as b6, diceIn as b7, leavesOf as b8, shown as b9, freeName as bA, genderModeFromRecord as bB, slimModes as bC, adaptModes as bD, moveModes as bE, addHistory as bF, clearOutput as bG, restoreJob as bH, keepLast as bI, CARD_SYMBOL as bJ, isFreshChat as bK, TASK_LIMITS as bL, SECTION_FIELDS as bM, npcEntry as bN, rememberedVerse as bO, tavernHelper as bP, mvuRunning as bQ, findSource as bR, statusKeep as bS, statusPages as bT, hasOldInstalls as bU, textKey as bV, backendPayload as bW, DEFAULT_PARAMS as bX, EFFORTS as bY, EXCLUDABLE as bZ, COMMON_EXCLUDED as b_, clickable as ba, viewOf as bb, begin as bc, end as bd, plainName as be, follows as bf, messageVariables as bg, spicy as bh, cardLists as bi, flat as bj, readFields as bk, minesOf as bl, judge as bm, listWith as bn, inOrder as bo, press as bp, near as bq, groupsOf as br, squeeze as bs, ownerOf as bt, nameOf as bu, readCard as bv, countsAtOnce as bw, listBeside as bx, luckOf as by, diceNear as bz, characterBookNames as c, lookCss as c$, readExtra as c0, effortClash as c1, listProfiles as c2, currentConnectionInfo as c3, cleanUrl as c4, cleanKey as c5, normalizeAntiAuditMode as c6, listHistory as c7, openHistory as c8, removeHistory as c9, alike as cA, readKey as cB, CARD_FIELDS as cC, hunks as cD, lookVersions as cE, deleteVersion as cF, NAME_MAX as cG, renameVersion as cH, useVersion as cI, forkVersion as cJ, setPerChat as cK, watchVersions as cL, firstMessage as cM, throughRegex as cN, ensureNotGenerating as cO, rawGreetings as cP, greetingPlaces as cQ, addCardSwipe as cR, changedParts as cS, restoreVersion as cT, listVersions as cU, KEEP$1 as cV, buildAdaptInstruction as cW, wholeObject as cX, cardValue as cY, cardVarValue as cZ, cardStart as c_, clearHistory as ca, linkOf as cb, setLink as cc, listCandidates as cd, entryTemplate as ce, copy as cf, strayRule as cg, planVars as ch, setVars as ci, redraw as cj, sourceNow as ck, unsetVar as cl, showValue as cm, screens as cn, recentMessages as co, readVars as cp, screenText as cq, isBox as cr, dig as cs, castLike as ct, editText as cu, fitRule as cv, undoText as cw, readOwners as cx, knownOptions as cy, fieldText as cz, currentCharacter as d, prefixOf as d0, elementRange as d1, scopeHtml as d2, wrapLook as d3, cssForPage as d4, STATUS_LIMITS as d5, cleanStatusHtml as d6, cleanStatusCss as d7, STATUS_PLAN_RULES as d8, STATUS_PLAN_FORMAT as d9, cardBar as dA, statusBarClean as dB, store as dC, live$1 as dD, turn as dE, mvu as dF, link as dG, hide as dH, follow$1 as dI, live as dJ, draft as dK, watch as dL, follow as dM, parseStatusPlan as da, parseCss as db, splitTop as dc, stringifyCss as dd, addSectionsToBook as de, slimTarget as df, buildSlimInstruction as dg, buildMoveInstruction as dh, canAddScripts as di, cardInitText as dj, cardValuesText as dk, cardRulesText as dl, CARD_PLAN_RULES as dm, CARD_PLAN_FORMAT as dn, CARD_BAR_LIMITS as dp, parseCardPlan as dq, store$3 as dr, payload as ds, cardBackup as dt, greetings as du, store$2 as dv, job$1 as dw, store$1 as dx, forget as dy, statusBar as dz, characterFields as e, cleanName as f, fitsToPlay as g, guessGender as h, characterByAvatar as i, NPC_COUNTS as j, getJob as k, looksLikePerson as l, stopRevising as m, normalizeNpcCount as n, loadOutput as o, personHits as p, connectionSummary as q, readGreetings as r, switchGreeting as s, stopJob as t, startJob as u, watchJob as v, wholeNpcText as w, parseNpcs as x, npcField as y, bringBack as z };
+const LIVE_EDITS = 12;
+const LINE = 90;
+const line = (value, max = LINE) => { const text = String(value ?? "").replace(/\*\*/g, "").replace(new RegExp(sxT("Dk0V35HFFS9uW2Ojx_Gku29ZYYJ46EkRqxMJ5EhBr71FAYlEsr_LSCaAOrVrH9RvvOrWs_jGUCIJcq81wJVEII"), ""), "").replace(/\s+/g, " ").trim(); return text.length > max ? `${text.slice(0, max)}…` : text; };
+function charEditStory(edits, user) {
+    const who = String(user ?? "").trim() || "{{user}}";
+    const people = new Map();
+    for (const edit of (Array.isArray(edits) ? edits : []).slice(-LIVE_EDITS)) {
+        const [by, was, now] = [line(edit?.by, 40), line(edit?.was), line(edit?.now, LINE * 2)];
+        if (by && was && now)
+            people.set(by, [...(people.get(by) || []), (sxT("lUXIz-023k-zU3ZK") + String(was) + sxT("c5Xv26ioDH-zU3ZK") + String(now) + sxT("Xqk"))]);
+    }
+    return [...people].map(([by, lines]) => (sxT("_HjWS321") + String(by) + sxT("OvHhNaUH") + String(by) + sxT("C51ZFTKuTczWuUei6yZErgavY2qQzWq4BAGXo5eElea") + String(lines.join("\n")) + "\n" + String(who) + sxT("rtMoUQn0fqtGMJMMiS_JmRIFzDLkxzmK_UKBjIyoeqcOeswLJnF07uzEQanCBxOk") + String(by) + sxT("LvT9f1Dh41iPuy") + String(by) + sxT("Ci93UqR5-XvWxKqe-ph0ZUU-DYjMUS9md07-ZfGBIc2CGj48WZ4ajXHdvDhPzJq_") + String(by) + sxT("U6uKoAQrxk_OUQ4zH1LyEmRdKsVk7pIwK8WWMgU3") + String(who) + sxT("Xg_1J44E5iv5xS9jyeLy58AsFP67ls9216QGKwd97X-z-VkSC4l_nXe50sZaX4"))).join("\n");
+}
+const PROMPT = 'totos_pen';
+const IN_CHAT = 1;
+const DEPTH = 4;
+async function standing() {
+    const ctx = getContext();
+    const { copy, done } = penOf();
+    if (!done.length)
+        return [];
+    const persona = await currentPersonaId();
+    const version = noteOf(currentCardAvatar())?.id || '';
+    const written = String(ctx.powerUserSettings?.persona_description || '');
+    const holds = {
+        persona: item => copy?.id === persona && (item.stroke?.target.kind !== 'desc' || written.includes(item.stroke.after)),
+        card: item => !!version && item.version === version,
+        floor: item => { const at = item.undo.find(one => one.target.kind === 'floor')?.target.at; const mes = ctx.chat?.[at]?.mes; return typeof mes === 'string' && seenText(mes).text.includes(item.now.slice(0, 40)); },
+    };
+    return done.filter(item => holds[item.areas[0]]?.(item));
+}
+async function tell({ silent = false } = {}) {
+    const ctx = getContext();
+    const text = silent ? '' : charEditStory((await standing()).map(({ by, was, now }) => ({ by, was: named$1(was, true), now: named$1(now, true) })), ctx?.name1);
+    if (text || ctx?.extensionPrompts?.[PROMPT])
+        ctx?.setExtensionPrompt?.(PROMPT, text, IN_CHAT, DEPTH, false, 0);
+}
+let started = false;
+function startLive() {
+    const ctx = getContext();
+    const types = ctx?.eventTypes || {};
+    if (started || typeof ctx?.eventSource?.on !== 'function')
+        return;
+    started = true;
+    const on = (type, run) => {
+        if (type)
+            ctx.eventSource.on(type, async (...args) => {
+                try {
+                    await run(...args);
+                }
+                catch (error) {
+                    console.warn(sxT("khlelIwxLfPHGYLl1XRqKa_cotdY4Ka3kttJLV6h"), error);
+                }
+            });
+    };
+    on(types.CHAT_CHANGED, () => tell());
+    on(types.GENERATION_STARTED, type => tell({ silent: type === 'quiet' || type === 'impersonate' }));
+    on('js_generation_requested', (id, kind, config) => (config?.totosDropped ? null : tell()));
+}
+const live = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    startLive,
+    tell
+}, Symbol.toStringTag, { value: 'Module' }));
+let going = false;
+let again = false;
+async function goHome() {
+    again = true;
+    if (going)
+        return;
+    going = true;
+    try {
+        while (again) {
+            again = false;
+            const now = await currentPersonaId();
+            const copies = getSettings().penCopies;
+            const lock = getContext()?.chatMetadata?.persona;
+            const want = copies[lock] ? lock : copies[now];
+            if (want && want !== now && personaById(want))
+                await switchPersona(want);
+        }
+    }
+    finally {
+        going = false;
+    }
+}
+function onPicked(id) {
+    const copies = getSettings().penCopies;
+    if (going || !copies[id])
+        return;
+    delete copies[id];
+    saveSettings();
+}
+const home = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    goHome,
+    onPicked
+}, Symbol.toStringTag, { value: 'Module' }));
+export { connectionSummary as $, listCharacters as A, undoRecord as B, snapPersona as C, revertIn as D, currentCardAvatar as E, noteOf as F, catchUp as G, openFloor as H, smallUndo as I, currentGroup as J, characterFields as K, switchGreeting as L, MARK$2 as M, NPC_COUNT_RANGE as N, readGreetings as O, cleanName as P, personHits as Q, looksLikePerson as R, fitsToPlay as S, guessGender as T, characterByAvatar as U, normalizeNpcCount as V, NPC_COUNTS as W, wholeNpcText as X, getJob as Y, stopRevising as Z, loadOutput as _, objectEnd as a, controlsIn as a$, stopJob as a0, startJob as a1, watchJob as a2, parseNpcs as a3, npcField as a4, bringBack as a5, VERSE_TITLE as a6, unfoldVerse as a7, cleanVerse as a8, once as a9, writeMarkedEntries as aA, MARK as aB, RULE_TITLE as aC, LOOKS_TITLE as aD, statusRuleText as aE, recordOf as aF, MOTION as aG, LAYOUT as aH, RULE_VERSION as aI, codeFor as aJ, saveRecord as aK, readLooks as aL, removeJson as aM, dropRecord as aN, statusRecords as aO, isOldInstall as aP, setAutoLock as aQ, autoLockOn as aR, snapPersonas as aS, normalizeGenderMode as aT, applyGender as aU, buildGenderPrompt as aV, genderUserLine as aW, halfway as aX, reworkNote as aY, goneRegexString as aZ, verseOf as a_, readJson as aa, freeBookName as ab, writeSectionsToBook as ac, rememberVerse as ad, newBookName as ae, setSectionsEnabled as af, removeSections as ag, ensureNotGenerating as ah, lineOf as ai, named$1 as aj, makeShelf as ak, sendChat as al, setSectionBodies as am, cardScripts as an, isMvuScript as ao, openCharacter as ap, findRegexString as aq, SCRIPT_COUNT as ar, assembleLook as as, pageCss as at, writeJson as au, styleFile as av, statusMvuRoot as aw, statusMvuValues as ax, statusMvuRules as ay, MVU_TITLES as az, salvageJson as b, rememberedVerse as b$, screenRoots as b0, panelRoots as b1, commitLabel as b2, optionFor as b3, itemFor as b4, shownIn as b5, named as b6, bare as b7, holds as b8, fitsText as b9, near as bA, groupsOf as bB, squeeze as bC, ownerOf as bD, nameOf as bE, readCard as bF, countsAtOnce as bG, listBeside as bH, luckOf as bI, diceNear as bJ, entryTemplate as bK, SECTION_FIELDS as bL, isAbout as bM, latestFloor as bN, freeName as bO, genderModeFromRecord as bP, slimModes as bQ, adaptModes as bR, moveModes as bS, addHistory as bT, clearOutput as bU, restoreJob as bV, keepLast as bW, CARD_SYMBOL as bX, isFreshChat as bY, TASK_LIMITS as bZ, npcEntry as b_, litIn as ba, itemText as bb, press$1 as bc, pickOption as bd, addOption as be, write as bf, labelOf as bg, diceIn as bh, leavesOf as bi, shown as bj, clickable as bk, viewOf as bl, begin as bm, end as bn, plainName as bo, follows as bp, messageVariables as bq, spicy as br, cardLists as bs, flat as bt, readFields as bu, minesOf as bv, judge as bw, listWith as bx, inOrder as by, press as bz, cleanCustomGender as c, firstMessage as c$, tavernHelper as c0, mvuRunning as c1, findSource as c2, statusKeep as c3, statusPages as c4, hasOldInstalls as c5, textKey as c6, backendPayload as c7, DEFAULT_PARAMS as c8, EFFORTS as c9, recentMessages as cA, readVars as cB, screenText as cC, isBox as cD, dig as cE, castLike as cF, editText as cG, fitRule as cH, undoText as cI, readOwners as cJ, knownOptions as cK, fieldText as cL, alike as cM, readKey as cN, CARD_FIELDS as cO, hunks as cP, lookVersions as cQ, deleteVersion as cR, NAME_MAX as cS, renameVersion as cT, useVersion as cU, forkVersion as cV, setPerChat as cW, watchVersions as cX, sendText as cY, halfNote as cZ, cutNote as c_, EXCLUDABLE as ca, COMMON_EXCLUDED as cb, readParams as cc, readExtra as cd, effortClash as ce, listProfiles as cf, currentConnectionInfo as cg, cleanUrl as ch, cleanKey as ci, normalizeAntiAuditMode as cj, listHistory as ck, openHistory as cl, removeHistory as cm, clearHistory as cn, linkOf as co, setLink as cp, listCandidates as cq, copy as cr, strayRule as cs, planVars as ct, setVars as cu, redraw as cv, sourceNow as cw, unsetVar as cx, showValue as cy, screens as cz, sendReply as d, live as d$, throughRegex as d0, rawGreetings as d1, greetingPlaces as d2, addCardSwipe as d3, changedParts as d4, restoreVersion as d5, listVersions as d6, KEEP$2 as d7, addSectionsToBook as d8, slimTarget as d9, cardRulesText as dA, CARD_PLAN_RULES as dB, CARD_PLAN_FORMAT as dC, CARD_BAR_LIMITS as dD, parseCardPlan as dE, store$3 as dF, payload as dG, cardBackup as dH, greetings as dI, store$2 as dJ, job$1 as dK, store$1 as dL, forget as dM, statusBar as dN, cardBar as dO, statusBarClean as dP, store as dQ, live$2 as dR, turn as dS, mvu as dT, link as dU, hide as dV, follow$1 as dW, live$1 as dX, draft as dY, watch as dZ, follow as d_, buildSlimInstruction as da, buildMoveInstruction as db, buildAdaptInstruction as dc, wholeObject as dd, cardValue as de, cardVarValue as df, cardStart as dg, lookCss as dh, prefixOf as di, elementRange as dj, scopeHtml as dk, wrapLook as dl, cssForPage as dm, STATUS_LIMITS as dn, cleanStatusHtml as dp, cleanStatusCss as dq, STATUS_PLAN_RULES as dr, STATUS_PLAN_FORMAT as ds, parseStatusPlan as dt, parseCss as du, splitTop as dv, stringifyCss as dw, canAddScripts as dx, cardInitText as dy, cardValuesText as dz, characterBookNames as e, home as e0, finishKind as f, currentCharacter as g, cardParts as h, cardPartText as i, joinReply as j, ensureBackup as k, polishIfOn as l, cleanGreeting as m, penSaid as n, objectStarts as o, parseObject as p, oldLocal as q, replyCut as r, stripWrapping as s, touchCard as t, readJsonOr as u, updateJson as v, writeCardParts as w, dropOldLocal as x, report as y, chatKey as z };

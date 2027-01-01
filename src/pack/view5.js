@@ -1,49 +1,15 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, X as currentPersona, L as h, e as errorText, O as icon, P as replace, U as copyText, V as formatCount } from "./idle.js?v=0.82.0";
-import { e as getSettings, h as readUi, w as writeUi } from "./boot.js?v=0.82.0";
-import { d as drawAvatar, b as backendName } from "./backends.js?v=0.82.0";
-import { r as readSong, p as patchSong, l as listSongs, M as MAX_SONGS, s as saveSong } from "./store3.js?v=0.82.0";
-import { bO as rememberedVerse, k as getJob, a3 as sendChat } from "./chat.js?v=0.82.0";
-import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.82.0";
-import { an as loreText, aq as readCurrentBooks, E as skippedEntriesOf, ao as loreCandidates, o as openSheet, r as radioGroup, ap as pickLorePerson, ar as trackState, ak as trackTask, as as setTrack, at as watchTrack, au as isOn } from "./panel.js?v=0.82.0";
-import { s as sunoSong, d as driftLines, l as lyricSections, a as sunoOf, L as LinkError, w as withSuno, t as toolOf, b as askOthers, c as wantsSpoken, e as dropSpoken, f as tidyLyrics, g as singLyrics, h as sungLines } from "./timing.js?v=0.82.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.82.0";
-import { c as costNote } from "./cost.js?v=0.82.0";
-const ROOM = 12000;
-const LEFT_OUT$1 = new RegExp(sxT("Ak01Vj-2HFPWWaZHAXoanT-HB7ZKzc5tG6SoEarkiGMd3K1LsAa9ed6RRW5eAP9E8EVuElla-Vu-odiNwLYLuO0r9L15CQDKt44OiBch-rCMOZ_x_tyQqwAv29oAfOB6OcaJF6J_VWgjTA2ueAiSKkUbqx8IVsdjKPImkCfWA4kEum7UP9Q_OlqFFX03WLk2kRJ53afvwpkixYHLxY3P2rKpHPPSmtDTqmzlNZM-te4xNCACbsxxIm359aiPCL7Lo9Dm8WG0_oAMC7t4UfCBvPlohhdHDVJsH7kzYi8udH6oc966wSPI6AYZQE_l6ggl3pI2Sg0dnjl0tm14GxBtpWQXW6ctZYykKgU"), "i");
-const INTIMATE = /NSFW/i;
-const namesOf = name => [...new Set([name, ...String(name).split(new RegExp(sxT("0BFpfMGzRyenKcXpaj8B8Cog"), ""))])].map(part => part.trim()).filter(part => part.length >= 2);
-function entriesAbout(books, { name, own = null, isCard = false, room = ROOM }) {
-    const names = namesOf(name);
-    const says = text => names.some(part => String(text).toLowerCase().includes(part.toLowerCase())) || (isCard && /\{\{char\}\}|<char>/i.test(text));
-    const found = [[], []];
-    for (const book of books)
-        for (const entry of book.entries) {
-            const content = String(entry.content || '').trim();
-            if (!entry.enabled || !content || (own && own.book === book.name && String(own.uid) === String(entry.uid)) || INTIMATE.test(entry.title) || LEFT_OUT$1.test(`${entry.title}\n${content}`))
-                continue;
-            if (says(entry.title) || (entry.keys || []).some(says))
-                found[0].push({ title: entry.title, content });
-            else if (says(content))
-                found[1].push({ title: entry.title, content });
-        }
-    let left = room;
-    return found.flat().filter(entry => {
-        const size = entry.title.length + entry.content.length;
-        if (size > left)
-            return false;
-        left -= size;
-        return true;
-    });
-}
-async function loreMaterial(item, name) {
-    const own = await loreText(item);
-    const { books } = await readCurrentBooks();
-    const skipped = getSettings().reference.skippedBooks || [];
-    const used = books.filter(book => !skipped.includes(book.name)).map(book => { const off = new Set(skippedEntriesOf(book.name)); return { name: book.name, entries: book.entries.filter(entry => !off.has(String(entry.uid))) }; });
-    const more = entriesAbout(used, { name, own: item.card ? null : { book: item.book, uid: item.uid }, isCard: !!item.card });
-    return [own, ...more.map(entry => (entry.title ? `## ${entry.title}\n${entry.content}` : entry.content))].join('\n\n');
-}
+import { sxT } from "../textTable.js?v=0.84.0";
+import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, Q as currentPersona, N as h, e as errorText, S as icon, T as replace, X as copyText, Y as formatCount } from "./idle.js?v=0.84.0";
+import { h as readUi, w as writeUi, e as getSettings } from "./boot.js?v=0.84.0";
+import { d as drawAvatar, b as backendName } from "./backends.js?v=0.84.0";
+import { r as readSong, p as patchSong, l as listSongs, M as MAX_SONGS, s as saveSong } from "./store3.js?v=0.84.0";
+import { b$ as rememberedVerse, Y as getJob, al as sendChat } from "./chat.js?v=0.84.0";
+import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.84.0";
+import { bw as loreCandidates, d as openSheet, f as radioGroup, as as pickLorePerson, bx as trackState, r as readReply, C as CUT_REPLY, by as setTrack, bz as watchTrack, bA as isOn } from "./ball.js?v=0.84.0";
+import { l as loreMaterial } from "./material.js?v=0.84.0";
+import { s as sunoSong, d as driftLines, l as lyricSections, a as sunoOf, L as LinkError, w as withSuno, t as toolOf, b as askOthers, c as wantsSpoken, e as dropSpoken, f as tidyLyrics, g as singLyrics, h as sungLines } from "./timing.js?v=0.84.0";
+import { a as trackTask } from "./panel.js?v=0.84.0";
+import { c as costNote } from "./cost.js?v=0.84.0";
 const personaKey = id => `u:${id}`;
 const plain = name => String(name || '').split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim();
 const named = (text, user, char) => String(text || '').replace(/\{\{user\}\}/gi, user || sxT("SHyPzy")).replace(/\{\{char\}\}/gi, char || sxT("SHyPzy")).replace(/<user>/gi, user || sxT("SHyPzy")).replace(/<char>/gi, char || sxT("SHyPzy"));
@@ -67,7 +33,7 @@ async function personaText(id, name, other) {
     const persona = await readPersona(id);
     if (!persona)
         throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-    const { readWholePersona } = await import("./panel.js?v=0.82.0").then(n => n.aO);
+    const { readWholePersona } = await import("./ball.js?v=0.84.0").then(n => n.c6);
     const { description, moved } = await readWholePersona(persona);
     const text = [description, ...moved.filter(item => !LEFT_OUT.has(item.title)).map(item => (sxT("zcLPSbkDCn4") + String(item.title) + sxT("4FumaI") + String(item.body)))].filter(Boolean).join('\n\n');
     return named(text, name, other);
@@ -854,8 +820,8 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
             dropPage();
         paint();
     };
-    const sheets = () => import("./sheets.js?v=0.82.0");
-    const suno = async () => (await import("./sendSheet.js?v=0.82.0")).openSunoSheet(song, { onSend: () => { notice = { text: '', kind: '' }; } });
+    const sheets = () => import("./sheets.js?v=0.84.0");
+    const suno = async () => (await import("./sendSheet.js?v=0.84.0")).openSunoSheet(song, { onSend: () => { notice = { text: '', kind: '' }; } });
     const version = async (audio) => {
         try {
             updated(await patchSong(song.id, { audio }));

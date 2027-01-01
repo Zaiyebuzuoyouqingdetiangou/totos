@@ -1,12 +1,11 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { L as h, e as errorText, O as icon, V as formatCount } from "./idle.js?v=0.82.0";
-import { t as tapTwice } from "./panel.js?v=0.82.0";
-import { P as rabbitFace, g as getContext } from "./boot.js?v=0.82.0";
-import { R as cleanGreeting } from "./chat.js?v=0.82.0";
-import { c as confirmFirst } from "./confirm.js?v=0.82.0";
-import { getGreeting, greetingSetup, MAX_SAMPLES, writeGreeting, markGreetingSeen, undoSaveGreeting, usedHere, useMode, saveGreeting, useGreeting, reviseGreeting, resetGreeting, anotherGreeting, editGreeting, stopGreeting, dismissGreetingError, retryGreeting, watchGreeting } from "./flow2.js?v=0.82.0";
-import "./ball.js?v=0.82.0";
-import "./chatGreeting.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { N as h, e as errorText, S as icon, Y as formatCount } from "./idle.js?v=0.84.0";
+import { z as tapTwice } from "./ball.js?v=0.84.0";
+import { G as rabbitFace, g as getContext } from "./boot.js?v=0.84.0";
+import { m as cleanGreeting } from "./chat.js?v=0.84.0";
+import { c as confirmFirst } from "./confirm.js?v=0.84.0";
+import { getGreeting, greetingSetup, MAX_SAMPLES, writeGreeting, markGreetingSeen, undoSaveGreeting, usedHere, useMode, saveGreeting, useGreeting, reviseGreeting, resetGreeting, anotherGreeting, editGreeting, stopGreeting, dismissGreetingError, retryGreeting, watchGreeting } from "./flow2.js?v=0.84.0";
+import "./chatGreeting.js?v=0.84.0";
 const MAX_TEXT = 1000;
 const CHAT_EVENTS = ['CHAT_CHANGED', 'MESSAGE_RECEIVED', 'MESSAGE_SENT', 'MESSAGE_DELETED'];
 const say = (...children) => h('div', { class: 'sx-as-ai' }, rabbitFace(), h('div', { class: 'sx-as-ai-body' }, children));
@@ -84,7 +83,7 @@ function greetingRoom(body, foot) {
         paintSamples();
         const input = h('textarea', { class: 'sx-field sx-gr-trope', rows: 2, maxLength: MAX_TEXT, value: trope, placeholder: sxT("iS2Sp-q0z2tpFROeFiqx_eaw6snGAt0UQjInybd5TIPEGUIVF88YKAe4ksqVkkF9"), attrs: { 'aria-label': sxT("s2dig5539-uhlw") } });
         input.addEventListener('input', () => { trope = input.value; });
-        const go = button(sxT("BB2QE1o1"), () => confirmFirst(sxT("GwQGBkG6rmKiYeuZCGa"), sxT("T0gRi9ehQh1SFHBcTDVQpx1nJz49b8TeJSrwMJxHSuhx90cdLzL71N-avoysUxL8S43tRk-4vGo63pFpV9LZK14PKN9"), () => start(() => writeGreeting({ trope, samples: picks }))), true);
+        const go = button(sxT("BB2QE1o1"), () => confirmFirst(sxT("GwQGBkG6rmKiYeuZCGa"), sxT("J8KaM9Kr6XDdT3lHtnVy6Jl95KRl7K4Po7nt211mVgMGW9x-CVvORLBNIfWLNFPhVrNyznZIruqj10SD5VV51J4A8pAR5MGDELRrodhRbIk6sl1UY0r_oVqGk5SRhn2N0kz2rAPEUVkOhMYw"), () => start(() => writeGreeting({ trope, samples: picks }))), true);
         foot.replaceChildren(sampleLine, chooser, input, go);
     }
     function resultView(state) {
@@ -109,7 +108,7 @@ function greetingRoom(body, foot) {
             link.addEventListener('click', () => { editing = state.text; note = ''; paint(true); });
             own = h('div', { class: 'sx-gr-own' }, link);
         }
-        body.replaceChildren(say(line(state.revised ? sxT("YpXJfARk8t4") : sxT("MSxJfARk8t4")), h('p', { class: 'sx-op-text sx-gr-text', text }), own, ...done, note ? line(note, 'sx-as-note') : ''));
+        body.replaceChildren(say(line(state.revised ? sxT("YpXJfARk8t4") : sxT("MSxJfARk8t4")), h('p', { class: 'sx-op-text sx-gr-text', text }), own, ...done, state.cut ? line(state.cut, 'sx-as-note') : '', note ? line(note, 'sx-as-note') : ''));
         body.scrollTop = 0;
         const mode = useMode();
         const save = button(busy === 'save' ? sxT("WuHwkgAm") : state.saved ? sxT("sRJHF_w9d_H4n4") : sxT("xep5JRE3HM7"), () => act('save', thenLoad(saveGreeting)));

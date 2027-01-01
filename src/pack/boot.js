@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const W = 64;
 const H = 52;
@@ -118,7 +118,7 @@ function buildBallButton({ onDrop, onOpen, onClosed }) {
     });
     return node;
 }
-const VERSION = '0.82.0';
+const VERSION = '0.84.0';
 const WAIT_MS = 4000;
 let pending$1 = null;
 function styleVersion() {
@@ -173,16 +173,16 @@ function ensureStyle() {
     });
     return pending$1;
 }
-const KEY$5 = 'totos';
+const KEY$6 = 'totos';
 const fresh$1 = new Set();
 function bag() {
     try {
         const store = globalThis.SillyTavern?.getContext?.()?.extensionSettings;
         if (!store)
             return null;
-        if (!store[KEY$5] || typeof store[KEY$5] !== 'object')
-            store[KEY$5] = {};
-        const settings = store[KEY$5];
+        if (!store[KEY$6] || typeof store[KEY$6] !== 'object')
+            store[KEY$6] = {};
+        const settings = store[KEY$6];
         if (!settings.ui || typeof settings.ui !== 'object' || Array.isArray(settings.ui))
             settings.ui = {};
         return settings.ui;
@@ -236,7 +236,7 @@ function writeUi(name, value, { now = false } = {}) {
     ui[name] = value;
     if (now) {
         try {
-            const own = globalThis.SillyTavern.getContext().extensionSettings[KEY$5];
+            const own = globalThis.SillyTavern.getContext().extensionSettings[KEY$6];
             own.drafted = { ...own.drafted, ui: Date.now() };
         }
         catch { }
@@ -545,7 +545,7 @@ function who(node) {
     const cls = typeof node.className === 'string' ? node.className.trim().split(/\s+/)[0] : '';
     return `${tag}${node.id ? `#${node.id}` : ''}${cls ? `.${cls}` : ''}`;
 }
-const KEY$4 = 'totos';
+const KEY$5 = 'totos';
 const SIZE = 38;
 const AWAY = 'sx-chat-ball-on';
 let ball = null;
@@ -618,7 +618,7 @@ function drop(event, start) {
     schedule();
 }
 async function openWindow() {
-    opening ??= import("./ball.js?v=0.82.0").then(n => n.ac);
+    opening ??= import("./ball.js?v=0.84.0").then(n => n.cn);
     try {
         const { toggleSupplement } = await opening;
         await toggleSupplement();
@@ -741,7 +741,7 @@ function heal() {
     last = code;
     return code;
 }
-const enabled = () => globalThis.SillyTavern?.getContext?.()?.extensionSettings?.[KEY$4]?.chatRabbit !== false;
+const enabled = () => globalThis.SillyTavern?.getContext?.()?.extensionSettings?.[KEY$5]?.chatRabbit !== false;
 function tuckBall(next) {
     shell = next;
     ball?.classList.toggle(AWAY, !!next || radioOut);
@@ -901,7 +901,7 @@ async function openPlugin(view = 'side') {
         checkRabbit();
     }
     catch { }
-    loading ??= import("./panel.js?v=0.82.0").then(n => n.aW);
+    loading ??= import("./panel.js?v=0.84.0").then(n => n.b);
     try {
         const { openFromEntry } = await loading;
         await openFromEntry(view);
@@ -1102,7 +1102,7 @@ async function onReceived$1(id, type) {
     if (!ctx.chatMetadata?.[KEEP_KEY])
         return;
     try {
-        (await import("./idle.js?v=0.82.0").then(n => n.aR)).restoreGreeting(ctx, first);
+        (await import("./idle.js?v=0.84.0").then(n => n.aS)).restoreGreeting(ctx, first);
     }
     catch (error) {
         console.error(sxT("M1fIUYAwr8Ehbjw_RY1m3LNoyNbyQf1K"), error);
@@ -1140,11 +1140,11 @@ function watchFirstMessage() {
     if (types.MESSAGE_SWIPED)
         source.on(types.MESSAGE_SWIPED, onSwiped);
 }
-const KEY$3 = 'totos';
+const KEY$4 = 'totos';
 const LORE_BUTTON = '#persona_lore_button';
 function watchPersonaLore() {
     let lore = null;
-    const load = () => (lore ||= import("./idle.js?v=0.82.0").then(n => n.aT));
+    const load = () => (lore ||= import("./idle.js?v=0.84.0").then(n => n.aV));
     document.addEventListener('pointerdown', event => {
         if (!event.target?.closest?.(LORE_BUTTON))
             return;
@@ -1172,7 +1172,7 @@ function watchPersonaGone() {
         timer = setTimeout(() => {
             const ids = waiting;
             waiting = [];
-            import("./chat.js?v=0.82.0").then(n => n.dy).then(module => module.forgetGone(ids)).catch(error => console.warn(sxT("Zu1XCX8gnUQsoDlAUPo5eMa_8beN5TMvS4nEEYyckCrohSbZ"), error));
+            import("./chat.js?v=0.84.0").then(n => n.dM).then(module => module.forgetGone(ids)).catch(error => console.warn(sxT("Zu1XCX8gnUQsoDlAUPo5eMa_8beN5TMvS4nEEYyckCrohSbZ"), error));
         }, 60);
     });
 }
@@ -1186,11 +1186,11 @@ function scheduleNative() {
         idle(async () => {
             try {
                 const ctx = globalThis.SillyTavern?.getContext?.();
-                if (ctx?.extensionSettings?.[KEY$3]?.library?.native === false)
+                if (ctx?.extensionSettings?.[KEY$4]?.library?.native === false)
                     return;
                 if (!document.getElementById('user_avatar_block'))
                     return;
-                const { startNative } = await import("./idle.js?v=0.82.0").then(n => n.aU);
+                const { startNative } = await import("./idle.js?v=0.84.0").then(n => n.aW);
                 await startNative();
             }
             catch (error) {
@@ -1241,14 +1241,14 @@ function loadStyles() {
                 throw new Error(sxT("OiMAiwpnV8e8ZFiV"));
             applyStyle(record.code, String(data.css), record.style);
         })
-            .catch(() => import("./install.js?v=0.82.0").then(module => module.rebuildStyle(record.code)).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmB3hCseLyEiyQPpI"), error)));
+            .catch(() => import("./install.js?v=0.84.0").then(module => module.rebuildStyle(record.code)).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmB3hCseLyEiyQPpI"), error)));
     }
 }
 function flipTod(box, code) {
     const night = (box.querySelector(':scope > details')?.getAttribute('data-night') || '') === '' ? sxT("PlC") : '';
     for (const details of document.querySelectorAll(`#chat [data-sxcode="${code}"] > details`))
         details.setAttribute('data-night', night);
-    import("./chat.js?v=0.82.0").then(n => n.dD).then(module => module.pickTod(code, night ? 'night' : 'day')).catch(error => console.warn(sxT("NtJE8xlQULRZ3x6Za20Z3SuhZagNHy"), error));
+    import("./chat.js?v=0.84.0").then(n => n.dR).then(module => module.pickTod(code, night ? 'night' : 'day')).catch(error => console.warn(sxT("NtJE8xlQULRZ3x6Za20Z3SuhZagNHy"), error));
 }
 const each = (scope, selector, run) => {
     for (const node of scope.querySelectorAll(selector))
@@ -1285,7 +1285,7 @@ function openOlder(target) {
     const box = target?.closest('summary') && !target.closest('[data-sxlook]') ? target.closest('[data-sxcode]:not([data-sxseen])') : null;
     const id = Number(box?.closest('.mes')?.getAttribute('mesid'));
     if (box && Number.isInteger(id))
-        import("./chat.js?v=0.82.0").then(n => n.dE).then(module => module.markOpened(id, box.getAttribute('data-sxcode'))).catch(error => console.warn(sxT("spVJc3-qBFh3mCTLnBlR6T4c7HezIsyEhI9PpI"), error));
+        import("./chat.js?v=0.84.0").then(n => n.dS).then(module => module.markOpened(id, box.getAttribute('data-sxcode'))).catch(error => console.warn(sxT("spVJc3-qBFh3mCTLnBlR6T4c7HezIsyEhI9PpI"), error));
 }
 function onClick(event) {
     const target = event.target instanceof Element ? event.target : null;
@@ -1309,10 +1309,10 @@ function onClick(event) {
         return;
     }
     const look = Number(dot.getAttribute('data-sxlook'));
-    import("./chat.js?v=0.82.0").then(n => n.dD).then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
+    import("./chat.js?v=0.84.0").then(n => n.dR).then(module => module.pickLook(code, look)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJURso5eI"), error));
 }
 const mesOf = id => document.querySelector(`#chat .mes[mesid="${id}"] .mes_text`);
-const settle = (id, options) => import("./chat.js?v=0.82.0").then(n => n.dE).then(module => module.settle(id, options)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
+const settle = (id, options) => import("./chat.js?v=0.84.0").then(n => n.dS).then(module => module.settle(id, options)).catch(error => console.warn(sxT("NtJE8xlQULRZ3LOfxR4b9ZJUkPB5eI"), error));
 function fresh(messageId) {
     const id = Number(messageId);
     const chat = ctx()?.chat || [];
@@ -1338,7 +1338,7 @@ function onChanged(messageId) {
 async function onChatChanged() {
     if (!checkedOld) {
         checkedOld = true;
-        await import("./chat.js?v=0.82.0").then(n => n.dC).then(store => store.hasOldInstalls() && import("./install.js?v=0.82.0").then(install => install.upgradeOldInstalls()))
+        await import("./chat.js?v=0.84.0").then(n => n.dQ).then(store => store.hasOldInstalls() && import("./install.js?v=0.84.0").then(install => install.upgradeOldInstalls()))
             .catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
     }
     const box = [...document.querySelectorAll('#chat [data-sxcode]')].at(-1);
@@ -1348,7 +1348,7 @@ async function onChatChanged() {
 }
 function startStatusBars() {
     if (Object.values(records()).some(record => record?.store === 'mvu'))
-        import("./chat.js?v=0.82.0").then(n => n.dF).then(module => module.startMvuStatus()).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmBuG1sJDyEiyQPpI"), error));
+        import("./chat.js?v=0.84.0").then(n => n.dT).then(module => module.startMvuStatus()).catch(error => console.warn(sxT("spVJc3-qBFh3mJ2ynCdhRNmBuG1sJDyEiyQPpI"), error));
     if (started$3 || !Object.keys(records()).length)
         return;
     const context = ctx();
@@ -1393,8 +1393,8 @@ function watchCardDelete() {
             if (!mine?.box.checked || payload?.character?.avatar !== mine.avatar)
                 return;
             try {
-                const { removeBackup } = await import("./chat.js?v=0.82.0").then(n => n.dt);
-                const { dropVersions } = await import("./chat.js?v=0.82.0").then(n => n.dv);
+                const { removeBackup } = await import("./chat.js?v=0.84.0").then(n => n.dH);
+                const { dropVersions } = await import("./chat.js?v=0.84.0").then(n => n.dJ);
                 await removeBackup(mine.avatar);
                 await dropVersions(mine.avatar);
             }
@@ -1402,10 +1402,10 @@ function watchCardDelete() {
         });
 }
 async function offer(avatar) {
-    const { hasBackup } = await import("./chat.js?v=0.82.0").then(n => n.dt);
+    const { hasBackup } = await import("./chat.js?v=0.84.0").then(n => n.dH);
     if (!await hasBackup(avatar))
         return;
-    const { noteOf } = await import("./chat.js?v=0.82.0").then(n => n.dv);
+    const { noteOf } = await import("./chat.js?v=0.84.0").then(n => n.dJ);
     const add = native => {
         const host = native.closest('label') || native;
         if (host.parentElement?.querySelector('.sx-del-backup'))
@@ -1458,10 +1458,10 @@ function watchNativeEdits() {
 }
 async function snapLater(ids, why) {
     try {
-        const list = (await ids(await import("./idle.js?v=0.82.0").then(n => n.aS))).filter(Boolean);
+        const list = (await ids(await import("./idle.js?v=0.84.0").then(n => n.aT))).filter(Boolean);
         if (!list.length)
             return;
-        const { snapPersonas } = await import("./chat.js?v=0.82.0").then(n => n.dr);
+        const { snapPersonas } = await import("./chat.js?v=0.84.0").then(n => n.dF);
         await snapPersonas(list, why);
     }
     catch { }
@@ -1478,7 +1478,7 @@ function startPlayAs() {
     started$2 = true;
     ctx.eventSource.on(type, async (lore) => {
         try {
-            (await import("./chat.js?v=0.82.0").then(n => n.dH)).hideOwn(lore, await (await import("./idle.js?v=0.82.0").then(n => n.aS)).currentPersonaId());
+            (await import("./chat.js?v=0.84.0").then(n => n.dV)).hideOwn(lore, await (await import("./idle.js?v=0.84.0").then(n => n.aT)).currentPersonaId());
         }
         catch (error) {
             console.warn(sxT("Zu1XCX8gnUQso2xBF8iWMbh5EJEnKScmXOdA1sYS-oDG8SbZ"), error);
@@ -1527,11 +1527,11 @@ function lastSpeaker(chat, personas) {
     }
     return '';
 }
-const KEY$2 = 'totos';
+const KEY$3 = 'totos';
 let started$1 = false;
 let entered = '';
 let ahead = false;
-const later$1 = name => (...args) => { import("./chat.js?v=0.82.0").then(n => n.dI).then(module => module[name](...args)).catch(error => console.warn(sxT("wJfbJ12EYfvELjSn0c89uTUnHiGhl9NHdBm"), error)); };
+const later$1 = name => (...args) => { import("./chat.js?v=0.84.0").then(n => n.dW).then(module => module[name](...args)).catch(error => console.warn(sxT("wJfbJ12EYfvELjSn0c89uTUnHiGhl9NHdBm"), error)); };
 const note = later$1('onSeen');
 function look$1() {
     const ctx = globalThis.SillyTavern.getContext();
@@ -1542,7 +1542,7 @@ function look$1() {
     if (!power || !meta || typeof meta !== 'object' || typeof card !== 'string' || !card || !chat)
         return null;
     const has = id => typeof id === 'string' && !!id && Object.prototype.hasOwnProperty.call(power.personas || {}, id);
-    const noted = ctx.extensionSettings?.[KEY$2]?.branches?.seen?.[card]?.[chat];
+    const noted = ctx.extensionSettings?.[KEY$3]?.branches?.seen?.[card]?.[chat];
     return { ctx, power, meta, card, chat, has, noted, lock: has(meta.persona) ? meta.persona : '' };
 }
 function whoIn(at) {
@@ -1551,7 +1551,7 @@ function whoIn(at) {
     return lastSpeaker(at.ctx.chat, Object.entries(at.power.personas || {}).map(([id, name]) => ({ id, name }))) || (at.has(at.noted) ? at.noted : '');
 }
 const save = at => (at.ctx.saveMetadataDebounced || at.ctx.saveMetadata)?.call(at.ctx);
-function onEnter$2() {
+function onEnter$3() {
     try {
         const at = look$1();
         const key = at ? `${at.card}|${at.chat}` : '';
@@ -1618,15 +1618,15 @@ function startBranches() {
         return;
     ahead = typeof bus.makeFirst === 'function';
     if (ahead)
-        bus.makeFirst(types.CHAT_CHANGED, onEnter$2);
+        bus.makeFirst(types.CHAT_CHANGED, onEnter$3);
     else
-        bus.on(types.CHAT_CHANGED, onEnter$2);
+        bus.on(types.CHAT_CHANGED, onEnter$3);
 }
-const KEY$1 = 'totosCheats';
+const KEY$2 = 'totosCheats';
 const arr = value => (Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : []);
 const marks = value => (value && typeof value === 'object' && !Array.isArray(value) ? { ...value } : {});
 function cheatsOf(meta = getContext()?.chatMetadata) {
-    const own = meta?.[KEY$1];
+    const own = meta?.[KEY$2];
     return { on: arr(own?.on), locks: arr(own?.locks), once: arr(own?.once), at: marks(own?.at) };
 }
 async function saveCheats(change) {
@@ -1638,10 +1638,10 @@ async function saveCheats(change) {
     if (next.on.length || next.locks.length || next.once.length || Object.keys(next.at).length) {
         if (!Object.keys(next.at).length)
             delete next.at;
-        ctx.chatMetadata[KEY$1] = next;
+        ctx.chatMetadata[KEY$2] = next;
     }
     else
-        delete ctx.chatMetadata[KEY$1];
+        delete ctx.chatMetadata[KEY$2];
     await ctx.saveMetadata?.();
     return next;
 }
@@ -1658,23 +1658,23 @@ function notStarted() {
     const chat = getContext()?.chat;
     return Array.isArray(chat) && chat.length > 0 && !chat.some(message => message?.is_user);
 }
-let live = null;
-const goLive = () => (live ??= import("./chat.js?v=0.82.0").then(n => n.dJ).then(module => { module.startLive(); return module; }).catch(error => { live = null; throw error; }));
-function onEnter$1() {
-    if (live || !getContext()?.chatMetadata?.[KEY$1])
+let live$1 = null;
+const goLive$1 = () => (live$1 ??= import("./chat.js?v=0.84.0").then(n => n.dX).then(module => { module.startLive(); return module; }).catch(error => { live$1 = null; throw error; }));
+function onEnter$2() {
+    if (live$1 || !getContext()?.chatMetadata?.[KEY$2])
         return;
-    goLive().then(module => module.enter()).catch(error => console.warn(sxT("M1fIUYAwr8EhbZGdRkZRFLNolnYx_VVf"), error));
+    goLive$1().then(module => module.enter()).catch(error => console.warn(sxT("M1fIUYAwr8EhbZGdRkZRFLNolnYx_VVf"), error));
 }
 function startCheats() {
     const ctx = getContext();
     if (!ctx?.eventTypes?.CHAT_CHANGED || typeof ctx.eventSource?.on !== 'function')
         return;
-    ctx.eventSource.on(ctx.eventTypes.CHAT_CHANGED, onEnter$1);
-    onEnter$1();
+    ctx.eventSource.on(ctx.eventTypes.CHAT_CHANGED, onEnter$2);
+    onEnter$2();
 }
-const start = Object.freeze(Object.defineProperty({
+const start$1 = Object.freeze(Object.defineProperty({
     __proto__: null,
-    goLive,
+    goLive: goLive$1,
     startCheats
 }, Symbol.toStringTag, { value: 'Module' }));
 const SETTINGS_KEY = 'totos';
@@ -1732,6 +1732,7 @@ const DEFAULTS = Object.freeze({
     branches: { seen: {}, names: {} },
     pickRoll: false,
     cardVersions: {},
+    penCopies: {},
     ui: {},
     steps: null,
     drafted: {},
@@ -1767,7 +1768,7 @@ function saveSettings() {
     saveHostSettings();
 }
 let draft = null;
-const loadDraft = () => (draft ??= import("./chat.js?v=0.82.0").then(n => n.dK).catch(error => { draft = null; throw error; }));
+const loadDraft = () => (draft ??= import("./chat.js?v=0.84.0").then(n => n.dY).catch(error => { draft = null; throw error; }));
 function saveDraft(...keys) {
     const { drafted } = getSettings();
     const now = Date.now();
@@ -1799,7 +1800,7 @@ const pickingRolls = () => getSettings().pickRoll === true;
 async function setPickingRolls(on) {
     getSettings().pickRoll = !!on;
     saveSettings();
-    const { startWatch, stopWatch } = await import("./chat.js?v=0.82.0").then(n => n.dL);
+    const { startWatch, stopWatch } = await import("./chat.js?v=0.84.0").then(n => n.dZ);
     if (on)
         startWatch();
     else
@@ -1808,28 +1809,28 @@ async function setPickingRolls(on) {
 function startPickRoll() {
     if (!getContext() || !pickingRolls())
         return;
-    import("./chat.js?v=0.82.0").then(n => n.dL).then(({ startWatch }) => startWatch()).catch(error => console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error));
+    import("./chat.js?v=0.84.0").then(n => n.dZ).then(({ startWatch }) => startWatch()).catch(error => console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error));
 }
-const KEY = 'totos';
+const KEY$1 = 'totos';
 const CHAT_KEY = 'totosCard';
 let started = false;
 function look() {
     const ctx = globalThis.SillyTavern?.getContext?.();
     const avatar = ctx?.groupId ? '' : ctx?.characters?.[ctx.characterId]?.avatar;
-    const note = avatar ? ctx.extensionSettings?.[KEY]?.cardVersions?.[avatar] : null;
+    const note = avatar ? ctx.extensionSettings?.[KEY$1]?.cardVersions?.[avatar] : null;
     return note && typeof note === 'object' && typeof ctx.chatMetadata === 'object' && ctx.chatMetadata ? { ctx, avatar, note } : null;
 }
-const later = name => (...args) => { import("./chat.js?v=0.82.0").then(n => n.dM).then(module => module[name](...args)).catch(error => console.warn(sxT("M1fIUYAwr8Ehb1a2BnVq9u_JlSKK_lVf"), error)); };
+const later = name => (...args) => { import("./chat.js?v=0.84.0").then(n => n.d_).then(module => module[name](...args)).catch(error => console.warn(sxT("M1fIUYAwr8Ehb1a2BnVq9u_JlSKK_lVf"), error)); };
 function onSent() {
     const at = look();
-    if (!at || at.note.perChat || at.ctx.chatMetadata[CHAT_KEY] === String(at.note.id || ''))
+    if (!at || at.note.perChat || at.note.only || at.ctx.chatMetadata[CHAT_KEY] === String(at.note.id || ''))
         return;
     at.ctx.chatMetadata[CHAT_KEY] = String(at.note.id || '');
     (at.ctx.saveMetadataDebounced || at.ctx.saveMetadata)?.call(at.ctx);
 }
-function onEnter() {
+function onEnter$1() {
     const at = look();
-    if (at?.note.perChat && at.ctx.chatMetadata[CHAT_KEY] !== String(at.note.id || ''))
+    if ((at?.note.perChat || at?.note.only) && at.ctx.chatMetadata[CHAT_KEY] !== String(at.note.id || ''))
         later('onEnter')();
 }
 function startCardVersions() {
@@ -1838,8 +1839,66 @@ function startCardVersions() {
     if (started || !types || typeof ctx.eventSource?.on !== 'function')
         return;
     started = true;
-    for (const [type, run] of [['MESSAGE_SENT', onSent], ['CHAT_CHANGED', onEnter], ['CHARACTER_RENAMED', later('onCardRenamed')]])
+    for (const [type, run] of [['MESSAGE_SENT', onSent], ['CHAT_CHANGED', onEnter$1], ['CHARACTER_RENAMED', later('onCardRenamed')]])
         if (types[type])
             ctx.eventSource.on(types[type], run);
 }
-export { watchCardDelete as $, nearestEdge as A, rabbitState as B, styleVersion as C, DEFAULT_MODES as D, setChatBall as E, FREE as F, checkRabbit as G, settleDraft as H, ensureStyle as I, viewH as J, KEEP_KEY as K, topEdge as L, viewW as M, modalOpen as N, lift as O, rabbitFace as P, setBallMood as Q, openPlugin as R, tuckBall as S, rabbitSurvey as T, mountEntry as U, VERSION as V, scheduleNative as W, watchPersonaLore as X, scheduleChatBall as Y, watchFirstMessage as Z, startStatusBars as _, loadPersonasModule as a, watchNativeEdits as a0, watchPersonaGone as a1, startBranches as a2, startCheats as a3, startPickRoll as a4, startCardVersions as a5, applyStyle as a6, foldOlder as a7, dropStyle as a8, lastSpeaker as a9, defaultOf as aa, sxNav as ab, countTokens as ac, watchBall as ad, openWindow as ae, bar as af, hideBall as ag, setBallMusic as ah, pickingRolls as ai, setPickingRolls as aj, loadUtilsModule as ak, start as al, settings as am, saveHostSettings as b, loadScriptModule as c, saveDraft as d, getSettings as e, saveSettings as f, getContext as g, readUi as h, inGroupChat as i, loadReasoningModule as j, loadRegexModule as k, loadWorldInfoModule as l, restoreDraft as m, saveSettingsNow as n, startPlayAs as o, personaFromMessage as p, chatNow as q, requestHeaders as r, saveHostSettingsNow as s, toast as t, cheatsOf as u, notStarted as v, writeUi as w, saveCheats as x, rabbitPeek as y, clamp as z };
+const KEY = 'totosPen';
+const plain = value => !!value && typeof value === 'object' && !Array.isArray(value);
+function penOf(meta = getContext()?.chatMetadata) {
+    const own = meta?.[KEY];
+    return { who: plain(own?.who) && own.who.name ? { ...own.who } : null, copy: plain(own?.copy) && own.copy.id ? { ...own.copy } : null, done: (Array.isArray(own?.done) ? own.done : []).filter(item => plain(item) && item.id) };
+}
+async function savePen(change) {
+    const ctx = getContext();
+    if (!ctx?.chatMetadata)
+        throw new Error(sxT("CpIzpuRRBLmq3ENsA-JSBBDl"));
+    const next = penOf(ctx.chatMetadata);
+    change(next);
+    if (next.who || next.copy || next.done.length)
+        ctx.chatMetadata[KEY] = next;
+    else
+        delete ctx.chatMetadata[KEY];
+    await ctx.saveMetadata?.();
+    return next;
+}
+let live = null;
+const goLive = () => (live ??= import("./chat.js?v=0.84.0").then(n => n.d$).then(module => { module.startLive(); return module; }).catch(error => { live = null; throw error; }));
+const copies = () => { const own = getContext()?.extensionSettings?.totos?.penCopies; return own && typeof own === 'object' && Object.keys(own).length ? own : null; };
+const home = name => (...args) => {
+    if (copies())
+        import("./chat.js?v=0.84.0").then(n => n.e0).then(module => module[name](...args)).catch(error => console.warn(sxT("7J3F8yDgFNtsQ-U4QqfZZHktqQAWsRWrRdP3lWhhvCQ"), error));
+};
+const goHome = home('goHome');
+const onPicked = home('onPicked');
+const passed = new Map();
+const SOON = 6000;
+function onPersona(id) {
+    if (!copies()?.[id] || getContext()?.chatMetadata?.persona === id)
+        return;
+    (Date.now() - (passed.get(id) || 0) < SOON ? goHome : onPicked)(id);
+}
+function onEnter() {
+    const lock = getContext()?.chatMetadata?.persona;
+    if (copies()?.[lock])
+        passed.set(lock, Date.now());
+    if (!live && penOf().done.length)
+        goLive().then(module => module.tell()).catch(error => console.warn(sxT("wJfbJ12EYfvELDsukCRhC9XCLJ9i8BTndBm"), error));
+    goHome();
+}
+function startCharEdit() {
+    const ctx = getContext();
+    const types = ctx?.eventTypes;
+    if (!types?.CHAT_CHANGED || typeof ctx.eventSource?.on !== 'function')
+        return;
+    ctx.eventSource.on(types.CHAT_CHANGED, onEnter);
+    if (types.PERSONA_CHANGED)
+        ctx.eventSource.on(types.PERSONA_CHANGED, onPersona);
+    onEnter();
+}
+const start = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    goLive,
+    startCharEdit
+}, Symbol.toStringTag, { value: 'Module' }));
+export { watchFirstMessage as $, viewH as A, topEdge as B, viewW as C, modalOpen as D, lift as E, FREE as F, rabbitFace as G, DEFAULT_MODES as H, rabbitPeek as I, nearestEdge as J, KEEP_KEY as K, rabbitState as L, styleVersion as M, setChatBall as N, checkRabbit as O, settleDraft as P, savePen as Q, setBallMood as R, openPlugin as S, tuckBall as T, ensureStyle as U, VERSION as V, rabbitSurvey as W, mountEntry as X, scheduleNative as Y, watchPersonaLore as Z, scheduleChatBall as _, loadPersonasModule as a, startStatusBars as a0, watchCardDelete as a1, watchNativeEdits as a2, watchPersonaGone as a3, startBranches as a4, startCheats as a5, startPickRoll as a6, startCardVersions as a7, startCharEdit as a8, applyStyle as a9, foldOlder as aa, dropStyle as ab, lastSpeaker as ac, countTokens as ad, defaultOf as ae, sxNav as af, watchBall as ag, openWindow as ah, bar as ai, hideBall as aj, setBallMusic as ak, pickingRolls as al, setPickingRolls as am, loadUtilsModule as an, context as ao, start$1 as ap, settings as aq, start as ar, saveHostSettings as b, loadScriptModule as c, saveDraft as d, getSettings as e, saveSettings as f, getContext as g, readUi as h, inGroupChat as i, loadReasoningModule as j, loadRegexModule as k, loadWorldInfoModule as l, restoreDraft as m, saveSettingsNow as n, startPlayAs as o, personaFromMessage as p, chatNow as q, requestHeaders as r, saveHostSettingsNow as s, toast as t, cheatsOf as u, notStarted as v, writeUi as w, saveCheats as x, penOf as y, clamp as z };

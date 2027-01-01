@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.82.0";
-import { P as PERSONA_WRITE_RULE, S as SUPPLEMENT_LIMITS, e as cleanCard, C as CARD_NOTE, k as cleanCardParts } from "./helper.js?v=0.82.0";
-import "./idle.js?v=0.82.0";
-import "./boot.js?v=0.82.0";
-import "./chat.js?v=0.82.0";
-import "./panel.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.84.0";
+import { P as PERSONA_WRITE_RULE, f as fitParts, a as cleanCard, C as CARD_NOTE, n as cleanCardParts } from "./helper.js?v=0.84.0";
+import "./idle.js?v=0.84.0";
+import "./boot.js?v=0.84.0";
+import "./chat.js?v=0.84.0";
+import "./panel.js?v=0.84.0";
 const NSFW_NAME = "NSFW";
 const NSFW_LIMIT = 6;
 const NSFW_ITEM = 400;
@@ -22,21 +22,14 @@ const storyNote = level => (sxT("GMtfAbsWQ6T2T_ltjmCsKyA7ShMZl-tlia_J-Z0TinujB4o
 const clip = (value, max) => String(value ?? "").slice(0, max);
 const nsfwLevel = value => (Object.hasOwn(NSFW_LEVELS, value) ? value : "aesthetic");
 function buildNsfwRequest({ parts, card = null, ask = "", level = "aesthetic" }) {
-    const list = (Array.isArray(parts) ? parts : [])
-        .filter(part => part && typeof part.id === "string" && typeof part.text === "string" && part.text.trim())
-        .slice(0, SUPPLEMENT_LIMITS.parts)
-        .map(part => ({ id: part.id, title: clip(part.title, 80), text: part.text }));
-    if (!list.length)
-        throw new Error(sxT("s0wA5AzXMGsNu-D5XI1lr_Dl"));
-    if (list.some(part => part.text.length > SUPPLEMENT_LIMITS.partText) || list.reduce((sum, part) => sum + part.text.length, 0) > SUPPLEMENT_LIMITS.total) {
-        throw new Error(sxT("XhOhp-PGEIOOXW-mBNLrPvWtUkkWYVLo"));
-    }
+    const { list, left } = fitParts(parts, { empty: sxT("s0wA5AzXMGsNu-D5XI1lr_Dl"), long: sxT("XhOhp-PGEIOOXW-mBNLrPvWtUkkWYVLo") });
     const which = nsfwLevel(level);
     const ref = cleanCard(card);
     const words = String(ask ?? "").trim();
     return {
         systemPrompt: ref ? system(which) + CARD_NOTE : system(which),
         userPrompt: JSON.stringify({ parts: list, ...(ref ? { card: ref } : {}), level: NSFW_LEVELS[which], user: words ? clip(words, 1000) : NSFW_NAME }),
+        left,
     };
 }
 function buildCardNsfwRequest({ card, ask = "", level = "aesthetic" }) {

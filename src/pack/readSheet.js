@@ -1,13 +1,12 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { L as h, O as icon, e as errorText, r as readPersona } from "./idle.js?v=0.82.0";
-import { o as openSheet, D as renderReading } from "./panel.js?v=0.82.0";
-import { partsOf } from "./gather.js?v=0.82.0";
-import { h as hitsIn } from "./find.js?v=0.82.0";
-import { replaceOne, replaceParts } from "./apply3.js?v=0.82.0";
-import { doneLine } from "./replaceSheet.js?v=0.82.0";
-import "./boot.js?v=0.82.0";
-import "./chat.js?v=0.82.0";
-import "./ball.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { N as h, S as icon, e as errorText, r as readPersona } from "./idle.js?v=0.84.0";
+import { d as openSheet, Z as renderReading } from "./ball.js?v=0.84.0";
+import { partsOf } from "./gather.js?v=0.84.0";
+import { h as hitsIn } from "./find.js?v=0.84.0";
+import { replaceOne, replaceParts } from "./apply3.js?v=0.84.0";
+import { doneLine } from "./replaceSheet.js?v=0.84.0";
+import "./boot.js?v=0.84.0";
+import "./chat.js?v=0.84.0";
 function renderPart(part, word, marks) {
     let nth = 0;
     const lines = part.text.split('\n').map(line => {
@@ -128,7 +127,7 @@ async function openSearchRead(id, { query = '', onClose } = {}) {
         tail(reload) {
             const button = h('button', { type: 'button', class: 'sx-btn sx-find-hist', text: sxT("9NJLdMJ7xfC") });
             button.addEventListener('click', async () => {
-                const { openHistory } = await import("./sheet14.js?v=0.82.0");
+                const { openHistory } = await import("./sheet14.js?v=0.84.0");
                 openHistory(persona, { onRestored: () => { reload(); onClose?.(); } });
             });
             return button;

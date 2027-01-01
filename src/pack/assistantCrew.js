@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.82.0";
-import { P as PERSONA_WRITE_RULE, S as SUPPLEMENT_LIMITS, e as cleanCard, C as CARD_NOTE, f as cleanEdit, g as fitEdit } from "./helper.js?v=0.82.0";
-import "./idle.js?v=0.82.0";
-import "./boot.js?v=0.82.0";
-import "./chat.js?v=0.82.0";
-import "./panel.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.84.0";
+import { P as PERSONA_WRITE_RULE, f as fitParts, a as cleanCard, C as CARD_NOTE, b as cleanEdit, d as fitEdit } from "./helper.js?v=0.84.0";
+import "./idle.js?v=0.84.0";
+import "./boot.js?v=0.84.0";
+import "./chat.js?v=0.84.0";
+import "./panel.js?v=0.84.0";
 const CREW_NAME = sxT("si0Lf13oDBk");
 const CREW_LIMITS = Object.freeze({ people: 4, items: 8, total: 20, name: 10, idea: 60 });
 const CREW_PROPS = Object.freeze({ glasses: sxT("YpXWKy"), beret: sxT("-Xq5YDWN"), cap: sxT("MTB7BDWN"), straw: sxT("RQNuNw"), chef: sxT("TuS4pDWN"), band: sxT("eGaM2I"), scarf: sxT("pZr4Xy"), tape: sxT("-Js7XI"), leaf: sxT("L0OQ4w"), flower: sxT("fNy") });
@@ -12,17 +12,10 @@ const SYSTEM = (sxT("eHsvoRsNQHAdN4lp3Z1-xRLig2Wx3EvxK6jcVuCwmDGRap9IZVpgnHL2Ey6
 const clip = (value, max) => String(value ?? "").slice(0, max);
 const line = (value, max) => clip(String(value ?? "").replace(/\s+/g, " ").trim(), max);
 function buildCrewRequest({ parts, card = null, ask = "", came = [] }) {
-    const list = (Array.isArray(parts) ? parts : [])
-        .filter((part) => part && typeof part.id === "string" && typeof part.text === "string" && part.text.trim())
-        .slice(0, SUPPLEMENT_LIMITS.parts)
-        .map((part) => ({ id: part.id, title: clip(part.title, 80), text: part.text }));
-    if (!list.length)
-        throw new Error(sxT("s0wA5AzXMGsNu-D5XI1lr_Dl"));
-    if (list.some((part) => part.text.length > SUPPLEMENT_LIMITS.partText) || list.reduce((sum, part) => sum + part.text.length, 0) > SUPPLEMENT_LIMITS.total)
-        throw new Error(sxT("XhOhp-PGEIOOXW-mBNLrPvWtUkkWYVLo"));
+    const { list, left } = fitParts(parts, { empty: sxT("s0wA5AzXMGsNu-D5XI1lr_Dl"), long: sxT("XhOhp-PGEIOOXW-mBNLrPvWtUkkWYVLo") });
     const ref = cleanCard(card);
     const before = [...new Set((Array.isArray(came) ? came : []).map((name) => line(name, CREW_LIMITS.name)).filter(Boolean))].slice(-12);
-    return { systemPrompt: ref ? SYSTEM + CARD_NOTE : SYSTEM, userPrompt: JSON.stringify({ parts: list, ...(ref ? { card: ref } : {}), ...(before.length ? { came: before } : {}), user: clip(String(ask ?? "").trim(), 1000) || CREW_NAME }) };
+    return { systemPrompt: ref ? SYSTEM + CARD_NOTE : SYSTEM, userPrompt: JSON.stringify({ parts: list, ...(ref ? { card: ref } : {}), ...(before.length ? { came: before } : {}), user: clip(String(ask ?? "").trim(), 1000) || CREW_NAME }), left };
 }
 function toEdit(item, partIds) {
     if (!item || typeof item !== "object")

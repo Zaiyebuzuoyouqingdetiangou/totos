@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.82.0";
-import { P as PERSONA_WRITE_RULE, S as SUPPLEMENT_LIMITS, e as cleanCard, C as CARD_NOTE, f as cleanEdit, j as apart } from "./helper.js?v=0.82.0";
-import "./idle.js?v=0.82.0";
-import "./boot.js?v=0.82.0";
-import "./chat.js?v=0.82.0";
-import "./panel.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.84.0";
+import { P as PERSONA_WRITE_RULE, f as fitParts, a as cleanCard, C as CARD_NOTE, b as cleanEdit, g as apart } from "./helper.js?v=0.84.0";
+import "./idle.js?v=0.84.0";
+import "./boot.js?v=0.84.0";
+import "./chat.js?v=0.84.0";
+import "./panel.js?v=0.84.0";
 const TOOL_NAMES = Object.freeze({ all: sxT("jnjqMfOkVTf"), conflict: sxT("VEUSSzod"), wardrobe: sxT("6ljkMR6aD5f"), dice: sxT("8kLZWvSfv-f"), keys: sxT("XfYW-5QIWchvlw"), card: sxT("ZSS9nk6F45v"), gap: sxT("OzH2y2WW"), cliche: sxT("OzHckQRc"), draw: sxT("T8qi-2jpGfI") });
 const TOOL_LIMITS = Object.freeze({ conflicts: 10, wardrobe: 20, wardrobeGroups: 8, dice: 5, keys: 15, keyCount: 16, keyLength: 20, card: 10, gap: 10, cliche: 15, draw: 10 });
 const ALL_LIMITS = Object.freeze({ conflict: 6, card: 6, gap: 6, cliche: 8, keys: 8 });
@@ -40,24 +40,16 @@ const clip = (value, max) => String(value ?? "").slice(0, max);
 function buildToolRequest(tool, { parts, card = null, ask = "" }) {
     if (!PROMPTS[tool] && tool !== "all")
         throw new Error(sxT("0xUR7MYjAbDrtNDChmG"));
-    const list = (Array.isArray(parts) ? parts : [])
-        .filter(part => part && typeof part.id === "string" && typeof part.text === "string" && part.text.trim())
-        .slice(0, SUPPLEMENT_LIMITS.parts)
-        .map(part => ({ id: part.id, title: clip(part.title, 80), text: part.text, ...((tool === "keys" || tool === "all") && part.id !== "desc" ? { keys: (Array.isArray(part.keys) ? part.keys : []).map(key => clip(key, 60)) } : {}) }));
-    if (!list.length)
-        throw new Error(sxT("s0wA5AzXMGsNu-D5XI1lr_Dl"));
+    const { list, left } = fitParts(parts, { empty: sxT("s0wA5AzXMGsNu-D5XI1lr_Dl"), long: sxT("XhOhp-PGEIOOXW-mBNLrPvWtUkkWYVLo") }, part => ((tool === "keys" || tool === "all") && part.id !== "desc" ? { keys: (Array.isArray(part.keys) ? part.keys : []).map(key => clip(key, 60)) } : {}));
     if (tool === "keys" && !list.some(part => part.id !== "desc"))
         throw new Error(sxT("nmxS0Ydh9BjMMNn8TfVALjzsW7F-SEB4wZAs7utwajB-QHCCd8v"));
-    if (list.some(part => part.text.length > SUPPLEMENT_LIMITS.partText) || list.reduce((sum, part) => sum + part.text.length, 0) > SUPPLEMENT_LIMITS.total) {
-        throw new Error(sxT("XhOhp-PGEIOOXW-mBNLrPvWtUkkWYVLo"));
-    }
     const ref = cleanCard(card);
     if (tool === "card" && !ref)
         throw new Error(sxT("nr3VdSerti8YhF34Z9Io9ph9XBOvpcDwp3u0Fn_bBvfceemLC-8a8MFSAJm-KDi3mI7m-S6IoJIK3zsVjgcqPCfhKN9"));
     const books = list.some(part => part.id !== "desc");
     const prompt = tool === "all" ? allPrompt({ card: !!ref, keys: books }) : PROMPTS[tool];
     const skipped = tool === "all" ? [ref ? "" : TOOL_NAMES.card, books ? "" : TOOL_NAMES.keys].filter(Boolean) : [];
-    return { ...(tool === "all" ? { skipped } : {}), systemPrompt: ref ? prompt + CARD_NOTE : prompt, userPrompt: JSON.stringify({ parts: list, ...(ref ? { card: ref } : {}), user: ASKS.has(tool) && String(ask ?? "").trim() ? clip(String(ask).trim(), 1000) : TOOL_NAMES[tool] }) };
+    return { ...(tool === "all" ? { skipped } : {}), left, systemPrompt: ref ? prompt + CARD_NOTE : prompt, userPrompt: JSON.stringify({ parts: list, ...(ref ? { card: ref } : {}), user: ASKS.has(tool) && String(ask ?? "").trim() ? clip(String(ask).trim(), 1000) : TOOL_NAMES[tool] }) };
 }
 function cleanKeys(item, partIds) {
     const part = String(item?.part ?? "");

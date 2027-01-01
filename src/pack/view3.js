@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { e as errorText, L as h, O as icon, V as formatCount, P as replace } from "./idle.js?v=0.82.0";
-import { S as oldLocal, az as readJson, W as report, ac as writeJson, V as dropOldLocal, a3 as sendChat, av as removeJson } from "./chat.js?v=0.82.0";
-import { ak as trackTask } from "./panel.js?v=0.82.0";
-import { c as costNote } from "./cost.js?v=0.82.0";
-import { T as rabbitSurvey } from "./boot.js?v=0.82.0";
-import "./ball.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { e as errorText, N as h, S as icon, Y as formatCount, T as replace } from "./idle.js?v=0.84.0";
+import { q as oldLocal, aa as readJson, y as report, au as writeJson, x as dropOldLocal, al as sendChat, aM as removeJson } from "./chat.js?v=0.84.0";
+import { a as trackTask } from "./panel.js?v=0.84.0";
+import { c as costNote } from "./cost.js?v=0.84.0";
+import { W as rabbitSurvey } from "./boot.js?v=0.84.0";
+import "./ball.js?v=0.84.0";
 const FILE = 'behavior';
 const OLD_KEY = 'totos_behavior_v1';
 const listeners = new Set();
@@ -56,7 +56,7 @@ function isStale(profile) {
 async function startBehavior(profile) {
     if (state.status === 'running')
         throw new Error(sxT("j8uScjC4F9GCq87aunO69GBA3enwmHHxkT6VDQ-PPAmjiWkG"));
-    const { buildBehavior } = await import("./behaviorRequest.js?v=0.82.0");
+    const { buildBehavior } = await import("./behaviorRequest.js?v=0.84.0");
     const request = buildBehavior(String(profile || ''));
     const own = controller = new AbortController();
     const previous = state.status === 'done' ? { rules: state.rules, entries: state.entries, profile: state.profile } : null;
@@ -169,7 +169,7 @@ function renderBehaviorTab({ getProfile }) {
             write.addEventListener('click', async () => {
                 write.disabled = true;
                 try {
-                    const { writeBehaviorBook } = await import("./write2.js?v=0.82.0");
+                    const { writeBehaviorBook } = await import("./write.js?v=0.84.0");
                     notice = { text: await writeBehaviorBook(getBehavior().entries), kind: 'ok' };
                 }
                 catch (error) {

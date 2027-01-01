@@ -1,10 +1,9 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { i as characterByAvatar, r as readGreetings, a3 as sendChat, Q as polishIfOn, X as chatKey, b as currentCardAvatar } from "./chat.js?v=0.82.0";
-import { p as plainLines, X as currentPersona, e as errorText } from "./idle.js?v=0.82.0";
-import { r as requestHeaders, g as getContext } from "./boot.js?v=0.82.0";
-import { countSavedGreeting, greetingSlot, startNewChat, putGreetingInChat } from "./chatGreeting.js?v=0.82.0";
-import { O as readCardReferences, v as readWholePersona } from "./panel.js?v=0.82.0";
-import "./ball.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { U as characterByAvatar, O as readGreetings, cY as sendText, cZ as halfNote, l as polishIfOn, c_ as cutNote, z as chatKey, E as currentCardAvatar } from "./chat.js?v=0.84.0";
+import { p as plainLines, Q as currentPersona, e as errorText } from "./idle.js?v=0.84.0";
+import { r as requestHeaders, g as getContext } from "./boot.js?v=0.84.0";
+import { countSavedGreeting, greetingSlot, startNewChat, putGreetingInChat } from "./chatGreeting.js?v=0.84.0";
+import { aG as readCardReferences, Q as readWholePersona } from "./ball.js?v=0.84.0";
 const listOf = character => (Array.isArray(character?.data?.alternate_greetings) ? character.data.alternate_greetings.map(plainLines) : []);
 const whole = character => !!character && !character.shallow && !!character.data && typeof character.data === 'object';
 async function saveList(avatar, next) {
@@ -60,7 +59,7 @@ async function removeCardGreeting(avatar, text) {
 const CARD_BUDGET = 40000;
 const MAX_SAMPLES = 3;
 const listeners = new Set();
-const state = { status: 'idle', chars: 0, text: '', error: '', revised: false, card: '', cardName: '', trope: '', samples: [], earlier: [], saved: null, used: null, seen: true };
+const state = { status: 'idle', chars: 0, text: '', error: '', revised: false, card: '', cardName: '', trope: '', samples: [], earlier: [], saved: null, used: null, cut: '', seen: true };
 let controller = null;
 let last = null;
 function getGreeting() {
@@ -118,21 +117,25 @@ async function run(extra, { revised = false } = {}) {
             throw new Error(sxT("e9zt4Nbepeg9pudmnE6LXEFffsIwLsRqTtOXyiSm71u7q9TQU-MBsDY5"));
         const persona = await currentPersona();
         const whole = persona ? await readWholePersona(persona) : { text: '' };
-        const core = await import("./assistantGreeting.js?v=0.82.0");
+        const core = await import("./assistantGreeting.js?v=0.84.0");
         const request = core.buildGreetingRequest({
             references: reference.sources,
             persona: { name: persona?.name || '', text: whole.text },
             samples: state.samples.map(index => info.list.find(item => item.index === index)?.source).filter(Boolean),
             trope: state.trope, ...extra(),
         });
-        const raw = await sendChat({
-            system: request.systemPrompt, user: request.userPrompt, maxTokens: request.maxOutputTokens, signal: own.signal,
+        const base = { user: request.userPrompt, maxTokens: request.maxOutputTokens, finalize: core.finalizeGreeting };
+        const reply = await sendText({
+            ...base, system: request.systemPrompt, signal: own.signal, place: 'system',
+            next: half => ({ ...base, system: request.systemPrompt + halfNote(half) }),
             onText(textSoFar) { state.chars = textSoFar.length; emit(); },
         });
-        const text = await polishIfOn('story', core.finalizeGreeting(raw));
+        if (own.signal.aborted)
+            throw new DOMException(sxT("xZCkP4"), 'AbortError');
+        const text = await polishIfOn('story', core.finalizeGreeting(reply.text));
         if (had && !revised)
             state.earlier.push(had);
-        Object.assign(state, { status: 'done', text, revised, saved: null, used: null, seen: false });
+        Object.assign(state, { status: 'done', text, revised, saved: null, used: null, seen: false, cut: reply.cut ? (sxT("GwQ8t_fmlaXzPr2XhmG") + String(cutNote(reply)) + sxT("s7w0bzRQekva2iLY0-8Y9jynvckPceG4u-bB1wFw9_6dPzCWslRW_tzw3rI")) : '' });
     }
     catch (error) {
         if (own.signal.aborted)
@@ -153,7 +156,7 @@ async function writeGreeting({ trope = '', samples = [] } = {}) {
     const info = await readGreetings();
     if (!info)
         throw new Error(sxT("wnh1TI3oQwMJzSnH9U9KleTQSsrmzuA5yHJ_JA6BjEkTm4"));
-    Object.assign(state, { card: info.avatar, cardName: info.charName, trope: String(trope || '').trim(), samples: samples.slice(0, MAX_SAMPLES), text: '', earlier: [], saved: null, used: null });
+    Object.assign(state, { card: info.avatar, cardName: info.charName, trope: String(trope || '').trim(), samples: samples.slice(0, MAX_SAMPLES), text: '', earlier: [], saved: null, used: null, cut: '' });
     await run(() => ({}));
 }
 function anotherGreeting() {
@@ -167,7 +170,7 @@ function editGreeting(next) {
     const text = String(next ?? '').trim();
     if (state.status !== 'done' || state.saved || state.used || !text || text === state.text)
         return false;
-    Object.assign(state, { text, revised: true, seen: true });
+    Object.assign(state, { text, revised: true, seen: true, cut: '' });
     emit();
     return true;
 }
@@ -180,7 +183,7 @@ function stopGreeting() {
 function resetGreeting() {
     if (state.status === 'writing')
         return;
-    Object.assign(state, { status: 'idle', text: '', error: '', earlier: [], saved: null, used: null, seen: true });
+    Object.assign(state, { status: 'idle', text: '', error: '', earlier: [], saved: null, used: null, cut: '', seen: true });
     emit();
 }
 function dismissGreetingError() {

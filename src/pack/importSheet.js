@@ -1,15 +1,9 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { u as listPersonas, a9 as createPersona, e as errorText, a1 as refreshPersonaList, V as formatCount, L as h, a4 as personaSummary } from "./idle.js?v=0.82.0";
-import { o as openSheet } from "./panel.js?v=0.82.0";
-import { M as MAX_BYTES, p as parsePack } from "./format.js?v=0.82.0";
-import { b as saveNewBook } from "./copy.js?v=0.82.0";
-import "./boot.js?v=0.82.0";
-import "./chat.js?v=0.82.0";
-import "./ball.js?v=0.82.0";
-import "./write.js?v=0.82.0";
-import "./personaLinks.js?v=0.82.0";
-import "./split.js?v=0.82.0";
-import "./avatarPrompt.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { u as listPersonas, a0 as createPersona, e as errorText, a5 as refreshPersonaList, Y as formatCount, N as h, aa as personaSummary } from "./idle.js?v=0.84.0";
+import { bZ as saveNewBook, d as openSheet } from "./ball.js?v=0.84.0";
+import { M as MAX_BYTES, p as parsePack } from "./format.js?v=0.84.0";
+import "./boot.js?v=0.84.0";
+import "./chat.js?v=0.84.0";
 function blobOf(dataUrl) {
     const [, type, body] = dataUrl.match(/^data:(image\/(?:png|jpeg));base64,(.+)$/) || [];
     if (!body)
@@ -24,7 +18,7 @@ async function unpackPersona(item) {
     let trouble = '';
     if (item.status) {
         try {
-            const { installStatus } = await import("./install.js?v=0.82.0");
+            const { installStatus } = await import("./install.js?v=0.84.0");
             await installStatus({ personaId: id, ...item.status });
         }
         catch (error) {
@@ -33,7 +27,7 @@ async function unpackPersona(item) {
     }
     if (item.play)
         try {
-            await (await import("./chat.js?v=0.82.0").then(n => n.dG)).setLink(id, item.play);
+            await (await import("./chat.js?v=0.84.0").then(n => n.dU)).setLink(id, item.play);
         }
         catch { }
     try {

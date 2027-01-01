@@ -1,79 +1,31 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { w as worldBookNames, L as h, e as errorText } from "./idle.js?v=0.82.0";
-import { o as openSheet } from "./panel.js?v=0.82.0";
-import { C as CHAR_MARK, o as ownedBy, r as refreshBookPage, b as bookRow } from "./bookRow.js?v=0.82.0";
-import { bM as SECTION_FIELDS, bN as npcEntry, ai as writeMarkedEntries } from "./chat.js?v=0.82.0";
-import "./boot.js?v=0.82.0";
-import "./ball.js?v=0.82.0";
-import "./charTarget.js?v=0.82.0";
-import "./split.js?v=0.82.0";
-import "./avatarPrompt.js?v=0.82.0";
-import "./write.js?v=0.82.0";
-import "./personaLinks.js?v=0.82.0";
-function npcItems(npcs) {
-    const byName = new Map();
-    for (const npc of npcs)
-        if (npc?.name)
-            byName.set(npc.name, npc);
-    return [...byName].map(([name, npc]) => ({ title: name, keys: [name], content: npcEntry(npc), fields: { ...SECTION_FIELDS, constant: false } }));
-}
-async function saveNpcs({ npcs, book }) {
-    const bookName = String(book || '').trim();
-    if (!bookName)
-        throw new Error(sxT("68XZNmOXfv--2aRiIVhZO4"));
-    if (!worldBookNames().includes(bookName))
-        throw new Error((sxT("4Y-GgqRkhn4") + String(bookName) + sxT("xiDICc70kaUtwroIeuL9-eUDHWqH3CmcOw8A04")));
-    const items = npcItems(npcs);
-    if (!items.length)
-        throw new Error(sxT("684vSapXPoLRVQqJlVhZO4"));
-    const names = items.map(item => item.title);
-    await writeMarkedEntries(bookName, CHAR_MARK, items, { keepOthers: true, drop: title => names.some(who => ownedBy(title, who)) });
-    refreshBookPage(bookName);
-    return (sxT("a_4TDVla") + String(names.length) + sxT("k_fA5AzXebdtufolB4vjY_Bl") + String(bookName) + sxT("PFu9Hw") + String(names.join(sxT("4qk"))) + sxT("4Kk"));
-}
-function openNpcSheet(npcs, say) {
-    openSheet(sxT("COHG82g33fKeuy"), close => {
-        const names = npcItems(npcs).map(item => item.title);
+import { sxT } from "../textTable.js?v=0.84.0";
+import { N as h, e as errorText } from "./idle.js?v=0.84.0";
+import { d as openSheet, af as duplicatePersona } from "./ball.js?v=0.84.0";
+import "./boot.js?v=0.84.0";
+import "./chat.js?v=0.84.0";
+function openCopySheet(persona, { onDone }) {
+    const name = persona.name || sxT("1VeBnUOkVTf");
+    openSheet((sxT("HBo_Sjg9") + String(name) + sxT("PFuRHw")), close => {
         const note = h('p', { class: 'sx-note', dataset: { kind: 'error' }, attrs: { role: 'status' } });
-        const people = h('div', { class: 'sx-chips', attrs: { role: 'list', 'aria-label': sxT("Um3JJZjdohE0kdWA") } });
-        const had = h('p', { class: 'sx-note', attrs: { role: 'status' } });
-        const row = bookRow({ onChange: paint });
-        function paint() {
-            note.textContent = '';
-            const old = names.filter(name => row.known.has(name));
-            people.replaceChildren(...names.map(name => h('span', { class: 'sx-chip', dataset: { kind: old.includes(name) ? 'core' : 'rest' }, text: name, attrs: { role: 'listitem' } })));
-            had.textContent = old.length ? (sxT("eR94le-y8A0n2qjIOR6YG_E0cj8H-I") + String(old.map(name => (sxT("XOk") + String(name) + sxT("Xqk"))).join('')) + sxT("voZGETJdMvkIT4ORsPhZO4")) : '';
-        }
-        paint();
-        const confirm = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: (sxT("Sp7hdlT--n07D3G_") + String(names.length) + sxT("IhDWEjyH")) });
-        confirm.addEventListener('click', async () => {
-            note.textContent = '';
-            if (row.empty) {
-                note.textContent = sxT("YrnLxUj7Ed3MMPtqTfVALjzsg9dsj-NyESdOD_zNO3pNQgkCd8v");
-                return;
-            }
-            if (!row.book) {
-                note.textContent = sxT("68XZNmOXfv--2aRiIVhZO4");
-                row.open();
-                return;
-            }
-            confirm.disabled = true;
+        const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy"), on: { click: close } });
+        const go = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("PHSQ44") });
+        go.addEventListener('click', async () => {
+            go.disabled = cancel.disabled = true;
+            go.textContent = sxT("AeNnf7R9OQ4");
             try {
-                const message = await saveNpcs({ npcs, book: row.book });
+                const made = await duplicatePersona(persona.id);
                 close();
-                say(message, 'ok');
+                onDone(made.book ? (sxT("vQM7Sx3asdYMuYON8aZjO4") + String(made.name) + sxT("q5ugvurRdqu1XgxoMR0Jx_Ck1C6a-UADnjq3JAu1dsUvm4") + String(made.book) + sxT("ce8IK9Pev1f_U3JGo2w2MRz78gsF_4")) : (sxT("vQM7Sx3asdYMuYON8aZjO4") + String(made.name) + sxT("1t1hSw5hP_BITtN0pv_WCoC8qVf")));
             }
             catch (error) {
-                note.textContent = errorText(error, sxT("ooue-uw98uGBqw"));
-                confirm.disabled = false;
+                note.textContent = errorText(error);
+                go.disabled = cancel.disabled = false;
+                go.textContent = sxT("PHSQ44");
             }
         });
-        return [
-            h('span', { class: 'sx-label', text: sxT("4RUcW2g33fKeuy") }), ...row.nodes,
-            h('span', { class: 'sx-label', text: sxT("Um3JJZjdohE0kdWA") }), people, had,
-            h('p', { class: 'sx-note', text: sxT("WazcUfNKdJglQkvF3Aje7rvfltoxAmtkdMq_copeVblwDWR3ZB9eebuR9oAGGwmPXgNH07U3TDGKCI") }),
-            note, confirm,
-        ];
+        const what = persona.lorebook
+            ? (sxT("grlCcnmigQ35R-xo_mXcATLckDRqO_YA0Pk-tLD9ZTxDLk2lZMLT93nMhltz373n7g2VQABPlLQ") + String(persona.lorebook) + sxT("ThmP6iNztwcnF_CDCiqhve1j5EAWRnlm1NoFNo4o-RGY-6wTkvAEfKoV56IyRw-shZy-p4")) : sxT("qg-3mtwQunbJBsZ2wwcHV6jBBAb8OUJFqXO7j02LLB5SFNdf3q5eC0Y5");
+        return [h('p', { class: 'sx-note sx-confirm-note', text: what }), note, h('div', { class: 'sx-row-btns' }, cancel, go)];
     });
 }
-export { openNpcSheet };
+export { openCopySheet };

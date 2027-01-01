@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { g as getContext, l as loadWorldInfoModule, K as KEEP_KEY, i as inGroupChat, a as loadPersonasModule, s as saveHostSettingsNow, b as saveHostSettings, c as loadScriptModule, r as requestHeaders, d as saveDraft, e as getSettings, f as saveSettings, t as toast, w as writeUi, h as readUi } from "./boot.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { g as getContext, l as loadWorldInfoModule, r as requestHeaders, K as KEEP_KEY, i as inGroupChat, a as loadPersonasModule, s as saveHostSettingsNow, b as saveHostSettings, c as loadScriptModule, d as saveDraft, e as getSettings, f as saveSettings, t as toast, w as writeUi, h as readUi } from "./boot.js?v=0.84.0";
 const MOST = 40;
 const freezes = [];
 const errors = [];
@@ -185,6 +185,24 @@ async function listBook(name, sure) {
 function nextEntryUid(data) {
     const used = Object.keys(data.entries).map(Number).filter(Number.isInteger);
     return used.length ? Math.max(...used) + 1 : 0;
+}
+async function removeWorldBook(name) {
+    const response = await fetch('/api/worldinfo/delete', { method: 'POST', headers: requestHeaders(), body: JSON.stringify({ name }) });
+    if (!response.ok)
+        return false;
+    const module = await loadWorldInfoModule();
+    try {
+        module?.worldInfoCache?.delete?.(name);
+    }
+    catch { }
+    const names = module?.world_names;
+    const at = Array.isArray(names) ? names.indexOf(name) : -1;
+    if (at >= 0 && at === names.length - 1) {
+        names.pop();
+        for (const id of ['world_info', 'world_editor_select'])
+            document.getElementById(id)?.querySelector(`option[value="${at}"]`)?.remove();
+    }
+    return true;
 }
 const SVG_NS = 'http://www.w3.org/2000/svg';
 function h(tag, props, ...children) {
@@ -850,6 +868,16 @@ async function deletePersonas(ids, onEach) {
         await emit('PERSONA_DELETED', { avatarId: item.id, name: item.name });
     return { done, failed };
 }
+const personaAdmin = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    deletePersona,
+    deletePersonas,
+    personaAvatarUrl,
+    personasFilter,
+    refreshPersonaList,
+    renamePersona,
+    setPersonaTitle
+}, Symbol.toStringTag, { value: 'Module' }));
 const HEADING = new RegExp(sxT("w0mbzz81FuDHRjCJqbki7BI98dLXnkQVrhpnY4ATRZlAhdfqATHP8_aca2akApqQJ4exoStUaNY5dYKvrLcjA3NoZIweJash-98lVFPpA9_4E8Umpcwytx_FQ6qFvjZufMrKv-1w9wGIxYZAqrkwTsvDuRlfqCx4EfygHsb3U9AAZwf0c7guz_RXzupOkkO9LXN2U7UhTcql4nJ68-rqYq58p874EsX3BW4"), "");
 function splitSections(text) {
     const sections = [];
@@ -1780,7 +1808,7 @@ function createBranchGlue(block, repaint) {
             }
             if (!on || coming)
                 return;
-            coming = import("./nativeTab.js?v=0.82.0").then(module => {
+            coming = import("./nativeTab.js?v=0.84.0").then(module => {
                 tab = module.createBranchTab();
                 block.before(tab.node);
                 tab.show(wanted);
@@ -1936,7 +1964,7 @@ function watchLocks(onChange) {
     return () => observer.disconnect();
 }
 async function openLockSheet() {
-    const { openSheet } = await import("./panel.js?v=0.82.0").then(n => n.aN);
+    const { openSheet } = await import("./ball.js?v=0.84.0").then(n => n.c5);
     let stop = () => { };
     openSheet(sxT("CjbihhEdDNt8DdKN"), () => {
         const rows = LOCKS.filter(usable).map(lock => {
@@ -1998,12 +2026,12 @@ async function openMore() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openNativeMenu } = await import("./nativeMenu.js?v=0.82.0");
+    const { openNativeMenu } = await import("./nativeMenu.js?v=0.84.0");
     await openNativeMenu(id, { onNative: showNative });
 }
 async function edit() {
     try {
-        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.82.0");
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.84.0");
         await openPersonaEditor({ onNative: showNative });
     }
     catch (error) {
@@ -2043,7 +2071,7 @@ async function readAll() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openSearchRead } = await import("./readSheet.js?v=0.82.0");
+    const { openSearchRead } = await import("./readSheet.js?v=0.84.0");
     const search = document.getElementById('persona_search_bar');
     await openSearchRead(id, { query: String(search?.value || '').trim(), onClose: () => {
             if (search?.value.trim())
@@ -2052,7 +2080,7 @@ async function readAll() {
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("./ball.js?v=0.82.0").then(n => n.ac);
+        const { showChatWindow } = await import("./ball.js?v=0.84.0").then(n => n.cn);
         await showChatWindow('supplement');
     }
     catch (error) {
@@ -2221,7 +2249,7 @@ function createPick(block, redraw) {
     async function remove() {
         const all = new Map(listPersonas().map(persona => [persona.id, persona]));
         const chosen = [...picked].map(id => all.get(id)).filter(Boolean);
-        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.82.0");
+        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.84.0");
         confirmBulkDelete(chosen, { onDone(message) { set(false); toast('success', message); } });
     }
     function paintBar() {
@@ -2327,7 +2355,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const go = items.length ? h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("ceOvu8rw4vv") }) : null;
         go?.addEventListener('click', async () => {
             const query = word;
-            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.82.0");
+            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.84.0");
             openReplaceSheet(items, query, {
                 only: cardScope(),
                 async onDone(result) {
@@ -2348,7 +2376,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const query = word;
         const look = h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("stTjtw") });
         look.addEventListener('click', async () => {
-            const { openCardRead } = await import("./cardRead.js?v=0.82.0");
+            const { openCardRead } = await import("./cardRead.js?v=0.84.0");
             await openCardRead({ query, onClose: run });
         });
         return h('span', { class: 'sx-native-findcard' }, h('span', null, (sxT("KP1LiKE3hn4") + String(card.character.name || sxT("WEHjZbW4")) + sxT("pl-5cLX3mEkfzw")), h('b', { text: String(card.count) }), (sxT("IhDvkrg9") + String(query) + sxT("Xqk"))), look);
@@ -2364,7 +2392,7 @@ function createNativeSearch(block, { cardScope, mount }) {
             card = null;
         }
         else {
-            const { searchPersonas, searchCard } = await import("./gather.js?v=0.82.0");
+            const { searchPersonas, searchCard } = await import("./gather.js?v=0.84.0");
             const list = await searchPersonas(listPersonas(), next);
             const inCard = await searchCard(next).catch(() => null);
             if (mine !== ticket)
@@ -2493,7 +2521,7 @@ function setMore(row, persona) {
     button.addEventListener('click', async (event) => {
         event.stopPropagation();
         event.preventDefault();
-        const { openNativeMenu } = await import("./nativeMenu.js?v=0.82.0");
+        const { openNativeMenu } = await import("./nativeMenu.js?v=0.84.0");
         await openNativeMenu(row.getAttribute('data-avatar-id'));
     });
     row.append(button);
@@ -2691,4 +2719,4 @@ const native = Object.freeze(Object.defineProperty({
     startNative,
     stopNative
 }, Symbol.toStringTag, { value: 'Module' }));
-export { setPersonaTitle as $, cardKeyNow as A, chatNow as B, lockPersonaToChat as C, remember as D, forgetBranchNames as E, stripExt as F, renameBranch as G, chatList as H, forgetBranch as I, renameCard as J, forgetCard as K, h as L, iconButton as M, isMachineEntry as N, icon as O, replace as P, HEADING as Q, appendAll as R, growing as S, autoGrow as T, copyText as U, formatCount as V, noteFreeze as W, currentPersona as X, writeCurrentDescription as Y, revealNewest as Z, noteError as _, writePersonaDescription as a, renamePersona as a0, refreshPersonaList as a1, resolveGroup as a2, personaAvatarUrl as a3, personaSummary as a4, readFacts as a5, bindCurrentLorebook as a6, personaAvatarUrl$1 as a7, refreshWorldList as a8, createPersona as a9, buildGroups as aA, setViewBy as aB, isCollapsed as aC, toggleCollapsed as aD, nativeEnabled as aE, setNativeEnabled as aF, currentCardName as aG, tagSizes as aH, TAGS_EACH as aI, TAG_MAX as aJ, cleanTag as aK, setTags as aL, deletePersona as aM, sameGreeting as aN, greetingRecord as aO, applyMany as aP, readTrouble as aQ, greetingSwipes as aR, personas as aS, nativeLore as aT, native as aU, assignGroup as aa, switchPersona as ab, seenOf as ac, labelsOf as ad, branchTitles as ae, hasName as af, whenText as ag, cardNow as ah, parseStamp as ai, rememberMany as aj, setBranchNames as ak, LABEL_MAX as al, pageOpen as am, setLabel as an, writePersonaDescriptions as ao, UNGROUPED_LABEL as ap, deletePersonas as aq, tagsOf as ar, summaryLine as as, reloadBookPage as at, UNTAGGED_LABEL as au, viewBy as av, isLongPersona as aw, buildTagGroups as ax, UNGROUPED as ay, sortRecent as az, bookTask as b, readWorldBook as c, swipeTexts as d, errorText as e, samePlain as f, plainText as g, hasSwipes as h, addSwipe as i, extraGreetings as j, swipeNow as k, loadRawWorldBook as l, showSwipe as m, nextEntryUid as n, keepGreeting as o, plainLines as p, splitSections as q, readPersona as r, saveWorldBook as s, fieldValue as t, listPersonas as u, forgetPersonas as v, worldBookNames as w, forgetPersona as x, currentPersonaId as y, personaById as z };
+export { refreshWorldList as $, cardKeyNow as A, chatNow as B, lockPersonaToChat as C, remember as D, forgetBranchNames as E, stripExt as F, renameBranch as G, HEADING as H, chatList as I, forgetBranch as J, renameCard as K, forgetCard as L, switchPersona as M, h as N, iconButton as O, isMachineEntry as P, currentPersona as Q, writeCurrentDescription as R, icon as S, replace as T, appendAll as U, growing as V, autoGrow as W, copyText as X, formatCount as Y, noteFreeze as Z, noteError as _, writePersonaDescription as a, createPersona as a0, assignGroup as a1, renamePersona as a2, resolveGroup as a3, readFacts as a4, refreshPersonaList as a5, removeWorldBook as a6, revealNewest as a7, setPersonaTitle as a8, personaAvatarUrl as a9, sortRecent as aA, buildGroups as aB, setViewBy as aC, isCollapsed as aD, toggleCollapsed as aE, nativeEnabled as aF, setNativeEnabled as aG, currentCardName as aH, tagSizes as aI, TAGS_EACH as aJ, TAG_MAX as aK, cleanTag as aL, setTags as aM, deletePersona as aN, sameGreeting as aO, greetingRecord as aP, applyMany as aQ, readTrouble as aR, greetingSwipes as aS, personas as aT, personaAdmin as aU, nativeLore as aV, native as aW, personaSummary as aa, bindCurrentLorebook as ab, personaAvatarUrl$1 as ac, seenOf as ad, labelsOf as ae, branchTitles as af, hasName as ag, whenText as ah, cardNow as ai, parseStamp as aj, rememberMany as ak, setBranchNames as al, LABEL_MAX as am, pageOpen as an, setLabel as ao, writePersonaDescriptions as ap, UNGROUPED_LABEL as aq, deletePersonas as ar, tagsOf as as, summaryLine as at, reloadBookPage as au, UNTAGGED_LABEL as av, viewBy as aw, isLongPersona as ax, buildTagGroups as ay, UNGROUPED as az, bookTask as b, readWorldBook as c, swipeTexts as d, errorText as e, samePlain as f, plainText as g, hasSwipes as h, addSwipe as i, extraGreetings as j, swipeNow as k, loadRawWorldBook as l, showSwipe as m, nextEntryUid as n, keepGreeting as o, plainLines as p, splitSections as q, readPersona as r, saveWorldBook as s, fieldValue as t, listPersonas as u, forgetPersonas as v, worldBookNames as w, forgetPersona as x, currentPersonaId as y, personaById as z };

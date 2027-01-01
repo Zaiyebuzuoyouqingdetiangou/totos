@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { r as readPersona, e as errorText } from "./idle.js?v=0.82.0";
-import { O as personaParts, x as sendWhole } from "./ball.js?v=0.82.0";
-import { ak as trackTask } from "./panel.js?v=0.82.0";
-import { a as avatarDataUrl } from "./avatarImage.js?v=0.82.0";
-import "./boot.js?v=0.82.0";
-import "./chat.js?v=0.82.0";
-import "./helper.js?v=0.82.0";
-const job = { status: 'idle', personaId: '', name: '', book: '', chars: 0, reply: null, titles: {}, error: '', written: 0, skipped: 0, undo: null };
+import { sxT } from "../textTable.js?v=0.84.0";
+import { r as readPersona, e as errorText } from "./idle.js?v=0.84.0";
+import { ac as personaParts, a8 as sendWhole } from "./ball.js?v=0.84.0";
+import { a as trackTask } from "./panel.js?v=0.84.0";
+import { a as avatarDataUrl } from "./avatarImage.js?v=0.84.0";
+import "./boot.js?v=0.84.0";
+import "./chat.js?v=0.84.0";
+import "./helper.js?v=0.84.0";
+const job = { status: 'idle', personaId: '', name: '', book: '', chars: 0, reply: null, titles: {}, error: '', left: 0, written: 0, skipped: 0, undo: null };
 const listeners = new Set();
 let controller = null;
 const getLooks = () => ({ ...job });
@@ -30,15 +30,15 @@ async function startLooks(personaId) {
     if (!persona)
         throw new Error(sxT("o0mq1Rc-jQ-t2BiYKYPd4X-A7KTSDA3w0naAuDM7m9PsJo_XvxAfUy"));
     const own = controller = new AbortController();
-    set({ status: 'running', personaId, name: persona.name || sxT("WEHjZbW4"), book: persona.lorebook || '', chars: 0, reply: null, titles: {}, error: '', written: 0, skipped: 0, undo: null });
+    set({ status: 'running', personaId, name: persona.name || sxT("WEHjZbW4"), book: persona.lorebook || '', chars: 0, reply: null, titles: {}, error: '', left: 0, written: 0, skipped: 0, undo: null });
     try {
-        const [parts, image, core] = await Promise.all([personaParts(persona), avatarDataUrl(personaId), import("./avatarLooks.js?v=0.82.0")]);
+        const [parts, image, core] = await Promise.all([personaParts(persona), avatarDataUrl(personaId), import("./avatarLooks.js?v=0.84.0")]);
         const request = core.buildLooksRequest({ parts });
         const { text } = await sendWhole({
             system: request.systemPrompt, user: request.userPrompt, image, maxTokens: 6000, signal: own.signal,
             onText(soFar) { set({ chars: soFar.length }); },
         });
-        set({ status: 'done', reply: core.parseLooksReply(text, parts.map(part => part.id)), titles: Object.fromEntries(parts.map(part => [part.id, part.title])) });
+        set({ status: 'done', left: request.left || 0, reply: core.parseLooksReply(text, parts.map(part => part.id)), titles: Object.fromEntries(parts.map(part => [part.id, part.title])) });
     }
     catch (error) {
         set(own.signal.aborted ? { status: 'idle' } : { status: 'error', error: errorText(error, sxT("8GCjm7l2KkPcn46o6XR2TdDl")) });
@@ -57,12 +57,12 @@ async function writeLooks(edits) {
     const { personaId } = job;
     let { book } = job;
     if (edits.some(edit => edit.part !== 'desc')) {
-        const { checkShared } = await import("./sharedGuard.js?v=0.82.0");
+        const { checkShared } = await import("./sharedGuard.js?v=0.84.0");
         book = await checkShared(personaId, book);
         if (!book)
             return;
     }
-    const [{ applyChanges, currentText }, { applySupplement }] = await Promise.all([import("./apply3.js?v=0.82.0"), import("./helper.js?v=0.82.0").then(n => n.m)]);
+    const [{ applyChanges, currentText }, { applySupplement }] = await Promise.all([import("./apply3.js?v=0.84.0"), import("./helper.js?v=0.84.0").then(n => n.q)]);
     const changes = [];
     let missed = 0;
     for (const id of new Set(edits.map(edit => edit.part))) {
@@ -89,7 +89,7 @@ async function writeLooks(edits) {
 async function undoLooks() {
     if (!job.undo)
         return;
-    const { applyChanges } = await import("./apply3.js?v=0.82.0");
+    const { applyChanges } = await import("./apply3.js?v=0.84.0");
     const { skipped } = await applyChanges(job.undo, sxT("0hafZozUeAaDj1jNUDrj_4"));
     if (skipped.length)
         throw new Error(sxT("gswQ-_dPGkvFhbdxajfP3uWJ1zdp09_LA8PrjleQPCFgF32DDBV38HlIArYMkXgVb4VsGfEzqN2km3u0gaDosf9kKN9"));

@@ -1,9 +1,10 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { e as errorText, q as splitSections, r as readPersona, X as currentPersona, t as fieldValue, L as h, a7 as personaAvatarUrl, P as replace } from "./idle.js?v=0.82.0";
-import { ac as writeJson, S as oldLocal, az as readJson, W as report, V as dropOldLocal, a3 as sendChat, bO as rememberedVerse, aH as cleanVerse, d as currentCharacter, bP as tavernHelper, bQ as mvuRunning, bR as findSource, bS as statusKeep, bT as statusPages, aa as assembleLook, an as recordOf, bU as hasOldInstalls, k as getJob } from "./chat.js?v=0.82.0";
-import { ak as trackTask, t as tapTwice } from "./panel.js?v=0.82.0";
-import { ab as sxNav } from "./boot.js?v=0.82.0";
-import { c as costNote } from "./cost.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { e as errorText, q as splitSections, r as readPersona, Q as currentPersona, t as fieldValue, N as h, ac as personaAvatarUrl, T as replace } from "./idle.js?v=0.84.0";
+import { au as writeJson, q as oldLocal, aa as readJson, y as report, x as dropOldLocal, al as sendChat, b$ as rememberedVerse, a8 as cleanVerse, g as currentCharacter, c0 as tavernHelper, c1 as mvuRunning, c2 as findSource, c3 as statusKeep, c4 as statusPages, as as assembleLook, aF as recordOf, c5 as hasOldInstalls, Y as getJob } from "./chat.js?v=0.84.0";
+import { a as trackTask } from "./panel.js?v=0.84.0";
+import { af as sxNav } from "./boot.js?v=0.84.0";
+import { z as tapTwice } from "./ball.js?v=0.84.0";
+import { c as costNote } from "./cost.js?v=0.84.0";
 const FILE = 'status';
 const OLD_KEY = 'totos_status_v1';
 const listeners = new Set();
@@ -69,7 +70,7 @@ async function ask(request, onText) {
     }
 }
 async function draw(i) {
-    const core = await import("./statusBarDraw.js?v=0.82.0");
+    const core = await import("./statusBarDraw.js?v=0.84.0");
     state.drawing[i] = true;
     state.failed[i] = '';
     state.fault = '';
@@ -94,7 +95,7 @@ const planPart = text => text.match(/<plan>([\s\S]*?)<\/plan>/i)?.[1];
 async function startStatus({ source, world = '', wish = '' }) {
     if (state.status === 'running')
         throw new Error(sxT("NcQahN_qlEqgwf9zuZ_tSuQfOT1aXZqfhE1hhJH0bna"));
-    const [core, planCore] = await Promise.all([import("./statusBarOnce.js?v=0.82.0"), import("./chat.js?v=0.82.0").then(n => n.dz)]);
+    const [core, planCore] = await Promise.all([import("./statusBarOnce.js?v=0.84.0"), import("./chat.js?v=0.84.0").then(n => n.dN)]);
     const pick = 1 + Math.floor(Math.random() * 3);
     const request = core.buildStatusRequest({ persona: source, world, wish, pick });
     Object.assign(state, { status: 'running', step: 'plan', error: '', fault: '', source, wish: String(wish || '').trim(), plan: null, looks: [], drawing: [], failed: [], last: [] });
@@ -141,7 +142,7 @@ async function startStatus({ source, world = '', wish = '' }) {
 async function reviseStatus({ source, world = '', change, look = 0 }) {
     if (state.status === 'running' || state.drawing.some(Boolean))
         throw new Error(sxT("NcQahN_qlEqgwf9zuZ_tSuQfOT1aXZqfhE1hhJH0bna"));
-    const [core, planCore] = await Promise.all([import("./statusBarRevise.js?v=0.82.0"), import("./chat.js?v=0.82.0").then(n => n.dz)]);
+    const [core, planCore] = await Promise.all([import("./statusBarRevise.js?v=0.84.0"), import("./chat.js?v=0.84.0").then(n => n.dN)]);
     const keep = planCore.statusKeep(state.plan);
     const pages = planCore.statusPages(state.plan);
     const request = core.buildStatusReviseRequest({ plan: state.plan, look, draw: state.looks[look], persona: source, world, change });
@@ -174,7 +175,7 @@ async function redrawPage({ page: n, wish = '', source, look = 0 }) {
     const current = state.looks[look];
     if (!page || !current)
         throw new Error(sxT("0ONQiz8--j39-OsVDcN87D7nhmk2IZ9mw2UA04"));
-    const core = await import("./statusBarPage.js?v=0.82.0");
+    const core = await import("./statusBarPage.js?v=0.84.0");
     Object.assign(state, { page: { n, name: page.name }, fault: '' });
     state.drawing[look] = true;
     emit();
@@ -234,7 +235,7 @@ async function shapeOfPersona(personaId) {
     if (!verse)
         return { name: '', how: '' };
     try {
-        const { listHistory, openHistory } = await import("./chat.js?v=0.82.0").then(n => n.dx);
+        const { listHistory, openHistory } = await import("./chat.js?v=0.84.0").then(n => n.dL);
         const found = (await listHistory()).find(item => item.verse && cleanVerse(item.verse) === verse);
         if (!found)
             return { name: '', how: '' };
@@ -254,7 +255,7 @@ async function worldText() {
     return card ? [card.name, card.description, card.scenario].filter(Boolean).join('\n') : '';
 }
 async function personaSource(persona) {
-    const { readWholePersona } = await import("./panel.js?v=0.82.0").then(n => n.aO);
+    const { readWholePersona } = await import("./ball.js?v=0.84.0").then(n => n.c6);
     return { kind: 'persona', id: persona.id, name: persona.name || '', text: (await readWholePersona(persona)).text };
 }
 async function newSource({ chosen, text, typed, shape }) {
@@ -409,7 +410,7 @@ function renderManage(personaId, { say, onChange, names = [] }) {
         return null;
     const run = async (task, done) => {
         try {
-            await task(await import("./install.js?v=0.82.0"));
+            await task(await import("./install.js?v=0.84.0"));
             say(done, 'ok');
         }
         catch (error) {
@@ -436,7 +437,7 @@ let upgraded = false;
 function renderPersonaBar({ getProfile }) {
     if (!upgraded && hasOldInstalls()) {
         upgraded = true;
-        import("./install.js?v=0.82.0").then(install => install.upgradeOldInstalls()).catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
+        import("./install.js?v=0.84.0").then(install => install.upgradeOldInstalls()).catch(error => console.warn(sxT("7J3F8yDgFNtsQW74U1JDks4l7OxpBvOFz_UVLXmrIC9"), error));
     }
     const status = h('p', { class: 'sx-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     const body = h('div', { class: 'sx-body sx-st-body' });
@@ -524,7 +525,7 @@ function renderPersonaBar({ getProfile }) {
         }
     }
     async function openRedo() {
-        const { openRedoSheet } = await import("./redoSheet.js?v=0.82.0");
+        const { openRedoSheet } = await import("./redoSheet.js?v=0.84.0");
         if (!alive)
             return;
         const job = getStatus();
@@ -560,7 +561,7 @@ function renderPersonaBar({ getProfile }) {
             return;
         }
         try {
-            const { installStatus } = await import("./install.js?v=0.82.0");
+            const { installStatus } = await import("./install.js?v=0.84.0");
             say(await installStatus({ personaId: target.id, plan: job.plan, looks: job.looks, look: picked, store: recordOf(target.id) ? undefined : where.value() }), 'ok');
         }
         catch (error) {
@@ -681,7 +682,7 @@ function renderStatusTab({ getProfile, onLeave }) {
             return;
         }
         if (!card) {
-            const { renderCardBar } = await import("./view6.js?v=0.82.0").then(n => n.v);
+            const { renderCardBar } = await import("./view6.js?v=0.84.0").then(n => n.v);
             if (!alive || card)
                 return;
             card = renderCardBar({ onLeave });

@@ -1,9 +1,8 @@
-import { sxT } from "../textTable.js?v=0.82.0";
-import { L as h } from "./idle.js?v=0.82.0";
-import { o as openSheet } from "./panel.js?v=0.82.0";
-import { m as restoreDraft } from "./boot.js?v=0.82.0";
-import { Y as BACK_CHOICES, Z as setBack, _ as sightBack, $ as BACK_MAX, a0 as isOwnBack, a1 as tagRows, a2 as hideTag, a3 as cleanTag, a4 as sightSay } from "./ball.js?v=0.82.0";
-import "./chat.js?v=0.82.0";
+import { sxT } from "../textTable.js?v=0.84.0";
+import { N as h } from "./idle.js?v=0.84.0";
+import { bO as BACK_CHOICES, bP as setBack, bQ as sightBack, bR as BACK_MAX, bS as isOwnBack, bT as tagRows, bU as hideTag, bV as cleanTag, d as openSheet, bW as sightSay } from "./ball.js?v=0.84.0";
+import { m as restoreDraft } from "./boot.js?v=0.84.0";
+import "./chat.js?v=0.84.0";
 const label = back => (back ? String(back) : sxT("Pe0jtw"));
 function backPart(onChange) {
     const presets = BACK_CHOICES.map(value => h('button', { type: 'button', text: label(value), on: { click: () => { setBack(value); paint(); } } }));
