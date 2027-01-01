@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.84.0";
-import { i as isPanelOpen, a as applyTheme, w as watchPanel, o as openPanel } from "./ball.js?v=0.84.0";
-import { Y as getJob, a2 as watchJob, a5 as bringBack } from "./chat.js?v=0.84.0";
-import { Y as formatCount, Z as noteFreeze } from "./idle.js?v=0.84.0";
-import { t as toast, U as ensureStyle } from "./boot.js?v=0.84.0";
+import { sxT } from "../textTable.js?v=0.84.1";
+import { i as isPanelOpen, a as applyTheme, w as watchPanel, o as openPanel } from "./ball.js?v=0.84.1";
+import { Y as getJob, a2 as watchJob, a5 as bringBack } from "./chat.js?v=0.84.1";
+import { Y as formatCount, Z as noteFreeze } from "./idle.js?v=0.84.1";
+import { t as toast, U as ensureStyle } from "./boot.js?v=0.84.1";
 let pill = null;
 let frame = 0;
 let pendingDone = false;

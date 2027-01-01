@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.84.0";
-import { N as h, e as errorText } from "./idle.js?v=0.84.0";
-import { d as openSheet, af as duplicatePersona } from "./ball.js?v=0.84.0";
-import "./boot.js?v=0.84.0";
-import "./chat.js?v=0.84.0";
+import { sxT } from "../textTable.js?v=0.84.1";
+import { N as h, e as errorText } from "./idle.js?v=0.84.1";
+import { d as openSheet, af as duplicatePersona } from "./ball.js?v=0.84.1";
+import "./boot.js?v=0.84.1";
+import "./chat.js?v=0.84.1";
 function openCopySheet(persona, { onDone }) {
     const name = persona.name || sxT("1VeBnUOkVTf");
     openSheet((sxT("HBo_Sjg9") + String(name) + sxT("PFuRHw")), close => {

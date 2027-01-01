@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.84.0";
-import { dd as wholeObject } from "./chat.js?v=0.84.0";
-import "./idle.js?v=0.84.0";
-import "./boot.js?v=0.84.0";
+import { sxT } from "../textTable.js?v=0.84.1";
+import { dd as wholeObject } from "./chat.js?v=0.84.1";
+import "./idle.js?v=0.84.1";
+import "./boot.js?v=0.84.1";
 const MAX_PROFILE_CHARS = 60000;
 const MAX_MODEL_CHARS = 50000;
 function profileSections(profile) {

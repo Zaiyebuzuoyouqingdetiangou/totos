@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.84.0";
-import { z as personaById, N as h, Y as formatCount, Q as currentPersona, e as errorText } from "./idle.js?v=0.84.0";
-import { bf as planWrite, d as openSheet, f as radioGroup, bh as personasLinkedTo, ad as linkedCards, z as tapTwice, bi as backupFor, bj as undoWriteOf, bk as undoInfo, bl as undoLastWrite, bm as writePersona } from "./ball.js?v=0.84.0";
-import { e as getSettings, d as saveDraft } from "./boot.js?v=0.84.0";
-import { E as currentCardAvatar, A as listCharacters } from "./chat.js?v=0.84.0";
+import { sxT } from "../textTable.js?v=0.84.1";
+import { z as personaById, N as h, Y as formatCount, Q as currentPersona, e as errorText } from "./idle.js?v=0.84.1";
+import { bf as planWrite, d as openSheet, f as radioGroup, bh as personasLinkedTo, ad as linkedCards, z as tapTwice, bi as backupFor, bj as undoWriteOf, bk as undoInfo, bl as undoLastWrite, bm as writePersona } from "./ball.js?v=0.84.1";
+import { e as getSettings, d as saveDraft } from "./boot.js?v=0.84.1";
+import { E as currentCardAvatar, A as listCharacters } from "./chat.js?v=0.84.1";
 const sameName = (a, b) => {
     const [x, y] = [a, b].map(name => String(name || '').replace(/\s+/g, '').toLowerCase());
     return !!x && !!y && (x === y || (Math.min(x.length, y.length) > 1 && (x.includes(y) || y.includes(x))));
@@ -89,7 +89,7 @@ function openWriteSheet(output, say, task = null, source = null) {
             if (from && !sameAsSlim && await backupFor(from.id))
                 undoButton(from.name, () => undoWriteOf(from.id));
             if (lore) {
-                const { entryBackup, undoEntry } = await import("./writeBack.js?v=0.84.0");
+                const { entryBackup, undoEntry } = await import("./writeBack.js?v=0.84.1");
                 if (await entryBackup(lore))
                     undoButton(lore.title, () => undoEntry(lore));
             }
@@ -112,7 +112,7 @@ function openWriteSheet(output, say, task = null, source = null) {
                 settings.write.link = linkBox.checked;
             saveDraft('write');
             try {
-                const message = target.value === 'lore' ? await (await import("./writeBack.js?v=0.84.0")).writeEntryBack(lore, plan.fullText) : await writePersona({
+                const message = target.value === 'lore' ? await (await import("./writeBack.js?v=0.84.1")).writeEntryBack(lore, plan.fullText) : await writePersona({
                     output, target: target.value === 'from' ? 'persona' : target.value, mode: back() ? 'full' : mode.value, switchTo: settings.write.switchTo !== false,
                     personaId: slim?.personaId || from?.id || '', rename: target.value === 'from', keepBook: back(), group: toCard ? card?.name || '' : '',
                     linkTo: linkRow && !linkRow.hidden && linkBox.checked ? card : null,

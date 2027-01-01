@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.84.0";
-import { U as characterByAvatar, O as readGreetings, cY as sendText, cZ as halfNote, l as polishIfOn, c_ as cutNote, z as chatKey, E as currentCardAvatar } from "./chat.js?v=0.84.0";
-import { p as plainLines, Q as currentPersona, e as errorText } from "./idle.js?v=0.84.0";
-import { r as requestHeaders, g as getContext } from "./boot.js?v=0.84.0";
-import { countSavedGreeting, greetingSlot, startNewChat, putGreetingInChat } from "./chatGreeting.js?v=0.84.0";
-import { aG as readCardReferences, Q as readWholePersona } from "./ball.js?v=0.84.0";
+import { sxT } from "../textTable.js?v=0.84.1";
+import { U as characterByAvatar, O as readGreetings, cY as sendText, cZ as halfNote, l as polishIfOn, c_ as cutNote, z as chatKey, E as currentCardAvatar } from "./chat.js?v=0.84.1";
+import { p as plainLines, Q as currentPersona, e as errorText } from "./idle.js?v=0.84.1";
+import { r as requestHeaders, g as getContext } from "./boot.js?v=0.84.1";
+import { countSavedGreeting, greetingSlot, startNewChat, putGreetingInChat } from "./chatGreeting.js?v=0.84.1";
+import { aG as readCardReferences, Q as readWholePersona } from "./ball.js?v=0.84.1";
 const listOf = character => (Array.isArray(character?.data?.alternate_greetings) ? character.data.alternate_greetings.map(plainLines) : []);
 const whole = character => !!character && !character.shallow && !!character.data && typeof character.data === 'object';
 async function saveList(avatar, next) {
@@ -117,7 +117,7 @@ async function run(extra, { revised = false } = {}) {
             throw new Error(sxT("e9zt4Nbepeg9pudmnE6LXEFffsIwLsRqTtOXyiSm71u7q9TQU-MBsDY5"));
         const persona = await currentPersona();
         const whole = persona ? await readWholePersona(persona) : { text: '' };
-        const core = await import("./assistantGreeting.js?v=0.84.0");
+        const core = await import("./assistantGreeting.js?v=0.84.1");
         const request = core.buildGreetingRequest({
             references: reference.sources,
             persona: { name: persona?.name || '', text: whole.text },
