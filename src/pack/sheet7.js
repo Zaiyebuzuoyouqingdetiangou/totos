@@ -1,13 +1,17 @@
-import { sxT } from "../textTable.js?v=0.80.1";
-import { z as personaById, L as h, V as formatCount, X as currentPersona, e as errorText } from "./idle.js?v=0.80.1";
-import { o as openSheet, r as radioGroup, t as tapTwice } from "./panel.js?v=0.80.1";
-import { e as getSettings, d as saveDraft } from "./boot.js?v=0.80.1";
-import { b as currentCardAvatar, Z as listCharacters } from "./chat.js?v=0.80.1";
-import { personasLinkedTo, linkedCards } from "./personaLinks.js?v=0.80.1";
-import { planWrite } from "./split.js?v=0.80.1";
-import { b as backupFor, u as undoWriteOf, a as undoInfo, c as undoLastWrite, d as writePersona } from "./write.js?v=0.80.1";
-import "./ball.js?v=0.80.1";
-import "./avatarPrompt.js?v=0.80.1";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { z as personaById, L as h, V as formatCount, X as currentPersona, e as errorText } from "./idle.js?v=0.81.0";
+import { o as openSheet, r as radioGroup, t as tapTwice } from "./panel.js?v=0.81.0";
+import { e as getSettings, d as saveDraft } from "./boot.js?v=0.81.0";
+import { b as currentCardAvatar, Z as listCharacters } from "./chat.js?v=0.81.0";
+import { personasLinkedTo, linkedCards } from "./personaLinks.js?v=0.81.0";
+import { planWrite } from "./split.js?v=0.81.0";
+import { b as backupFor, u as undoWriteOf, a as undoInfo, c as undoLastWrite, d as writePersona } from "./write.js?v=0.81.0";
+import "./ball.js?v=0.81.0";
+import "./avatarPrompt.js?v=0.81.0";
+const sameName = (a, b) => {
+    const [x, y] = [a, b].map(name => String(name || '').replace(/\s+/g, '').toLowerCase());
+    return !!x && !!y && (x === y || (Math.min(x.length, y.length) > 1 && (x.includes(y) || y.includes(x))));
+};
 function openWriteSheet(output, say, task = null, source = null) {
     const settings = getSettings();
     const plan = planWrite(output);
@@ -26,6 +30,7 @@ function openWriteSheet(output, say, task = null, source = null) {
         const modeLabel = h('span', { class: 'sx-label', text: sxT("HEV4EU2r") });
         let target = null;
         let currentId = '';
+        let first = '';
         const mode = radioGroup(sxT("HEV4EU2r"), [
             { value: 'full', title: sxT("sn7Gn-_yNLz8DdKN"), sub: (sxT("FJ0uaI") + String(formatCount(plan.fullText.length)) + sxT("apJZ8frq8yvSU3n1QqXgiyjczjodL4")) },
             ...(canSplit ? [{ value: 'split', title: sxT("ZrB2Ep4nUfPrVrWu2YHwHqRKSQZW4OPf"), sub: (sxT("HYfi8FRQwe4") + String(formatCount(plan.coreText.length)) + sxT("k_F2SL9zRyn2EColB4vjYU_g") + String(plan.rest.length) + sxT("v_cczw")) }] : []),
@@ -63,7 +68,8 @@ function openWriteSheet(output, say, task = null, source = null) {
                 ...(persona && !sameAsSlim ? [{ value: 'current', title: (sxT("dKO_-Gl3JXQ4qw") + String(persona.name || sxT("WEHjZbW4")) + sxT("Xqk")), sub: sxT("Njmx2kxrd4qVevf2BZGydT35bnNnY8Hf") }] : []),
                 { value: 'new', title: (sxT("LTZtfGl3JXQ4qw") + String(plan.name || sxT("76I2E_Fc")) + sxT("Xqk")), sub: '' },
             ];
-            const first = slim ? 'persona' : from ? 'from' : lore ? 'lore' : toCard ? 'new' : persona && settings.write.target !== 'new' ? 'current' : 'new';
+            const isHer = persona && settings.write.target !== 'new' && (!plan.name || !String(persona.description || '').trim() || sameName(persona.name, plan.name));
+            first = slim ? 'persona' : from ? 'from' : lore ? 'lore' : toCard ? 'new' : isHer ? 'current' : 'new';
             target = radioGroup(sxT("MSoadpOWHM7"), options, first, () => { paintPreview(); paintLink(); });
             targetHost.replaceChildren(target.node);
             paintPreview();
@@ -88,7 +94,7 @@ function openWriteSheet(output, say, task = null, source = null) {
             if (from && !sameAsSlim && await backupFor(from.id))
                 undoButton(from.name, () => undoWriteOf(from.id));
             if (lore) {
-                const { entryBackup, undoEntry } = await import("./writeBack.js?v=0.80.1");
+                const { entryBackup, undoEntry } = await import("./writeBack.js?v=0.81.0");
                 if (await entryBackup(lore))
                     undoButton(lore.title, () => undoEntry(lore));
             }
@@ -103,7 +109,7 @@ function openWriteSheet(output, say, task = null, source = null) {
                 return;
             note.textContent = '';
             confirm.disabled = true;
-            if (!task && ['current', 'new'].includes(target.value))
+            if (!task && target.value !== first && ['current', 'new'].includes(target.value))
                 settings.write.target = target.value;
             if (!back())
                 settings.write.mode = mode.value;
@@ -111,7 +117,7 @@ function openWriteSheet(output, say, task = null, source = null) {
                 settings.write.link = linkBox.checked;
             saveDraft('write');
             try {
-                const message = target.value === 'lore' ? await (await import("./writeBack.js?v=0.80.1")).writeEntryBack(lore, plan.fullText) : await writePersona({
+                const message = target.value === 'lore' ? await (await import("./writeBack.js?v=0.81.0")).writeEntryBack(lore, plan.fullText) : await writePersona({
                     output, target: target.value === 'from' ? 'persona' : target.value, mode: back() ? 'full' : mode.value, switchTo: settings.write.switchTo !== false,
                     personaId: slim?.personaId || from?.id || '', rename: target.value === 'from', keepBook: back(), group: toCard ? card?.name || '' : '',
                     linkTo: linkRow && !linkRow.hidden && linkBox.checked ? card : null,

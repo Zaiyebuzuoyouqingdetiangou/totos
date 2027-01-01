@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.80.1";
-import { e as getSettings } from "../pack/boot.js?v=0.80.1";
-import { l as loadRawWorldBook } from "../pack/idle.js?v=0.80.1";
-import { a6 as cardScripts, a7 as isMvuScript } from "../pack/chat.js?v=0.80.1";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { e as getSettings } from "../pack/boot.js?v=0.81.0";
+import { l as loadRawWorldBook } from "../pack/idle.js?v=0.81.0";
+import { a6 as cardScripts, a7 as isMvuScript } from "../pack/chat.js?v=0.81.0";
 const CARD_MARK = sxT("K4fIUYAw5k_WDPw_VZIz3lLv5STRPsio");
 const CARD_TITLES = Object.freeze({ init: sxT("Zu1ZNNqO9Utoo1B6sq6tVztyVkSxjicmFT_dNUFni5EllWlg"), values: sxT("LXIhdZ-64dHXn4"), rules: sxT("aCcziPUzb7ifuwVW9a-ONQfQFxIJ2Re4asLUdZL030_yiy"), plain: sxT("vqMUcxPY9-uU-I"), looks: sxT("qhpUDy") });
 const REGEX_MARK = sxT("qfljf8J4Cp4");
@@ -37,7 +37,7 @@ async function recheckCardLook(saved) {
     if (!isPlain(saved?.plan) || !isPlain(saved?.draw))
         return null;
     try {
-        const [{ parseCardPlan }, { cleanStatusCss, cleanStatusHtml }] = await Promise.all([import("../pack/chat.js?v=0.80.1").then(n => n.dA), import("../pack/chat.js?v=0.80.1").then(n => n.dB)]);
+        const [{ parseCardPlan }, { cleanStatusCss, cleanStatusHtml }] = await Promise.all([import("../pack/chat.js?v=0.81.0").then(n => n.dA), import("../pack/chat.js?v=0.81.0").then(n => n.dB)]);
         const lists = (Array.isArray(saved.plan.lists) ? saved.plan.lists : []).map(list => ({ ...list, start: Object.entries(isPlain(list?.start) ? list.start : {}).map(([name, fields]) => ({ ...(isPlain(fields) ? fields : {}), [sxT("XPG")]: name })) }));
         const plan = parseCardPlan(JSON.stringify({ ...saved.plan, lists, look: saved.plan.looks?.[0], looks: undefined }));
         const text = value => (typeof value === 'string' ? value.slice(0, LOOK_MAX) : '');

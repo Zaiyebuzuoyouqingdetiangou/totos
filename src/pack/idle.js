@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.80.1";
-import { g as getContext, l as loadWorldInfoModule, K as KEEP_KEY, i as inGroupChat, a as loadPersonasModule, s as saveHostSettingsNow, b as saveHostSettings, c as loadScriptModule, r as requestHeaders, d as saveDraft, e as getSettings, f as saveSettings, t as toast, w as writeUi, h as readUi } from "./boot.js?v=0.80.1";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { g as getContext, l as loadWorldInfoModule, K as KEEP_KEY, i as inGroupChat, a as loadPersonasModule, s as saveHostSettingsNow, b as saveHostSettings, c as loadScriptModule, r as requestHeaders, d as saveDraft, e as getSettings, f as saveSettings, t as toast, w as writeUi, h as readUi } from "./boot.js?v=0.81.0";
 const MOST = 40;
 const freezes = [];
 const errors = [];
@@ -869,14 +869,20 @@ function splitSections(text) {
         sections.push(current);
     return sections.map(section => ({ title: section.title, body: section.lines.join('\n').trim() }));
 }
+const SIDE_BY_SIDE = new RegExp(sxT("HnN3RiGMQ-sexuFOVoMTtJP3ZiZTX_xXy4ullieySugP40pA7G1qscoMPIQsqxe-Rd3Xr9dSpjLi6ovMKRGjHRijwpCnkuxZrDOYssZYA8Gk7Fxko4NxeqN_9fz_SIPmSVxaPQSCRt4uvyvlEVJxo31oGvlpmNTk7IBRAA2toycVZnkogJ65iicsRZTBUlqYbWLcMYuRzn9uzaLZFdEnW0yBt0Zm0gPPVDG3u0g_XuY60T3sZo7tYHH-ZqEHmyvh1rOnKW7YnadrVIrIeksSmmuM2-yaqP67QJ-M3I"), "");
 function fieldValue(text, label) {
     const base = splitSections(text).find(section => section.title === sxT("ZNY99OjuNfI"));
     const want = label.replace(/\s/g, '');
     for (const raw of (base ? base.body : String(text || '')).split('\n')) {
         const line = raw.replace(/^\s*(?:[-*•+]\s+)?/, '').replace(/\*\*/g, '').replace(new RegExp(sxT("xcLmDLUsAS4"), "g"), '').trim();
-        const at = line.search(new RegExp(sxT("xcL_r9wDAS4"), ""));
-        if (at > 0 && line.slice(0, at).replace(/\s/g, '') === want)
-            return line.slice(at + 1).trim();
+        const first = line.search(new RegExp(sxT("xcL_r9wDAS4"), ""));
+        if (first > 0 && line.slice(0, first).replace(/\s/g, '') === want)
+            return line.slice(first + 1).split(SIDE_BY_SIDE)[0].trim();
+        for (const piece of line.split(SIDE_BY_SIDE).slice(1)) {
+            const at = piece.search(new RegExp(sxT("xcL_r9wDAS4"), ""));
+            if (at > 0 && piece.slice(0, at).replace(/\s/g, '') === want)
+                return piece.slice(at + 1).trim();
+        }
     }
     return '';
 }
@@ -1774,7 +1780,7 @@ function createBranchGlue(block, repaint) {
             }
             if (!on || coming)
                 return;
-            coming = import("./nativeTab.js?v=0.80.1").then(module => {
+            coming = import("./nativeTab.js?v=0.81.0").then(module => {
                 tab = module.createBranchTab();
                 block.before(tab.node);
                 tab.show(wanted);
@@ -1930,7 +1936,7 @@ function watchLocks(onChange) {
     return () => observer.disconnect();
 }
 async function openLockSheet() {
-    const { openSheet } = await import("./panel.js?v=0.80.1").then(n => n.aO);
+    const { openSheet } = await import("./panel.js?v=0.81.0").then(n => n.aO);
     let stop = () => { };
     openSheet(sxT("CjbihhEdDNt8DdKN"), () => {
         const rows = LOCKS.filter(usable).map(lock => {
@@ -1992,12 +1998,12 @@ async function openMore() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openNativeMenu } = await import("./nativeMenu.js?v=0.80.1");
+    const { openNativeMenu } = await import("./nativeMenu.js?v=0.81.0");
     await openNativeMenu(id, { onNative: showNative });
 }
 async function edit() {
     try {
-        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.80.1");
+        const { openPersonaEditor } = await import("../personaEdit/sheet.js?v=0.81.0");
         await openPersonaEditor({ onNative: showNative });
     }
     catch (error) {
@@ -2037,7 +2043,7 @@ async function readAll() {
     const id = parts.face?.dataset.id;
     if (!id)
         return;
-    const { openSearchRead } = await import("./readSheet.js?v=0.80.1");
+    const { openSearchRead } = await import("./readSheet.js?v=0.81.0");
     const search = document.getElementById('persona_search_bar');
     await openSearchRead(id, { query: String(search?.value || '').trim(), onClose: () => {
             if (search?.value.trim())
@@ -2046,7 +2052,7 @@ async function readAll() {
 }
 async function askHelper() {
     try {
-        const { showChatWindow } = await import("./ball.js?v=0.80.1").then(n => n.a2);
+        const { showChatWindow } = await import("./ball.js?v=0.81.0").then(n => n.a2);
         await showChatWindow('supplement');
     }
     catch (error) {
@@ -2215,7 +2221,7 @@ function createPick(block, redraw) {
     async function remove() {
         const all = new Map(listPersonas().map(persona => [persona.id, persona]));
         const chosen = [...picked].map(id => all.get(id)).filter(Boolean);
-        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.80.1");
+        const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.81.0");
         confirmBulkDelete(chosen, { onDone(message) { set(false); toast('success', message); } });
     }
     function paintBar() {
@@ -2321,7 +2327,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const go = items.length ? h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("ceOvu8rw4vv") }) : null;
         go?.addEventListener('click', async () => {
             const query = word;
-            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.80.1");
+            const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.81.0");
             openReplaceSheet(items, query, {
                 only: cardScope(),
                 async onDone(result) {
@@ -2342,7 +2348,7 @@ function createNativeSearch(block, { cardScope, mount }) {
         const query = word;
         const look = h('button', { type: 'button', class: 'sx-native-pickbtn', text: sxT("stTjtw") });
         look.addEventListener('click', async () => {
-            const { openCardRead } = await import("./cardRead.js?v=0.80.1");
+            const { openCardRead } = await import("./cardRead.js?v=0.81.0");
             await openCardRead({ query, onClose: run });
         });
         return h('span', { class: 'sx-native-findcard' }, h('span', null, (sxT("KP1LiKE3hn4") + String(card.character.name || sxT("WEHjZbW4")) + sxT("pl-5cLX3mEkfzw")), h('b', { text: String(card.count) }), (sxT("IhDvkrg9") + String(query) + sxT("Xqk"))), look);
@@ -2358,7 +2364,7 @@ function createNativeSearch(block, { cardScope, mount }) {
             card = null;
         }
         else {
-            const { searchPersonas, searchCard } = await import("./gather.js?v=0.80.1");
+            const { searchPersonas, searchCard } = await import("./gather.js?v=0.81.0");
             const list = await searchPersonas(listPersonas(), next);
             const inCard = await searchCard(next).catch(() => null);
             if (mine !== ticket)
@@ -2487,7 +2493,7 @@ function setMore(row, persona) {
     button.addEventListener('click', async (event) => {
         event.stopPropagation();
         event.preventDefault();
-        const { openNativeMenu } = await import("./nativeMenu.js?v=0.80.1");
+        const { openNativeMenu } = await import("./nativeMenu.js?v=0.81.0");
         await openNativeMenu(row.getAttribute('data-avatar-id'));
     });
     row.append(button);

@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.80.1";
-import { c as readWorldBook, L as h, N as isMachineEntry, l as loadRawWorldBook, p as plainLines, s as saveWorldBook, X as currentPersona, e as errorText, u as listPersonas, Y as writeCurrentDescription, b as bookTask, O as icon, M as iconButton, V as formatCount, Z as revealNewest, W as noteFreeze, _ as noteError } from "./idle.js?v=0.80.1";
-import { e as getSettings, d as saveDraft, h as readUi, z as clamp, J as viewH, L as topEdge, w as writeUi, M as viewW, N as modalOpen, O as lift, V as VERSION, g as getContext, i as inGroupChat, P as rabbitFace, Q as setBallMood, R as openPlugin, S as tuckBall, m as restoreDraft, H as settleDraft } from "./boot.js?v=0.80.1";
-import { A as cleanCustomGender, B as stripWrapping, C as objectStarts, D as objectEnd, E as parseObject, F as salvageJson, N as NPC_COUNT_RANGE, G as sendReply, H as finishKind, I as replyCut, J as joinReply, c as characterBookNames, d as currentCharacter, K as cardParts, L as cardPartText, M as ensureBackup, O as writeCardParts, P as touchCard, Q as polishIfOn, R as cleanGreeting, S as oldLocal, T as readJsonOr, U as updateJson, V as dropOldLocal, W as report, X as chatKey, Y as MARK, Z as listCharacters, _ as snapPersona, b as currentCardAvatar, $ as noteOf, a0 as catchUp, a1 as isFreshChat } from "./chat.js?v=0.80.1";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { c as readWorldBook, L as h, N as isMachineEntry, l as loadRawWorldBook, p as plainLines, s as saveWorldBook, X as currentPersona, e as errorText, u as listPersonas, Y as writeCurrentDescription, b as bookTask, O as icon, M as iconButton, V as formatCount, Z as revealNewest, W as noteFreeze, _ as noteError } from "./idle.js?v=0.81.0";
+import { e as getSettings, d as saveDraft, h as readUi, z as clamp, J as viewH, L as topEdge, w as writeUi, M as viewW, N as modalOpen, O as lift, V as VERSION, g as getContext, i as inGroupChat, P as rabbitFace, Q as setBallMood, R as openPlugin, S as tuckBall, m as restoreDraft, H as settleDraft } from "./boot.js?v=0.81.0";
+import { A as cleanCustomGender, B as stripWrapping, C as objectStarts, D as objectEnd, E as parseObject, F as salvageJson, N as NPC_COUNT_RANGE, G as sendReply, H as finishKind, I as replyCut, J as joinReply, c as characterBookNames, d as currentCharacter, K as cardParts, L as cardPartText, M as ensureBackup, O as writeCardParts, P as touchCard, Q as polishIfOn, R as cleanGreeting, S as oldLocal, T as readJsonOr, U as updateJson, V as dropOldLocal, W as report, X as chatKey, Y as MARK, Z as listCharacters, _ as snapPersona, b as currentCardAvatar, $ as noteOf, a0 as catchUp, a1 as isFreshChat } from "./chat.js?v=0.81.0";
 const THEME_CHOICES = Object.freeze([['host', sxT("2lM9gW2gpX9")], ['light', sxT("bGHvm4")], ['dark', sxT("kGHvm4")]]);
 const LOOKS = Object.freeze([['jin', sxT("EGF-yy")], ['lan', sxT("10Afz4")], ['hong', sxT("pMPBzcue")], ['ci', sxT("AZzttI")], ['yao', sxT("Inj04w")], ['shi', sxT("ZQqFzw")]]);
 function themeChoice() {
@@ -289,7 +289,7 @@ const ASSISTANT_SETTINGS = Object.freeze([
     { key: "momaMode", label: sxT("EY4rfMyzwyGVEiXJbPJ2T_Xk"), help: sxT("nPlXOLEf-cKvEhBLmvBUZi0z5RvGfXIJECmyBWBZgdu7YS8gXPms1jMn3rI"), options: [["off", sxT("CgU")], ["on", sxT("4l7")]] },
     { key: "detailMode", label: sxT("mQf0iZRFKAk"), help: sxT("2_id6C_wgFaMiryBfGCFNo017O7Ggn6cF8DjPIvdnovMy2xCscFTgksk1EPFF31xzJC-p4"), options: [["simple", sxT("9p25Ay")], ["standard", sxT("rQEk4y")], ["detailed", sxT("ELKkY4")], ["ultra", sxT("tXqdvnBe")]] },
     { key: "outputLengthMode", label: sxT("RlnudY3zt5k"), help: sxT("Lqptrzh49FqKXGB_qMqUBKyjBuhGqn0sKDPa-HLanEIcaWIQYnskYeuAJXoIei9jf27Hj7CsCtqWrkiSgQq1qO2IarPjP_jJrLeFRLYeNRE2mGo-GNIHC2Sc"), options: [["short", sxT("bUNhq9F3tUPkGY12eDBNdCkuVIdZxJqBCcpcqonB")], ["medium", sxT("35dhq9F3tUPEGY12eDBNdCkumIdZxJqBCcpcqonB")], ["long", sxT("AyWGtRoVOEhmmwHTG_lN7KRkMzUEEdjOhWEiUy")], ["custom", sxT("o1Kppv_A")]] },
-    { key: "adultBodyMode", label: sxT("8etSuvj-GivFEUdw"), help: sxT("RhfXjU5_TkyFXgbMRPBtPKhW0yU1muJA02OpuJOmaatVFAdgKohfUy"), options: [["off", sxT("HABl17LD")], ["aesthetic", sxT("BYzSjI")], ["detailed", sxT("fhKUDy")], ["explicit", sxT("ppPXt4")]] },
+    { key: "adultBodyMode", label: sxT("8etSuzo-zYuFKT_8"), help: sxT("9EXXyBd25TlSsnUXFtB3QN_jbcggq9KSLwWSgMTdxWhx8jbfeW3JnVEabyVCE5G6Jj5bodjGzJ9ethprx_-afI"), options: [["off", sxT("Pe9g4y")], ["aesthetic", sxT("BYzSjI")], ["detailed", sxT("fhKUDy")], ["explicit", sxT("ppPXt4")]] },
     { key: "nonHumanMode", label: sxT("osQunjtOvuU"), help: sxT("6eEa81VBuM2qSADwl-FWdtjCvqj-4HsA8Nc1RqJX_doXMDM75a7NhlMRsYrJ_kvwqqJ4CL7wHtKmxsRaqlZXHzepYXYMqGyxlR_ZUAU3Ea9"), options: [["off", sxT("HAAtSBjc")], ["on", sxT("aH8sDw")]] },
     { key: "analysisMode", label: sxT("OSjCgpD5UfC"), help: sxT("HonyDACq3XupWoe0zEYEIu84EBo1cjyLdb3k5Lt-a4JW3cV8AV-eFsc2OMZYzh4wZgvV8oP0"), options: [["off", sxT("8YJxKy")], ["on", sxT("7ZWOqI")]] }
 ]);
@@ -1095,7 +1095,7 @@ async function polishItems(items, { said = [], textOf = () => '' } = {}) {
         }
     }
 }
-const loadCore$1 = () => import("./assistantCrew.js?v=0.80.1");
+const loadCore$1 = () => import("./assistantCrew.js?v=0.81.0");
 const HUES = [['coral', 'sky', 'sage', 'lilac'], ['rose', 'honey', 'lilac', 'sage'], ['sky', 'plum', 'honey', 'coral']];
 let turn = 0;
 async function crewRequest({ parts, card, ask, why, came }) {
@@ -1154,26 +1154,26 @@ const ASKS = Object.freeze(TOOLS.flatMap(item => item.tabs || (item.page || item
 const PAGES = Object.freeze(TOOLS.filter(item => item.page));
 const LISTEN = TOOLS.find(item => item.listen);
 const HELPERS = [
-    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.80.1").then(n => n.aU)).openGuidedFor },
-    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet9.js?v=0.80.1")).openStatusSheet },
-    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet10.js?v=0.80.1")).openAvatarSheet },
-    { title: sxT("MSxadR_S9v8"), icon: 'music', sub: sxT("xLnKpFm5qBOVesXfqhWnkpX_WUX46qWW"), load: async () => (await import("./sheet11.js?v=0.80.1")).openSongSheet },
-    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("rBC884Yd3wj-14zzx940M7KgAkImRI"), load: async () => (await import("./sheet8.js?v=0.80.1")).openLooksSheet },
-    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), load: async () => (await import("./moveSheet.js?v=0.80.1")).openMoveSheet },
-    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), load: async () => (await import("./linkSheet.js?v=0.80.1")).openLinkSheet },
-    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), load: async () => (await import("./sheet12.js?v=0.80.1")).openCopySheet },
-    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.80.1")).openSlimSheet },
+    { title: sxT("r20yFyhBD-cKuy"), icon: 'copy', sub: sxT("LeqKkPjGJ-Vp2opRbbjE4I"), load: async () => (await import("./panel.js?v=0.81.0").then(n => n.aU)).openGuidedFor },
+    { title: sxT("__DUkte7"), icon: 'portrait', sub: sxT("_FgC5fcGW9DTPQZmTv8N8qpK2Rf"), load: async () => (await import("./sheet9.js?v=0.81.0")).openAvatarSheet },
+    { title: sxT("M1HzdIhB1BT4dw"), icon: 'eye', sub: sxT("ntGOSkJ6TLE0H4BN6aJ-rHxw"), load: async () => (await import("./sheet8.js?v=0.81.0")).openLooksSheet },
+    { title: sxT("xNao0VELhCI"), icon: 'layout', sub: sxT("XQqYAl6HTgB99B0Y6aiDqBx6"), load: async () => (await import("./sheet10.js?v=0.81.0")).openStatusSheet },
+    { title: sxT("zJ7bV4"), icon: 'slim', sub: sxT("q8g_AbEXcPUmdEk08RxFPL5C"), load: async () => (await import("./slimSheet.js?v=0.81.0")).openSlimSheet },
+    { title: sxT("MSxadR_S9v8"), icon: 'music', sub: sxT("xLnKpFm5qBOVesXfqhWnkpX_WUX46qWW"), load: async () => (await import("./sheet11.js?v=0.81.0")).openSongSheet },
+    { title: sxT("2PeadKE3iBk"), icon: 'link', sub: sxT("yZxUAL3oab099XR8VTOZrs1U"), go: true, load: async () => (await import("./linkSheet.js?v=0.81.0")).openLinkSheet },
+    { title: sxT("KTUX-RxplfEFJI"), icon: 'swap', sub: sxT("G8M_AiEuv7O2eHBNU4qrYSAo"), go: true, load: async () => (await import("./moveSheet.js?v=0.81.0")).openMoveSheet },
+    { title: sxT("sS2odVpkg_k"), icon: 'page', sub: sxT("HO9S6kPY2WJhDSLxwkUuH1E3k3vH-I"), go: true, load: async () => (await import("./sheet12.js?v=0.81.0")).openCopySheet },
 ];
 const BUTTONS = [
     ...[...ASKS, ...PAGES, LISTEN].map(({ name, about }) => ({ name, note: about, where: sxT("mKYF6_lcI8-Bg5RYQzD8VT899QlfeZG4JrPqBw") })),
-    ...HELPERS.map(({ title, sub }) => ({ name: title, note: sub, where: sxT("5_xJrhfet9zDljFsPcFt0mYoCzyE1ioAbkFZeVIEXLS4RE_BG1ed2R8eLw4IkYw4MLN_t_EP") })),
+    ...HELPERS.map(({ title, sub, go }) => ({ name: title, note: sub, where: (sxT("ylBFsOc-jQdaqVFKisi8V5f00WWsdGFkMXAFsQv0KTBT1yYRNgPWUy") + String(go ? sxT("Nt4cd3b9J-9") : sxT("wC4Uf4VKEBcbiI")) + sxT("PF62yy")) })),
 ];
 const listeners = new Set();
 const logs = new Map();
 const state = { status: 'idle', chars: 0, personaId: '', personaName: '' };
 let controller = null;
 let core = null;
-const loadCore = () => (core ??= import("./helper.js?v=0.80.1").then(n => n.m));
+const loadCore = () => (core ??= import("./helper.js?v=0.81.0").then(n => n.m));
 function getSupplement() {
     return { ...state, log: logs.get(state.personaId) || [] };
 }
@@ -1441,7 +1441,7 @@ async function storyRange() {
     const mark = Number((await marks())[chat]?.at);
     const start = Number.isInteger(mark) && mark <= total ? mark : Math.max(0, total - FIRST);
     const all = readChatFrom(start);
-    const { storyWindow } = await import("./helper.js?v=0.80.1").then(n => n.m);
+    const { storyWindow } = await import("./helper.js?v=0.81.0").then(n => n.m);
     const messages = storyWindow({ messages: all });
     const count = messages.length;
     const rest = all.length - count;
@@ -1498,7 +1498,7 @@ function getLevel() {
     const picked = readUi('nsfw');
     if (known(picked))
         return picked;
-    const usual = getSettings().adultBodyMode;
+    const usual = getSettings().modes?.adultBodyMode;
     return known(usual) ? usual : 'aesthetic';
 }
 function setLevel(level) {
@@ -1522,7 +1522,7 @@ async function askStory(ask = '') {
     const words = String(ask || '').trim().slice(0, 1000);
     log.push({ id: `u${Date.now()}`, who: 'user', text: words ? (sxT("Lv4kG3MpPE9L2I") + String(words)) : sxT("ngS-nK39nU4") });
     const card = await cardReference(range.messages.slice(-20).map(item => item.text).join('\n')).catch(() => null);
-    const { storyNsfw } = await import("./items.js?v=0.80.1");
+    const { storyNsfw } = await import("./items.js?v=0.81.0");
     await converse(persona, log, { retryTool: 'story', retryAsk: words }, 4000, async (parts, core) => {
         const nsfw = await storyNsfw({ parts, level: getLevel(), persona });
         return {
@@ -1850,7 +1850,7 @@ async function ownBook(item) {
     const part = item.keys?.part || item.edit?.part || '';
     if (part === 'desc' || !item.book || item.target)
         return true;
-    const { checkShared } = await import("./sharedGuard.js?v=0.80.1");
+    const { checkShared } = await import("./sharedGuard.js?v=0.81.0");
     const book = await checkShared(item.personaId, item.book);
     if (!book)
         return false;
@@ -1896,7 +1896,7 @@ async function writeGroup(item) {
     await guarded(item, async () => {
         await samePersona(item);
         await boundBook(item);
-        const { addGroup } = await import("./book.js?v=0.80.1");
+        const { addGroup } = await import("./book.js?v=0.81.0");
         const done = await addGroup({ book: item.book, personaName: item.personaName, group: item.group });
         if (done.book !== item.book)
             moveBook(item, done.book);
@@ -1909,10 +1909,10 @@ async function writeLine(item) {
         const write = { line: item.line, keys: item.triggers };
         let done;
         if (item.target)
-            done = await (await import("./cardBook.js?v=0.80.1")).addCardLine({ who: item.target.who, ...write });
+            done = await (await import("./cardBook.js?v=0.81.0")).addCardLine({ who: item.target.who, ...write });
         else {
             await boundBook(item);
-            done = await (await import("./book2.js?v=0.80.1")).addLine({ book: item.book, personaName: item.personaName, ...write });
+            done = await (await import("./book2.js?v=0.81.0")).addLine({ book: item.book, personaName: item.personaName, ...write });
             if (done.book !== item.book)
                 moveBook(item, done.book);
         }
@@ -1962,11 +1962,11 @@ async function undoSupplement(itemId) {
         await guarded(item, async () => {
             await samePersona(item);
             if (item.line && item.target)
-                await (await import("./cardBook.js?v=0.80.1")).removeCardLine(item.target.avatar, item.book, item.undo);
+                await (await import("./cardBook.js?v=0.81.0")).removeCardLine(item.target.avatar, item.book, item.undo);
             else if (item.line)
-                await (await import("./book2.js?v=0.80.1")).removeLine(item.book, item.undo);
+                await (await import("./book2.js?v=0.81.0")).removeLine(item.book, item.undo);
             else
-                await (await import("./book.js?v=0.80.1")).removeGroup(item.book, item.undo);
+                await (await import("./book.js?v=0.81.0")).removeGroup(item.book, item.undo);
             item.status = 'undone';
         });
         return;
@@ -2027,7 +2027,7 @@ function toolIcon(name, size = 24) {
     return node;
 }
 let toolsCore = null;
-const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.80.1"));
+const loadTools = () => (toolsCore ??= import("./assistantTools.js?v=0.81.0"));
 async function askTool(tool, ask = '', to = '') {
     const info = ASKS.find(item => item.tool === tool);
     if (!info || getSupplement().status === 'thinking')
@@ -2048,7 +2048,7 @@ async function askTool(tool, ask = '', to = '') {
     const why = (sxT("pKCqFFHDHuWZzw") + String(info.name));
     await converse(persona, log, { retryTool: tool, retryAsk: words, ...(forCard ? { retryTo: to } : {}) }, 8000, async (parts) => {
         if (tool === 'nsfw') {
-            const { personaRequest, cardRequest } = await import("./items.js?v=0.80.1");
+            const { personaRequest, cardRequest } = await import("./items.js?v=0.81.0");
             const { request, take } = await (forCard ? cardRequest({ ask: words, level, persona, why }) : personaRequest({ parts, card, ask: words, level, persona, why }));
             return { request, take: raw => withCut(...take(raw)) };
         }
@@ -2509,13 +2509,13 @@ function supplementRoom(body, foot, onPage, onLeave = () => { }) {
         submit();
     });
     async function listen() {
-        const { listenNow } = await import("./listen.js?v=0.80.1");
+        const { listenNow } = await import("./listen.js?v=0.81.0");
         if (await listenNow(onLeave))
             return;
         const write = h('button', { type: 'button', class: 'sx-btn sx-chat-write', text: sxT("Hi8EdPpkEX9") });
         write.addEventListener('click', async () => {
             try {
-                await (await import("./listen.js?v=0.80.1")).writeOne();
+                await (await import("./listen.js?v=0.81.0")).writeOne();
             }
             catch (error) {
                 failed(error);
@@ -2881,7 +2881,7 @@ watchSupplement(mood);
 async function loadFlow() {
     if (flow)
         return;
-    flow = await import("./flow2.js?v=0.80.1");
+    flow = await import("./flow2.js?v=0.81.0");
     flow.watchOpening(mood);
 }
 async function toggleSupplement() {
@@ -2981,17 +2981,17 @@ function build(startTab) {
         }
         if (tab === 'cheat') {
             if (!cheats) {
-                cheats = await import("./job2.js?v=0.80.1");
+                cheats = await import("./job2.js?v=0.81.0");
                 cheats.watchCheat(mood);
             }
-            const { cheatRoom } = await import("./page6.js?v=0.80.1");
+            const { cheatRoom } = await import("./page6.js?v=0.81.0");
             if (tab !== 'cheat' || !open)
                 return;
             current = cheatRoom(body);
             return;
         }
         if (tab === 'version') {
-            const { versionRoom } = await import("./page7.js?v=0.80.1");
+            const { versionRoom } = await import("./page7.js?v=0.81.0");
             if (tab !== 'version' || !open)
                 return;
             current = versionRoom(body);
@@ -2999,16 +2999,16 @@ function build(startTab) {
         }
         if (tab === 'greeting') {
             if (!greet) {
-                greet = await import("./flow3.js?v=0.80.1");
+                greet = await import("./flow3.js?v=0.81.0");
                 greet.watchGreeting(mood);
             }
-            const { greetingRoom } = await import("./chatTab.js?v=0.80.1");
+            const { greetingRoom } = await import("./chatTab.js?v=0.81.0");
             if (tab !== 'greeting' || !open)
                 return;
             current = greetingRoom(body, foot);
             return;
         }
-        const [{ openingRoom }] = await Promise.all([import("./chatTab2.js?v=0.80.1"), restoreDraft()]);
+        const [{ openingRoom }] = await Promise.all([import("./chatTab2.js?v=0.81.0"), restoreDraft()]);
         if (tab !== 'opening' || !open)
             return;
         current = openingRoom(body, foot);

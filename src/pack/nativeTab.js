@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.80.1";
-import { u as listPersonas, ac as seenOf, y as currentPersonaId, ad as labelsOf, ae as branchTitles, af as hasName, ag as whenText, ah as cardNow, H as chatList, ai as parseStamp, F as stripExt, z as personaById, aj as rememberMany, ak as setBranchNames, B as chatNow, ab as switchPersona, L as h, a3 as personaAvatarUrl, O as icon, al as LABEL_MAX, am as pageOpen, an as setLabel } from "./idle.js?v=0.80.1";
-import { r as requestHeaders, g as getContext, a9 as lastSpeaker, c as loadScriptModule, t as toast } from "./boot.js?v=0.80.1";
-import { aJ as setAutoLock, aK as autoLockOn } from "./chat.js?v=0.80.1";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { u as listPersonas, ac as seenOf, y as currentPersonaId, ad as labelsOf, ae as branchTitles, af as hasName, ag as whenText, ah as cardNow, H as chatList, ai as parseStamp, F as stripExt, z as personaById, aj as rememberMany, ak as setBranchNames, B as chatNow, ab as switchPersona, L as h, a3 as personaAvatarUrl, O as icon, al as LABEL_MAX, am as pageOpen, an as setLabel } from "./idle.js?v=0.81.0";
+import { r as requestHeaders, g as getContext, a9 as lastSpeaker, c as loadScriptModule, t as toast } from "./boot.js?v=0.81.0";
+import { aJ as setAutoLock, aK as autoLockOn } from "./chat.js?v=0.81.0";
 const MAX = 90;
 const THINKING = /^[\s\S]*<\/(?:think|thinking|reasoning)\s*>/i;
 const BLOCKS = new RegExp(sxT("3gjfjcVmgNlTz_zdJSwKTUpcoJ4_eZZq9gq1kS371UiOeGNTjpoErDlnoLJ3HemERbK2-D9yqq8kpuAHR8JXwqI7LNdCxL3oH5GmaLf98He60oFvgMFAZl3gdJjwiRNiJgQdlEJllRuivmR--w9KKKXB8v6DaAUtSPEw0bLNxM7YD1_LO8PlN8YjhgaOrg36t4eSd8tTokq6hOMXMHKFAQYkiwKXBVUk9C5NMeBeYBGqoToK0iUTwy_55OwZwpOQTiePGwSPWtvyOTPnDB9QZqqzMyIzgPULnxTbY3C9idhPEXsSyq4nUL_QbnlujVAeeWA2i5p854Gc5lNbOiKtKJiBrcI4O16XRdChWVuxI8zCd_-IwiedPAUfoF6SkV8nBirh13jOmsc_Rotl4aSklhQYfpsoZot9rAVT5lLvaDglWhC6DysHCA5pBdGniKvBJaAb1GNVnSlQDUAjzrhS2Hc0nOs0EPwnQUSlkQSrRT2DURU40EXnwWi-eUqmgRmPTmVW4Usi4MW82QbG5iOLqjJsrLb4kxvPVfeuJxrKVBkJHJ9lpWscl--bzYVuop9Mm54"), "gi");

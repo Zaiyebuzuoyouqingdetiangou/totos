@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.80.1";
-import { L as h, u as listPersonas, au as UNTAGGED_LABEL, ap as UNGROUPED_LABEL, a3 as personaAvatarUrl, av as viewBy, ab as switchPersona, M as iconButton, aw as isLongPersona, O as icon, e as errorText, a5 as readFacts, ar as tagsOf, a2 as resolveGroup, a4 as personaSummary, ax as buildTagGroups, ay as UNGROUPED, az as sortRecent, aA as buildGroups, P as replace, aB as setViewBy, a1 as refreshPersonaList, aC as isCollapsed, aD as toggleCollapsed, aE as nativeEnabled, aF as setNativeEnabled, y as currentPersonaId, aG as currentCardName } from "./idle.js?v=0.80.1";
-import { x as fillList, av as renderNav } from "./panel.js?v=0.80.1";
-import { openRowMenu } from "./rowMenu.js?v=0.80.1";
-import { P as rabbitFace } from "./boot.js?v=0.80.1";
-import "./chat.js?v=0.80.1";
-import "./ball.js?v=0.80.1";
-import "./cardPicker.js?v=0.80.1";
-import "./parts.js?v=0.80.1";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { L as h, u as listPersonas, au as UNTAGGED_LABEL, ap as UNGROUPED_LABEL, a3 as personaAvatarUrl, av as viewBy, ab as switchPersona, M as iconButton, aw as isLongPersona, O as icon, e as errorText, a5 as readFacts, ar as tagsOf, a2 as resolveGroup, a4 as personaSummary, ax as buildTagGroups, ay as UNGROUPED, az as sortRecent, aA as buildGroups, P as replace, aB as setViewBy, a1 as refreshPersonaList, aC as isCollapsed, aD as toggleCollapsed, aE as nativeEnabled, aF as setNativeEnabled, y as currentPersonaId, aG as currentCardName } from "./idle.js?v=0.81.0";
+import { x as fillList, av as renderNav } from "./panel.js?v=0.81.0";
+import { openRowMenu } from "./rowMenu.js?v=0.81.0";
+import { P as rabbitFace } from "./boot.js?v=0.81.0";
+import "./chat.js?v=0.81.0";
+import "./ball.js?v=0.81.0";
+import "./cardPicker.js?v=0.81.0";
+import "./parts.js?v=0.81.0";
 function createPageSearch({ repaint, alive }) {
     let word = '';
     let found = new Map();
@@ -25,7 +25,7 @@ function createPageSearch({ repaint, alive }) {
             repaint();
             return;
         }
-        const { searchPersonas, searchCard } = await import("./gather.js?v=0.80.1");
+        const { searchPersonas, searchCard } = await import("./gather.js?v=0.81.0");
         const list = await searchPersonas(personas, next);
         const inCard = await searchCard(next).catch(() => null);
         if (mine !== ticket || !alive())
@@ -40,7 +40,7 @@ function createPageSearch({ repaint, alive }) {
         const look = h('button', { type: 'button', class: 'sx-btn sx-find-card', text: sxT("stTjtw") });
         const query = word;
         look.addEventListener('click', async () => {
-            const { openCardRead } = await import("./cardRead.js?v=0.80.1");
+            const { openCardRead } = await import("./cardRead.js?v=0.81.0");
             await openCardRead({ query, onClose: () => run(listPersonas(), query) });
         });
         return h('section', { class: 'sx-card sx-find-sum' }, h('span', null, (sxT("KP1LiKE3hn4") + String(card.character.name || sxT("WEHjZbW4")) + sxT("pl-5cLX3mEkfzw")), h('b', { text: String(card.count) }), (sxT("IhDvkrg9") + String(word) + sxT("Xqk"))), look);
@@ -66,7 +66,7 @@ function createPageSearch({ repaint, alive }) {
             const total = items.reduce((sum, item) => sum + item.count, 0);
             const go = items.length ? h('button', { type: 'button', class: 'sx-btn sx-find-all', text: sxT("ceOvu8rw4vv") }) : null;
             go?.addEventListener('click', async () => {
-                const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.80.1");
+                const { openReplaceSheet, doneLine } = await import("./replaceSheet.js?v=0.81.0");
                 openReplaceSheet(items, word, {
                     onDone(result) {
                         const query = word;
@@ -78,7 +78,7 @@ function createPageSearch({ repaint, alive }) {
             return [h('section', { class: 'sx-card sx-find-sum' }, items.length ? h('span', null, sxT("7iFPaSnyMQZoKgYq"), h('b', { text: String(items.length) }), sxT("27fJGGl3JXQzqw"), h('b', { text: String(total) }), (sxT("IhDvkrg9") + String(word) + sxT("Xqk"))) : null, go, done), cardLine];
         },
         async open(id) {
-            const { openSearchRead } = await import("./readSheet.js?v=0.80.1");
+            const { openSearchRead } = await import("./readSheet.js?v=0.81.0");
             const query = word;
             await openSearchRead(id, { query, onClose: () => run(listPersonas(), query) });
         },
@@ -167,7 +167,7 @@ function renderLibraryPage(api) {
         const long = isLongPersona(persona) ? h('button', {
             type: 'button', class: 'sx-lib-long', text: sxT("lYcqKy"), attrs: { 'aria-label': ("" + String(persona.name || sxT("WEHjZbW4")) + sxT("P6sES1d89rz4EyOyympo_I")) },
             on: { click: async () => {
-                    const { openSlimSheet } = await import("./slimSheet.js?v=0.80.1");
+                    const { openSlimSheet } = await import("./slimSheet.js?v=0.81.0");
                     if (state.alive)
                         openSlimSheet(persona, { api, onDone });
                 } },
@@ -197,7 +197,7 @@ function renderLibraryPage(api) {
         const cancel = h('button', { type: 'button', class: 'sx-btn', text: sxT("KhwDAy"), on: { click: () => setPicking(false) } });
         const go = h('button', { type: 'button', class: 'sx-btn sx-btn-danger', text: chosen.length ? (sxT("Iu5fYVla") + String(chosen.length) + sxT("v_uaP4")) : sxT("vZliK4"), disabled: !chosen.length });
         go.addEventListener('click', async () => {
-            const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.80.1");
+            const { confirmBulkDelete } = await import("./bulkDelete.js?v=0.81.0");
             if (state.alive)
                 confirmBulkDelete(chosen, { onDone(message) {
                         if (!state.alive)
@@ -234,7 +234,7 @@ function renderLibraryPage(api) {
             });
             return button;
         };
-        return h('div', { class: 'sx-card sx-lib-now', attrs: { role: 'region', 'aria-label': sxT("7i-G8aSa6nn8DdKN") } }, h('div', { class: 'sx-lib-now-top' }, image, h('div', { class: 'sx-lib-now-text' }, h('small', { text: sxT("yFiIZgDR") }), h('span', { class: 'sx-lib-now-name' }, h('b', { text: name }), persona.title ? h('small', { text: persona.title }) : null), h('span', { class: 'sx-lib-sub', text: persona.summary || sxT("vvooIXhvr6HUdI") })), iconButton('more', (sxT("W24hdKculfU4qw") + String(name) + sxT("C5-NNxWyNxUeMPGLxF21crOhR8xSTFDADm7LCGJwfjKkzgy38dy")), () => openRowMenu(persona, { inUse: true, api, onDone }))), h('div', { class: 'sx-lib-help sx-help-three' }, card(sxT("tZpK4I"), 'portrait', sxT("ohl4u7i_UE24EjWA"), async () => (await import("./sheet10.js?v=0.80.1")).openAvatarSheet), card(sxT("rU_tDbeU"), 'layout', sxT("t2q68kUIAEyPxy"), async () => (await import("./sheet9.js?v=0.80.1")).openStatusSheet), card(sxT("muZnziu2"), 'music', sxT("MSo9n_W-Yff"), async () => (await import("./sheet11.js?v=0.80.1")).openSongSheet)));
+        return h('div', { class: 'sx-card sx-lib-now', attrs: { role: 'region', 'aria-label': sxT("7i-G8aSa6nn8DdKN") } }, h('div', { class: 'sx-lib-now-top' }, image, h('div', { class: 'sx-lib-now-text' }, h('small', { text: sxT("yFiIZgDR") }), h('span', { class: 'sx-lib-now-name' }, h('b', { text: name }), persona.title ? h('small', { text: persona.title }) : null), h('span', { class: 'sx-lib-sub', text: persona.summary || sxT("vvooIXhvr6HUdI") })), iconButton('more', (sxT("W24hdKculfU4qw") + String(name) + sxT("C5-NNxWyNxUeMPGLxF21crOhR8xSTFDADm7LCGJwfjKkzgy38dy")), () => openRowMenu(persona, { inUse: true, api, onDone }))), h('div', { class: 'sx-lib-help sx-help-three' }, card(sxT("tZpK4I"), 'portrait', sxT("ohl4u7i_UE24EjWA"), async () => (await import("./sheet9.js?v=0.81.0")).openAvatarSheet), card(sxT("rU_tDbeU"), 'layout', sxT("t2q68kUIAEyPxy"), async () => (await import("./sheet10.js?v=0.81.0")).openStatusSheet), card(sxT("muZnziu2"), 'music', sxT("MSo9n_W-Yff"), async () => (await import("./sheet11.js?v=0.81.0")).openSongSheet)));
     }
     function paint() {
         const facts = readFacts();
@@ -328,7 +328,7 @@ function renderLibraryPage(api) {
     const native = h('input', { type: 'checkbox', checked: nativeEnabled(), attrs: { 'aria-label': sxT("91jiNLAqAAKuEBfBjzzl0Oj44K9") } });
     native.addEventListener('change', async () => {
         setNativeEnabled(native.checked);
-        const { startNative, stopNative } = await import("./idle.js?v=0.80.1").then(n => n.aU);
+        const { startNative, stopNative } = await import("./idle.js?v=0.81.0").then(n => n.aU);
         await (native.checked ? startNative() : stopNative());
         if (state.alive)
             say(native.checked ? sxT("ReHVvC5wUfPrVTPpkibwhAoL_tQGBgLo") : sxT("ReHVvC5wUfPrVTPpxYhHIUSg8JBJPPLo"));
@@ -346,7 +346,7 @@ function renderLibraryPage(api) {
             return;
         say('');
         try {
-            await (await import("./importSheet.js?v=0.80.1")).openPackFile(picked, { onDone(message) {
+            await (await import("./importSheet.js?v=0.81.0")).openPackFile(picked, { onDone(message) {
                     if (state.alive) {
                         say(message);
                         paint();
@@ -369,7 +369,7 @@ function renderLibraryPage(api) {
     const tidy = h('button', { type: 'button', class: 'sx-ai-btn' }, rabbitFace(22), sxT("si0LfynxJzw"));
     async function openTidy() {
         await ready.catch(() => { });
-        const { openTidySheet } = await import("./tidySheet.js?v=0.80.1");
+        const { openTidySheet } = await import("./tidySheet.js?v=0.81.0");
         if (!state.alive)
             return;
         openTidySheet({ currentId: state.currentId, onDone(message, undo) {

@@ -1,16 +1,16 @@
-import { sxT } from "../textTable.js?v=0.80.1";
+import { sxT } from "../textTable.js?v=0.81.0";
 const AVATAR_TITLE = sxT("VqYU-B5QkvXq-I");
 const AVATAR_FORMATS = Object.freeze(["nai5-natural", "nai45-tags"]);
 function normalizeAvatarFormat(value) {
     return AVATAR_FORMATS.includes(value) ? value : "";
 }
-const PORTRAIT = sxT("RnhXuDKQDqTOgrBl5jr-PZR5BUqYrcoc6KO3cyPK7dJfKa-TNVZWWqdaW49_yDKK2E_jeuRPQEpvh5NTzpRzn9eY_1eiZoHoUBHRxOU1-msqLPwL2mgLWQPb6B5kbsnNB1f25vlWbukCMD2lR3BO0CfxRW80Y-QZlJ4NoXE1Q_iMB6ivsyH9H5Nre0RkoTXsM0qLXxQNz7kiY1zf");
-const MOMENT = sxT("paEJo85XPZZvPF060FuVrlCNgIPjA3U6hRkn6Y-ckXDr_i4zglP3LZxe3tcINx_qiKd1rdjJZmYf-yjisMJDjaZNb8IbESUmPcPM7gFnTNdDkbcU6d60kSzXEAnxkc2mCAKcFoC7ORQK07jqO0lSTaDHJc_awG8GobWPJWJ5AqsKwOOkICpPWtzvrf72PDBUMIWbaHhxh45YJxQ6dskd9AqahHGkULgQ9UpOY1x1Vi8Hn37YcTSw_PyRjWLEhx1XezT-LfutLD3vjV7DIehVUW58_E_BHUFue8VDyT175ZCc623xlSAqEK7U5EjFHbZ21gMPTuq3bTtLmnxMu2NwNPULBRYf2Cl8lE98KG15OcdWb9b1uNYSQicsEv7PblIDrjzQ_j-HpmRdEV6f74t47iYoJNuwRv6cypYiaIOzWrLJUxpbv3vVLTE_HixDKgJI4fT9yN8rWUH1OKWpR_LirNXW6e7bQHWIems0klMSW1DWCKhjRXl1euBdcsIp3w");
-const LOOKS = sxT("CF1roTnXlQxlWn5Pn1xEPFGA9HKs29EVm9GGsLW5U49ZJ3vb9fanwjHztqXabA9f3uBXj5iVkytEiN8qO-Ns_gifkY7nrt4XoN_Oo4IxzWMhkJ1ZWdr42G_qcklvE8yqNrAFNSRyhR5qiscxcFqoiXJ4RiMQYfuY0yVqx_QGoaKquBvyQBt76S2tSs94MPNrTMtSn3SypkhgzqaqTHLM_BOpFZWCbU8EYKInVSlr68OwigJWGImjMaNIgkjMNo1QgtGgL1T5TD5GyRRKd7D0ddhyCEtjr4KCCqmrbuuykNcrsvnLhyZTZLkYCtB1koUxy5OF4Ur27oApKhQLgSbeljmsqhLJ1jBItiv0yBqd8vfX9MMEKglQ2TKpVSJN40DmZ0RytjsoigyjcB2dr5FAlxs9GMjc_sJ5rgGJyuDTMEQB8y");
-const PLACE = sxT("GAuyGFN1upM-knxLTYOL2zwxW-CR4AXxRgM6Lvr1g-ywf4GCis_xaUyNMAYuI_SaTeE7tZ4eimjyRgfIeGjTCWVjXq9okYpaMZFHJu8MFzxrWarOCE45bbZNv0Ysqe9ls0bChi4rxZ9Dbo_Ky4BXgK3mnrTsKUcIAWt5MtWMd0gjvJyJ-120q4qmdo_ZV-O3PqwynI");
-const ORDER = sxT("JCuzWV2fWFoWkU9qVpXY_JKIv0WYu1RCYQ2rvA9_c8br1ZS_k3q0nXpo2zgYJglqB8Ov6LWVp2d0fUIHiKy1hL4nVUAKw8DZ-GSqvsaFOTLzAOwf-1y_TwCPwz1a1sB6LUlK7uShNcW3jFsdYWCnBumWLATMcskJFuyK_qptnre6vYsQ_zKLNe-34CigX2rRgXsbP55pC86KSITegK0Nj6JVkGbJzxJk6fcwAubTrtVmReQH0rePAhBvPWQaD2sXh_qnzYZks3VmEdJqwdOefwHRcBJqnT-xkxFiacju2I45btnn1Fx7t4ki-Eg4ipTn_QatWPf9ZpGkDp7bIhdowEPezRH5lIwyf4fejrcFmWOj9zU9UFkpT9-VYdKN8ZtKnjxAw2RiW_GEKO7S8Fztw5xTEPHmJocN4BdTX7hOWFfuWeXkuFsmgn4E594wId5D3BjlO8c5YdsZNDiKBdSjZrlMO5hqUQcVI4IcUKnIMRuCrrBqs1t3CpwwYP2v0vX-O1bdvalT_w0HCpNugnLVv78r41888XkMNllxqxJFz8SB22F_ki6hPntLQylFIifXgFIOmnTBaXnYHgQL-W3iIauYcV8wKmUgEBC");
-const NATURAL = (sxT("HPmMaH448t5YMWkuzN9bpccDo4ckNrIxSYKXHX6hShQ7PDz6QDtv5lZa1wLxUy") + String(PORTRAIT) + sxT("4Kk") + String(MOMENT) + sxT("4Kk") + String(LOOKS) + sxT("4Kk") + String(PLACE) + sxT("MQf-I3HibsfgSN-QY1XVFk2r_TW-3y0J0YJr13xx-PrO7IEZND0daHQWz4zB9zGhq0WRByhU0lv2Q0np7gKs99TRiRcEk0EeiFYPytNjZIxW_yyVSEPf6ygCVliPiygy-7nnN-Oi9XKDusP057pYVfCwZxmpJT1MMUOJ_l5tYibM3yHPCKnjMhLmEcevPXPPFCU_ELZc6EjjR6FEH9slUPIvXPcoiDe8TDy19KgYnfHdjRyHvFCLnwznHLn8y3pEN_8GtOW99-FUq5Y5K-S3s7LRim0TiD5QEuKta-QAQMRV42Np4A7") + String(ORDER) + sxT("rlcK-Ozm2HdXlcLfpbCHsoqpi5byToeq2gkhcYlQbllwtuUS1KyLUVXuQhRO8Cy-Amc1TpW6aDQ"));
-const TAGS = (sxT("nOHyJ68ViPWuEw_nvaUsYB37BPoNq1F8QpNfRb3hhKHf4FNdPPCLZwoawhlr7rXA_FX166N839PIDDXkwBUQbd1b") + String(ORDER) + sxT("hXjt6YXjw_IL2I") + String(PORTRAIT) + sxT("4Kk") + String(MOMENT) + sxT("4Kk") + String(LOOKS) + sxT("4Kk") + String(PLACE) + sxT("eUUfgwU7lVT3-FOY1gtJ4-XnwMCF0R4ZfkNOGQCCUcKCuuy0KRthxN6t3EPwbQt2cn1PKjxrEHsf7BIO6Ax1VXUWPkJy3uDuGeYblGiCa0J__47-T8tURYFI9uUf4qp0SF21_lUNpj46RkgZdDMNlw2YB5FWrnHevOhBscXudhZKgC1OdfbuifxKIjfHhm7t"));
+const PORTRAIT = sxT("HT-nHd3J9hKvLPpQCyz1IJyoYmLxX3vF7iCObUSX3lCjO-H_KC_x3RUJD5VeJC-nP2CK57MMdUkzv55BO9PoDYaKOwSjafJ3rVmQ33Cv5KmOpMXv8vChiVxgBU3zpt9r5Y4iQF-QYAoycPXE2BNGC5xWUqPEGsFxmEWFtf1kCoJsVIWL_exgiYWZBEPoVT7BeE0Ya_x6BgXpuy");
+const MOMENT = sxT("LA2xVyM2pzsHWaYHQXo4nTYHAOTGiy05VJXbdpfASKDEisD8atB7Qly-MrSOySS1LJQldR_i8yc4Fihx91mNtMAbUpB5AIYWig6MPDJYhVzZWb8i2Dv5o25Hfek5vJi9Z0UdjZRK1-05uC0-fWTHOHpVWX7FwkSBIyjPHjbKlXkTs8FdZx9mrRt61PcDSWo1W_9CDmLab5K67zi8qCyjz18B9doWWcOEhorde_i8O5OVJDBpBp-uTEGcjRWjq3FtQ4zorQzs63VOMj9KZUCivPYoCZd-DVqsM9k6Ya6GZFC6rWeWSd_v4S1YiiMVOM_qvI3TWO-IZKdPce0OojQ4ZCy0vWWQN3C3ETk");
+const LOOKS = sxT("BzT8OKOJ0tgufSqNdqFIyhrcYFQ2h59NAsBN-YluFot-37DT3E43OVo3bUr02I97nkCoGlCzPFOhA5e3K20x6aDaG2dxxxTyXANHRcct-zhCtj_Cwvqf79r3sSeqKEXiZAmhrSO7yQvf-ut12iRALXyaVMk5CynfrsCFKdSsw1ztZAaBv0xHLPq-dE6aP3GKgpCsNQz29TozAg1OyA9CrUcxJzIc7tQVr-YFD8FA2LE_CVCRX1M8uZxFelZSjSi5cxZ7eNPhUMXjJlxn5L9SDWOTF9gYlmjIyc0Rb17Tj_JkmW9RpBt4S6JJO4-5l9luu7emVD0KHsp04zM1xiRcXIC1dK0h9scELf96pTMNTb2ztHPDjvy90CFjOP3vH6l6hQwyQn5yUv5lRFKyxugafi6awuav0zEoMnzbklRg21d_8iqh");
+const PLACE = sxT("rKfcbkIrQ4w55QGhTzyuSwtHMAqk18FhJIGoPl0BfXtKx0rpQnerrRtQvDhGubOPk1cSJC1aoRco8ljaU9pV317tniFTzBsL7fpSmEweOHZm2ywGwAbI3OLDWZ6XYyOuwwmoozHsU97CLGEODsoxMeORG_NhJmQE");
+const ORDER = sxT("bNEC8iCZM3Do88SaCxXsNj4Ob4R_XSdJ1hFLaXzPc5C2t4QE2tsL6KI0ZYoWpQVkuJZ4P6y7aza2uenjkHbKJzxDPLSQhODHz0BJoxmsoxo5ZrM2IBfDtPZ_IJaACz_tQllgjsHsVXE5HEibVQQdpTizBUERS6rgpc028AvJAhi9WrucaXr-tFRp9y7f3WnTM97MOQUQhbco49NScmvRgC-cCytwxlomfhj32U8g0_FW8cHoFfhRhgF_Z3iewT-QbJlBOTfIhW1G-B0XWe0wYJhd4KX_NyU9Qpf47NoMPYmtvYl567XrIIw8klsyQHjurt2ZNtl9Iz929qBHlSj47PvkhRR7FgAHV5ArN50HvZbbu14ko8XPsLv9dU4ksBIG9H-hnSWnD8nT0BIyb906evcxhpa9MLkFxVW2RUCNuFB2gga94EwYGJzYL61ywMxRIcwkLGYA2Phd4cIhD2FHTELak-eCsLAaghoYdgqjzXds6e3cSwN8iTGHTaOdqezuiSOTXM0ylvzVlI");
+const NATURAL = (sxT("HPmMaH448t5YMWkuzN9bpccDo4ckNrIxSYKXHX6hShQ7PDz6QDtv5lZa1wLxUy") + String(PORTRAIT) + sxT("4Kk") + String(MOMENT) + sxT("4Kk") + String(LOOKS) + sxT("4Kk") + String(PLACE) + sxT("wgZS5ERJOWSuAv41WyIEk1Ho1GpR-JCI4Yj1dHDbxSalbXrNm4C2CON3hiOR74dl_hzgs8B0pqRQHNCGD6-kQudt4-ekLAGu3mSHshz4jMYOYWEM550YyNCfpjooUTC5IuxeuVa-py2eKo0Rj64gzsw_QjolswgiCTWilgkcZyr2RcYT70I6znzOPXiimTtv879SgED_jeMBVSTRHOOwjiTDJ5H_DqNeKd63VjobANJug8WRMmOZtZ9bIauMus8Qjt5VtRPytpBYEuJO68wp5-PUaXME_tv4ddCAmMO01Bpnyf8OAD2DzHOYoO47bXImYJeoEgMliSzbGI") + String(ORDER) + sxT("rlcK-Ozm2HdXlcLfpbCHsoqpi5byToeq2gkicYXQbllwtuUS1KyLUVXuQhRO8Cy-Amc1TpW6aDQ"));
+const TAGS = (sxT("nOHyJ68ViPWuEw_nvaUsYB37BPoNq1F8QpNfRb3hhKHf4FNdPPCLZwoawhlr7rXA_FX166N83mP3DDXkwBUQbd1b") + String(ORDER) + sxT("hXjt6YXjw_IL2I") + String(PORTRAIT) + sxT("4Kk") + String(MOMENT) + sxT("4Kk") + String(LOOKS) + sxT("4Kk") + String(PLACE) + sxT("bhrtyX3dqRWd2JZuvTGPSYiyV3XUmUnQNxVwX5avS9bGN0GOtm1HozIGGSvWSS7jpTQFuGeIdZHHBgShfFSATbimv0OTlFao5uTPaVYZs5ejXbe2TfFnf4_CbtHRCBHTbnIdyQLFgeFcmP_UfBSTRcK-FZaIiX_VhS_Co3m1ydlAwOxhGeAG4WWpjx39I4"));
 const avatarRule = (format) => (normalizeAvatarFormat(format) === "nai45-tags" ? TAGS : NATURAL);
 const placeOf = (analysisMode) => (analysisMode === "off" ? sxT("-sHD1a-qOFF1e7OO0H37izYBF8SIQPp6") : sxT("lV3zJR-2zCXJWyibOUdE-_mxtYdI4JO7PCOfL5JniYGYv10FBVCFpcMxXJBjAjlA2dXLO6m5lxC1aFTcuprApSM9"));
 function buildAvatarPromptSection(format, analysisMode = "on") {
@@ -30,11 +30,17 @@ function parseAvatarPrompt(body, format = "nai5-natural") {
     const lines = String(body ?? "").replace(/\r\n?/g, "\n").replace(/^```[\w-]*$/gm, "").split("\n").map(strip).filter(Boolean);
     const tags = [];
     const nl = [];
+    let inTags = false;
     for (const line of lines) {
         const tagLine = line.match(new RegExp(sxT("Kt95-RIOhYbgthSY_wdkz9sXIkAQk_uDSj61gdgQjvf5H_66FXiqeHkKxrD11v4qbFvvVCkdI82X_iZ4P8zo6QZ_Kozyfw"), "i"));
         if (tagLine) {
+            inTags = true;
             if (tagLine[1].trim())
                 tags.push(tagLine[1].trim());
+            continue;
+        }
+        if (inTags && !/\p{Script=Han}/u.test(line)) {
+            tags.push(line);
             continue;
         }
         nl.push(line.replace(new RegExp(sxT("1ysMtiveiuemct6jfKgcXZtRsyeHWTgyuwGGE-gQLXFEXfHrg3YUGgtxFo0srcCcLxNgbuhtujQ"), ""), ""));
