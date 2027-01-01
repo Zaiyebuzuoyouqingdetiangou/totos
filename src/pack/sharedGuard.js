@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.84.1";
-import { N as h, e as errorText } from "./idle.js?v=0.84.1";
-import { am as sharedWith, d as openSheet, an as splitBook } from "./ball.js?v=0.84.1";
-import "./boot.js?v=0.84.1";
-import "./chat.js?v=0.84.1";
+import { sxT } from "../textTable.js?v=0.85.0";
+import { N as h, e as errorText } from "./idle.js?v=0.85.0";
+import { am as sharedWith, d as openSheet, an as splitBook } from "./ball.js?v=0.85.0";
+import "./boot.js?v=0.85.0";
+import "./chat.js?v=0.85.0";
 const together = new Set();
 async function checkShared(personaId, book) {
     if (!book || together.has(`${personaId}|${book}`))

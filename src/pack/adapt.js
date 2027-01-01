@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.84.1";
-import { Y as getJob, dc as buildAdaptInstruction, a1 as startJob } from "./chat.js?v=0.84.1";
-import { r as readPersona } from "./idle.js?v=0.84.1";
-import { Q as readWholePersona } from "./ball.js?v=0.84.1";
-import { taskInput } from "./taskInput.js?v=0.84.1";
-import "./boot.js?v=0.84.1";
+import { sxT } from "../textTable.js?v=0.85.0";
+import { Y as getJob, dc as buildAdaptInstruction, a1 as startJob } from "./chat.js?v=0.85.0";
+import { r as readPersona } from "./idle.js?v=0.85.0";
+import { Q as readWholePersona } from "./ball.js?v=0.85.0";
+import { taskInput } from "./taskInput.js?v=0.85.0";
+import "./boot.js?v=0.85.0";
 async function startAdapt({ persona, card, sameCard = false, extra = '', opening = null }) {
     if (getJob().status === 'running')
         throw new Error(sxT("YpvGGsN_qMrhfbqm0Aap8QdXW7dP5r0UAsdhsx0pEr7LAX4wd8v"));

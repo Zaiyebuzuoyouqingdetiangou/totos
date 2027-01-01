@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.84.1";
-import { a$ as controlsIn, b0 as screenRoots, b1 as panelRoots, b2 as commitLabel, b3 as optionFor, b4 as itemFor, b5 as shownIn, b6 as named, b7 as bare, b8 as holds, b9 as fitsText, ba as litIn, bb as itemText, bc as press, bd as pickOption, be as addOption, bf as write } from "./chat.js?v=0.84.1";
-import { p as pressUntil, w as watchAi } from "./roll.js?v=0.84.1";
-import "./idle.js?v=0.84.1";
-import "./boot.js?v=0.84.1";
-import "./job2.js?v=0.84.1";
-import "./ball.js?v=0.84.1";
+import { sxT } from "../textTable.js?v=0.85.0";
+import { a$ as controlsIn, b0 as screenRoots, b1 as panelRoots, b2 as commitLabel, b3 as optionFor, b4 as itemFor, b5 as shownIn, b6 as named, b7 as bare, b8 as holds, b9 as fitsText, ba as litIn, bb as itemText, bc as press, bd as pickOption, be as addOption, bf as write } from "./chat.js?v=0.85.0";
+import { p as pressUntil, w as watchAi } from "./roll.js?v=0.85.0";
+import "./idle.js?v=0.85.0";
+import "./boot.js?v=0.85.0";
+import "./job2.js?v=0.85.0";
+import "./ball.js?v=0.85.0";
 const PASSES = 3;
 const DICE_MOST = 6;
 const OWN = new RegExp(sxT("CqRY-3wOcYLczmldBGHhzReX3GzGdt1ucSjxgdZQgUdnUdR6yrxmen7KrbmKgdCqFDteVu4dEk1picM4tB4I6zc_KWz6Qw"), "");

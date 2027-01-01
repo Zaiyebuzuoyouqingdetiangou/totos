@@ -1,7 +1,7 @@
-import { sxT } from "../textTable.js?v=0.84.1";
-import { u as listPersonas, ad as seenOf, y as currentPersonaId, ae as labelsOf, af as branchTitles, ag as hasName, ah as whenText, ai as cardNow, I as chatList, aj as parseStamp, F as stripExt, z as personaById, ak as rememberMany, al as setBranchNames, B as chatNow, M as switchPersona, N as h, a9 as personaAvatarUrl, S as icon, am as LABEL_MAX, an as pageOpen, ao as setLabel } from "./idle.js?v=0.84.1";
-import { r as requestHeaders, g as getContext, ac as lastSpeaker, c as loadScriptModule, t as toast } from "./boot.js?v=0.84.1";
-import { aQ as setAutoLock, aR as autoLockOn } from "./chat.js?v=0.84.1";
+import { sxT } from "../textTable.js?v=0.85.0";
+import { u as listPersonas, ad as seenOf, y as currentPersonaId, ae as labelsOf, af as branchTitles, ag as hasName, ah as whenText, ai as cardNow, I as chatList, aj as parseStamp, F as stripExt, z as personaById, ak as rememberMany, al as setBranchNames, B as chatNow, M as switchPersona, N as h, a9 as personaAvatarUrl, S as icon, am as LABEL_MAX, an as pageOpen, ao as setLabel } from "./idle.js?v=0.85.0";
+import { r as requestHeaders, g as getContext, ac as lastSpeaker, c as loadScriptModule, t as toast } from "./boot.js?v=0.85.0";
+import { aQ as setAutoLock, aR as autoLockOn } from "./chat.js?v=0.85.0";
 const MAX = 90;
 const THINKING = /^[\s\S]*<\/(?:think|thinking|reasoning)\s*>/i;
 const BLOCKS = new RegExp(sxT("3gjfjcVmgNlTz_zdJSwKTUpcoJ4_eZZq9gq1kS371UiOeGNTjpoErDlnoLJ3HemERbK2-D9yqq8kpuAHR8JXwqI7LNdCxL3oH5GmaLf98He60oFvgMFAZl3gdJjwiRNiJgQdlEJllRuivmR--w9KKKXB8v6DaAUtSPEw0bLNxM7YD1_LO8PlN8YjhgaOrg36t4eSd8tTokq6hOMXMHKFAQYkiwKXBVUk9C5NMeBeYBGqoToK0iUTwy_55OwZwpOQTiePGwSPWtvyOTPnDB9QZqqzMyIzgPULnxTbY3C9idhPEXsSyq4nUL_QbnlujVAeeWA2i5p854Gc5lNbOiKtKJiBrcI4O16XRdChWVuxI8zCd_-IwiedPAUfoF6SkV8nBirh13jOmsc_Rotl4aSklhQYfpsoZot9rAVT5lLvaDglWhC6DysHCA5pBdGniKvBJaAb1GNVnSlQDUAjzrhS2Hc0nOs0EPwnQUSlkQSrRT2DURU40EXnwWi-eUqmgRmPTmVW4Usi4MW82QbG5iOLqjJsrLb4kxvPVfeuJxrKVBkJHJ9lpWscl--bzYVuop9Mm54"), "gi");

@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.84.1";
-import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as readWorldBook, d as swipeTexts, f as samePlain, g as plainText, h as hasSwipes, i as addSwipe, j as extraGreetings, k as swipeNow, m as showSwipe, o as keepGreeting, H as HEADING, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, I as chatList, J as forgetBranch, K as renameCard, L as forgetCard, M as switchPersona } from "./idle.js?v=0.84.1";
-import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, j as loadReasoningModule, k as loadRegexModule, f as saveSettings, w as writeUi, h as readUi, m as restoreDraft$1, n as saveSettingsNow, o as startPlayAs, b as saveHostSettings, p as personaFromMessage, F as FREE, q as chatNow$1, u as cheatsOf, v as notStarted, x as saveCheats, y as penOf } from "./boot.js?v=0.84.1";
+import { sxT } from "../textTable.js?v=0.85.0";
+import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as readWorldBook, d as swipeTexts, f as samePlain, g as plainText, h as hasSwipes, i as addSwipe, j as extraGreetings, k as swipeNow, m as showSwipe, o as keepGreeting, H as HEADING, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, I as chatList, J as forgetBranch, K as renameCard, L as forgetCard, M as switchPersona } from "./idle.js?v=0.85.0";
+import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, j as loadReasoningModule, k as loadRegexModule, f as saveSettings, w as writeUi, h as readUi, m as restoreDraft$1, n as saveSettingsNow, o as startPlayAs, b as saveHostSettings, p as personaFromMessage, F as FREE, q as chatNow$1, u as cheatsOf, v as notStarted, x as saveCheats, y as penOf } from "./boot.js?v=0.85.0";
 function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
@@ -3078,7 +3078,7 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
     if (flavor?.on === false || !String(text || '').trim())
         return text;
     try {
-        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.84.1").then(n => n.c);
+        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.85.0").then(n => n.c);
         const options = { before, own: ownWordsOf(input), world: String(input?.worldMode || ''), rules: flavor?.rules };
         return (await (kind === 'story' ? polishStory : polishPersona)(text, options)).text;
     }
@@ -3287,7 +3287,7 @@ async function readLast() {
 let back = null;
 function bringBack() {
     back ??= (async () => {
-        const [{ takeInflight }, { getJob, restoreJob }, { resumeGuided }] = await Promise.all([Promise.resolve().then(() => inflight), Promise.resolve().then(() => job), import("./ball.js?v=0.84.1").then(n => n.ci)]);
+        const [{ takeInflight }, { getJob, restoreJob }, { resumeGuided }] = await Promise.all([Promise.resolve().then(() => inflight), Promise.resolve().then(() => job), import("./ball.js?v=0.85.0").then(n => n.ci)]);
         if (readUi(HAS))
             expectFiles([FILE$1]);
         const fresh = getJob().status === 'idle' && !getJob().output;
@@ -4023,8 +4023,8 @@ async function startJob(kind, input, { task, scene } = {}) {
     let request;
     let text;
     try {
-        const { buildRequest } = await import("./request.js?v=0.84.1");
-        text = await import("./unfinished.js?v=0.84.1");
+        const { buildRequest } = await import("./request.js?v=0.85.0");
+        text = await import("./unfinished.js?v=0.85.0");
         request = kind === 'continue' && how ? text.carryOnRequest(input, input.previousOutput, how) : buildRequest(kind, input);
     }
     finally {
@@ -4158,9 +4158,9 @@ async function forgetGone(ids) {
         return 0;
     const settings = getSettings();
     if (gone.some(id => settings.statusBars[id]))
-        await quiet$1(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.84.1")).retireStatuses(gone));
+        await quiet$1(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.85.0")).retireStatuses(gone));
     await quiet$1(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$3)).dropHistories(gone));
-    await quiet$1(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.84.1")).forgetOldAvatars(gone));
+    await quiet$1(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.85.0")).forgetOldAvatars(gone));
     let touched = forgetPersonas(gone) > 0;
     for (const id of gone) {
         if (id in settings.penCopies) {
@@ -5528,7 +5528,7 @@ async function pickLook(code, look) {
         return;
     busy$1 = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.84.1");
+        const { switchLook } = await import("./install.js?v=0.85.0");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -5552,7 +5552,7 @@ async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.84.1");
+            const { setTod } = await import("./install.js?v=0.85.0");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
@@ -6662,7 +6662,7 @@ async function tellOpening(pairs) {
     if (next !== last.mes)
         await editText({ at: chat.length - 1, before: last.mes, after: next });
 }
-const form = () => import("./form.js?v=0.84.1");
+const form = () => import("./form.js?v=0.85.0");
 const PROMPT$1 = 'totos_cheats';
 const IN_CHAT$1 = 1;
 const DEPTH$1 = 1;
@@ -8112,7 +8112,7 @@ function onClick(event) {
     event.stopImmediatePropagation();
     if (doc === document)
         wrapRandom(window);
-    import("./flow.js?v=0.84.1").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
+    import("./flow.js?v=0.85.0").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
 }
 function listen(win) {
     if (heard.has(win.document))
@@ -8258,14 +8258,19 @@ const follow = Object.freeze(Object.defineProperty({
 const LIVE_EDITS = 12;
 const LINE = 90;
 const line = (value, max = LINE) => { const text = String(value ?? "").replace(/\*\*/g, "").replace(new RegExp(sxT("Dk0V35HFFS9uW2Ojx_Gku29ZYYJ46EkRqxMJ5EhBr71FAYlEsr_LSCaAOrVrH9RvvOrWs_jGUCIJcq81wJVEII"), ""), "").replace(/\s+/g, " ").trim(); return text.length > max ? `${text.slice(0, max)}…` : text; };
-function charEditStory(edits, user) {
+function charEditStory(edits, user, { remember = true } = {}) {
     const who = String(user ?? "").trim() || "{{user}}";
     const people = new Map();
+    const now = [];
     for (const edit of (Array.isArray(edits) ? edits : []).slice(-LIVE_EDITS)) {
-        const [by, was, now] = [line(edit?.by, 40), line(edit?.was), line(edit?.now, LINE * 2)];
-        if (by && was && now)
-            people.set(by, [...(people.get(by) || []), (sxT("lUXIz-023k-zU3ZK") + String(was) + sxT("c5Xv26ioDH-zU3ZK") + String(now) + sxT("Xqk"))]);
+        const [by, was, is] = [line(edit?.by, 40), line(edit?.was), line(edit?.now, LINE * 2)];
+        if (!by || !was || !is)
+            continue;
+        people.set(by, [...(people.get(by) || []), (sxT("lUXIz-023k-zU3ZK") + String(was) + sxT("c5Xv26ioDH-zU3ZK") + String(is) + sxT("Xqk"))]);
+        now.push(`- ${is}`);
     }
+    if (!remember)
+        return now.length ? (sxT("v64HRMo6LCKPj5PTo1rmV9833BMdmpfB2sag_XTNKblGWGklElNA48e_Mg9p4ZxMjjgWtn3OhxM7SdeBqp95YFSC8T_rAyCeAN_8O9YMrUUfqqQYCHIBOX1ItusIVK6-rtOgY4gHRYme_MHI") + String(now.join("\n")) + "]") : "";
     return [...people].map(([by, lines]) => (sxT("_HjWS321") + String(by) + sxT("OvHhNaUH") + String(by) + sxT("C51ZFTKuTczWuUei6yZErgavY2qQzWq4BAGXo5eElea") + String(lines.join("\n")) + "\n" + String(who) + sxT("rtMoUQn0fqtGMJMMiS_JmRIFzDLkxzmK_UKBjIyoeqcOeswLJnF07uzEQanCBxOk") + String(by) + sxT("LvT9f1Dh41iPuy") + String(by) + sxT("Ci93UqR5-XvWxKqe-ph0ZUU-DYjMUS9md07-ZfGBIc2CGj48WZ4ajXHdvDhPzJq_") + String(by) + sxT("U6uKoAQrxk_OUQ4zH1LyEmRdKsVk7pIwK8WWMgU3") + String(who) + sxT("Xg_1J44E5iv5xS9jyeLy58AsFP67ls9216QGKwd97X-z-VkSC4l_nXe50sZaX4"))).join("\n");
 }
 const PROMPT = 'totos_pen';
@@ -8288,7 +8293,7 @@ async function standing() {
 }
 async function tell({ silent = false } = {}) {
     const ctx = getContext();
-    const text = silent ? '' : charEditStory((await standing()).map(({ by, was, now }) => ({ by, was: named$1(was, true), now: named$1(now, true) })), ctx?.name1);
+    const text = silent ? '' : charEditStory((await standing()).map(({ by, was, now }) => ({ by, was: named$1(was, true), now: named$1(now, true) })), ctx?.name1, { remember: getSettings().penRemember !== false });
     if (text || ctx?.extensionPrompts?.[PROMPT])
         ctx?.setExtensionPrompt?.(PROMPT, text, IN_CHAT, DEPTH, false, 0);
 }

@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.84.1";
-import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, Q as currentPersona, N as h, e as errorText, S as icon, T as replace, X as copyText, Y as formatCount } from "./idle.js?v=0.84.1";
-import { h as readUi, w as writeUi, e as getSettings } from "./boot.js?v=0.84.1";
-import { d as drawAvatar, b as backendName } from "./backends.js?v=0.84.1";
-import { r as readSong, p as patchSong, l as listSongs, M as MAX_SONGS, s as saveSong } from "./store3.js?v=0.84.1";
-import { b$ as rememberedVerse, Y as getJob, al as sendChat } from "./chat.js?v=0.84.1";
-import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.84.1";
-import { bw as loreCandidates, d as openSheet, f as radioGroup, as as pickLorePerson, bx as trackState, r as readReply, C as CUT_REPLY, by as setTrack, bz as watchTrack, bA as isOn } from "./ball.js?v=0.84.1";
-import { l as loreMaterial } from "./material.js?v=0.84.1";
-import { s as sunoSong, d as driftLines, l as lyricSections, a as sunoOf, L as LinkError, w as withSuno, t as toolOf, b as askOthers, c as wantsSpoken, e as dropSpoken, f as tidyLyrics, g as singLyrics, h as sungLines } from "./timing.js?v=0.84.1";
-import { a as trackTask } from "./panel.js?v=0.84.1";
-import { c as costNote } from "./cost.js?v=0.84.1";
+import { sxT } from "../textTable.js?v=0.85.0";
+import { z as personaById, t as fieldValue, q as splitSections, r as readPersona, Q as currentPersona, N as h, e as errorText, S as icon, T as replace, X as copyText, Y as formatCount } from "./idle.js?v=0.85.0";
+import { h as readUi, w as writeUi, e as getSettings } from "./boot.js?v=0.85.0";
+import { d as drawAvatar, b as backendName } from "./backends.js?v=0.85.0";
+import { r as readSong, p as patchSong, l as listSongs, M as MAX_SONGS, s as saveSong } from "./store3.js?v=0.85.0";
+import { b$ as rememberedVerse, Y as getJob, al as sendChat } from "./chat.js?v=0.85.0";
+import { writtenTo, keyOf, keyOfName, keyForLore } from "./store.js?v=0.85.0";
+import { bw as loreCandidates, d as openSheet, f as radioGroup, as as pickLorePerson, bx as trackState, r as readReply, C as CUT_REPLY, by as setTrack, bz as watchTrack, bA as isOn } from "./ball.js?v=0.85.0";
+import { l as loreMaterial } from "./material.js?v=0.85.0";
+import { s as sunoSong, d as driftLines, l as lyricSections, a as sunoOf, L as LinkError, w as withSuno, t as toolOf, b as askOthers, c as wantsSpoken, e as dropSpoken, f as tidyLyrics, g as singLyrics, h as sungLines } from "./timing.js?v=0.85.0";
+import { a as trackTask } from "./panel.js?v=0.85.0";
+import { c as costNote } from "./cost.js?v=0.85.0";
 const personaKey = id => `u:${id}`;
 const plain = name => String(name || '').split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim();
 const named = (text, user, char) => String(text || '').replace(/\{\{user\}\}/gi, user || sxT("SHyPzy")).replace(/\{\{char\}\}/gi, char || sxT("SHyPzy")).replace(/<user>/gi, user || sxT("SHyPzy")).replace(/<char>/gi, char || sxT("SHyPzy"));
@@ -33,7 +33,7 @@ async function personaText(id, name, other) {
     const persona = await readPersona(id);
     if (!persona)
         throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-    const { readWholePersona } = await import("./ball.js?v=0.84.1").then(n => n.c6);
+    const { readWholePersona } = await import("./ball.js?v=0.85.0").then(n => n.c6);
     const { description, moved } = await readWholePersona(persona);
     const text = [description, ...moved.filter(item => !LEFT_OUT.has(item.title)).map(item => (sxT("zcLPSbkDCn4") + String(item.title) + sxT("4FumaI") + String(item.body)))].filter(Boolean).join('\n\n');
     return named(text, name, other);
@@ -820,8 +820,8 @@ function renderSongTab({ getProfile, getTarget = () => 'user' }) {
             dropPage();
         paint();
     };
-    const sheets = () => import("./sheets.js?v=0.84.1");
-    const suno = async () => (await import("./sendSheet.js?v=0.84.1")).openSunoSheet(song, { onSend: () => { notice = { text: '', kind: '' }; } });
+    const sheets = () => import("./sheets.js?v=0.85.0");
+    const suno = async () => (await import("./sendSheet.js?v=0.85.0")).openSunoSheet(song, { onSend: () => { notice = { text: '', kind: '' }; } });
     const version = async (audio) => {
         try {
             updated(await patchSong(song.id, { audio }));

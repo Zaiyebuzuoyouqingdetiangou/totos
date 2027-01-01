@@ -1791,6 +1791,11 @@ dialog.sx-panel:has(.sx-part-edit textarea:focus, .sx-part-foot textarea:focus) 
 .sx-pen-who b { margin-left: 4px; color: var(--sx-ink); font-weight: 600; }
 .sx-pen-who small { color: var(--sx-text-3); font-size: 12px; }
 .sx-root .sx-pen-who button { min-height: 44px; margin: -7px 0; padding: 0 8px; border: 0; background: transparent; color: var(--sx-accent); font-size: 13px; }
+.sx-pen-memory { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--sx-text); font-size: 13.5px; line-height: 1.4; cursor: pointer; }
+.sx-pen-memory > span:first-child { flex: 1 1 auto; min-width: 0; }
+.sx-pen-memory small { display: block; color: var(--sx-text-3); font-size: 12px; }
+.sx-chat-win > .sx-foot > .sx-chat-ask:has(.sx-pen-memory) { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-height: 640px) { .sx-chat-ask > .sx-pen-cover { width: 32px; height: 45px; } .sx-pen-memory { min-height: 38px; } }
 .sx-pen { gap: 0; padding: 12px 14px 4px; }
 .sx-pen-top { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; }
 .sx-pen-top > div { flex: 1 1 auto; min-width: 0; }
@@ -2145,4 +2150,4 @@ dialog.sx-panel[data-sx-look="shi"]:not(.sx-fm) .sx-pane { background: var(--sx-
 .sx-root[data-sx-look="shi"] { --sx-card-edge: inset 0 0 0 1px var(--sx-line); }
 .sx-root[data-sx-look="shi"] .sx-song-lyrics { background: var(--sx-shi-da) calc(100% + 62px) calc(100% + 62px) / 210px 210px no-repeat, var(--sx-card); }
 .sx-root[data-sx-look="shi"] .sx-btn-primary:not(:disabled, [data-sx-armed="true"], .sx-btn-danger) { background-image: var(--sx-shi-niu); background-size: 24px 24px; background-position: 50% 50%; }
-:root { --sx-style-version: "0.84.1"; }
+:root { --sx-style-version: "0.85.0"; }
