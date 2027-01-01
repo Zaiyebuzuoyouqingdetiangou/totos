@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.86.1";
-import { A as penOf, v as chatNow } from "./boot.js?v=0.86.1";
-import { h as cardParts, bR as isAbout, P as cleanName, bS as latestFloor, g as currentCharacter, aj as named, E as currentCardAvatar } from "./chat.js?v=0.86.1";
-import { J as matchBits, ai as cardBooks, L as entryPoints, at as windowOf, au as recentStory, ac as personaParts, av as fits, aw as personaLog, ax as notify } from "./ball.js?v=0.86.1";
-import { n as namesOf, f as forMachine } from "./material.js?v=0.86.1";
-import { whoHolds } from "./who.js?v=0.86.1";
-import "./idle.js?v=0.86.1";
+import { sxT } from "../textTable.js?v=0.87.0";
+import { e as getSettings, A as penOf, v as chatNow } from "./boot.js?v=0.87.0";
+import { h as cardParts, bR as isAbout, P as cleanName, bS as latestFloor, g as currentCharacter, aj as named, E as currentCardAvatar } from "./chat.js?v=0.87.0";
+import { J as matchBits, ai as cardBooks, L as entryPoints, at as windowOf, au as recentStory, ac as personaParts, av as fits, aw as personaLog, ax as notify } from "./ball.js?v=0.87.0";
+import { n as namesOf, f as forMachine } from "./material.js?v=0.87.0";
+import { whoHolds } from "./who.js?v=0.87.0";
+import "./idle.js?v=0.87.0";
 const FIELDS = { description: sxT("VQOBVw"), personality: sxT("zQuTBI"), scenario: sxT("NhXOz4") };
 const WORLD = Object.freeze({ most: 40, total: 24000, spare: 10000, one: 8000, about: 8 });
 const SKIP_OWN = new RegExp(sxT("YJ8UTJ10bqZf3ikuu2gbeU61VPpWwy"), "");
@@ -65,7 +65,7 @@ async function worldParts(character, { who, skipBook, story, userNames }) {
 }
 async function gather({ persona, who }) {
     const seen = await recentStory().catch(() => []);
-    const floor = seen.length ? latestFloor() : null;
+    const floor = seen.length && getSettings().penFloor === true ? latestFloor() : null;
     const chat = seen.filter(item => !floor || item.at < floor.at).map(({ who: side, name, text }) => ({ who: side, name, text }));
     const story = [...chat.slice(-5).map(item => item.text), floor?.text || ''].join('\n').slice(-4000);
     const character = await currentCharacter();
@@ -77,7 +77,7 @@ async function gather({ persona, who }) {
         card: String(character?.name || ''),
     };
 }
-const loadCore = () => import("./assistantCharEdit.js?v=0.86.1");
+const loadCore = () => import("./assistantCharEdit.js?v=0.87.0");
 const SIDE = 46;
 const look = {
     lead: text => { const clean = named(text, true); return clean.length > SIDE ? `…${clean.slice(-SIDE)}` : clean; },

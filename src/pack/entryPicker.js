@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.86.1";
-import { N as h, S as icon, T as replace } from "./idle.js?v=0.86.1";
-import { d as openSheet, ar as skippedEntriesOf, U as fillList } from "./ball.js?v=0.86.1";
-import { e as getSettings, d as saveDraft } from "./boot.js?v=0.86.1";
-import "./chat.js?v=0.86.1";
+import { sxT } from "../textTable.js?v=0.87.0";
+import { N as h, S as icon, T as replace } from "./idle.js?v=0.87.0";
+import { d as openSheet, ar as skippedEntriesOf, U as fillList } from "./ball.js?v=0.87.0";
+import { e as getSettings, d as saveDraft } from "./boot.js?v=0.87.0";
+import "./chat.js?v=0.87.0";
 function openEntryPicker(book, onDone) {
     openSheet(book.name, close => {
         const skipped = new Set(skippedEntriesOf(book.name).filter(uid => book.entries.some(entry => entry.uid === uid)));

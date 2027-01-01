@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.86.1";
-import { g as getContext, A as penOf, S as savePen } from "./boot.js?v=0.86.1";
-import { Q as currentPersona } from "./idle.js?v=0.86.1";
-import { ao as readCurrentBooks, ap as readLastChat } from "./ball.js?v=0.86.1";
-import { R as looksLikePerson, Q as personHits, P as cleanName, T as guessGender } from "./chat.js?v=0.86.1";
-import { n as namesOf, f as forMachine } from "./material.js?v=0.86.1";
+import { sxT } from "../textTable.js?v=0.87.0";
+import { g as getContext, A as penOf, S as savePen } from "./boot.js?v=0.87.0";
+import { Q as currentPersona } from "./idle.js?v=0.87.0";
+import { ao as readCurrentBooks, ap as readLastChat } from "./ball.js?v=0.87.0";
+import { R as looksLikePerson, Q as personHits, P as cleanName, T as guessGender } from "./chat.js?v=0.87.0";
+import { n as namesOf, f as forMachine } from "./material.js?v=0.87.0";
 const RECENT = 12;
 const NAMED = new RegExp(sxT("ZOFqoJ6_U3ZQL_tnBMFTYU7y2EaHjF_B8i8kHxmWMeh5UjBcAZtfXkBm4BiOMdo8_FL_1d-70-ih6zMc3a2IPp5Zn3-Lo4q7Ui0As919F5USSqEp0Wt3nLq-f31BvtM0mvd7CalUtcDszdkcETpEJOrpoKuZU7GjowWx_tnRkUy6nLHC63wDquIDLACeyDCIHEqbI8hQz2YyHg2v7pWXv_KoAMsCS9MJrMe4qePKwAienx3usPlFuhj7naUkv9fHM0QxgDpLeaUEM1zLMVv4-GonQd72pkYv"), "gi");
 const first = name => (/^\S*[\u3400-\u9fff]/.test(name) ? name.split(/\s/)[0] : name).replace(new RegExp(sxT("8jveOCbSrWvEucPzolG"), ""), '').trim();

@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.86.1";
-import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as readWorldBook, d as swipeTexts, f as samePlain, g as plainText, h as hasSwipes, i as addSwipe, j as extraGreetings, k as swipeNow, m as showSwipe, o as keepGreeting, H as HEADING, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, I as chatList, J as forgetBranch, K as renameCard, L as forgetCard, M as switchPersona } from "./idle.js?v=0.86.1";
-import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, j as loadReasoningModule, k as loadCustomProvidersModule, m as loadSecretsModule, n as loadRegexModule, f as saveSettings, w as writeUi, h as readUi, o as restoreDraft$1, p as saveSettingsNow, q as startPlayAs, b as saveHostSettings, u as personaFromMessage, F as FREE, v as chatNow$1, x as cheatsOf, y as notStarted, z as saveCheats, A as penOf } from "./boot.js?v=0.86.1";
+import { sxT } from "../textTable.js?v=0.87.0";
+import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as readWorldBook, d as swipeTexts, f as samePlain, g as plainText, h as hasSwipes, i as addSwipe, j as extraGreetings, k as swipeNow, m as showSwipe, o as keepGreeting, H as HEADING, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, I as chatList, J as forgetBranch, K as renameCard, L as forgetCard, M as switchPersona } from "./idle.js?v=0.87.0";
+import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, j as loadReasoningModule, k as loadCustomProvidersModule, m as loadSecretsModule, n as loadRegexModule, f as saveSettings, w as writeUi, h as readUi, o as restoreDraft$1, p as saveSettingsNow, q as startPlayAs, b as saveHostSettings, u as personaFromMessage, F as FREE, v as chatNow$1, x as cheatsOf, y as notStarted, z as saveCheats, A as penOf } from "./boot.js?v=0.87.0";
 function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
@@ -1469,7 +1469,7 @@ function unexplained(message, spent) {
     return !!match && spent < QUICK && (!match[1] || WORTH.includes(Number(match[1])));
 }
 async function askAloud(payload, options) {
-    const [{ deliver }, { refusalOf }] = await Promise.all([import("./sending.js?v=0.86.1"), import("./refusal.js?v=0.86.1")]);
+    const [{ deliver }, { refusalOf }] = await Promise.all([import("./sending.js?v=0.87.0"), import("./refusal.js?v=0.87.0")]);
     try {
         return await deliver({ ...payload, stream: true }, { ...options, stream: true });
     }
@@ -1491,7 +1491,7 @@ function connectionKey(connection) {
     return `current|${oai.chat_completion_source || ''}|${oai.custom_url || ''}|${connection.model || currentConnectionInfo().model}`;
 }
 const handsIn = (connection, spare) => !!spare && connection.antiTruncation === true && takesTools(connection);
-const openHandIn = options => import("./sending.js?v=0.86.1").then(module => module.openHandIn(options)).catch(() => null);
+const openHandIn = options => import("./sending.js?v=0.87.0").then(module => module.openHandIn(options)).catch(() => null);
 const hostMax = connection => (connection.source === 'current' ? Number(getContext()?.chatCompletionSettings?.openai_max_tokens) || 0 : 0);
 const sourceOf = connection => (connection.source === 'manual' || takesTools(connection) ? 'custom' : connection.source === 'current' ? getContext()?.chatCompletionSettings?.chat_completion_source : undefined);
 async function sendChat(options) {
@@ -3252,7 +3252,7 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
     if (flavor?.on === false || !String(text || '').trim())
         return text;
     try {
-        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.86.1").then(n => n.c);
+        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.87.0").then(n => n.c);
         const options = { before, own: ownWordsOf(input), world: String(input?.worldMode || ''), rules: flavor?.rules };
         return (await (kind === 'story' ? polishStory : polishPersona)(text, options)).text;
     }
@@ -3461,7 +3461,7 @@ async function readLast() {
 let back = null;
 function bringBack() {
     back ??= (async () => {
-        const [{ takeInflight }, { getJob, restoreJob }, { resumeGuided }] = await Promise.all([Promise.resolve().then(() => inflight), Promise.resolve().then(() => job), import("./ball.js?v=0.86.1").then(n => n.ci)]);
+        const [{ takeInflight }, { getJob, restoreJob }, { resumeGuided }] = await Promise.all([Promise.resolve().then(() => inflight), Promise.resolve().then(() => job), import("./ball.js?v=0.87.0").then(n => n.ci)]);
         if (readUi(HAS))
             expectFiles([FILE$1]);
         const fresh = getJob().status === 'idle' && !getJob().output;
@@ -4201,8 +4201,8 @@ async function startJob(kind, input, { task, scene } = {}) {
     let request;
     let text;
     try {
-        const { buildRequest } = await import("./request.js?v=0.86.1");
-        text = await import("./unfinished.js?v=0.86.1");
+        const { buildRequest } = await import("./request.js?v=0.87.0");
+        text = await import("./unfinished.js?v=0.87.0");
         request = kind === 'continue' && how ? text.carryOnRequest(input, input.previousOutput, how) : buildRequest(kind, input);
     }
     finally {
@@ -4336,9 +4336,9 @@ async function forgetGone(ids) {
         return 0;
     const settings = getSettings();
     if (gone.some(id => settings.statusBars[id]))
-        await quiet$1(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.86.1")).retireStatuses(gone));
+        await quiet$1(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.87.0")).retireStatuses(gone));
     await quiet$1(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$3)).dropHistories(gone));
-    await quiet$1(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.86.1")).forgetOldAvatars(gone));
+    await quiet$1(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.87.0")).forgetOldAvatars(gone));
     let touched = forgetPersonas(gone) > 0;
     for (const id of gone) {
         if (id in settings.penCopies) {
@@ -5706,7 +5706,7 @@ async function pickLook(code, look) {
         return;
     busy$1 = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.86.1");
+        const { switchLook } = await import("./install.js?v=0.87.0");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -5730,7 +5730,7 @@ async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.86.1");
+            const { setTod } = await import("./install.js?v=0.87.0");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
@@ -6840,7 +6840,7 @@ async function tellOpening(pairs) {
     if (next !== last.mes)
         await editText({ at: chat.length - 1, before: last.mes, after: next });
 }
-const form = () => import("./form.js?v=0.86.1");
+const form = () => import("./form.js?v=0.87.0");
 const PROMPT$1 = 'totos_cheats';
 const IN_CHAT$1 = 1;
 const DEPTH$1 = 1;
@@ -8290,7 +8290,7 @@ function onClick(event) {
     event.stopImmediatePropagation();
     if (doc === document)
         wrapRandom(window);
-    import("./flow.js?v=0.86.1").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
+    import("./flow.js?v=0.87.0").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
 }
 function listen(win) {
     if (heard.has(win.document))

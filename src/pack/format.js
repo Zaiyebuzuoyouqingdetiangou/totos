@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.86.1";
-import { dz as parseStatusPlan, dv as cleanStatusHtml, dw as cleanStatusCss } from "./chat.js?v=0.86.1";
+import { sxT } from "../textTable.js?v=0.87.0";
+import { dz as parseStatusPlan, dv as cleanStatusHtml, dw as cleanStatusCss } from "./chat.js?v=0.87.0";
 const KIND = 'suxiang-persona';
 const FORMAT = 1;
 const MAX_BYTES = 30 * 1024 * 1024;

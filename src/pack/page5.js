@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.86.1";
-import { N as h, O as iconButton, S as icon } from "./idle.js?v=0.86.1";
-import { z as tapTwice } from "./ball.js?v=0.86.1";
-import { e as getSettings, d as saveDraft } from "./boot.js?v=0.86.1";
-import { r as ruleOn, S as SECTIONS, G as GROUPS, a as STORY, l as loadEngine, b as listRules } from "./apply.js?v=0.86.1";
-import "./chat.js?v=0.86.1";
+import { sxT } from "../textTable.js?v=0.87.0";
+import { N as h, O as iconButton, S as icon } from "./idle.js?v=0.87.0";
+import { z as tapTwice } from "./ball.js?v=0.87.0";
+import { e as getSettings, d as saveDraft } from "./boot.js?v=0.87.0";
+import { r as ruleOn, S as SECTIONS, G as GROUPS, a as STORY, l as loadEngine, b as listRules } from "./apply.js?v=0.87.0";
+import "./chat.js?v=0.87.0";
 function chosenRules() {
     const store = getSettings().flavor;
     if (!store.rules || typeof store.rules !== 'object' || Array.isArray(store.rules))

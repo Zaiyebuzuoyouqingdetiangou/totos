@@ -1,12 +1,12 @@
-import { sxT } from "../textTable.js?v=0.86.1";
-import { N as h, e as errorText, ac as personaAvatarUrl, Y as formatCount, a5 as refreshPersonaList, S as icon } from "./idle.js?v=0.86.1";
-import { d as openSheet, ab as changeView, z as tapTwice } from "./ball.js?v=0.86.1";
-import { getLooks, clearLooks, startLooks, stopLooks, undoLooks, writeLooks, watchLooks } from "./job.js?v=0.86.1";
-import "./boot.js?v=0.86.1";
-import "./chat.js?v=0.86.1";
-import "./panel.js?v=0.86.1";
-import "./avatarImage.js?v=0.86.1";
-import "./helper.js?v=0.86.1";
+import { sxT } from "../textTable.js?v=0.87.0";
+import { N as h, e as errorText, ac as personaAvatarUrl, Y as formatCount, a5 as refreshPersonaList, S as icon } from "./idle.js?v=0.87.0";
+import { d as openSheet, ab as changeView, z as tapTwice } from "./ball.js?v=0.87.0";
+import { getLooks, clearLooks, startLooks, stopLooks, undoLooks, writeLooks, watchLooks } from "./job.js?v=0.87.0";
+import "./boot.js?v=0.87.0";
+import "./chat.js?v=0.87.0";
+import "./panel.js?v=0.87.0";
+import "./avatarImage.js?v=0.87.0";
+import "./helper.js?v=0.87.0";
 function openLooksSheet(persona, { onDone } = {}) {
     const now = getLooks();
     if (now.personaId !== persona.id && now.status !== 'running')

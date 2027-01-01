@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.86.1";
-import { aq as loreText, ao as readCurrentBooks, ar as skippedEntriesOf } from "./ball.js?v=0.86.1";
-import { e as getSettings } from "./boot.js?v=0.86.1";
+import { sxT } from "../textTable.js?v=0.87.0";
+import { aq as loreText, ao as readCurrentBooks, ar as skippedEntriesOf } from "./ball.js?v=0.87.0";
+import { e as getSettings } from "./boot.js?v=0.87.0";
 const ROOM = 12000;
 const LEFT_OUT = new RegExp(sxT("Ak01Vj-2HFPWWaZHAXoanT-HB7ZKzc5tG6SoEarkiGMd3K1LsAa9ed6RRW5eAP9E8EVuElla-Vu-odiNwLYLuO0r9L15CQDKt44OiBch-rCMOZ_x_tyQqwAv29oAfOB6OcaJF6J_VWgjTA2ueAiSKkUbqx8IVsdjKPImkCfWA4kEum7UP9Q_OlqFFX03WLk2kRJ53afvwpkixYHLxY3P2rKpHPPSmtDTqmzlNZM-te4xNCACbsxxIm359aiPCL7Lo9Dm8WG0_oAMC7t4UfCBvPlohhdHDVJsH7kzYi8udH6oc966wSPI6AYZQE_l6ggl3pI2Sg0dnjl0tm14GxBtpWQXW6ctZYykKgU"), "i");
 const INTIMATE = /NSFW/i;

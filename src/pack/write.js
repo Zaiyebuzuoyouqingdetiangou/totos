@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.86.1";
-import { Q as currentPersona, ab as bindCurrentLorebook } from "./idle.js?v=0.86.1";
-import { ae as newBookName, aA as writeMarkedEntries } from "./chat.js?v=0.86.1";
-import { Y as writeIntoBook } from "./ball.js?v=0.86.1";
-import "./boot.js?v=0.86.1";
+import { sxT } from "../textTable.js?v=0.87.0";
+import { Q as currentPersona, ab as bindCurrentLorebook } from "./idle.js?v=0.87.0";
+import { ae as newBookName, aA as writeMarkedEntries } from "./chat.js?v=0.87.0";
+import { Y as writeIntoBook } from "./ball.js?v=0.87.0";
+import "./boot.js?v=0.87.0";
 const MARK = sxT("NszpYOvvGqvfUuTXc7G");
 async function writeBehaviorBook(entries) {
     const list = Object.values(entries || {});
