@@ -1,11 +1,11 @@
-import { m as restoreDraft, h as readUi, I as ensureStyle } from "./boot.js?v=0.81.0";
-import { z as bringBack } from "./chat.js?v=0.81.0";
-import { aF as openRadio, aG as openPanel } from "./panel.js?v=0.81.0";
-import { t as tracks, w as whereNow } from "./playlist.js?v=0.81.0";
-import "../textTable.js?v=0.81.0";
-import "./idle.js?v=0.81.0";
-import "./ball.js?v=0.81.0";
-import "./store3.js?v=0.81.0";
+import { m as restoreDraft, h as readUi, I as ensureStyle } from "./boot.js?v=0.82.0";
+import { z as bringBack } from "./chat.js?v=0.82.0";
+import { aF as openRadio, aG as openPanel } from "./panel.js?v=0.82.0";
+import { t as tracks, w as whereNow } from "./playlist.js?v=0.82.0";
+import "../textTable.js?v=0.82.0";
+import "./idle.js?v=0.82.0";
+import "./ball.js?v=0.82.0";
+import "./store3.js?v=0.82.0";
 async function pickTrack() {
     await restoreDraft();
     const all = await tracks();

@@ -1,15 +1,208 @@
-import { sxT } from "../textTable.js?v=0.81.0";
-import { L as h, e as errorText, u as listPersonas, a4 as personaSummary, a2 as resolveGroup, ar as tagsOf, a5 as readFacts, z as personaById, V as formatCount, q as splitSections, t as fieldValue, as as summaryLine, O as icon, T as autoGrow } from "./idle.js?v=0.81.0";
-import { e as getSettings, d as saveDraft, g as getContext } from "./boot.js?v=0.81.0";
-import { Z as listCharacters, a8 as openCharacter, n as normalizeNpcCount, r as readGreetings, bK as TASK_LIMITS, t as stopJob, x as parseNpcs, q as connectionSummary, k as getJob, v as watchJob } from "./chat.js?v=0.81.0";
-import { Y as getGuided, _ as resetGuided, a as isCharMode, i as isNpcMode, a0 as genderText, $ as setGuided, k as isSolo, s as symbolKey, M as MAX_INPUT_CHARS, a1 as greetingPicker, x as fillList, a2 as whoPicker, a3 as sceneGreeting, o as openSheet, a4 as templateLine, a5 as stepNumber, a6 as claimQuizJob, a7 as viewOf, a8 as watchGuided, w as watchTarget, a9 as watchTemplate } from "./panel.js?v=0.81.0";
-import { startQuizPath, startSay, startOpeningPath, belongsTo, startAdaptPath, startPlayPath, rewriteGuided, continueGuided, useGuided, swapGuided, cardHere } from "./run.js?v=0.81.0";
-import { b as button, l as link, o as options, a as option, c as bigText, s as switchRow, p as pair, d as progress, e as ask } from "./parts.js?v=0.81.0";
-import { openCardPicker, openGenderPicker, personaRow } from "../guided/pickers.js?v=0.81.0";
-import { c as confirmFirst } from "./confirm.js?v=0.81.0";
-import { t as targetShort, o as openTargetPicker } from "./helper.js?v=0.81.0";
-import "./ball.js?v=0.81.0";
-import "./personaLinks.js?v=0.81.0";
+import { sxT } from "../textTable.js?v=0.82.0";
+import { a2 as resolveGroup, a5 as readFacts, z as personaById, L as h, e as errorText, u as listPersonas, a4 as personaSummary, ar as tagsOf, V as formatCount, q as splitSections, t as fieldValue, as as summaryLine, O as icon, T as autoGrow } from "./idle.js?v=0.82.0";
+import { g as getContext, e as getSettings, d as saveDraft } from "./boot.js?v=0.82.0";
+import { b as currentCardAvatar, k as getJob, bJ as CARD_SYMBOL, u as startJob, r as readGreetings, w as wholeNpcText, bK as isFreshChat, Z as listCharacters, a7 as openCharacter, n as normalizeNpcCount, bL as TASK_LIMITS, t as stopJob, x as parseNpcs, q as connectionSummary, v as watchJob } from "./chat.js?v=0.82.0";
+import { $ as setGuided, a0 as collectInput, s as symbolKey, i as isNpcMode, a1 as targetInput, Y as getGuided, a2 as isOurs, a3 as sameTemplate, a4 as targetOfJob, q as nextInput, p as freshInput, a5 as sceneGreeting, _ as resetGuided, a as isCharMode, a6 as genderText, k as isSolo, M as MAX_INPUT_CHARS, a7 as greetingPicker, x as fillList, a8 as whoPicker, o as openSheet, a9 as templateLine, aa as stepNumber, ab as claimQuizJob, ac as viewOf, ad as watchGuided, w as watchTarget, ae as watchTemplate } from "./panel.js?v=0.82.0";
+import { linkedCards } from "./personaLinks.js?v=0.82.0";
+import { b as button, l as link, o as options, a as option, c as bigText, s as switchRow, p as pair, d as progress, e as ask } from "./parts.js?v=0.82.0";
+import { openCardPicker, openGenderPicker, personaRow } from "../guided/pickers.js?v=0.82.0";
+import { c as confirmFirst } from "./confirm.js?v=0.82.0";
+import { t as targetShort, o as openTargetPicker } from "./helper.js?v=0.82.0";
+import "./ball.js?v=0.82.0";
+const SCENE = 'scene';
+const NO_CARD = sxT("wVSiVvunvDE3tM2I6w79ypqKhRkeWZEbw9FejGIrxB_xkk3-4MJJ2LY5");
+function cardHere() {
+    const avatar = currentCardAvatar();
+    if (!avatar)
+        return null;
+    const ctx = getContext();
+    return { avatar, name: String(ctx?.characters?.[ctx.characterId]?.name || '').trim() || sxT("uXNGpMoP") };
+}
+function belongsTo(persona, card, facts = readFacts()) {
+    if (!persona || !card)
+        return false;
+    return resolveGroup(persona, facts) === card.name || linkedCards(persona.id).includes(card.avatar);
+}
+async function begin(last, run) {
+    const card = cardHere();
+    if (!card)
+        throw new Error(NO_CARD);
+    const { connectionSummary } = await import("./chat.js?v=0.82.0").then(n => n.ds);
+    if (!connectionSummary().ready)
+        throw new Error(sxT("oDDNZPvd87Z4ExEzLzuhkiAynE7nsgEwDdYfjEmb6nIX9FruPxAfUy"));
+    await run(card);
+    setGuided({ startedAt: getJob().startedAt, card: card.avatar, last, quizSince: 0, used: '', madeId: '' });
+}
+async function withCard(options) {
+    const input = await collectInput({ forceReference: true, ...options });
+    if (!input.charReferences.length)
+        throw new Error(sxT("bgfk9brecMKLECoLc_6TYf01NDzNHSG4Q2eey1zN1YlYQqwBqr_9QZCp3rI"));
+    return input;
+}
+async function startSay(text) {
+    const settings = getSettings();
+    settings[symbolKey(settings.modes)] = String(text ?? '');
+    saveDraft(symbolKey(settings.modes));
+    await begin('say', async () => {
+        const input = await withCard();
+        const symbol = isNpcMode(settings.modes) ? String(settings.npcSymbol || '').trim() : (input.symbol || CARD_SYMBOL);
+        await startJob('generate', { ...input, ...targetInput(settings.modes), symbol });
+    });
+}
+async function pickedGreeting(index) {
+    const info = await readGreetings();
+    const at = info && index !== null ? info.list.findIndex(item => item.index === index) : -1;
+    if (at < 0)
+        throw new Error(sxT("OaX7884CXPdPnS99z8fNqXOeUzgCIN1UxWL_AbwpDuDXhVQT6XPkWKOafyuYA4"));
+    const greeting = info.list[at];
+    return { greeting, scene: (sxT("Ap2uaI") + String(at + 1) + sxT("27FoW15mkBpKwy") + String(greeting.title ? (sxT("T67") + String(greeting.title) + sxT("Tz7")) : '')) };
+}
+async function startOpeningPath(index, extra = '') {
+    const { greeting, scene } = await pickedGreeting(index);
+    setGuided({ greeting: index, extra: String(extra || ''), scene });
+    await begin('opening', async () => {
+        const input = await withCard();
+        Object.assign(input, { symbol: String(extra || '').trim(), opening: { text: greeting.raw }, worldMode: 'reference', wealthMode: SCENE, healthMode: SCENE, nonHumanMode: SCENE });
+        await startJob('generate', input);
+    });
+}
+async function startPlayPath(who, extra = '') {
+    setGuided({ who, extra: String(extra || '') });
+    await begin('play', async () => {
+        const { playFields } = await import("./panel.js?v=0.82.0").then(n => n.aR);
+        const play = await playFields(who);
+        const input = await collectInput({ forceReference: true });
+        await startJob('generate', { ...input, ...play, symbol: String(extra || '').trim(), opening: null });
+    });
+}
+async function startAdaptPath(extra = '') {
+    const snap = getGuided();
+    const persona = personaById(snap.personaId);
+    if (!persona)
+        throw new Error(sxT("meT8KoEDTVDqkXjxUUcGPvO6f63GLZjFqXofVP3Sv_vp_0ED0TndQLY5"));
+    const picked = snap.adaptScene ? await pickedGreeting(snap.greeting) : null;
+    setGuided({ extra: String(extra || ''), scene: picked?.scene || '' });
+    await begin('adapt', async (card) => {
+        const { startAdapt } = await import("./adapt.js?v=0.82.0");
+        const { dropped } = await startAdapt({ persona, card, sameCard: belongsTo(persona, card), extra, opening: picked ? { text: picked.greeting.raw } : null });
+        if (dropped)
+            globalThis.toastr?.info?.((sxT("XOk") + String(card.name) + sxT("1tK8K-Pp2fusvhxAE4WTSozAtaf") + String(dropped) + sxT("afTRaCuzjYYGD3XK")), sxT("wHEst4"));
+    });
+}
+async function startQuizPath(api) {
+    const card = cardHere();
+    if (!card)
+        throw new Error(NO_CARD);
+    setGuided({ source: 'quiz', step: 'source', card: card.avatar, quizSince: Date.now(), startedAt: 0, used: '' });
+    await api.openHelper({ room: 'chat', quiz: 'start' });
+}
+async function onward(kind, extra = {}) {
+    const job = getJob();
+    if (!isOurs(job) || !String(job.output || '').trim())
+        throw new Error(sxT("gYVZVzjCHAZp2apU8aZZO4"));
+    let input;
+    if (getGuided().last === 'say') {
+        const same = sameTemplate(kind, job);
+        const base = await withCard({ template: !same && job.target !== 'npc' });
+        input = { ...base, ...targetOfJob(job), symbol: job.symbol || CARD_SYMBOL, previousOutput: job.output, ...(same ? { template: job.template } : {}) };
+        if (job.target === 'npc')
+            Object.assign(input, { symbol: job.symbol || '', previousOutput: wholeNpcText(job.output) });
+    }
+    else
+        input = await nextInput(kind, job);
+    await startJob(kind, { ...input, ...extra });
+    setGuided({ startedAt: getJob().startedAt, madeId: '' });
+}
+const continueGuided = () => onward('continue');
+const swapGuided = instruction => onward('rewrite', { rewriteInstruction: instruction });
+async function rewriteGuided() {
+    const snap = getGuided();
+    if (snap.last === 'say')
+        return startSay(getSettings()[symbolKey(getSettings().modes)]);
+    if (snap.last === 'opening')
+        return startOpeningPath(snap.greeting, snap.extra);
+    if (snap.last === 'play')
+        return startPlayPath(snap.who, snap.extra);
+    if (snap.last === 'adapt')
+        return startAdaptPath(snap.extra);
+    return begin('quiz', async () => { await startJob('generate', await freshInput()); });
+}
+async function linkLine(id, card, who) {
+    const { linkCard } = await import("./personaLinks.js?v=0.82.0");
+    const { taken } = await linkCard(id, card.avatar);
+    const from = [...new Set(taken.map(item => item.from).filter(Boolean))];
+    return (sxT("UZde-isZhn4") + String(card.name) + sxT("c5TNF9_kssjNKgem") + String(who) + String(from.length ? (sxT("uMEcJwBsYsBWkEiV") + String(from.map(item => (sxT("XOk") + String(item) + sxT("Xqk"))).join('')) + sxT("dpT9F-RkijU")) : ''));
+}
+async function useGuided({ link, newChat }) {
+    const snap = getGuided();
+    const settings = getSettings();
+    Object.assign(settings.guided, { link: !!link, newChat: !!newChat });
+    saveDraft('guided');
+    const card = cardHere();
+    if (!card)
+        throw new Error(NO_CARD);
+    if (snap.card && snap.card !== card.avatar)
+        throw new Error(sxT("jKRFX9bUgcJD5tUXRZufqLJ8IARWs6b_BLd54YDcfOHfhdpysI86MqecB4Y45uCSQtr3wdTgQJ0tX7nE75hafI"));
+    const keep = snap.source === 'existing' && snap.change === 'keep';
+    const lines = [];
+    let id = snap.personaId;
+    let name = '';
+    if (keep) {
+        name = personaById(id)?.name || '';
+        if (!name)
+            throw new Error(sxT("meT8KoEDTVDqkXjxUUcGPvO6f63GLZjFqXofVP3Sv_vp_0ED0TndQLY5"));
+        if (link)
+            lines.push(await linkLine(id, card, (sxT("XOk") + String(name) + sxT("Xqk"))));
+    }
+    else {
+        const job = getJob();
+        const before = snap.madeId && snap.madeOf === job.output ? personaById(snap.madeId) : null;
+        if (before) {
+            ({ id, name } = before);
+            lines.push((sxT("Itjyap25oNtCPjZK") + String(name) + sxT("Xqk")));
+        }
+        else {
+            if (!isOurs(job) || !String(job.output || '').trim() || job.status === 'running')
+                throw new Error(sxT("sDo7V9qeebf-Hri-1MMFSdDl"));
+            const { writePersona } = await import("./write.js?v=0.82.0").then(n => n.f);
+            const made = {};
+            lines.push((await writePersona({ output: job.output, target: 'new', mode: settings.write.mode, switchTo: false, group: card.name, made })).replace(new RegExp(sxT("76uiaI"), ""), ''));
+            ({ id, name } = made);
+            setGuided({ madeId: id, madeOf: job.output });
+        }
+        if (link)
+            lines.push(await linkLine(id, card, sxT("Iga")));
+    }
+    if (newChat) {
+        const { startNewChat } = await import("./chatGreeting.js?v=0.82.0");
+        await startNewChat();
+    }
+    const fresh = newChat || isFreshChat();
+    if (keep || link || newChat) {
+        const { switchPersona, lockPersonaToChat } = await import("./idle.js?v=0.82.0").then(n => n.aS);
+        const switched = await switchPersona(id);
+        const locked = switched && newChat && !link ? await lockPersonaToChat() : false;
+        if (!switched)
+            lines.push((sxT("oocBhrVQmAC4qw") + String(name) + sxT("DwFEbZyF8zInKFYkBnm1HljjWjWgpAxp")));
+        else if (newChat)
+            lines.push((sxT("B42dB_fmAbVwPtqzOTv") + String(keep && !link ? (sxT("HaNI1rg9") + String(name) + sxT("Xqk")) : '') + String(locked ? sxT("70x_Cln40J4C1gTfhK2NwT5PfgLxijsVdjy") : '')));
+        else
+            lines.push(keep && !link ? (sxT("56-l5MkkHA2e5ZcAScSu6NK0Tlf") + String(name) + sxT("Xqk")) : sxT("56-l5MkkHA2e5ZcAjzAf6oq0Iya"));
+        const scene = keep ? null : sceneGreeting(snap);
+        if (switched && scene !== null && fresh) {
+            const { switchGreeting } = await import("./chat.js?v=0.82.0").then(n => n.du);
+            try {
+                if (await switchGreeting(scene))
+                    lines.push((sxT("Cn5S8OdlDn30kgDg") + String(snap.scene || sxT("k6dV0nyZD-6FaI"))));
+            }
+            catch { }
+        }
+    }
+    else
+        lines.push(sxT("ytCZyMy8YcjGOShhpPWZRsxA7UVIoHmDCmb65bIw2fT1iDhpq8IGjQWiTp25_FpK"));
+    setGuided({ used: lines.join('\n'), usedSay: keep || link || newChat ? sxT("AGTdn5Rk8t4") : sxT("xeZJfARk8t4") });
+    return lines;
+}
 const SEARCH_FROM = 7;
 function confirmQuiz(kit) {
     confirmFirst(sxT("i04eZgFl2k71nWWQ0dv9v-q8"), (sxT("zyUiY57jZtRIzp668aG") + String(kit.card.name) + sxT("BfZIr1PS6GVsSNDBK-FuWAOmB-PJf2_DbSb8OX5l01h4m1oztcpTJPX4LNVKirGSNq57oilY887iZ7YVHbATWMJtjeMdqGG6AOUhEU76Ea9")), () => kit.run(() => startQuizPath(kit.api)));
@@ -247,7 +440,7 @@ function savePage(kit, ask, again) {
     if (job.target === 'npc') {
         const people = parseNpcs(output).filter(npc => npc.complete && npc.name);
         const names = parseNpcs(output).map(npc => npc.name).filter(Boolean);
-        const save = button((sxT("Sp7hdlT--n07D3G_") + String(people.length) + sxT("IhDWEjyH")), async () => (await import("./sheet5.js?v=0.81.0")).openNpcSheet(people, savedTo), true);
+        const save = button((sxT("Sp7hdlT--n07D3G_") + String(people.length) + sxT("IhDWEjyH")), async () => (await import("./sheet5.js?v=0.82.0")).openNpcSheet(people, savedTo), true);
         save.disabled = !people.length;
         return {
             ask,
@@ -256,7 +449,7 @@ function savePage(kit, ask, again) {
         };
     }
     const name = fieldValue(output, sxT("yYS1qI")).split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim() || sxT("76RivT6L");
-    const save = button(sxT("_uh5zXT1"), async () => (await import("./sheet6.js?v=0.81.0")).openCardSheet(output, savedTo), true);
+    const save = button(sxT("_uh5zXT1"), async () => (await import("./sheet6.js?v=0.82.0")).openCardSheet(output, savedTo), true);
     return {
         ask,
         body: [summaryCard(name, summaryLine(output), excerptOf(output, name, kit.card?.name), () => kit.api.showStage(), true)],
@@ -279,7 +472,7 @@ function reviewPage(kit) {
     const { choice, nodes } = switches(kit, false);
     const use = button(sxT("9BsI1ziA"), () => kit.run(() => useGuided(choice), use), true);
     const clash = h('div', { class: 'sx-gd-clash' });
-    import("./card.js?v=0.81.0").then(({ clashCard }) => {
+    import("./card.js?v=0.82.0").then(({ clashCard }) => {
         const card = clashCard(job, instruction => kit.run(() => swapGuided(instruction)));
         if (card)
             clash.replaceChildren(card);

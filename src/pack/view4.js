@@ -1,15 +1,15 @@
-import { sxT } from "../textTable.js?v=0.81.0";
-import { e as errorText, z as personaById, L as h, t as fieldValue, a7 as personaAvatarUrl, S as growing, r as readPersona, q as splitSections, O as icon, T as autoGrow, P as replace } from "./idle.js?v=0.81.0";
-import { e as getSettings } from "./boot.js?v=0.81.0";
-import { c as avatarSectionOf, p as parseAvatarPrompt, d as buildAvatarPromptRequest, e as parseAvatarPromptReply } from "./avatarPrompt.js?v=0.81.0";
-import { readRecord, saveRecord, keyForLore, keyForPersona, keyOf, writtenTo } from "./store.js?v=0.81.0";
-import { ak as trackTask, an as loreText, ao as loreCandidates, ap as pickLorePerson } from "./panel.js?v=0.81.0";
-import { d as drawAvatar, b as backendName, a as backendStatus } from "./backends.js?v=0.81.0";
-import { a4 as sendChat } from "./chat.js?v=0.81.0";
-import { useAvatarOn, useAvatar } from "./apply2.js?v=0.81.0";
-import { hasOldAvatar, restorePersonaAvatar } from "./persona.js?v=0.81.0";
-import { c as costNote } from "./cost.js?v=0.81.0";
-import "./ball.js?v=0.81.0";
+import { sxT } from "../textTable.js?v=0.82.0";
+import { e as errorText, z as personaById, L as h, t as fieldValue, a7 as personaAvatarUrl, S as growing, r as readPersona, q as splitSections, O as icon, T as autoGrow, P as replace } from "./idle.js?v=0.82.0";
+import { e as getSettings } from "./boot.js?v=0.82.0";
+import { c as avatarSectionOf, p as parseAvatarPrompt, d as buildAvatarPromptRequest, e as parseAvatarPromptReply } from "./avatarPrompt.js?v=0.82.0";
+import { readRecord, saveRecord, keyForLore, keyForPersona, keyOf, writtenTo } from "./store.js?v=0.82.0";
+import { ak as trackTask, an as loreText, ao as loreCandidates, ap as pickLorePerson } from "./panel.js?v=0.82.0";
+import { d as drawAvatar, b as backendName, a as backendStatus } from "./backends.js?v=0.82.0";
+import { a3 as sendChat } from "./chat.js?v=0.82.0";
+import { useAvatarOn, useAvatar } from "./apply2.js?v=0.82.0";
+import { hasOldAvatar, restorePersonaAvatar } from "./persona.js?v=0.82.0";
+import { c as costNote } from "./cost.js?v=0.82.0";
+import "./ball.js?v=0.82.0";
 const HAN = /\p{Script=Han}/u;
 function promptOf(output) {
     const body = avatarSectionOf(output);
@@ -199,7 +199,7 @@ function renderAvatarTab({ getProfile, getTarget = () => 'user' }) {
         const persona = await readPersona(chosen.id);
         if (!persona)
             throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-        const { readWholePersona } = await import("./panel.js?v=0.81.0").then(n => n.aP);
+        const { readWholePersona } = await import("./panel.js?v=0.82.0").then(n => n.aO);
         const { text } = await readWholePersona(persona);
         if (!text.trim())
             throw new Error(sxT("nmxS0Ydh9BmihEnNruOvxCLPW7FljFunQVwMs_TYhszyrJ5yd8v"));
@@ -304,7 +304,7 @@ function renderAvatarTab({ getProfile, getTarget = () => 'user' }) {
         autoGrow(tags);
     }
     const cannotDraw = why => h('p', { class: 'sx-av-cannot' }, h('span', { text: (sxT("e95ZwDd-6NQCy9I_") + String(why.replace(new RegExp(sxT("76uiaI"), ""), '')) + sxT("y6-jmlzm58sEnMulATcNvBDl")) }), h('button', { type: 'button', class: 'sx-av-link', text: sxT("sdkDvMdH"), on: { click: async () => {
-                const { panelApi } = await import("./panel.js?v=0.81.0").then(n => n.aV);
+                const { panelApi } = await import("./panel.js?v=0.82.0").then(n => n.aV);
                 await panelApi()?.go('settings');
                 document.querySelector(sxT("-uNBJ0ni7wZQyAeWmxci9NP0FLYbBshLkeeLVhfkwXJkvrhOU1XQ5lLuFcMrkzFoEOvcFSfef2QuEILBitKPcuDTfJB_nHWR9RhKrZF23WEAcRSQBQ_Sx6rbHbQ"))?.scrollIntoView({ block: 'start' });
             } } }));

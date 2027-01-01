@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.81.0";
-import { L as h, X as currentPersona, e as errorText, O as icon, z as personaById, V as formatCount, M as iconButton, P as replace, Z as revealNewest } from "./idle.js?v=0.81.0";
-import { i as isNpcMode, a as isCharMode, o as openSheet, c as countPicker, n as notifyTarget, r as radioGroup, m as momaLabel, M as MAX_INPUT_CHARS, s as symbolKey, T as TARGET_OPTIONS, b as specialState, d as specialLabel, e as ensureCardRow, f as addTarget, g as getRelations, h as saveRelations, R as RELATIONS, t as tapTwice, j as readCurrentReferences, k as isSolo, l as templateNote, p as freshInput, q as nextInput, u as trackHelper, w as watchTarget } from "./panel.js?v=0.81.0";
-import { N as NPC_COUNT_RANGE, n as normalizeNpcCount, d as currentCharacter, k as getJob, a2 as makeShelf, a3 as once, S as oldLocal, V as dropOldLocal, W as report, u as startJob, v as watchJob, a4 as sendChat } from "./chat.js?v=0.81.0";
-import { e as getSettings, d as saveDraft, P as rabbitFace, T as rabbitSurvey } from "./boot.js?v=0.81.0";
-import { r as readReply, C as CUT_REPLY, S as SPECIAL_WORLDS, s as settingsGuideText, p as parseQuiz, d as parseSwap, e as parseChat, f as settingLabel, g as settingOptionLabel, A as ASKS, P as PAGES, H as HELPERS, h as ASSISTANT_SETTINGS, m as matchBits, i as bodyHits, j as entryPoints, k as readChatFrom, l as chatLength } from "./ball.js?v=0.81.0";
+import { sxT } from "../textTable.js?v=0.82.0";
+import { L as h, X as currentPersona, e as errorText, O as icon, z as personaById, V as formatCount, M as iconButton, P as replace, Z as revealNewest } from "./idle.js?v=0.82.0";
+import { i as isNpcMode, a as isCharMode, o as openSheet, c as countPicker, n as notifyTarget, r as radioGroup, m as momaLabel, M as MAX_INPUT_CHARS, s as symbolKey, T as TARGET_OPTIONS, b as specialState, d as specialLabel, e as ensureCardRow, f as addTarget, g as getRelations, h as saveRelations, R as RELATIONS, t as tapTwice, j as readCurrentReferences, k as isSolo, l as templateNote, p as freshInput, q as nextInput, u as trackHelper, w as watchTarget } from "./panel.js?v=0.82.0";
+import { N as NPC_COUNT_RANGE, n as normalizeNpcCount, d as currentCharacter, r as readGreetings, k as getJob, a1 as makeShelf, a2 as once, S as oldLocal, V as dropOldLocal, W as report, u as startJob, v as watchJob, a3 as sendChat } from "./chat.js?v=0.82.0";
+import { e as getSettings, d as saveDraft, P as rabbitFace, T as rabbitSurvey } from "./boot.js?v=0.82.0";
+import { r as readReply, C as CUT_REPLY, S as SPECIAL_WORLDS, s as settingsGuideText, p as parseQuiz, d as parseSwap, e as parseChat, f as settingLabel, g as settingOptionLabel, A as ASKS, P as PAGES, H as HELPERS, h as ASSISTANT_SETTINGS, m as matchBits, i as bodyHits, j as entryPoints, k as sightNow } from "./ball.js?v=0.82.0";
 const PERSONA_WRITE_RULE = sxT("nnW-8coHdROUIncJ_CPZftB0mG4IVlU9TQ67Hwillw8BaGeGf98OgNd_V4NsQPgQv20hJReS6F6U1gh72OPJsSDQpZoYx96Jr22XP5A5M1Ie0c0AS3la4DmCvgXWNJ2nSe5WuXGLNPidvQY0bgeMrmD-RfjmLnptyJbk3ZkdGEstLMraS4QlGgUpQRqTav3bFGQhrI64WTzYXTyWBfJBI2pUYl16_UnP3dJ9sDpphEKTiv977NYTPJpMNV3IEZDoRTunx4FEBYi7TDcYDdjsMtqO_sJ68mihbuuudHYjwbBzhV5xO6K1VHK-TGJ3ynIW1zqZSaLx770EWbvf2-WVpsf_xc5cpQN7mitGy10bmUtwVEOcOZ2lAGFXfoXuHuJ_dozBZ3VSNyGrJJoe5W9G3CV8eD9d85Li9raImYy83FN-rRO2oRpjLF7cc8h1Ruvum4L1Q9xeY_-Yz_r_AIW5F5JRLQUbdmH7lG23Q27L");
-const SUPPLEMENT_LIMITS = Object.freeze({ parts: 24, partText: 30000, total: 80000, message: 1000, log: 10, logItem: 1200, snippet: 2000, storyMessages: 200, storyItem: 6000, storyTotal: 60000, edits: 6, fixEdits: 8, cardDescription: 6000, cardEntries: 40, cardEntry: 3000, cardTotal: 12000, cardParts: 60, cardPart: 8000, cardPartsTotal: 30000 });
+const SUPPLEMENT_LIMITS = Object.freeze({ parts: 24, partText: 30000, total: 80000, message: 1000, log: 10, logItem: 1200, snippet: 2000, storyMessages: 200, storyItem: 6000, storyTotal: 60000, recentMessages: 100, recentItem: 2000, recentTotal: 30000, edits: 6, fixEdits: 8, cardDescription: 6000, cardEntries: 40, cardEntry: 3000, cardTotal: 12000, cardParts: 60, cardPart: 8000, cardPartsTotal: 30000 });
 const SYSTEM = (sxT("22bPLqY5X7tph7QFLttwLj2qeabQjzL7dtcpQR3FBOzckiov3EiptqG9pT34hTNyXDDc9Vtzll0d5OPDPAb-pKDxbIoGrCsMBuAZDIpTu4KYC8VGSsUKZrCMurDWoF5D6ujtOh7vQxce5-TwLxhz3sI-9VcB_gQWGr__l_b-VO901tv1hWkwvZ-8H26xowOZ_NIDGS1tZOQYUlus2yVvI2_AAqs2tK_TJAM0t3Wje8ugEuYzxdtbQIsvnEAWMExFILBpzDyfFJf2gxwHfCzIei5N8SEHc3p2hF_mKzs7OxQueiWlbNgUSXIMLwAYKhJpZjyiQfAQs2TPkhcd5nt6rr0byZhpd3DZ61NYPS7McwmqaWg85c4IDaG3RJTtOXnai3jARazsF33hZ5zKozpbYWkLrJXrk_yfyPtbp4xjWhQuNSgk7qmGdhu6v30y7u69QbKBbMHdgyS_9YSqUVYMmzcwvv3BWK9E471Opi0mkER7yUOJihsyUSRzD90JbzjTywaRlgO2fdSssEvQaEuBgSlYqHAQ3cuvy1G04BfLXQdPn8lxpH7klIFse6ppW9rJBMZImCZ1N4uqNXMPyobPiO752XNktC4b3pSPuFB8hMeA9psLERvnksBSSMoChBxtJPraHjsD073O8QyjWyRSWD4D-TXXBdlLtd85vFCgddfK9i-6kPFw0rlfC0B0gmADQDg0OIado6XAyOvxnru1tzLH3hF-TG80yWgp9N7yYlWQYmRoH-_sLMfkj09jZkE09Tjlv2AQR4e-VR4SeYlEZVrx3ds8qYvqCsDW7g4oh-mjsQozcbJi75c8gi0YTaL0rrAHANs6SYO6qIJjAG_1nh4FvJfp1hajvBHxuPXx_vx5It93nhFG-qJ-kBowMqyJLPDz4xGhrn8QOB5Aqnb4qQvTcAtP5ARh7H1F5BZ-8EtomH2MIOm-dePgY45fM2-4iHVYNZOv_MEpAzBhLkX4_hFd7jQo1bsZZj5TTbkZIBd5pGeFAlOZQLn-RzkZMOvpOZI7E-H-XK_8UAhDZjaVB7BW8aZHAqNoHDNMSRVuBZvfS391IWQ3IyF76vSHqa3DU-Dco2KVqlaM63mB3iu-J2YDJQwux3H8GK-YJiL98pLAF2upCWV7SnGE7UMu_blOK9Rxo2n4oCl0YjRuZQqPg99Y1Gu3GADf-CNhKoosc0jp1jY89ofIvKRv64U-9JwDjz872G3gzbrUOrrd9oS7PbAip9Ev4nXeNzjTjLgjia_KeqWVHM67bwjkjVJoAzfBN0BDU-4PJId2vwJ6-CCu--zY2I-JnoT9RE_b7aKwxIm5ugs54PT0yzHuzFmTRU49igetVwzLkBgPil05U1QLFInXryKR5RLlSne7Jubnfl_wER-F0jzHQvKtatvATyhQuBJ4HMBTOYR6QZ6OIHNZa1dz00Io6GVoEvK2lkv6zb5RVZtU38YJIdtaguOfI7GQLsaNxBse_DYaiSu_l791LQUknjkY1xH2sLo2_S0lsDu7R9fQmdKzopjiHe8VuvV_oILLQ-ck1JpkJnM2aZm8xY37XKO3xCIhX2cyMqCSPGxWnGDKR8bLAxm4_5Y25RotnkvwaS5zwFygkFJCSUH1aAIkBtkXhlYxPUhXCLp4X2-lwkeynkuZObenhbYA03Yb4_WQzGL9NleQ6t_2lVlIvjjg232103XmEZkwa9t1XN3oQrPa_tP7Re6LQlH1h5rR3zlkY9eEb5yZEanDnuvKY55b0qb6R6ckbgF1THIvhC2vSP8eVkzbuiqpF0gOwTspg3lLATJoI3ezhDNmEZDWrtx38JT2qMvvuDnRhEUzo-5yXnsGBaQ6CNPa2C3u88-GU_ijKQdSwdyJJHWsP4_Am7vh45RBCgr1sY3eeg7GeCHTFtz_KH2TSN7Hx_z4edQpeSBOYRYMTsB3E0L_Btf1_hiYQslYcVOgNQ82B80VM478NT8ajpHzrg6gcADwwXBdKWz3e-IMlon9Db-bC_NbdTZPsZgl7xHQecWz2fOf-i8gTc3otalWDCuUeClBjv9NGXmkB5LFhPnCH4z4QCU7_pZ1Jru2R2iVtP0w_ocD04qiKgKLXKo2yMG2_R4QDWVt2kdya9z3sIPiz5IdA-b22aLhbmjc28l42lnuad8gbGloid0-bwfNfyULOpWZEyFe4a_B92WwM6Nxkuc7WapIJlD3tAnV9wfs1wompsc-eKJTMtnaZ_b1rDLJtBEdnbAN1uduiw0UGsaA0LJnXp_06ytI9A4xkKKDQ99n-8djVXOWtUp8XC3g8AET1dAgKthQ7Jep46wRMD0u2UGfQSA5sSyeujmk4iDvFGtGS3FfFw62HLyEKW2BI1_9kZQa5zXO6ccVUHWKnGsu1EYZBP8VroEaXSg0AA3RmGTOV7PwJZDCGYGD-0JhDL6G9YpBZSDv8rLm_3xop6h2Egz7wQVaTQ8PxSsS_dzHqbdL_wEy39COfF6WsNVIQMtO0BTebUj_oupSnkzwXT1TblIIviZi6J0kOa8qI9JvrnNBfxt2AvRSpRIeITprjsOkImXfV_2bgneeoxaYJn4Wg9LyrWa91uYufdgArsAGW1moY7M56rvw-aJpB75aIRGR1BgZDPaJNqyW7zqkoLYuyS7GM0M-rwZFaXgTSGIHACqVDut4JsX6FjHgBpZ0NS7aBkc00lxd3IS-r9GYl5pKsPCY67eWDx_WoXelmxJA6P4mc_8nHyBGr5LV5R60WErYNX4AhWm0Zh2BKjsySA13sANIckc25ult-VEjqY0yRXpGfYfBrwejtnXqcrkOZt4VSeZDaFG3VTeFBXQKdGkIK1S6BPqdaboJ2Grx0-99AGHsDFLh4si45xEIpdlZHbYCuaigq7csF8t1yAcIDARL4DlIJTMG4Lmhb9Sy5itsIh71Sw-t0PX-VGQuacS1_FEFtNnmbVLY8cccg-MRjD5OC2RqzKWf6aMLcZgD2WOLDfSHWtjeedqxPFo_H0xhg8TvTLehxweSR-rtUtZV-p7azeczCrYufPSSz9HJ2yWmmU-DJPhhcwej5FtDHCuos6cTq8OZ2AnVtimnYwQd2p9JcwQkbDiJcr_utmuwzLgXcyXca_Nf8vCh7ur1PY7Et-5iyRPFVSaLR7ELhs2-muaYMBiLLXcm66WJqaQVA8N8AJab-Rla6qCNcrxdK-Fw1y76iadvuJFEttnuR0U3SvJoj3HzQX3T8WJdcYNyQh1KNTYLqYR8N22oRw1epf60tjjB4hC7Hrnzv-9IXDBAvtXdoRYEnHmz89TbXE7bXM9jpvaDiRv0eEPc6f3Kjnhw3Xl3uivR1R1Mfv4g5mEG_y18ZHnUsmQ92CNk0of6U-ZXImHxnJaeQiAYmabuqcGP79Rwowo38adEzZ4xjNeiWWq3vtkE1Z5rlxnGC5Za62eKVgpZ5N3Cs6mKH_S5ZRf8YpBiRL6OXQ6kD_QcgSPMhExjZeCSQ_7W0TIC6LdKqii6WH3VwXmKdFnBJQhKiJjhgRbjBof6Ug0pcS7vcF6JCxLSMDxk9y9dGvjUduag18xyDgPdR1h_G6p1BbF6L8RpOIOMExeQunwdBDX0aDs8Mc84tqhgLsgUz2cM-PYwVHADsEaWEnsIXzbwMHzc") + String(PERSONA_WRITE_RULE) + sxT("h1QfR6xu07cMUa5b0fqRTpeqYioN6SmFo5wMjgno19yao7RPkwFwt0qzqbkddBdu9yrwmIbkESTk2s2sqpkwWjkC_txstwEYBHXdW8aOMBfGOgWqSIaJNr1RScqka0qQSKF7WtXujXQ1cU5Rk6El2rwe5151jlqDSm_1JqwTvwtWBW5UO7krLsfnZxrw3u4ZfSmlirW1BnodZOsltruzJgWXnMszfWo8P14Do8el6qROoLddAEG7oUUv0tCEBZmuvEif_v9bdVcC2f9Z2k8n5V2tq-qScrdJfAzqkZ9UKQNfNQP_YHT0GAGAgLBI88WOzyKfkyQAUUbniqNa5rra7WysmsDo7tUt0A09uXP-UJaWJ5HdBfgK3G748kOueDW-Vb4XOXUV6urnctkmau9kiQLwkL-h4c7blP25l7_2hk7OmyHNFTvCRVFW81KG0yuQ-3B69jH7QekP4H6wsKAleYd6q1hIoS90MsETTc9F1BXMzAhGlSVqfIMKSPeiKVns0cJU04o3Uv-grMJSle0zeWlj52Cocb_HtddDAyfq-fx9PEqPNazXrrOsT2jTB3dAtulugnEYCsCbg2K3MUxhwQ7JfBbC-bDM9faI0FA6yYIITQ2YApf1emg5Mg9xf8D9C1oIdKwJi859lYHag-loD3h9FjZaK7oFQ7wkX2XBZ_B0QrPP7oj_AFB4_i207EhCXhf8C4_4ECD5l5ql4X44IGvUWlvqyAcOFdgrZRd_bXNeaW_GteoCC5Jd9iGdxV3qQOnY_sJYJMIqsPjaWRO5CMZamciMFerWm3oPGaDpCpcFwaUAoXD1AJjHdl2otI"));
 const CARD_NOTE = (sxT("HuDzbqUZdfGm_SLN-gGo8KSNbrLBoZAnzmcFlbMRFCY-XdvZQPkAISHTIJx-e7XeoyDdHptmAXSmMBHaj4QKNYs18zxrNNYslwe4TzF1YZtVwk-_-TLRDZYfMXWznt1cv2pk5b6Yw38sFqWIYWpHxuIHYQVCStj7hEePfVTLm-2lZnfUwUdEr-TkqpgdCS5GeXECyZlO06MqnuiZmL-fMW0GgX7AI9hlqJgVdgsshW0as9x2NAFIlUzbQ7-DFp_Vg5oP0hAx30elu6qNOKfy0Fm27IpMyQPe2L8lIN_6t4te-vga5EflVK1abIdh0Cpynghyw0iKi2vYGPnLJ_yRAY_qx_19fx8KNyf-dDSjrLaZW7fQ6RyAKuh5HB-NRLW63LXjegJ0mMIU27fzQfFwcy7IyuUXwchTKzgme5Kv4WAkd9M70Gt6AdWgcjnjkjA6jxz2piMetw3LV6BpLl5HpsfcJ0D4I4qeEMSaGs2NsmbhDIdukgWvak34FbykrJsPT2YNXK9eh8yAFARo5B95p_eEOtdYoEw5ojqdM8cBbJPUWNbcZg9-J8vDMS3SahdxMKJjslC_bGzQQgYtUT8_QhlgIhSP1_ssfpnkak5eYCJz6ylxWK2rzljue4VHSXqHeRzH0ZFZxTCnrRga51iaI7u3YEhBt-_Z9WbB1vXOQSeO57xrKKDYWRSVBgx1Y2m-MiNmtH_15AgtyuARaUOvNXakW-lnvtF61-BTlOSuM97"));
 const CARD_EDIT_NOTE = (sxT("Y3LTteO-KsdA_cv0RZijyJBdd2qWKBSDs3rCsn7Zue-m64TUCnV3m_IuW00TudcXUclx9pvYjgexgZ6x7YtsQ81HJQFiAgPZZQsoxd93Zgmckf15jk8JwH3ShB4kH9lxyqJJ7Ti2jggaQsT7vkqguN8-4S_VrnaqeZLR9wlCaXSsaqzjQmu-YGzk82s3TRCPKXgyvO1s55RpdvgJu4EIQbol7fHM8D1hscA7cgzKnxDmOaXxvMkQLC9odVmzFWxLlcbM0DiYZ7WN-mUiBqKb-_6H_WQEBUWYs80LmCWp1FbVBBiDqUjcUYMgkwr80-JVk5wrx3J5NhnlsD_hdmNzWl5MhwlMon4aqjSP6f5osP9W0svMB5AYAnfWGM9dETfDatq9oOM5hcgM4D_ArhJygzuRaUIrS9BDibuTH52dPZpMjmfW2gGElmFEhvYxf21fjw7jeu1yeknGEk4VmsYAhODQfk2N9t4NPE4NvGydgNFZJVs7uCCB7klHWtKFr8m_BIy0NrU7aICT0AuTasIdRdq25BFChGJKVZOdEBqkR62OEAkd3YXcjQ3iwp9y5QQqspDJaQgv9LzBBWH3EyMbOOqN2fKCpg9BEYHSplkzNwAcefaW9-v1hphP2u_rzNeovkPI_GwQqHguvqZAWTl6nwPVft8UB9JJ1PYCsd973ApnKP_xR4rraxDhXu9JvvEC-SNIIz-isHRUwZoEIyUGC7gvrEj9aXxsiLmcbJaYpZ3AWS2PmhRwLeu9XjW9GQAOWHHwzokrbESs-YFnSFEWzItUD-wr_lS7y7uJTU2PTtTtLYzGKFdBmaeZ51vuTjTqeQQMpbY2CgUb4jZEkul37ymm65pTGU_WIKnXAfZSKzdAmhPEpesI5RSk2_EEulHPb0IewwT3d7lxhJuLI9Et1PsUR00rI8p6j_iIfO2ssa4tDiGPaZ9DxHB2YL-hBojLcrJIUHMdTqkeXO6x72KzdSjY2woQ982hNd8bnM9P43jj6x73S5AWTK5uokBqTrUizsnx7uOa8mUxbKWr9WuyexKqroKfQos57gwFs42K2xuLBSt2h3i82YaT9VUiEUUSeWIXL87wGUeVlmVfRA_k9fhaLagnj6nhWC2G9DipUzzVz7sRK42rl3SmbuD4O1NQMj6_catzi6SIoXuyvPXo3yDqLX5P50aeTr5LqAMACr2FrFgqSy32U7SyzPzxyNYaYWAdK0dc_U7xmpMYL_tEIjuVgSqKI9rbpdPUOK1Su9moKiVu7krxf5e4uiRXmY8RoHlciXzcVCiSjB3lemjE4CTEXtLu8eFNPK0cf974vntRC5Pmb7WU9Hruo6FBDk6xQIBIBYvU8lf3r627mTexn_mb0Y3Mci4m5lElSAz9cmcuI-tuDC5MDP1uGhve4jeK4XVazEz4vVlrOE-IEVSdnnBUruQSHpNmwxRvol3qFoPRLDHREbA41c1_cbh2-oUtAdhU6shXcdG4orbnkOIvD9BjXLls1vcjKg9BiLxoRWemTqkV8GYRJeRTT_j0-b_4qdRqaIECRXkK93CtJ0gXNrPtbVk9CwsT4aTbiNp__C4Z49BbFxkgMPqkNi6KjgwsAP76XrH7itTeE4"));
@@ -19,6 +19,7 @@ function toolsNote(tools) {
     const line = tool => (sxT("XOk") + String(tool.name) + sxT("Xqk") + String(tool.note || tool.where ? (sxT("T67") + String([tool.note, tool.where ? (sxT("Nl9") + String(tool.where)) : ""].filter(Boolean).join(sxT("sF7"))) + sxT("Tz7")) : ""));
     return (sxT("4o_kWUOIx8q3tnDcdW4FS0BytE3OinLVqXOH_HB8uvZD2f_yWooE7gGy") + String(list.map(line).join(sxT("4qk"))) + sxT("sp7e8nCEOaosuJcywMsBis3x5dLdHQBv1rMepETarkMv-vTHVHJd-NCM_oapqv1LkR0Hd3rQ_PC__FwZ0ziQ3OIMymmhVLUz3gd6qPAArHv_yVH71QDQEGK6SSxc3o3ngam0zNlsSQa"));
 }
+const RECENT_NOTE = (sxT("3U5kccCxTrCG8O7sbChNGve5LsYGr8V-NPSHATkauzPRcQFrPm1kMIIoHLmxhx6motmKr99rVqCuMzIXSbLus-qvovi5i9QVwO4O85mfSNtGF5D4tjLZMURdoar13xXiTuQdU_QwKdUDDNPqxQbQX7kFvwZffp72L7UqL-uE_cvSDtthkbKRIVxVwbC6Q44aXo5g735FirRa5vgD3nJ2lMhHqhFjY9v9zFRPgsFUnfRiYBVJpTXMXU4xqy0QYBRiOCr9A4QAvgK63pQWu8jfDj4reDgZtNfgZ7ePnv_XRil8ursHaCFFqfwNLZy4vW-vOyVe-8LgxRc5QlGUC-TW1os9aGwLpJ8hhmPfBPmi8mOUua212crDSaG_ZtSRuZDRVjrZNBB6_cEMfGOM"));
 const STORY_SYSTEM = (sxT("qhPGj_t7ZtEtURM0UCuCj_d1xLEA-dGc6vDt3l-qquCsvbZbdaLjeMAHLnb-b7kbV6WNJF3a9dGvbTaIvcwGwkUl1O_HZFdcJF1DGy_3XwX4NE2bF8t1YGPwBZT_3anrUykLpHWoEX6YRTfnjozPS1N7596tYJl0c3cwYXv8x0DL-4hLrOkG8B9rsj_9bYeDZOqxD7DGKIEtRkxO9uFRkzN2XdPtXUTLT6aD76J_91B21Png8_we2xloZncuf0y6xJuejiiZIm6HdXIK7QXVZFXAShM5ICp7fQfL3NP4SwDU8XfCD-kwVYRl98c0eLA_0tYuwmKb5ViuRqMBB0NKQVtmC88Kj9f9OvSHpZpjXyWtosFbP0pp4cBU6HLrVnGo6ddqJA3KTTI5-u0FRXO8c4sLlz-YVpYnC3wdkg1batxMlrTlhfC3Fl2KFVI2kOXGKvZ9DhAMZRexeAq6LR5op6vK9OQABk5tkwyrewLUyMIRf_O_N_F6CiuuVkVa6-HfK0xZGUfuxhtQQBSACCa2AshNOiJ-8BBm4c8BplbvTZwljLZXUgpxDzncOpig6aUU0j-p-9xH0pYQCuKjZeT8Ro-qlwtDRV7ZvWgqVC-7lLBCNUE3H2Hx0YSj09AkQ9DDNPXFA6jTJRv3xOZZtp2OHvtBzQYZRUijiOM8KifNn4uNkxUPaDfeUJIVSGCgUq-tnKXieKdlWhsdFzJv_LNNw-umgAw2U_UQOHMJQePPD93noEluOBgQmqNs14y9PYMNh3OSt7wzHI5_lQOZrehEttkmlDIPGdmwpkWA7wJKjfJtwqEbuIpD9oEm9NgQYoAqChlSg_J0NESX4BH2sUnJvlnfdSctSUc7q5_6uDZtTLMuJCKXJPrXtyzvbrOOKsI_-FlTfJeDCXyGz9U5PR3I4yngkDSW6W_9OUSv1-bmJMcJeCo1Wcdi9OrG7pwkL7Hj_NCRpH4dLsNqxqLdDAkRH0zCHRKmoXd5i2y2pMe1q3Q9T6zXwc13EGCjahHXAqVq0LXqYhMpqGDq5raWDtCHXXgoWUWtQfYTnXY6HmIl9OIarBzDpzBvWf4Zm6bmamvAbqKH0sFT0gfBJapmBDkapUgRAQZ_yAHOic9fqYMVuUO8JY4C_SxkNpPuAWkx6Zm2sKGl-sfD2p4Iff2qQUE66r831ozncL-yEzUvFWYfVta8xqGxd9fOBTFw0Z2Go9OcB0ErkpyuXU6uVl3HJtUjgXXpO9XIaO4HV6ErsFD77avlgu5bUU-5D_cK1n3WhLbAXgYATUSTsU5efWoFnlFskUjkMHm6KbTGitpiu-eRUS1xpdnbauIRhzGaIJp3YCxJIS3cGmmx8GHOe6w9pJZs23FZOHpCOl1YV_zfcdkrRRbCsijf0TGFmyuySPfSwo2ltv7tDaPanIsIvVQNoK8neEkrsEO3hbMXa-3agHnP0dhLiUTD2-O7dJM8bOLd-pXvZWCsHxMA5mzr7c5P9vKrfNPl_IGyYLrQD-KG23Z0lEHVXlWQCeFefb1PuPP27jg7bMOvae4_GHIBBpAU4vSb9VgOxk0Jm440LdugS4GE30zfF0cR9RicA-u5XYcoQyjlmQZtI6mmXNHylZMTv01xNjAwkYYQc49K-V1kIGEMeDgbelcZdPCCEfr6s_7iXVGYwSoda3O-wZpuvYTMicpVCHeO8klI02rLV4NhASUEjcW5AIgIo64GHqo2Y7_7P1xxN90R0-oecDZ3N8dkYYKzS8eCbxrJQYsN_hep08B0POQs5P4xiFdyq7PeEDAnQ1Ja_x_vvTl0OuK3zo6gR8TigbXFgUeB_7OijrdPTBX5ggTZL84lQU1yJnP9DNrx80d8Num5CalBM6SlvDLLAvOdGkPhinujq0Wp1ldHo4E0C6uw3NdqIrWHgHGd-k_wsPaj7KCMMYmJtLB3pnCrudtIfqACKT7ZKgagglVvZJxO7JLWsf9Q3DsMzF_lR_NzxfCwCfHZD0vz8_In6BHgMldoyj8eJCGg98BbezK6we8GL9xXD1IzUlQ5PfrZYLVxeowvxqohaDLhytE_nuZ-sT1vNzr_9FwGmXJl-ZpxQGGigvWskk-4TMT0evoxo2jMw3njOcb6MF7LF4Gy3ltp8_f_19z0hiZrTB6yX42MXCMF8Mo1iAD8HxF3CVxpg3eLm4OqwI_SFehqqxAkpoDHyWD6FdT15ANhTpHWBLOGXuyOcZZ_WUnK") + String(PERSONA_WRITE_RULE) + sxT("XcHNoxoiOh1pYwT6iKsh44mIuI1cQA9yn8VsP38AAhEHxAvOopIrfqcwGcUxGFZ87zxMnOr89Wf3jaLqzsnp-EtfYzT-uoQOUSglbvkpe8zL6MicYMz74_h2EkHl2PflQXx7rMcpU0tiC7v9bPB0YTj3RJ8Z639YlfqXuHpVXcNZ0RdPy0GMu1tIpIEvpVZ8uX6MgkRjznqbI-DJtpfFxoygrYnRdLxzD7uHjq_4XGT-3roYTVtdSX-xCq8UbQQP4Tik0Z4qew3zLxV5VE9qvicykqzPif3mYlHHMOSka253mqpOA5T0qc-mb_peI0g5c7SHBHjSKZZaU7GfDOJZIMHSNInZw9SP8RtmHwUTVNYFpbsn_4G7NdWgGaXtvWN6_tz4lVUpQi-gzSMHKJPuUDTSQNLEMh7tMwPAw0XFWiu659tu37TmEEpENj0np1gkBLrAFKPY48S_pHBw7I0GQ0MyibBNY_gVbHy5wZOhqX4jn5Ht0kT3rJtC3B-prKwQ7nFAEUpQ8LcYqqeCA-btAXwZvenhe5NIZ40CYuYGXYcFXvge9lS4xIv5zzvfe-rvkqrsTqJov__IHrs-IkiZJEB_GZVXQ8QflH6V3nd70sTxaIs4J_XaDmPB8LY8CoNG_-5EAkCZzoEY96k0Sm9eQCR6HnPaU_-nYlKgPl6d73tRYfL0Hjv_xRBByYYbfwyhIGuQViY7ZjY-kMOg4KZdGv9KRWHmH0x_5Pw8aFTZyqxFCWGMGa58XVcMfSavKE64YQpsWw0u"));
 const clip = (value, max) => String(value ?? "").slice(0, max);
 function storyWindow(story) {
@@ -35,7 +36,21 @@ function storyWindow(story) {
     }
     return items;
 }
-function buildSupplementRequest({ parts, user, log = [], story = null, card = null, tools = null, cardParts = null, nudge = false }) {
+function recentWindow(messages) {
+    const items = [];
+    let total = 0;
+    for (const item of (Array.isArray(messages) ? messages : []).slice().reverse()) {
+        const text = clip(String(item?.text ?? "").trim(), SUPPLEMENT_LIMITS.recentItem);
+        if (!text)
+            continue;
+        if (items.length >= SUPPLEMENT_LIMITS.recentMessages || total + text.length > SUPPLEMENT_LIMITS.recentTotal)
+            break;
+        items.push({ who: item?.who === "user" ? "user" : "char", name: clip(String(item?.name ?? "").trim(), 40), text });
+        total += text.length;
+    }
+    return items.reverse();
+}
+function buildSupplementRequest({ parts, user, log = [], story = null, recent: lately = null, card = null, tools = null, cardParts = null, nudge = false }) {
     const list = (Array.isArray(parts) ? parts : [])
         .filter(part => part && typeof part.id === "string" && typeof part.text === "string" && part.text.trim())
         .slice(0, SUPPLEMENT_LIMITS.parts)
@@ -60,8 +75,9 @@ function buildSupplementRequest({ parts, user, log = [], story = null, card = nu
     }
     if (!said)
         throw new Error(sxT("684svY6F_ooUjfORHlhZO4"));
+    const plot = recentWindow(lately);
     const system = editable.length ? SYSTEM.slice(0, LEAD_AT) + CARD_LEAD + SYSTEM.slice(LEAD_AT) + CARD_EDIT_NOTE : SYSTEM + (ref ? CARD_NOTE : "");
-    return { systemPrompt: system + toolsNote(tools) + (nudge && editable.length ? CARD_NUDGE : ""), userPrompt: JSON.stringify({ parts: list, ...withCard, log: recent, user: said }) };
+    return { systemPrompt: system + (plot.length ? RECENT_NOTE : "") + toolsNote(tools) + (nudge && editable.length ? CARD_NUDGE : ""), userPrompt: JSON.stringify({ parts: list, ...withCard, ...(plot.length ? { story: plot } : {}), log: recent, user: said }) };
 }
 function cleanCardParts(cardParts) {
     const kept = [];
@@ -250,6 +266,7 @@ const assistantSupplement = Object.freeze(Object.defineProperty({
     cleanEdit,
     fitEdit,
     parseSupplementReply,
+    recentWindow,
     storyWindow
 }, Symbol.toStringTag, { value: 'Module' }));
 const blobDataUrl = blob => new Promise((resolve, reject) => {
@@ -420,7 +437,7 @@ const { normalizeReferences } = globalThis.SuxiangReferences;
 const { relationLabels } = globalThis.SuxiangRelationships;
 const ASSISTANT_LIMITS = Object.freeze({
     message: 2000, result: 12000, log: 24, logItem: 2400, asked: 60,
-    related: 6, relatedText: 1500, relatedTotal: 6000, story: 12, storyText: 600, storyTotal: 5000, notes: 300,
+    related: 6, relatedText: 1500, relatedTotal: 6000, notes: 300,
     tools: 24, toolPicks: 3, toolAsk: 200,
     tastes: 3, tasteText: 12, tasteFrom: 24
 });
@@ -514,20 +531,6 @@ function cleanRelated(list) {
     }
     return out;
 }
-function cleanStory(story) {
-    const out = [];
-    let total = 0;
-    for (const item of (Array.isArray(story?.messages) ? story.messages : []).slice().reverse()) {
-        const text = clipText(item?.text, ASSISTANT_LIMITS.storyText);
-        if (!text)
-            continue;
-        if (out.length >= ASSISTANT_LIMITS.story || total + text.length > ASSISTANT_LIMITS.storyTotal)
-            break;
-        out.push({ who: item?.who === "user" ? "user" : "char", name: clipText(item?.name, 40), text });
-        total += text.length;
-    }
-    return out.reverse();
-}
 function buildChatRequest({ card, settings = {}, symbol = "", relations = [], result = "", handsOff = false, log = [], user, wants = "", target = "", count = 0, related = [], story = null, notes, tools = null, image = false, tastes = false }) {
     const said = checkUserText(user, sxT("uXtFSGRc"), wants === "plan" ? ASSISTANT_LIMITS.message * 3 : ASSISTANT_LIMITS.message);
     if (!said)
@@ -537,7 +540,7 @@ function buildChatRequest({ card, settings = {}, symbol = "", relations = [], re
     const body = fresh ? "" : String(result || "");
     const to = targetOf(target);
     const nearby = fresh ? [] : cleanRelated(related);
-    const recent = fresh ? [] : cleanStory(story);
+    const recent = fresh ? [] : recentWindow(story?.messages);
     const memo = !fresh && typeof notes === "string";
     const skills = fresh ? [] : cleanTools(tools);
     return {
@@ -797,9 +800,9 @@ async function needPersona() {
         throw new Error(sxT("vsm-H0JZ4lft9X31cDGkBDehkVKdh5lb-f_ovMFXhke2Bfdo9vvtBEy3bsCW8hWPXiYZsZ_PaDQ"));
     return persona;
 }
-const chatWindow = async (tab) => (await import("./ball.js?v=0.81.0").then(n => n.a2)).showChatWindow(tab);
+const chatWindow = async (tab) => (await import("./ball.js?v=0.82.0").then(n => n.ac)).showChatWindow(tab);
 async function supplementFree() {
-    const supplement = await import("./ball.js?v=0.81.0").then(n => n._);
+    const supplement = await import("./ball.js?v=0.82.0").then(n => n.a8);
     if (supplement.getSupplement().status === 'thinking')
         throw new Error(sxT("-Jcew2jzKox2VNeJ2C-uYPWqjAyQfQQJR5LgrAv9je22t0wjXPtMUWCw3rI"));
     return supplement;
@@ -809,16 +812,16 @@ const SKILLS = [
         async start({ ask, leave }) {
             await needPersona();
             const supplement = await supplementFree();
-            if (tool === 'story' && !(await (await import("./ball.js?v=0.81.0").then(n => n.$)).storyRange()).count)
+            if (tool === 'story' && !(await (await import("./ball.js?v=0.82.0").then(n => n.a9)).storyRange()).count)
                 throw new Error(sxT("7zb3bPO4F71krbi-hRyq8nhrotX68rRsftv"));
             leave();
             await chatWindow('supplement');
-            (tool === 'story' ? (await import("./ball.js?v=0.81.0").then(n => n.a0)).askStory(ask) : (await import("./ball.js?v=0.81.0").then(n => n.a1)).askTool(tool, ask)).catch(() => { });
+            (tool === 'story' ? (await import("./ball.js?v=0.82.0").then(n => n.aa)).askStory(ask) : (await import("./ball.js?v=0.82.0").then(n => n.ab)).askTool(tool, ask)).catch(() => { });
         } })),
     ...PAGES.map(({ tool, name, about }) => ({ name, note: about, on: 'card',
         async start({ ask, leave }) {
             if (tool === 'cheat' && ask.trim())
-                (await import("./job2.js?v=0.81.0")).getCheat().draft = ask.trim();
+                (await import("./job2.js?v=0.82.0")).getCheat().draft = ask.trim();
             leave();
             await chatWindow(tool);
         } })),
@@ -835,7 +838,7 @@ const SKILLS = [
         } },
     { name: sxT("MSo9F9ORPE8"), note: sxT("t_KOe8AGqGlrMRTbD6mw0ek6h7u7njw4ioEf1y"), cost: 1, on: 'card',
         async start({ ask, leave }) {
-            const flow = await import("./flow3.js?v=0.81.0");
+            const flow = await import("./flow2.js?v=0.82.0");
             const setup = await flow.greetingSetup();
             if (!setup)
                 throw new Error(sxT("wnh1TI3oQwMJzSnH9U9KleTQSsrmzuA5yHJ_JA6BjEkTm4"));
@@ -846,9 +849,26 @@ const SKILLS = [
             flow.writeGreeting({ trope: ask, samples: setup.picks }).catch(() => { });
         } },
     { name: sxT("koI1fylUnUEqn4"), note: sxT("acSQivYwJkg5R3umerx1giGMZmktdX4cm2_1Qy"), on: 'card',
-        async start({ leave }) { leave(); await chatWindow('opening'); } },
+        async start({ fold, api }) {
+            const info = await readGreetings();
+            if (!info)
+                throw new Error(sxT("wnh1TI3oQwMJzSnH9U9KleTQSsrmzuA5yHJ_JA6BjEkTm4"));
+            if (!info.list.length)
+                throw new Error(sxT("s0wrZoRu9LJh9FNsxW7dr_Dl"));
+            const [{ turnOpeningOn }, { setHomeMode }, { getSettings, saveDraft }, { notifyTarget }] = await Promise.all([import("./panel.js?v=0.82.0").then(n => n.aP), import("./panel.js?v=0.82.0").then(n => n.aU), import("./boot.js?v=0.82.0").then(n => n.am), import("./panel.js?v=0.82.0").then(n => n.aQ)]);
+            const { modes } = getSettings();
+            if (modes.targetMode !== 'user') {
+                modes.targetMode = 'user';
+                saveDraft('modes');
+                notifyTarget();
+            }
+            await turnOpeningOn();
+            setHomeMode('full');
+            fold();
+            await api.go('main');
+        } },
     { name: sxT("jNigibECPCC"), note: sxT("abi1Vtu37i19_FBob3-hbHlb9yi9GLoW0ULM8Euac2ASVguPneMgse2E3lUy8tOKy7C"), on: '',
-        async start({ fold }) { fold(); (await import("./sheet.js?v=0.81.0").then(n => n.s)).openTemplates(); } },
+        async start({ fold }) { fold(); (await import("./sheet.js?v=0.82.0").then(n => n.s)).openTemplates(); } },
     ...HELPERS.map(({ title, sub, load }) => ({ name: title, note: sub, on: 'persona',
         async start({ api, fold }) {
             const persona = await needPersona();
@@ -1201,10 +1221,10 @@ function createRunner(host) {
         if (getJob().target === 'npc')
             return fail(sxT("eW1e45zBEcxHMM4ejrAzAQ8uGgcCITmxbzfPzYkHj8YXf8go42yyWXWi3DSYA4"));
         try {
-            const [{ writePersona }, { getSettings }] = await Promise.all([import("./write.js?v=0.81.0").then(n => n.f), import("./boot.js?v=0.81.0").then(n => n.am)]);
+            const [{ writePersona }, { getSettings }] = await Promise.all([import("./write.js?v=0.82.0").then(n => n.f), import("./boot.js?v=0.82.0").then(n => n.am)]);
             const to = whereTo(action);
             if (to.target === 'lore') {
-                const [{ writeEntryBack }, { planWrite }] = await Promise.all([import("./writeBack.js?v=0.81.0"), import("./split.js?v=0.81.0")]);
+                const [{ writeEntryBack }, { planWrite }] = await Promise.all([import("./writeBack.js?v=0.82.0"), import("./split.js?v=0.82.0")]);
                 host.push({ t: 'done', label: await writeEntryBack(to.source, planWrite(output).fullText), undo: { kind: 'lore', source: to.source } });
                 return true;
             }
@@ -1270,11 +1290,11 @@ function createRunner(host) {
             return;
         try {
             if (entry.undo.kind === 'write') {
-                const { undoLastWrite, undoWriteOf } = await import("./write.js?v=0.81.0").then(n => n.f);
+                const { undoLastWrite, undoWriteOf } = await import("./write.js?v=0.82.0").then(n => n.f);
                 await (entry.undo.personaId ? undoWriteOf(entry.undo.personaId) : undoLastWrite());
             }
             else if (entry.undo.kind === 'lore')
-                await (await import("./writeBack.js?v=0.81.0")).undoEntry(entry.undo.source);
+                await (await import("./writeBack.js?v=0.82.0")).undoEntry(entry.undo.source);
             else if (!undoInside(entry.undo))
                 throw new Error(sxT("sTAC5Ghw6BU-4xH2RFzwwNK0qVf"));
             entry.undone = true;
@@ -1384,14 +1404,11 @@ function refsLine(related) {
         return '';
     return (sxT("jNigicRkurU") + String(names.slice(0, 4).join(sxT("4qk"))) + String(names.length > 4 ? (sxT("IhVqygla") + String(names.length) + sxT("v_CYBw")) : ''));
 }
-const STORY_WORDS = new RegExp(sxT("6jrD7PBM8rBGFBJdlTI9nzdrbErVYiGAkhmBb8AMWu1K4a29T-xn_kR8YC953QHmPmmBxmVKEmo643xF12Nl-Da4LSMCYaRd-NI37tU88ZVoOZlr5K-0p150RG6QYdGNOym"), "");
-const asksStory = text => STORY_WORDS.test(String(text || ''));
-const STORY_BACK = 30;
 function chatExtras({ card, record, fresh, userText, skipId, image }) {
     const before = [...record.log].reverse().find(item => item.t === 'me' && item.id !== skipId)?.text || '';
     return {
         related: fresh && card.available ? relatedFor(card.sources, userText, before) : [],
-        story: card.available && asksStory(userText) ? { messages: readChatFrom(Math.max(0, chatLength() - STORY_BACK)) } : null,
+        story: card.available ? { messages: sightNow() } : null,
         notes: String(record.notes || ''),
         tools: skillsForModel(),
         image: !!image,

@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.81.0";
-import { g as getContext, a as loadPersonasModule, s as saveHostSettingsNow } from "./boot.js?v=0.81.0";
+import { sxT } from "../textTable.js?v=0.82.0";
+import { g as getContext, a as loadPersonasModule, s as saveHostSettingsNow } from "./boot.js?v=0.82.0";
 const isCard = (connection, cardId) => connection?.type === 'character' && (cardId === undefined || connection.id === cardId);
 function powerUser() {
     const power = getContext()?.powerUserSettings;

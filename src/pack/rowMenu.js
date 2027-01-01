@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.81.0";
-import { L as h, a2 as resolveGroup, a5 as readFacts, O as icon, ar as tagsOf, aH as tagSizes, u as listPersonas, aI as TAGS_EACH, aJ as TAG_MAX, aK as cleanTag, $ as setPersonaTitle, aa as assignGroup, aL as setTags, a1 as refreshPersonaList, e as errorText, a7 as personaAvatarUrl, a3 as personaAvatarUrl$1, aM as deletePersona, x as forgetPersona, aw as isLongPersona, V as formatCount } from "./idle.js?v=0.81.0";
-import { o as openSheet, t as tapTwice } from "./panel.js?v=0.81.0";
-import { P as rabbitFace, ac as countTokens } from "./boot.js?v=0.81.0";
-import { Z as listCharacters, b as currentCardAvatar, cb as linkOf, cc as setLink } from "./chat.js?v=0.81.0";
-import { c as cardPicker } from "./cardPicker.js?v=0.81.0";
-import { H as HELPERS } from "./ball.js?v=0.81.0";
-import { s as switchRow } from "./parts.js?v=0.81.0";
+import { sxT } from "../textTable.js?v=0.82.0";
+import { L as h, a2 as resolveGroup, a5 as readFacts, O as icon, ar as tagsOf, aH as tagSizes, u as listPersonas, aI as TAGS_EACH, aJ as TAG_MAX, aK as cleanTag, $ as setPersonaTitle, aa as assignGroup, aL as setTags, a1 as refreshPersonaList, e as errorText, a7 as personaAvatarUrl, a3 as personaAvatarUrl$1, aM as deletePersona, x as forgetPersona, aw as isLongPersona, V as formatCount } from "./idle.js?v=0.82.0";
+import { o as openSheet, t as tapTwice } from "./panel.js?v=0.82.0";
+import { P as rabbitFace, ac as countTokens } from "./boot.js?v=0.82.0";
+import { Z as listCharacters, b as currentCardAvatar, cb as linkOf, cc as setLink } from "./chat.js?v=0.82.0";
+import { c as cardPicker } from "./cardPicker.js?v=0.82.0";
+import { H as HELPERS } from "./ball.js?v=0.82.0";
+import { s as switchRow } from "./parts.js?v=0.82.0";
 const NO_CARD = sxT("sZ-DF9p945v");
 const line = (label, ...body) => h('div', { class: 'sx-fact' }, h('span', { text: label }), ...body);
 function renderFacts(persona, { say, close, onDone }) {
@@ -195,19 +195,19 @@ function renderHero(persona, { onRead } = {}) {
         if (!file)
             return;
         run(async () => {
-            const { setPersonaAvatarFile } = await import("./persona.js?v=0.81.0");
+            const { setPersonaAvatarFile } = await import("./persona.js?v=0.82.0");
             await setPersonaAvatarFile(persona.id, file);
             old = true;
         }, sxT("7i-G8woTKHaFKPxR"), sxT("SDS8paoKDfpR9gC0Cxa5m4Cp7jz0PJoeNz5-LCpKu70sqME3Li3y-1IsAGBAgH5JB3999qI0-w9KCI"));
     });
     restore.addEventListener('click', () => run(async () => {
-        const { restorePersonaAvatar } = await import("./persona.js?v=0.81.0");
+        const { restorePersonaAvatar } = await import("./persona.js?v=0.82.0");
         await restorePersonaAvatar(persona.id);
         old = false;
     }, sxT("7i-G8woTYYnJKVxR"), sxT("G8MZpzJubLVLI_i4d2hbY_Dl")));
     show();
     paintButtons();
-    import("./persona.js?v=0.81.0").then(({ hasOldAvatar }) => hasOldAvatar(persona.id)).then(has => { old = has; paintButtons(); }).catch(() => { });
+    import("./persona.js?v=0.82.0").then(({ hasOldAvatar }) => hasOldAvatar(persona.id)).then(has => { old = has; paintButtons(); }).catch(() => { });
     return [
         back,
         h('div', { class: 'sx-hero' }, face, input, h('div', { class: 'sx-hero-text' }, h('b', { class: 'sx-hero-name', text: name }), persona.title ? h('span', { class: 'sx-hero-sub', text: persona.title }) : null, h('div', { class: 'sx-hero-links' }, read, restore))),
@@ -283,7 +283,7 @@ function playRow(id) {
 }
 async function readAll(persona, note) {
     try {
-        (await import("./readSheet.js?v=0.81.0")).openSearchRead(persona.id);
+        (await import("./readSheet.js?v=0.82.0")).openSearchRead(persona.id);
     }
     catch (error) {
         note.textContent = errorText(error);
@@ -291,7 +291,7 @@ async function readAll(persona, note) {
 }
 async function pack(persona, note) {
     try {
-        (await import("./packSheet.js?v=0.81.0")).openPackSheet(persona);
+        (await import("./packSheet.js?v=0.82.0")).openPackSheet(persona);
     }
     catch (error) {
         note.textContent = errorText(error);

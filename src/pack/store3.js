@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.81.0";
-import { r as requestHeaders } from "./boot.js?v=0.81.0";
-import { a2 as makeShelf } from "./chat.js?v=0.81.0";
+import { sxT } from "../textTable.js?v=0.82.0";
+import { r as requestHeaders } from "./boot.js?v=0.82.0";
+import { a1 as makeShelf } from "./chat.js?v=0.82.0";
 const MAX_SONGS = 200;
 const songs = makeShelf('song', MAX_SONGS);
 const listSongs = () => songs.list();

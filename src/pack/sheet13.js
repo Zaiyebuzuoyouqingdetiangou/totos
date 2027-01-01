@@ -1,87 +1,99 @@
-import { sxT } from "../textTable.js?v=0.81.0";
-import { L as h, e as errorText } from "./idle.js?v=0.81.0";
-import { o as openSheet, t as tapTwice } from "./panel.js?v=0.81.0";
-import { cS as changedParts, cT as restoreVersion, cU as listVersions, cV as KEEP } from "./chat.js?v=0.81.0";
-import "./boot.js?v=0.81.0";
-import "./ball.js?v=0.81.0";
-const two = n => String(n).padStart(2, '0');
-function when(at) {
-    const date = new Date(at);
-    const now = new Date();
-    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const time = `${two(date.getHours())}:${two(date.getMinutes())}`;
-    if (at >= day)
-        return (sxT("i5BRkPla") + String(time));
-    if (at >= day - 86400000)
-        return (sxT("W6dRkPla") + String(time));
-    return ("" + String(date.getMonth() + 1) + sxT("Ta9") + String(date.getDate()) + sxT("EGNuaI") + String(time));
+import { sxT } from "../textTable.js?v=0.82.0";
+import { L as h } from "./idle.js?v=0.82.0";
+import { o as openSheet } from "./panel.js?v=0.82.0";
+import { m as restoreDraft } from "./boot.js?v=0.82.0";
+import { Y as BACK_CHOICES, Z as setBack, _ as sightBack, $ as BACK_MAX, a0 as isOwnBack, a1 as tagRows, a2 as hideTag, a3 as cleanTag, a4 as sightSay } from "./ball.js?v=0.82.0";
+import "./chat.js?v=0.82.0";
+const label = back => (back ? String(back) : sxT("Pe0jtw"));
+function backPart(onChange) {
+    const presets = BACK_CHOICES.map(value => h('button', { type: 'button', text: label(value), on: { click: () => { setBack(value); paint(); } } }));
+    const custom = h('button', { type: 'button', text: sxT("o1Kppv_A"), on: { click: () => { setBack(sightBack() || 12, true); paint(); } } });
+    const input = h('input', { type: 'number', class: 'sx-field sx-num', attrs: { inputmode: 'numeric', min: '1', max: String(BACK_MAX), step: '1', 'aria-label': (sxT("zeh2VtLTcAD8k41wjXWgWy") + String(BACK_MAX) + sxT("Tz7")) } });
+    const own = h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: (sxT("BXxp_IfH6gOGRd-zvka") + String(BACK_MAX) + sxT("Tz7")) }), input);
+    input.addEventListener('change', () => { const wanted = Math.floor(Number(input.value)); setBack(input.value.trim() && Number.isFinite(wanted) ? Math.max(1, wanted) : sightBack(), true); paint(); });
+    function paint() {
+        presets.forEach((button, index) => button.setAttribute('aria-pressed', String(!isOwnBack() && sightBack() === BACK_CHOICES[index])));
+        custom.setAttribute('aria-pressed', String(isOwnBack()));
+        own.hidden = !isOwnBack();
+        input.value = String(sightBack());
+        onChange();
+    }
+    return { nodes: [h('div', { class: 'sx-seg', attrs: { role: 'group', 'aria-label': sxT("v2wG7MHjEmQqPHDceqG") } }, presets, custom), own], paint };
 }
-const entryCount = version => Object.keys(version.entries || {}).length;
-const sizeLine = version => (version.book ? (sxT("2Qp_-i0T40zdyPYq") + String(entryCount(version)) + sxT("27FoW2g33fKeuy")) : sxT("HYfi8Hrb9WU"));
-function fullText(version) {
-    const entries = Object.values(version.entries || {}).sort((a, b) => (Number(a?.displayIndex ?? a?.uid) || 0) - (Number(b?.displayIndex ?? b?.uid) || 0));
-    return h('div', { class: 'sx-hist-full' }, h('section', { class: 'sx-find-part' }, h('h4', { text: sxT("HYfi8Hrb9WU") }), h('div', { class: 'sx-find-line', text: version.description || sxT("PIHu95n4ijU") })), entries.map(entry => h('section', { class: 'sx-find-part' }, h('h4', { text: (sxT("JQSvwyT-mdKb3PYq") + String(String(entry?.comment || (entry?.key || [])[0] || (sxT("Ap2uaI") + String(entry?.uid) + sxT("v_cczw"))).replace(new RegExp(sxT("8EPWWKbbJzHGFjI-3MMx64"), ""), '')) + String(entry?.disable ? sxT("PIHldXpqijU") : '')) }), h('div', { class: 'sx-find-line', text: String(entry?.content || '') }))));
+function tagPart(onChange) {
+    const added = [];
+    const list = h('div', { class: 'sx-sight-list' });
+    const input = h('input', { type: 'text', class: 'sx-field', placeholder: sxT("tfbU8I7-XwOoU3JGwk_XeRqk0P2Wg4"), maxLength: 42, attrs: { 'aria-label': sxT("nFlDy3W4"), autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false' } });
+    const add = h('button', { type: 'button', class: 'sx-btn', text: sxT("fZLmP4") });
+    const note = h('p', { class: 'sx-sight-sub', hidden: true, attrs: { role: 'status' } });
+    const say = text => { note.textContent = text; note.hidden = !text; };
+    function paint() {
+        list.replaceChildren(...tagRows(added).map(row => {
+            const box = h('input', { type: 'checkbox', checked: row.on });
+            box.addEventListener('change', () => {
+                if (!hideTag(row.name, box.checked)) {
+                    box.checked = !box.checked;
+                    say(sxT("N0g0EDP5aFhEsbWuEHG2f7e6Pns7BgLo"));
+                    return;
+                }
+                say(box.checked && row.body ? sxT("9K8xlJiShf6eVxIVcwSp2j4HrwFbsnJCwzETllZXbna") : '');
+                if (!added.includes(row.name))
+                    added.push(row.name);
+                onChange();
+            });
+            return h('div', { class: 'sx-check' }, h('label', null, box, h('span', { text: row.name })), h('small', { text: row.body ? sxT("W2TmWxzaUu-2Jy") : row.count ? ("" + String(row.count) + sxT("v_uSTy")) : sxT("1VnGuzEiiUC"), dataset: row.body ? { body: 'true' } : {} }));
+        }));
+    }
+    function submit() {
+        const name = cleanTag(input.value);
+        if (!name) {
+            say(input.value.trim() ? sxT("O2hsVw8vpHvB9SbKu1V5NWI26-vO5oAnBzQh0yzc8rk6nid_Auo-FtcaC4QpSqkGC9J7OTP0") : sxT("BnrJJDstMtc-yrXK"));
+            input.focus();
+            return;
+        }
+        if (!hideTag(name, true)) {
+            say(sxT("N0g0EDP5aFhEsbWuEHG2f7e6Pns7BgLo"));
+            return;
+        }
+        added.push(name);
+        input.value = '';
+        say('');
+        paint();
+        onChange();
+    }
+    add.addEventListener('click', submit);
+    input.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) {
+            event.preventDefault();
+            submit();
+        }
+    });
+    return { nodes: [list, h('div', { class: 'sx-sight-add' }, input, add), note], paint };
 }
-function openHistory(persona, { onRestored } = {}) {
-    openSheet(("" + String(persona.name || sxT("ei94Dw")) + sxT("srBc6CFS9aToNnN5wOm")), () => {
-        const list = h('div', { class: 'sx-hist-list' }, h('p', { class: 'sx-note', text: sxT("Wun1vgAm") }));
-        const status = h('div', { attrs: { role: 'status' } });
-        let open = -1;
-        let versions = [];
-        async function detail(version) {
-            const box = h('div', { class: 'sx-hist-detail' }, h('p', { class: 'sx-as-meta', text: sxT("WunCmgAm") }));
-            changedParts(persona.id, version).then(n => {
-                const look = h('button', { type: 'button', class: 'sx-btn', text: sxT("efHUVNWi") });
-                const back = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("WWMFdd89D-67Oy"), disabled: n === 0 });
-                const full = h('div');
-                look.addEventListener('click', () => { const shown = !!full.firstChild; full.replaceChildren(shown ? '' : fullText(version)); look.textContent = shown ? sxT("efHUVNWi") : sxT("t8YtVy"); });
-                back.addEventListener('click', async () => {
-                    if (!tapTwice(back, sxT("FwNOqufmzgITsIohjW9")))
-                        return;
-                    back.disabled = look.disabled = true;
-                    try {
-                        const { book } = await restoreVersion(persona.id, version);
-                        status.replaceChildren(h('p', { class: 'sx-note', text: book === 'gone' ? (sxT("Q-pLCqM9kJMuYG3onBlCg-Iste9cdQ79X2Uq04") + String(version.book) + sxT("rSdD8IdjcGmjXzSjd0KNlcVqcHFjaLDnftv")) : sxT("y7cJ3L1qcY3aq-BamjKnkjlJTybc6oXSE3-GgmO6dRlnstEk8HUvQGp89TVR2F09EMT393vPwa40ECyMxHf") }));
-                        open = 0;
-                        onRestored?.();
-                        await load();
-                    }
-                    catch (error) {
-                        status.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error) }));
-                        back.disabled = look.disabled = false;
-                    }
-                });
-                box.replaceChildren(h('p', { class: 'sx-as-meta', text: n ? (sxT("Jq_XgKcUXFQL2I") + String(n) + sxT("27dsR1Y3D-CZlw")) : sxT("F4u8qfvFrjjq7EeXLRQ") }), h('div', { class: 'sx-row-btns' }, look, back), full);
-            }).catch(error => box.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error) })));
-            return box;
-        }
-        async function paint() {
-            if (!versions.length) {
-                list.replaceChildren(h('p', { class: 'sx-note', text: sxT("lwJN_kTNKcYKqq3rtYNhXxjuV10csaE-pHAdfhWC6wvD-xs-6IxHn5rErNt7ksm8LmDK0UwA6acUZar74f5afI") }));
+async function openSightSheet() {
+    await restoreDraft();
+    openSheet(sxT("pKCqFH-6JXtWoI"), () => {
+        const where = h('span');
+        const size = h('span');
+        let turn = 0;
+        async function paintNow() {
+            const mine = ++turn;
+            const now = await sightSay().catch(() => ({ where: sxT("0x5x5FfG1nKNzpqzOTv"), size: '' }));
+            if (mine !== turn)
                 return;
-            }
-            const rows = [];
-            for (const [index, version] of versions.entries()) {
-                const row = h('button', { type: 'button', class: 'sx-btn sx-hist-row', attrs: { 'aria-expanded': String(index === open) } }, h('b', { text: when(version.at) }), h('small', { text: ("" + String(version.why) + sxT("Gyb_-R_Hhh9fzw") + String(sizeLine(version))) }));
-                row.addEventListener('click', () => { open = open === index ? -1 : index; paint(); });
-                rows.push(row);
-                if (index === open)
-                    rows.push(await detail(version));
-            }
-            list.replaceChildren(...rows);
+            where.textContent = now.where;
+            size.textContent = now.size;
         }
-        async function load() {
-            try {
-                versions = await listVersions(persona.id);
-            }
-            catch (error) {
-                list.replaceChildren(h('p', { class: 'sx-note', dataset: { kind: 'error' }, text: errorText(error) }));
-                return;
-            }
-            await paint();
-        }
-        load();
-        return [h('p', { class: 'sx-note', text: (sxT("PRsOwdUC5lE-WZNAUhElgi90Yfxv4HzBnN8rlzpyvAIxHIKH7VO95Wb20rYZPsbbQ8BuYGynRTHCt7TcCAR6VvLD") + String(KEEP) + sxT("lfd8n4IeYrJZ9PFGbAsQLxp5W7fPX9DkVSQHzOSPV0BaBd9Gd8v")) }), status, list];
+        const back = backPart(paintNow);
+        const tags = tagPart(paintNow);
+        back.paint();
+        tags.paint();
+        return [
+            h('h4', { class: 'sx-sight-title', text: sxT("v2wG7MHjEmQqPHDceqG") }), ...back.nodes,
+            h('p', { class: 'sx-sight-now', attrs: { role: 'status' } }, where, size),
+            h('h4', { class: 'sx-sight-title', text: sxT("zOVKTpQMPsx9XED37y7") }),
+            h('p', { class: 'sx-sight-sub', text: sxT("z3aXVNj8ChlS1Mlfu80xfufesT_LglUxDvLd85dteeNbpl4VQ083PtENkNCy65T2mKw") }), ...tags.nodes,
+        ];
     });
 }
-export { openHistory };
+export { openSightSheet };
