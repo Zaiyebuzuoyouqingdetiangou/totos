@@ -1,9 +1,10 @@
-import { sxT } from "../textTable.js?v=0.72.3";
-import { e as errorText, L as h, O as icon, V as formatCount, P as replace } from "./idle.js?v=0.72.3";
-import { J as oldLocal, aq as readJson, O as report, a3 as writeJson, M as dropOldLocal, Y as sendChat, am as removeJson } from "./chat.js?v=0.72.3";
-import { ak as trackTask } from "./panel.js?v=0.72.3";
-import "./boot.js?v=0.72.3";
-import "./ball.js?v=0.72.3";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { e as errorText, L as h, O as icon, V as formatCount, P as replace } from "./idle.js?v=0.81.0";
+import { S as oldLocal, aA as readJson, W as report, ad as writeJson, V as dropOldLocal, a4 as sendChat, aw as removeJson } from "./chat.js?v=0.81.0";
+import { ak as trackTask } from "./panel.js?v=0.81.0";
+import { c as costNote } from "./cost.js?v=0.81.0";
+import { T as rabbitSurvey } from "./boot.js?v=0.81.0";
+import "./ball.js?v=0.81.0";
 const FILE = 'behavior';
 const OLD_KEY = 'totos_behavior_v1';
 const listeners = new Set();
@@ -55,7 +56,7 @@ function isStale(profile) {
 async function startBehavior(profile) {
     if (state.status === 'running')
         throw new Error(sxT("j8uScjC4F9GCq87aunO69GBA3enwmHHxkT6VDQ-PPAmjiWkG"));
-    const { buildBehavior } = await import("./behaviorRequest.js?v=0.72.3");
+    const { buildBehavior } = await import("./behaviorRequest.js?v=0.81.0");
     const request = buildBehavior(String(profile || ''));
     const own = controller = new AbortController();
     const previous = state.status === 'done' ? { rules: state.rules, entries: state.entries, profile: state.profile } : null;
@@ -98,6 +99,7 @@ trackTask({
 function ruleCard(rule, open) {
     return h('details', { class: 'sx-card sx-group sx-rule', open }, h('summary', null, h('span', { class: 'sx-group-title', text: rule.title }), icon('right', 16)), h('div', { class: 'sx-rule-body' }, h('div', { class: 'sx-chips' }, rule.keys.map(key => h('span', { class: 'sx-chip', text: key }))), h('p', { text: rule.behavior }), h('small', { text: rule.variation })));
 }
+const intro = hasProfile => h('div', { class: 'sx-empty sx-intro' }, rabbitSurvey(0, 64), h('b', { text: sxT("e9ERL0_sz0lRr1oA") }), h('p', { text: sxT("7AFdpp6nlAFLSlsILmL6uLcMEvDGfV0ARakAmA2-jNKaazZ6dDx32vO-pWBp1zGqqoySQdnVZzXEF1DhtdbGsEO1DmFLIw") }), hasProfile ? null : h('p', { text: sxT("Udo9C_yP7ivyN_0M02jPE2e-b8TPfWmcttg0bPU3") }));
 function renderBehaviorTab({ getProfile }) {
     const status = h('p', { class: 'sx-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     const body = h('div', { class: 'sx-body sx-bb-body' });
@@ -153,7 +155,7 @@ function renderBehaviorTab({ getProfile }) {
         }
         else {
             shown = null;
-            replace(body, h('p', { class: 'sx-empty', text: job.status === 'running' ? sxT("6JSv-d6gOQ4") : hasProfile ? sxT("sDo7V9qecQtGdKJw65ajY_Dl") : sxT("BUC1xzVCdIeIPH6Ax1ZgFijuLQ2F_4") }));
+            replace(body, job.status === 'running' ? h('p', { class: 'sx-empty', text: sxT("6JSv-d6gOQ4") }) : intro(hasProfile));
         }
         if (job.status === 'running') {
             const stop = h('button', { type: 'button', class: 'sx-btn', text: sxT("xZcCBw") });
@@ -167,7 +169,7 @@ function renderBehaviorTab({ getProfile }) {
             write.addEventListener('click', async () => {
                 write.disabled = true;
                 try {
-                    const { writeBehaviorBook } = await import("./write2.js?v=0.72.3");
+                    const { writeBehaviorBook } = await import("./write2.js?v=0.81.0");
                     notice = { text: await writeBehaviorBook(getBehavior().entries), kind: 'ok' };
                 }
                 catch (error) {
@@ -178,9 +180,9 @@ function renderBehaviorTab({ getProfile }) {
             replace(foot, h('div', { class: 'sx-row-btns' }, again, write));
         }
         else {
-            const start = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("t28krSc2YbD9Uz3BT1w"), disabled: !hasProfile });
+            const start = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("MSOI8PDjqBk"), disabled: !hasProfile });
             start.addEventListener('click', generate);
-            replace(foot, h('div', { class: 'sx-row-btns' }, start));
+            replace(foot, h('div', { class: 'sx-row-btns' }, start), costNote());
         }
     }
     const unwatch = watchBehavior(job => {

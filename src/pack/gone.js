@@ -1,16 +1,14 @@
-import { sxT } from "../textTable.js?v=0.72.3";
-import { e as getSettings, a8 as dropStyle, n as saveSettingsNow } from "./boot.js?v=0.72.3";
-import { aH as goneRegexString, al as readLooks, ae as recordOf, am as removeJson, a4 as styleFile, ao as statusRecords } from "./chat.js?v=0.72.3";
-import { uuid, readScripts, writeScripts, putEntries, rerenderChat } from "./install.js?v=0.72.3";
-import "./idle.js?v=0.72.3";
-import "./write.js?v=0.72.3";
-import "./ball.js?v=0.72.3";
-import "./personaLinks.js?v=0.72.3";
-import "./panel.js?v=0.72.3";
-import "./split.js?v=0.72.3";
-import "./avatarPrompt.js?v=0.72.3";
-import "./template.js?v=0.72.3";
-import "./statusBarClean.js?v=0.72.3";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { e as getSettings, a8 as dropStyle, n as saveSettingsNow } from "./boot.js?v=0.81.0";
+import { aQ as goneRegexString, av as readLooks, ao as recordOf, aw as removeJson, ae as styleFile, ay as statusRecords } from "./chat.js?v=0.81.0";
+import { uuid, readScripts, writeScripts, putEntries, rerenderChat } from "./install.js?v=0.81.0";
+import "./idle.js?v=0.81.0";
+import "./write.js?v=0.81.0";
+import "./ball.js?v=0.81.0";
+import "./personaLinks.js?v=0.81.0";
+import "./panel.js?v=0.81.0";
+import "./split.js?v=0.81.0";
+import "./avatarPrompt.js?v=0.81.0";
 const GONE_NAME = sxT("K4fIUYAwLh_tTgw1qNaVi7uQoYN-rPMN");
 const GONE_MAX = 200;
 const goneScript = (codes, id) => ({

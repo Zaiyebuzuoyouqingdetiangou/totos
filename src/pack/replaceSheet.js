@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.72.3";
-import { L as h, a5 as readFacts, a2 as resolveGroup, ap as UNGROUPED_LABEL, e as errorText } from "./idle.js?v=0.72.3";
-import { o as openSheet, t as tapTwice } from "./panel.js?v=0.72.3";
-import { replaceParts, undoReplace } from "./apply3.js?v=0.72.3";
-import "./boot.js?v=0.72.3";
-import "./chat.js?v=0.72.3";
-import "./ball.js?v=0.72.3";
-import "./find.js?v=0.72.3";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { L as h, a5 as readFacts, a2 as resolveGroup, ap as UNGROUPED_LABEL, e as errorText } from "./idle.js?v=0.81.0";
+import { o as openSheet, t as tapTwice } from "./panel.js?v=0.81.0";
+import { replaceParts, undoReplace } from "./apply3.js?v=0.81.0";
+import "./boot.js?v=0.81.0";
+import "./chat.js?v=0.81.0";
+import "./ball.js?v=0.81.0";
+import "./find.js?v=0.81.0";
 function snippetLine(piece, word) {
     if (!piece)
         return h('span');

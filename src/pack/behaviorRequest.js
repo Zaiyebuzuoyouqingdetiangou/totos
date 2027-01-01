@@ -1,4 +1,7 @@
-import { sxT } from "../textTable.js?v=0.72.3";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { cX as wholeObject } from "./chat.js?v=0.81.0";
+import "./idle.js?v=0.81.0";
+import "./boot.js?v=0.81.0";
 const MAX_PROFILE_CHARS = 60000;
 const MAX_MODEL_CHARS = 50000;
 function profileSections(profile) {
@@ -93,8 +96,10 @@ function parseBehaviorRules(raw, profile) {
         data = JSON.parse(text);
     }
     catch {
-        throw new Error(sxT("tucxhsSpe6vVHmCNVY-WvsX0DXL7wNzrZLBI5M3VP9p2UDioGkVH4UbW0qF0fKxEbJ4-p4"));
+        data = wholeObject(text);
     }
+    if (!data)
+        throw new Error(sxT("tucxhsSpe6vVHmCNVY-WvsX0DXL7wNzrZLBI5M3VP9p2UDioGkVH4UbW0qF0fKxEbJ4-p4"));
     if (!Array.isArray(data?.rules) || !data.rules.length || data.rules.length > 20) {
         throw new Error(sxT("dD8CueKkLGVPhY3eEb6KTS28i5LDIgGtm6TovMFXLXF_PJoa9OV-ZYC1ks6Odb3qT08DK7qTaDQ"));
     }

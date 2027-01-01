@@ -1,9 +1,9 @@
-import { e as getSettings, aa as defaultOf, d as saveDraft } from "./boot.js?v=0.72.3";
-import { k as getJob, bx as addHistory, by as clearOutput, bz as restoreJob, bA as keepLast } from "./chat.js?v=0.72.3";
-import { Y as getGuided, L as templatePicked, Z as setOpening, N as pickTemplate, _ as resetGuided, $ as setGuided } from "./panel.js?v=0.72.3";
-import "../textTable.js?v=0.72.3";
-import "./idle.js?v=0.72.3";
-import "./ball.js?v=0.72.3";
+import { e as getSettings, aa as defaultOf, d as saveDraft } from "./boot.js?v=0.81.0";
+import { k as getJob, bG as addHistory, bH as clearOutput, bI as restoreJob, bJ as keepLast } from "./chat.js?v=0.81.0";
+import { Y as getGuided, L as templatePicked, Z as setOpening, N as pickTemplate, _ as resetGuided, $ as setGuided } from "./panel.js?v=0.81.0";
+import "../textTable.js?v=0.81.0";
+import "./idle.js?v=0.81.0";
+import "./ball.js?v=0.81.0";
 const HABITS = ['detailMode', 'outputLengthMode', 'customLength', 'adultBodyMode', 'nonHumanMode', 'analysisMode'];
 const KEYS = ['modes', 'special', 'symbol', 'reviseDraft', 'npcSymbol', 'opening', 'play'];
 const copy = value => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));

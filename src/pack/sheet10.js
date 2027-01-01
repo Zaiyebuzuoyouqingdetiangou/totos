@@ -1,5 +1,5 @@
-async function openSongSheet(persona, { api } = {}) {
-    await api?.songFor?.(persona);
+async function openStatusSheet(persona, { api } = {}) {
+    await api?.statusFor?.(persona);
     api?.showStage?.();
 }
-export { openSongSheet };
+export { openStatusSheet };

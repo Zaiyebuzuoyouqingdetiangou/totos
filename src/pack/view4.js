@@ -1,14 +1,15 @@
-import { sxT } from "../textTable.js?v=0.72.3";
-import { e as errorText, z as personaById, L as h, t as fieldValue, a7 as personaAvatarUrl, S as growing, r as readPersona, q as splitSections, O as icon, T as autoGrow, P as replace } from "./idle.js?v=0.72.3";
-import { e as getSettings } from "./boot.js?v=0.72.3";
-import { c as avatarSectionOf, p as parseAvatarPrompt, d as buildAvatarPromptRequest, e as parseAvatarPromptReply } from "./avatarPrompt.js?v=0.72.3";
-import { readRecord, saveRecord, keyForLore, keyForPersona, keyOf, writtenTo } from "./store.js?v=0.72.3";
-import { ak as trackTask, an as loreText, ao as loreCandidates, ap as pickLorePerson } from "./panel.js?v=0.72.3";
-import { d as drawAvatar, b as backendName, a as backendStatus } from "./backends.js?v=0.72.3";
-import { Y as sendChat } from "./chat.js?v=0.72.3";
-import { useAvatarOn, useAvatar } from "./apply2.js?v=0.72.3";
-import { hasOldAvatar, restorePersonaAvatar } from "./persona.js?v=0.72.3";
-import "./ball.js?v=0.72.3";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { e as errorText, z as personaById, L as h, t as fieldValue, a7 as personaAvatarUrl, S as growing, r as readPersona, q as splitSections, O as icon, T as autoGrow, P as replace } from "./idle.js?v=0.81.0";
+import { e as getSettings } from "./boot.js?v=0.81.0";
+import { c as avatarSectionOf, p as parseAvatarPrompt, d as buildAvatarPromptRequest, e as parseAvatarPromptReply } from "./avatarPrompt.js?v=0.81.0";
+import { readRecord, saveRecord, keyForLore, keyForPersona, keyOf, writtenTo } from "./store.js?v=0.81.0";
+import { ak as trackTask, an as loreText, ao as loreCandidates, ap as pickLorePerson } from "./panel.js?v=0.81.0";
+import { d as drawAvatar, b as backendName, a as backendStatus } from "./backends.js?v=0.81.0";
+import { a4 as sendChat } from "./chat.js?v=0.81.0";
+import { useAvatarOn, useAvatar } from "./apply2.js?v=0.81.0";
+import { hasOldAvatar, restorePersonaAvatar } from "./persona.js?v=0.81.0";
+import { c as costNote } from "./cost.js?v=0.81.0";
+import "./ball.js?v=0.81.0";
 const HAN = /\p{Script=Han}/u;
 function promptOf(output) {
     const body = avatarSectionOf(output);
@@ -198,7 +199,7 @@ function renderAvatarTab({ getProfile, getTarget = () => 'user' }) {
         const persona = await readPersona(chosen.id);
         if (!persona)
             throw new Error(sxT("yKOdClSr1aIjX4nev4nfg_P4EhdN8qFGftv"));
-        const { readWholePersona } = await import("./panel.js?v=0.72.3").then(n => n.aG);
+        const { readWholePersona } = await import("./panel.js?v=0.81.0").then(n => n.aP);
         const { text } = await readWholePersona(persona);
         if (!text.trim())
             throw new Error(sxT("nmxS0Ydh9BmihEnNruOvxCLPW7FljFunQVwMs_TYhszyrJ5yd8v"));
@@ -298,10 +299,15 @@ function renderAvatarTab({ getProfile, getTarget = () => 'user' }) {
         const pictures = h('div', { class: 'sx-av-pics' }, now ? figure(pic(now, ("" + String(name) + sxT("LXIhdZ-6ZdXXJw")), ''), sxT("GpoLqw"), 'now') : null, now ? icon('right', 18) : null, figure(pic(image, ("" + String(name) + sxT("LTkQ0h-6ZdXXJw")), drawing ? sxT("Wue11PAm") : sxT("uxQnjLSR")), sxT("76W11zsW"), 'new'));
         const shown = image || now;
         const chat = h('div', { class: 'sx-av-chat' }, shown ? h('img', { class: 'sx-av-dot', attrs: { src: shown, alt: '' } }) : h('span', { class: 'sx-av-dot' }), h('span', { class: 'sx-av-say' }, h('b', { text: name }), h('span', { text: sxT("URmqYYwmMt2s_j2XhmG") })), h('small', { class: 'sx-av-tag', text: sxT("S1DRkt3r") }));
-        replace(body, whoSeg(), who, pictures, onLore() ? h('small', { class: 'sx-av-note', text: lore.card ? sxT("lxxTEYI3L9s2UNRAXT9") : (sxT("rSCeFVT--n07D3ZK") + String(lore.book) + sxT("Xqk")) }) : chat, back.ready ? null : h('small', { class: 'sx-av-note', dataset: { kind: 'error' }, text: ("" + String(back.text) + sxT("2KwSKZ6hsrVfcH20dB6iUuJ8")) }), drawOnly() && image ? h('small', { class: 'sx-av-note', text: (sxT("oZ2Lqw") + String(backendName(getSettings().image.backend)) + sxT("8PdCAal2f8zSIXR8RoF8YpQG")) }) : null, !chosen && !drawOnly() && image ? h('small', { class: 'sx-av-note', text: target ? (sxT("P1i2Ejg9") + String(personaById(target)?.name || name) + sxT("vBPiZqiCsMajrGqJmL7Dt4")) : sxT("m9IqqtqC_f0RSApZ_ZwfuxsPu0dNHVAJODJ1JvKY-7QNHI") }) : null, old ? h('button', { type: 'button', class: 'sx-av-undo', text: sxT("LMXDQVwnCgx9X_SaGWG"), on: { click: restore } }) : null, promptBox());
+        replace(body, whoSeg(), who, pictures, onLore() ? h('small', { class: 'sx-av-note', text: lore.card ? sxT("lxxTEYI3L9s2UNRAXT9") : (sxT("rSCeFVT--n07D3ZK") + String(lore.book) + sxT("Xqk")) }) : chat, back.ready ? null : cannotDraw(back.short || back.text), drawOnly() && image ? h('small', { class: 'sx-av-note', text: (sxT("oZ2Lqw") + String(backendName(getSettings().image.backend)) + sxT("8PdCAal2f8zSIXR8RoF8YpQG")) }) : null, !chosen && !drawOnly() && image ? h('small', { class: 'sx-av-note', text: target ? (sxT("P1i2Ejg9") + String(personaById(target)?.name || name) + sxT("vBPiZqiCsMajrGqJmL7Dt4")) : sxT("m9IqqtqC_f0RSApZ_ZwfuxsPu0dNHVAJODJ1JvKY-7QNHI") }) : null, old ? h('button', { type: 'button', class: 'sx-av-undo', text: sxT("LMXDQVwnCgx9X_SaGWG"), on: { click: restore } }) : null, promptBox());
         autoGrow(nl);
         autoGrow(tags);
     }
+    const cannotDraw = why => h('p', { class: 'sx-av-cannot' }, h('span', { text: (sxT("e95ZwDd-6NQCy9I_") + String(why.replace(new RegExp(sxT("76uiaI"), ""), '')) + sxT("y6-jmlzm58sEnMulATcNvBDl")) }), h('button', { type: 'button', class: 'sx-av-link', text: sxT("sdkDvMdH"), on: { click: async () => {
+                const { panelApi } = await import("./panel.js?v=0.81.0").then(n => n.aV);
+                await panelApi()?.go('settings');
+                document.querySelector(sxT("-uNBJ0ni7wZQyAeWmxci9NP0FLYbBshLkeeLVhfkwXJkvrhOU1XQ5lLuFcMrkzFoEOvcFSfef2QuEILBitKPcuDTfJB_nHWR9RhKrZF23WEAcRSQBQ_Sx6rbHbQ"))?.scrollIntoView({ block: 'start' });
+            } } }));
     function paintFoot() {
         if (onLore() && !lore) {
             foot.replaceChildren(h('div', { class: 'sx-row-btns' }, h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: sxT("ERjttWcHqgqIz5TXj1w"), on: { click: pick } })));
@@ -318,8 +324,10 @@ function renderAvatarTab({ getProfile, getTarget = () => 'user' }) {
         const row = (...buttons) => foot.replaceChildren(h('div', { class: 'sx-row-btns' }, buttons));
         if (busyHere())
             row(button(sxT("xZujP4"), stopAvatar));
-        else if (!hasPrompt)
+        else if (!hasPrompt) {
             row(button(sxT("96IgN69IM9NysdTmGA7"), write, true, otherBusy));
+            foot.append(costNote());
+        }
         else if (!imageNow())
             row(button(sxT("0fWUkte7"), draw, true, otherBusy || !ready));
         else if (drawOnly())

@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.72.3";
-import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as readWorldBook, d as swipeTexts, f as samePlain, g as plainText, h as hasSwipes, i as addSwipe, j as extraGreetings, k as swipeNow, m as showSwipe, o as keepGreeting, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, H as chatList, I as forgetBranch, J as renameCard, K as forgetCard } from "./idle.js?v=0.72.3";
-import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, j as loadReasoningModule, k as loadRegexModule, f as saveSettings, w as writeUi, h as readUi, m as restoreDraft$1, n as saveSettingsNow, o as startPlayAs, b as saveHostSettings, p as personaFromMessage, F as FREE, q as chatNow$1, u as cheatsOf, v as notStarted, x as saveCheats } from "./boot.js?v=0.72.3";
+import { sxT } from "../textTable.js?v=0.81.0";
+import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as readWorldBook, d as swipeTexts, f as samePlain, g as plainText, h as hasSwipes, i as addSwipe, j as extraGreetings, k as swipeNow, m as showSwipe, o as keepGreeting, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, H as chatList, I as forgetBranch, J as renameCard, K as forgetCard } from "./idle.js?v=0.81.0";
+import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, j as loadReasoningModule, k as loadRegexModule, f as saveSettings, w as writeUi, h as readUi, m as restoreDraft$1, n as saveSettingsNow, o as startPlayAs, b as saveHostSettings, p as personaFromMessage, F as FREE, q as chatNow$1, u as cheatsOf, v as notStarted, x as saveCheats } from "./boot.js?v=0.81.0";
 function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
@@ -1480,6 +1480,259 @@ async function readStream(result, onText) {
     }
     return { text, reasoning };
 }
+function stripWrapping(raw) {
+    return String(raw ?? "").replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").replace(/```(?:json)?/gi, "");
+}
+function objectStarts(text) {
+    return [...String(text).matchAll(/\{\s*"/g)].map((match) => match.index);
+}
+function closesString(text, at) {
+    let i = at + 1;
+    while (i < text.length && /\s/.test(text[i]))
+        i += 1;
+    return i >= text.length || ",}]:".includes(text[i]);
+}
+function objectEnd(text, start) {
+    let depth = 0;
+    let inString = false;
+    for (let i = start; i < text.length; i += 1) {
+        const c = text[i];
+        if (inString) {
+            if (c === "\\")
+                i += 1;
+            else if (c === '"' && closesString(text, i))
+                inString = false;
+            continue;
+        }
+        if (c === '"')
+            inString = true;
+        else if (c === "{" || c === "[")
+            depth += 1;
+        else if (c === "}" || c === "]") {
+            depth -= 1;
+            if (depth === 0)
+                return i;
+        }
+    }
+    return -1;
+}
+const ESCAPES = { '"': '"', "\\": "\\", "/": "/", b: "\b", f: "\f", n: "\n", r: "\r", t: "\t" };
+function repairJson(text) {
+    let out = "";
+    let inString = false;
+    for (let i = 0; i < text.length; i += 1) {
+        const c = text[i];
+        if (!inString) {
+            if (c === '"')
+                inString = true;
+            out += c;
+            continue;
+        }
+        if (c === "\\") {
+            const next = text[i + 1];
+            if (next !== undefined && next in ESCAPES) {
+                out += c + next;
+                i += 1;
+            }
+            else if (next === "u" && /^[0-9a-fA-F]{4}$/.test(text.slice(i + 2, i + 6))) {
+                out += text.slice(i, i + 6);
+                i += 5;
+            }
+            continue;
+        }
+        if (c === '"') {
+            if (closesString(text, i)) {
+                inString = false;
+                out += c;
+            }
+            else
+                out += '\\"';
+        }
+        else if (c === "\n")
+            out += "\\n";
+        else if (c === "\r")
+            out += "\\r";
+        else if (c === "\t")
+            out += "\\t";
+        else if (c >= " ")
+            out += c;
+    }
+    return out;
+}
+const noTrailingCommas = (text) => text.replace(/,\s*([}\]])/g, "$1");
+function parseObject(piece) {
+    const repaired = repairJson(piece);
+    for (const candidate of [piece, noTrailingCommas(piece), repaired, noTrailingCommas(repaired)]) {
+        try {
+            const data = JSON.parse(candidate);
+            if (data && typeof data === "object" && !Array.isArray(data))
+                return data;
+        }
+        catch { }
+    }
+    return null;
+}
+function wholeObject(raw) {
+    const text = stripWrapping(raw);
+    const start = objectStarts(text)[0];
+    const end = start === undefined ? -1 : objectEnd(text, start);
+    return end < 0 ? null : parseObject(text.slice(start, end + 1));
+}
+const STOP = Symbol("stop");
+class Unfinished {
+    constructor(items) { this.items = items; }
+}
+function salvageJson(raw) {
+    const text = stripWrapping(raw);
+    const start = objectStarts(text)[0];
+    if (start === undefined)
+        return null;
+    let i = start;
+    let cut = false;
+    const space = () => {
+        while (i < text.length && /\s/.test(text[i]))
+            i += 1;
+    };
+    function string() {
+        let out = "";
+        i += 1;
+        while (i < text.length) {
+            const c = text[i];
+            if (c === "\\") {
+                const next = text[i + 1];
+                if (next === undefined)
+                    return STOP;
+                if (next in ESCAPES) {
+                    out += ESCAPES[next];
+                    i += 2;
+                    continue;
+                }
+                if (next === "u") {
+                    const hex = text.slice(i + 2, i + 6);
+                    if (hex.length < 4)
+                        return STOP;
+                    if (/^[0-9a-fA-F]{4}$/.test(hex)) {
+                        out += String.fromCharCode(parseInt(hex, 16));
+                        i += 6;
+                        continue;
+                    }
+                }
+                i += 1;
+                continue;
+            }
+            if (c === '"' && closesString(text, i)) {
+                i += 1;
+                return out;
+            }
+            out += c;
+            i += 1;
+        }
+        return STOP;
+    }
+    function value(outer) {
+        space();
+        if (i >= text.length)
+            return STOP;
+        const c = text[i];
+        if (c === '"')
+            return string();
+        if (c === "{")
+            return object(outer);
+        if (c === "[")
+            return array();
+        const literal = /^(?:-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null)/.exec(text.slice(i, i + 40));
+        if (!literal)
+            return STOP;
+        i += literal[0].length;
+        if (i >= text.length)
+            return STOP;
+        return JSON.parse(literal[0]);
+    }
+    function object(outer) {
+        const out = {};
+        const unfinished = () => {
+            if (!outer)
+                return STOP;
+            cut = true;
+            return out;
+        };
+        i += 1;
+        for (;;) {
+            space();
+            if (i >= text.length)
+                return unfinished();
+            if (text[i] === "}") {
+                i += 1;
+                return out;
+            }
+            if (text[i] === ",") {
+                i += 1;
+                continue;
+            }
+            if (text[i] !== '"')
+                return unfinished();
+            const key = string();
+            space();
+            if (key === STOP || text[i] !== ":")
+                return unfinished();
+            i += 1;
+            const item = value(false);
+            if (item === STOP)
+                return unfinished();
+            if (item instanceof Unfinished) {
+                if (outer)
+                    out[key] = item.items;
+                return unfinished();
+            }
+            out[key] = item;
+        }
+    }
+    function array() {
+        const items = [];
+        i += 1;
+        for (;;) {
+            space();
+            if (i >= text.length)
+                return new Unfinished(items);
+            if (text[i] === "]") {
+                i += 1;
+                return items;
+            }
+            if (text[i] === ",") {
+                i += 1;
+                continue;
+            }
+            const item = value(false);
+            if (item === STOP || item instanceof Unfinished)
+                return new Unfinished(items);
+            items.push(item);
+        }
+    }
+    const data = object(true);
+    if (data === STOP || !Object.keys(data).length)
+        return null;
+    return { data, cut };
+}
+function replyCut(raw) {
+    const text = stripWrapping(raw);
+    const start = objectStarts(text)[0];
+    return start !== undefined && objectEnd(text, start) < 0;
+}
+function joinReply(partial, more) {
+    const head = String(partial ?? "");
+    const tail = stripWrapping(more).replace(/^[\r\n]+/, "");
+    if (!tail.trim())
+        return head;
+    const start = objectStarts(head)[0];
+    const opening = start === undefined ? "" : head.slice(start).match(/^\{\s*"[^"]{1,40}"\s*:/)?.[0] || "";
+    if (opening && tail.trimStart().startsWith(opening))
+        return tail.trimStart();
+    for (let size = Math.min(tail.length, 200); size >= 4; size -= 1) {
+        if (head.endsWith(tail.slice(0, size)))
+            return head + tail.slice(size);
+    }
+    return head + tail;
+}
 const GENDER_MODES = Object.freeze(["female", "male", "intersex_f", "intersex_m", "futa", "cuntboy", "custom"]);
 const CUSTOM_GENDER_MAX = 200;
 function cleanCustomGender(text) {
@@ -2557,7 +2810,7 @@ async function liveParts(character, backup) {
     return { now: flatten$1(cardFields(character), books), books };
 }
 const same = (a, b) => { const keys = Object.keys(a); return keys.length === Object.keys(b).length && keys.every(key => a[key] === b[key]); };
-async function settle$3(avatar) {
+async function settle$4(avatar) {
     const backup = await readBackup(avatar);
     if (!backup)
         return null;
@@ -2625,7 +2878,7 @@ async function finish$1(avatar, file, base, character, backup) {
 async function switchTo(avatar, id) {
     const chat = chatKey();
     await ensureNotGenerating();
-    const at = await settle$3(avatar);
+    const at = await settle$4(avatar);
     if (!at)
         throw new Error(sxT("prZopTbuOTz8S1jNQHcZO4"));
     const { file, base, character, backup } = at;
@@ -2719,7 +2972,7 @@ async function open(avatar) {
         if (worldBookNames().includes(name))
             books.push(name);
     await ensureBackup(avatar, books);
-    return settle$3(avatar);
+    return settle$4(avatar);
 }
 const countOf = (base, parts) => Object.entries(parts).reduce((sum, [key, text]) => sum + hunks(base[key] ?? '', text).length, 0);
 async function lookVersions() {
@@ -2738,14 +2991,14 @@ function touchCard(avatar) {
     clearTimeout(touching.get(avatar));
     touching.set(avatar, setTimeout(() => {
         touching.delete(avatar);
-        inLine(() => settle$3(avatar)).then(() => { markChat(avatar, chat); notify(); }).catch(() => { });
+        inLine(() => settle$4(avatar)).then(() => { markChat(avatar, chat); notify(); }).catch(() => { });
     }, 1200));
 }
 async function catchUp(avatar) {
     const chat = chatKey();
     if (!avatar || noteOf(avatar) || !await hasBackup(avatar))
         return false;
-    await inLine(() => settle$3(avatar));
+    await inLine(() => settle$4(avatar));
     markChat(avatar, chat);
     return !!noteOf(avatar);
 }
@@ -2768,7 +3021,7 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
     if (flavor?.on === false || !String(text || '').trim())
         return text;
     try {
-        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.72.3").then(n => n.c);
+        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.81.0").then(n => n.c);
         const options = { before, own: ownWordsOf(input), world: String(input?.worldMode || ''), rules: flavor?.rules };
         return (await (kind === 'story' ? polishStory : polishPersona)(text, options)).text;
     }
@@ -2823,7 +3076,7 @@ async function readLast() {
 let back = null;
 function bringBack() {
     back ??= (async () => {
-        const [{ takeInflight }, { getJob, restoreJob }, { resumeGuided }] = await Promise.all([Promise.resolve().then(() => inflight), Promise.resolve().then(() => job), import("./panel.js?v=0.72.3").then(n => n.aK)]);
+        const [{ takeInflight }, { getJob, restoreJob }, { resumeGuided }] = await Promise.all([Promise.resolve().then(() => inflight), Promise.resolve().then(() => job), import("./panel.js?v=0.81.0").then(n => n.aT)]);
         if (readUi(HAS))
             expectFiles([FILE$1]);
         const fresh = getJob().status === 'idle' && !getJob().output;
@@ -2837,7 +3090,8 @@ function bringBack() {
     })().catch(error => { back = null; console.warn(sxT("spVJc3-qBFh3moTvRCXz0oQDte0G0Hv1F16G1y"), error); return { unfinished: false }; });
     return back;
 }
-const NOT_PERSON = new RegExp(sxT("V-PUhaF1zOh9mO6fwnSnLkoaGeA6_wUEVCVD5sSAofHmuYSHXbe1ThJHND2SX9w9Pp03WuZQmPB4Hpysr-fblfxM4FtIRF4Xcov0pF_ku5PUoVAzbVsl4kerued9mQlRHPLPiL0l2RIaWeyk88XwhNHawy0zNFQnpavm5X8oau6_80YYCOP5GjIfx4R3xt0yq6MlBsMTS7f2vUS_EChthc1JwdmQUAaD0a3wE63FNQOQ7SrZ8U50YJ-I-gUHJAHNUJmc5_PsvIkY1j22Ojy27lrm1jN5eyE1Kr4KjMnERtyDxm6-6SEzAg2VTjp09hW4ND3pmZ5g"), "");
+const NOT_PERSON = new RegExp(sxT("Z64vgVs9iSOX9grjShsipW3aqwKBLXxVa_fnRBOLIcsCAGrDKn9O42GWQA-Hfk661nCNyxzlskQPiPLhMpQ_mlFeldfUmQC2ssl_fImroHuRz2uyJpCu-DnorjYCBD9080KLgrYXwDurTqjCGPGcJXjkd1mRfnvgduLq7M6bjRuwAmSZwwqAQwtwf4xL4iaI4SQtSjkHEQp7zGYR5Ss-T8CeXQd_qBFFB38edSd965S1Uvpb4Zma-1o_Mc2z25EOQCagbRO7VC340FtaJPi8Dl_-1OejlqkW37g29NuzxpIavqUuImmCFtDYXMgsm_Zqx6El5MRMkByxQNgouo94mq3k-Mcwbo3Zg9dHi_CYj5in8gs35_ba25eCN48TOZuuS63eo_TbbllCTX2XZtTyjhAsNosB-DS7YpV5yqPdjt1urP2QE0jsWCWN-1ite_z96NsqBlvP6BCUcu8UOtxGQq8CKCVeHRwd0-1JjyB74VvFs605jKP8ShcYhnEEqanc876MirdNIpzYP8y2RPNbGcgHNjRr26WlE4LCEy-2MkGYmWVseLaEF2na6To61QIolkYwvo9TVTf"), "");
+const NOT_NAME = /(?:^|[^a-z])(?:cot|chain of thought|think(?:ing)?|reason(?:ing)?|prompts?|system|jailbreak|jb|nsfw|ooc|mvu|init ?vars?|vars?|variables?|status(?: ?bar)?|formats?|output|rules?|style|summary|world(?:view| ?info)?|settings?|lore|guidelines?|instructions?|regex|json|yaml|html|css|js|ejs)(?![a-z])/i;
 const MARKERS = [new RegExp(sxT("zQub44"), ""), new RegExp(sxT("Fct8YpdVDHN7cZLLjpVErI4GRqC"), ""), new RegExp(sxT("ds3024"), ""), new RegExp(sxT("NkR_z1Izk19qUlI-lszj_4"), ""), new RegExp(sxT("zQuTBI"), ""), new RegExp(sxT("wUlBG9BH3M9Luy"), ""), new RegExp(sxT("G8xwmXIzzT6jjPI-j7e7Yw"), ""), new RegExp(sxT("9JAmh_B8MdyqKyoV"), ""), new RegExp(sxT("n6IXlZs_jxrmUSku0xSuMLfwgjkH-I"), ""), new RegExp(sxT("kpZTqI"), "")];
 function cleanName(title) {
     return String(title || '')
@@ -2847,12 +3101,12 @@ function cleanName(title) {
         .trim()
         .slice(0, 40);
 }
+const personHits = entry => MARKERS.filter(marker => marker.test(String(entry.content || '').slice(0, 600))).length;
 function looksLikePerson(entry) {
     const name = cleanName(entry.title);
-    if (!name || name.length > 12 || NOT_PERSON.test(entry.title))
+    if (!name || name.length > 12 || NOT_PERSON.test(entry.title) || NOT_NAME.test(entry.title))
         return false;
-    const head = String(entry.content || '').slice(0, 600);
-    const hits = MARKERS.filter(marker => marker.test(head)).length;
+    const hits = personHits(entry);
     return hits >= 2 || (hits >= 1 && name.length <= 5);
 }
 function listCandidates(sources, skipNames = []) {
@@ -3055,15 +3309,15 @@ const inflight = Object.freeze(Object.defineProperty({
 }, Symbol.toStringTag, { value: 'Module' }));
 const VERSE_TITLE = sxT("zZb1Dw");
 const MAX = 30;
-const EDGE = new RegExp(sxT("bdw3Qf28jGh3u4lqbpqQjeqJ91KpCjA6igsHiWG-EWzzYe48fLWNqNiFusS6_J_QJMjF2NlXsNwf-yoDbO632w2o3IBs0NKb7AcG2l2bZwMTg6CjGfU"), "gu");
+const EDGE$1 = new RegExp(sxT("bdw3Qf28jGh3u4lqbpqQjeqJ91KpCjA6igsHiWG-EWzzYe48fLWNqNiFusS6_J_QJMjF2NlXsNwf-yoDbO632w2o3IBs0NKb7AcG2l2bZwMTg6CjGfU"), "gu");
 function cleanVerse(raw) {
     const lines = String(raw ?? '').replace(/\r\n?/g, '\n').split('\n')
         .map(line => line.replace(/^\s*(?:[-*•+>]\s*)+/, '').replace(/\*\*|__/g, '').trim().replace(new RegExp(sxT("OtFIhw34YUzdLVYZZJBSUiLWncl0vdk00Nv"), ""), ''))
         .filter(Boolean);
-    const [first = '', second = ''] = lines.map(line => line.replace(EDGE, ''));
+    const [first = '', second = ''] = lines.map(line => line.replace(EDGE$1, ''));
     const joined = new RegExp(sxT("xcLGr3QDAS4"), "").test(first) || !second ? first : ("" + String(first) + sxT("X67") + String(second));
     const text = joined.replace(new RegExp(sxT("7J9uB_gKEQtqQFprh0XvG0KP77KlJNy_YYDAXcsETia"), "g"), '').replace(/[\\/:*?<>|]/g, '').replace(/\s+/g, '')
-        .replace(/,/g, sxT("X67")).replace(EDGE, '');
+        .replace(/,/g, sxT("X67")).replace(EDGE$1, '');
     if (!text || text.length > MAX || !/\p{Script=Han}/u.test(text) || /\{\{|user|char/i.test(text))
         return '';
     return text;
@@ -3385,7 +3639,7 @@ async function startJob(kind, input, { task, scene } = {}) {
     starting = true;
     let request;
     try {
-        const { buildRequest } = await import("./request.js?v=0.72.3");
+        const { buildRequest } = await import("./request.js?v=0.81.0");
         request = buildRequest(kind, input);
     }
     finally {
@@ -3524,9 +3778,9 @@ async function forgetGone(ids) {
         return 0;
     const settings = getSettings();
     if (gone.some(id => settings.statusBars[id]))
-        await quiet$1(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.72.3")).retireStatuses(gone));
+        await quiet$1(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.81.0")).retireStatuses(gone));
     await quiet$1(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$3)).dropHistories(gone));
-    await quiet$1(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.72.3")).forgetOldAvatars(gone));
+    await quiet$1(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.81.0")).forgetOldAvatars(gone));
     let touched = forgetPersonas(gone) > 0;
     for (const id of gone) {
         if (id in settings.verses) {
@@ -3617,17 +3871,11 @@ function clip$1(value, max) {
 }
 const label$1 = (value, max) => String(value ?? "").replace(new RegExp(sxT("6LhYw7GCpdQqFGnHCtOIC2sDTvA_ue6bPdb1qV5XnX8BPE59ibnOmVnJ7r-E66XTpuP6FB8cTJEH4EVUw1tfrVciOlrPJHswj_f"), "g"), "").slice(0, max);
 function looseJson(raw) {
-    const text = String(raw ?? "").replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "").trim();
-    const start = text.indexOf("{");
-    const end = text.lastIndexOf("}");
-    if (start < 0 || end <= start)
-        return null;
-    try {
-        return JSON.parse(text.slice(start, end + 1));
-    }
-    catch {
-        return null;
-    }
+    const data = wholeObject(raw);
+    if (data)
+        return data;
+    const saved = salvageJson(raw)?.data;
+    return saved && Object.keys(saved).length ? saved : null;
 }
 function cleanItem(raw) {
     if (!raw || typeof raw !== "object")
@@ -3714,7 +3962,18 @@ const itemNote = item => {
     const moves = clip$1(item.moves, MOVES_MAX);
     return ends || moves ? ("" + String(item.name) + sxT("sE7") + String(ends) + String(moves)) : "";
 };
-const pageNote = page => ("" + String(page.name) + sxT("sE7") + String(page.what ? ("" + String(page.what.replace(new RegExp(sxT("fmfKVqsHRZ9Gzw"), ""), "")) + sxT("4Kk")) : "") + sxT("7rK0pUWKd005F5Y5B6YKDG_yfm-uPPJQCXccG_1HvjxdpMAaZkLuG3JdOFi9J2Huw0E39gP9zLIKCI"));
+const pageNote = page => ("" + String(page.name) + sxT("sE7") + String(page.what ? ("" + String(page.what.replace(new RegExp(sxT("fmfKVqsHRZ9Gzw"), ""), "")) + sxT("4Kk")) : "") + sxT("_BZDfuLNP3nr5ciU9qtwpw4HXDSUGNuc7LtVZeQPifmIdpd0wkANHDTM2-2_FaWCFFOpqQJezn3EfdtOSqizeFO2p90CwG_MOft4sUDQ"));
+const STATUS_LASTING = Object.freeze([sxT("FJ99Tw"), sxT("dsgFPw"), sxT("LQb2yy"), sxT("x07")]);
+const STATUS_PASSING = Object.freeze([sxT("VH8"), sxT("xi8")]);
+const changedNotes = has => [
+    sxT("6H5ocgYj160EmvURbS9hz5HadwaoI7sxAwGfIs9BGJZWmWaQqhqckARMhi40uBdnWZ9sqY-kDMtgliS84m-IieZT5-Lim29G2G-BrxboVknCaOG7I01Cmz0GoTr2A7SrTpeuYpxZCiAwTaO47GBQytutwvZiuoHR1KBv7Ms0txC4AT_qu8Ujq1GL6Xp3ZGy30JNMqgtR87YQi7ih6JVfVWThEhFxHm46"),
+    sxT("KWIFTy53e1SiK-BNmKco5wd5SfdXgYddPjpoy7HWjo6G83CkGO4ZCmXar4wqQYyse8u52EkJuFpBxQVcklUKqa0I73skPZqJqxItUpTjDg5BRgcylXg5q2Sc"),
+    [
+        STATUS_LASTING.some(has) ? ("" + String(STATUS_LASTING.filter(has).join(sxT("4qk"))) + sxT("asiMitTDkvbg7g8LlK6R50Iw0Xtae1EcNZjgLALEbna")) : "",
+        STATUS_PASSING.some(has) ? ("" + String(STATUS_PASSING.filter(has).join(sxT("4qk"))) + sxT("t2kHz7OXUWAyk73zcsgZO4")) : "",
+        has(sxT("8e8")) ? sxT("l33xjpKuW-UAkI3RcsgZO4") : "",
+    ].join(""),
+];
 const KEEP_FORMATS = Object.freeze({
     [sxT("EGNjN4")]: sxT("7gYQ8P-Pa6iTAklrCzE5BmAKuDBmDVw2RokvLgobp9_lIs7y6Y1BGKadZ54"), [sxT("FJ99Tw")]: sxT("gWD2Y-srkliaZAHzpMw"), [sxT("8e8")]: sxT("uOzuyPokLpOWQ62zS0KpIJ5f3gG_O7bjnA4"), [sxT("dsgFPw")]: sxT("9EjZB-srvj23XrzCwIC"),
     [sxT("LQb2yy")]: sxT("WfkwQcjQToOYUOHI3EAKg2f8FzU"), [sxT("VH8")]: sxT("k9gGO76Jsdt9mGtRtliKBI"), [sxT("x07")]: sxT("A85i2i2-eQeFDZWb"), [sxT("xi8")]: sxT("v9ANNC_hKXYWkB9PAQzvaANPnYOCn-Hg3LMErgv91QjSAHI-Acm"),
@@ -3723,10 +3982,9 @@ function statusRuleText(plan, code) {
     const tag = (sxT("rU_tDuYa") + String(code));
     if (!Array.isArray(plan.keep)) {
         const notes = [
-            sxT("sQCGtVN8ySWdsDtiVWoFl_MlYNqYBcYF5BbV68hfcAYt02UTLg32M5lX3w6tMWcIuSHodtsrxVWSN0mNTOlXjTYscAI3QnvnJGJ7bIOLqkHdPbo7Msl9Z55sU2YBaH3ZCeWgvfoKkMlmM2n_Eok"),
+            ...changedNotes(() => true).map(text => text.replace(sxT("RNlZJscO3GcJKFSb"), sxT("bEW1SE04"))),
             (sxT("eWKWxF8uAe02KxXqh1O3o5SYtS29aVinbexOlzYq1eUZaL3ucmBS1YB1loYCBJ3w0YNVByGn3qDVeWueHU7E1Bus") + String(plan.routine ? (sxT("yhl4qG336vsdGAZ2p0APdhXR0rL172wkwhqLlsce") + String(plan.routine)) : "")),
             sxT("AHNt1FnZpMm99Xlv-ZDkkTyGrUDHMhyiCmap_pHAq5YeIB0cMwso5oKQL9n4trUi"),
-            sxT("SV0X3nA49NZDcvzUxFUshNMHFftEOmPuzN0-9-z4a5zDkip9Da1e7H_A9ecypVm3Z1W7DJqyt_aNaG2PsateTMtO0uBuu3fSO5mMEgHoNHsjqw"),
             ...plan.items.map(itemNote).filter(Boolean),
         ];
         return [
@@ -3749,13 +4007,11 @@ function statusRuleText(plan, code) {
     }
     const keep = statusKeep(plan);
     const has = name => keep.includes(name);
-    const maybe = [sxT("FJ99Tw"), sxT("dsgFPw"), sxT("LQb2yy"), sxT("VH8"), sxT("x07"), sxT("xi8")].filter(has);
     const pages = statusPages(plan);
     const notes = [
-        sxT("sQCGtVN8ySWdsDtiVWoFl_MlYNqYBcYF5BbV68hfcAYt02UTLg32M5lX3w6tMWcIuSHodtsrxVWSN0mNTOlXjTYscAI3QnvnJGJ7bIOLqkHdPbo7Msl9Z55sU2YBaH3ZCeWgvfoKkMlmM2n_Eok"),
+        ...changedNotes(has),
         has(sxT("EGNjN4")) ? (sxT("eWKWxF8uAe02KxXqh1O3o5SYtS29aVinbexOlzYq1eUZaL3ucmBS1YB1loYCBJ3w0YNVByGn3qDVeWueHU7E1Bus") + String(plan.routine ? (sxT("yhl4qG336vsdGAZ2p0APdhXR0rL172wkwhqLlsce") + String(plan.routine)) : "")) : "",
         has(sxT("FJ99Tw")) ? (sxT("JJL5Sizuebd8d5d49xR6zL-O") + String(has(sxT("EGNjN4")) ? sxT("2Kx-5sqaFP143I3L9Oz8s_J8") : "") + sxT("cM54al2kjeQaD3XK")) : "",
-        [maybe.length ? ("" + String(maybe.join(sxT("4qk"))) + sxT("4sOzLQ0nSnQOnA0l-5oOad-PFPDVc4OVftv")) : "", has(sxT("8e8")) ? sxT("QKanog-9C8a1FTh2_roJVNafHQFH8C4cUX4A04") : ""].join(""),
         ...plan.items.map(itemNote),
         ...pages.map(pageNote),
     ].filter(Boolean);
@@ -3775,10 +4031,12 @@ function statusRuleText(plan, code) {
 const statusBar = Object.freeze(Object.defineProperty({
     __proto__: null,
     STATUS_KEEP,
+    STATUS_LASTING,
     STATUS_LIMITS,
     STATUS_LINES,
     STATUS_PAGE_MAX,
     STATUS_PART_MAX,
+    STATUS_PASSING,
     STATUS_PLAN_FORMAT,
     STATUS_PLAN_RULES,
     looseJson,
@@ -4233,6 +4491,567 @@ function findStatus(text, code, plan) {
     const regex = new RegExp(findSource(code, plan), 'i');
     return regex.exec(String(text || ''));
 }
+function scan(src, from, stops) {
+    let depth = 0;
+    let quote = "";
+    for (let i = from; i < src.length; i++) {
+        const c = src[i];
+        if (quote) {
+            if (c === "\\")
+                i++;
+            else if (c === quote)
+                quote = "";
+            continue;
+        }
+        if (c === '"' || c === "'")
+            quote = c;
+        else if (c === "(")
+            depth++;
+        else if (c === ")")
+            depth = Math.max(0, depth - 1);
+        else if (depth === 0 && stops.includes(c))
+            return i;
+    }
+    return src.length;
+}
+function skipBlock(src, from) {
+    let depth = 1;
+    let i = from;
+    while (i < src.length && depth > 0) {
+        const stop = scan(src, i, "{}");
+        if (stop >= src.length)
+            return src.length;
+        depth += src[stop] === "{" ? 1 : -1;
+        i = stop + 1;
+    }
+    return i;
+}
+const splitTop = text => {
+    const parts = [];
+    let from = 0;
+    for (;;) {
+        const stop = scan(text, from, ",");
+        parts.push(text.slice(from, stop).trim());
+        if (stop >= text.length)
+            break;
+        from = stop + 1;
+    }
+    return parts.filter(Boolean);
+};
+const nest = (parent, child) => splitTop(parent).flatMap(outer => splitTop(child).map(inner => (inner.includes("&") ? inner.replace(/&/g, outer) : `${outer} ${inner}`))).join(",");
+function parseRuleBody(src, from) {
+    const decls = [];
+    const nested = [];
+    let i = from;
+    while (i < src.length) {
+        const stop = scan(src, i, ";{}");
+        const chunk = src.slice(i, stop).trim();
+        if (src[stop] === "{") {
+            const inner = parseRuleBody(src, stop + 1);
+            if (chunk && !chunk.startsWith("@"))
+                nested.push({ selector: chunk, decls: inner.decls }, ...inner.nested);
+            i = inner.end;
+            continue;
+        }
+        const colon = chunk.indexOf(":");
+        if (colon > 0) {
+            const prop = chunk.slice(0, colon).trim();
+            decls.push([prop.startsWith("--") ? prop : prop.toLowerCase(), chunk.slice(colon + 1).trim()]);
+        }
+        i = stop + 1;
+        if (src[stop] === "}" || stop >= src.length)
+            return { decls, nested, end: Math.min(stop + 1, src.length) };
+    }
+    return { decls, nested, end: src.length };
+}
+function parseBlock(src, from, inside) {
+    const nodes = [];
+    let i = from;
+    while (i < src.length) {
+        while (i < src.length && /[\s;]/.test(src[i]))
+            i++;
+        if (i >= src.length)
+            break;
+        if (src[i] === "}") {
+            if (inside)
+                return { nodes, end: i + 1 };
+            i++;
+            continue;
+        }
+        if (src[i] === "@") {
+            const stop = scan(src, i, ";{}");
+            const [, name = "", prelude = ""] = src.slice(i, stop).trim().match(/^@([\w-]+)\s*([\s\S]*)$/) || [];
+            if (src[stop] !== "{") {
+                i = stop + 1;
+                continue;
+            }
+            const kind = name.toLowerCase().replace(/^-webkit-/, "");
+            if (["media", "supports", "keyframes"].includes(kind)) {
+                const inner = parseBlock(src, stop + 1, true);
+                nodes.push({ at: kind, prelude: prelude.trim(), children: inner.nodes });
+                i = inner.end;
+            }
+            else {
+                i = skipBlock(src, stop + 1);
+            }
+            continue;
+        }
+        const stop = scan(src, i, "{};");
+        if (src[stop] !== "{") {
+            i = stop + 1;
+            continue;
+        }
+        const selector = src.slice(i, stop).trim();
+        const body = parseRuleBody(src, stop + 1);
+        nodes.push({ selector, decls: body.decls });
+        for (const item of body.nested)
+            nodes.push({ selector: nest(selector, item.selector), decls: item.decls });
+        i = body.end;
+    }
+    return { nodes, end: src.length };
+}
+function parseCss(text) {
+    const src = String(text ?? "").replace(/\/\*[\s\S]*?(?:\*\/|$)/g, "").replace(/<\/?style[^>]*>/gi, "");
+    return parseBlock(src, 0, false).nodes;
+}
+function stringifyCss(nodes) {
+    return nodes.map(node => {
+        if (node.at) {
+            const inner = stringifyCss(node.children);
+            return inner ? `@${node.at} ${node.prelude}{${inner}}` : "";
+        }
+        const body = node.decls.map(([prop, value]) => `${prop}:${value}`).join(";");
+        return node.selector && body ? `${node.selector}{${body}}` : "";
+    }).join("");
+}
+const BAD_VALUE = /url\s*\(|image-set\s*\(|expression\s*\(|javascript:|@import|<\/|\d(?:\.\d+)?(?:d|s|l)?vh\b/i;
+const DATA_IMAGE = /^data:image\/(?:svg\+xml|png|jpe?g|gif|webp)[;,]/i;
+const DATA_MAX = 3000;
+function keepImages(value) {
+    let bad = false;
+    const out = value.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"']*))\s*\)/gi, (whole, a, b, c) => {
+        const inner = String(a ?? b ?? c ?? "").trim();
+        if (!DATA_IMAGE.test(inner) || inner.length > DATA_MAX) {
+            bad = true;
+            return whole;
+        }
+        return `url("${inner.replace(/[<>#"]/g, (ch) => ({ "<": "%3C", ">": "%3E", "#": "%23", '"': "%22" })[ch])}")`;
+    });
+    return bad ? null : out;
+}
+function cleanDecl([prop, raw]) {
+    if (!/^-?-?[a-zA-Z][\w-]*$/.test(prop) || !raw)
+        return null;
+    const value = /url\s*\(/i.test(raw) ? keepImages(raw) : raw;
+    if (value === null)
+        return null;
+    const rest = value.replace(/url\("[^"]*"\)/g, "");
+    if (BAD_VALUE.test(rest) || ["behavior", "-moz-binding", "backdrop-filter", "-webkit-backdrop-filter"].includes(prop))
+        return null;
+    if (/\\/.test(rest.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""')))
+        return null;
+    if (prop === "position" && /fixed/i.test(value))
+        return null;
+    if (prop === "filter" && /blur\s*\(/i.test(value))
+        return null;
+    return [prop, value];
+}
+const isAnimation = prop => /^(?:-webkit-)?animation(?:-|$)/.test(prop);
+const stated = selector => selector.replace(/\[\s*data-done\s*\]/g, '[data-done="✓"]').replace(/\[\s*data-now\s*\]/g, '[data-now="▶"]');
+function opened(selector) {
+    return splitTop(selector).map(part => {
+        const bare = part.replace(/^\s*(?::root|html|body)\b\s*/i, "");
+        const head = bare.match(/^[^\s>+~]+/)?.[0] || "";
+        if (/\.sx(?![\w-])/.test(head))
+            return /\[open\]/.test(head) ? bare : `${head}[open]${bare.slice(head.length)}`;
+        return `.sx[open] ${bare}`.trim();
+    }).join(",");
+}
+function cleanNodes(nodes) {
+    const out = [];
+    for (const node of nodes) {
+        if (node.at) {
+            const children = node.at === "keyframes" ? node.children.map(frame => (frame.at ? frame : { selector: frame.selector, decls: frame.decls.map(cleanDecl).filter(Boolean) })).filter(frame => frame.at || (frame.selector && frame.decls.length)) : cleanNodes(node.children);
+            if (children.length && !/[{};<]/.test(node.prelude))
+                out.push({ ...node, children });
+            continue;
+        }
+        const selector = stated(splitTop(node.selector).filter(part => !/:has\(|[<{}]/.test(part)).join(","));
+        const decls = node.decls.map(cleanDecl).filter(Boolean);
+        if (!selector || !decls.length)
+            continue;
+        const still = decls.filter(([prop]) => !isAnimation(prop));
+        const plays = decls.filter(([prop]) => isAnimation(prop));
+        if (still.length)
+            out.push({ selector, decls: still });
+        if (plays.length)
+            out.push({ selector: opened(selector), decls: plays });
+    }
+    return out;
+}
+function cleanStatusCss(text) {
+    return stringifyCss(cleanNodes(parseCss(text)));
+}
+const VOID = new Set(["br", "hr", "wbr", "col", "area"]);
+const DROP_WITH_TEXT = /<(script|style|iframe|object|embed|noscript|template|textarea|select|form|foreignobject|title|audio|video|canvas)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi;
+const DROP_TAG = /^(?:script|style|iframe|object|embed|noscript|template|textarea|select|form|foreignobject|title|input|img|image|link|meta|base|audio|video|source|track|canvas|button|use|a|html|head|body|frame|frameset|portal|animate|set|animatemotion|animatetransform|discard)$/i;
+const DROP_ATTR = /^(?:on|src|srcset|href|xlink:href|action|formaction|background|poster|ping|download|target)|^(?:id|name|for|form)$/i;
+const ATTR = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+function splitDecls(text) {
+    const parts = [];
+    for (let from = 0; from < text.length;) {
+        const end = scan(text, from, ";");
+        parts.push(text.slice(from, end).trim());
+        from = end + 1;
+    }
+    return parts.filter(Boolean);
+}
+function cleanAttrs(text) {
+    const kept = [];
+    for (const [, rawName, a, b, c] of text.matchAll(ATTR)) {
+        const name = rawName.toLowerCase();
+        if (DROP_ATTR.test(name))
+            continue;
+        let value = a ?? b ?? c;
+        if (name === "style" && value !== undefined) {
+            value = splitDecls(value).map(part => { const colon = part.indexOf(":"); return colon > 0 ? cleanDecl([part.slice(0, colon).trim().toLowerCase(), part.slice(colon + 1).trim()]) : null; }).filter(Boolean).map(([prop, val]) => `${prop}:${val}`).join(";");
+            if (!value)
+                continue;
+        }
+        kept.push(value === undefined ? rawName : `${rawName}="${String(value).replace(/"/g, "&quot;").replace(/</g, "&lt;")}"`);
+    }
+    return kept.length ? ` ${kept.join(" ")}` : "";
+}
+function cleanStatusHtml(text) {
+    let source = String(text ?? "").replace(/<!--[\s\S]*?(?:-->|$)/g, "");
+    const css = [...source.matchAll(/<style\b[^>]*>([\s\S]*?)(?:<\/style\s*>|$)/gi)].map(match => match[1]).join("\n");
+    source = source.replace(DROP_WITH_TEXT, "");
+    const stack = [];
+    let html = "";
+    let from = 0;
+    for (const match of source.matchAll(/<(\/?)([a-zA-Z][\w:-]*)([^<>]*?)(\/?)>/g)) {
+        html += source.slice(from, match.index).replace(/</g, "&lt;");
+        from = match.index + match[0].length;
+        const [, closing, rawTag, attrs, selfClosing] = match;
+        const tag = rawTag.toLowerCase();
+        if (DROP_TAG.test(tag))
+            continue;
+        if (closing) {
+            const at = stack.lastIndexOf(tag);
+            if (at < 0)
+                continue;
+            while (stack.length > at)
+                html += `</${stack.pop()}>`;
+            continue;
+        }
+        html += `<${rawTag}${cleanAttrs(attrs)}${selfClosing ? "/" : ""}>`;
+        if (!selfClosing && !VOID.has(tag))
+            stack.push(tag);
+    }
+    html += source.slice(from).replace(/</g, "&lt;");
+    while (stack.length)
+        html += `</${stack.pop()}>`;
+    return { html: html.replace(/\s*[\r\n]+\s*/g, " ").replace(/[ \t]{2,}/g, " ").trim(), css };
+}
+function elementRange(html, attr, value, from = 0) {
+    const open = new RegExp(`<([a-zA-Z][\\w:-]*)(?:\\s[^<>]*?)?\\s${attr}="${String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^<>]*?>`, "g");
+    open.lastIndex = from;
+    const found = open.exec(html);
+    if (!found)
+        return null;
+    if (found[0].endsWith("/>") || VOID.has(found[1].toLowerCase()))
+        return [found.index, found.index + found[0].length];
+    const tags = /<(\/?)([a-zA-Z][\w:-]*)[^<>]*?(\/?)>/g;
+    tags.lastIndex = found.index;
+    let depth = 0;
+    for (let next; (next = tags.exec(html));) {
+        const [whole, closing, tag, self] = next;
+        if (self || VOID.has(tag.toLowerCase()))
+            continue;
+        depth += closing ? -1 : 1;
+        if (!depth)
+            return [found.index, next.index + whole.length];
+    }
+    return [found.index, html.length];
+}
+const statusBarClean = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    cleanStatusCss,
+    cleanStatusHtml,
+    elementRange,
+    parseCss,
+    splitTop,
+    stringifyCss
+}, Symbol.toStringTag, { value: 'Module' }));
+const GRAIN = { [sxT("Kj4")]: 0.9, [sxT("Ys4")]: 0.5, [sxT("33Q")]: 0.2 };
+const TILE = { [sxT("Kj4")]: 140, [sxT("Ys4")]: 170, [sxT("33Q")]: 230 };
+const DIRECTIONS = [sxT("kaf"), sxT("Nmw"), sxT("jjw")];
+const SHAPES = [sxT("drk"), sxT("Fp3NY4"), sxT("yJ33Bw"), sxT("CG4PY4"), sxT("IGYnqw")];
+const RELIEF = { [sxT("0ZRcAy")]: [1.0, 0.14], [sxT("k7v")]: [1.6, 0.24], [sxT("P8s4z4")]: [2.6, 0.4] };
+const EDGE = 6;
+const SOFTEN = { [sxT("yJ33Bw")]: 1.2, [sxT("IGYnqw")]: 0.6, [sxT("Fp3NY4")]: 0.35, [sxT("drk")]: 0.25, [sxT("CG4PY4")]: 0.3 };
+function parseTexture(text) {
+    const words = String(text || '').replace(/["']/g, '').split(new RegExp(sxT("M1fFeXW0JQEVerbORudoPB1_IfX16r2W"), "")).map(word => word.trim()).filter(Boolean);
+    const pick = (list, fallback) => words.find(word => list.includes(word)) || fallback;
+    const known = new Set([...Object.keys(GRAIN), ...DIRECTIONS, ...SHAPES, ...Object.keys(RELIEF), sxT("gaf")]);
+    return {
+        material: words.filter(word => !known.has(word)).join('').slice(0, 12),
+        grain: pick(Object.keys(GRAIN), sxT("Ys4")),
+        direction: words.includes(sxT("gaf")) ? sxT("Nmw") : pick(DIRECTIONS, sxT("kaf")),
+        shape: pick(SHAPES, sxT("drk")),
+        strength: pick(Object.keys(RELIEF), sxT("k7v")),
+    };
+}
+function seedOf(text) {
+    let hash = 2166136261;
+    for (const char of String(text || ''))
+        hash = Math.imul(hash ^ char.codePointAt(0), 16777619);
+    return (hash >>> 0) % 997 + 1;
+}
+function noiseShape(value) {
+    const base = GRAIN[value.grain];
+    let fx = base;
+    let fy = base;
+    let octaves = 3;
+    let lift = 1;
+    let stretch = 1;
+    if (value.shape === sxT("yJ33Bw")) {
+        fx = fy = base * 0.55;
+        octaves = 5;
+        lift = 1.3;
+        stretch = 0.5;
+    }
+    if (value.shape === sxT("Fp3NY4")) {
+        fx = fy = base * 1.1;
+        octaves = 4;
+        lift = 0.8;
+        stretch = 0.35;
+    }
+    if (value.shape === sxT("IGYnqw")) {
+        fx = fy = Math.max(base * 0.08, 0.03);
+        octaves = 4;
+        lift = 1.8;
+    }
+    if (value.shape === sxT("CG4PY4"))
+        stretch = 0.03;
+    if (value.direction === sxT("Nmw"))
+        fx *= stretch;
+    if (value.direction === sxT("jjw"))
+        fy *= stretch;
+    return { fx, fy, octaves, lift };
+}
+function textureUrl(text) {
+    const value = parseTexture(text);
+    const size = TILE[value.grain];
+    const [relief, weight] = RELIEF[value.strength];
+    const shape = noiseShape(value);
+    const least = 1.5 / size;
+    const fx = Math.max(shape.fx, least).toFixed(3);
+    const fy = Math.max(shape.fy, least).toFixed(3);
+    const scale = Math.round(relief * shape.lift * 100) / 100;
+    const blur = SOFTEN[value.shape];
+    const seed = seedOf([value.material, value.grain, value.direction, value.shape, value.strength].join(' '));
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}'>`
+        + `<filter id='f' filterUnits='userSpaceOnUse' x='-${EDGE}' y='-${EDGE}' width='${size + EDGE * 2}' height='${size + EDGE * 2}' color-interpolation-filters='sRGB'>`
+        + `<feTurbulence x='0' y='0' width='${size}' height='${size}' type='fractalNoise' baseFrequency='${fx} ${fy}' numOctaves='${shape.octaves}' seed='${seed}' stitchTiles='stitch' result='n0'/>`
+        + `<feTile in='n0' result='n'/>`
+        + `<feColorMatrix in='n' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0' result='h0'/>`
+        + `<feGaussianBlur in='h0' stdDeviation='${blur}' result='h'/>`
+        + `<feDiffuseLighting in='h' surfaceScale='${scale}' diffuseConstant='0.68' lighting-color='white' result='l'><feDistantLight azimuth='225' elevation='48'/></feDiffuseLighting>`
+        + `<feColorMatrix in='l' type='matrix' values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0'/>`
+        + `<feComponentTransfer><feFuncR type='discrete' tableValues='0 1'/><feFuncG type='discrete' tableValues='0 1'/><feFuncB type='discrete' tableValues='0 1'/><feFuncA type='table' tableValues='${weight} 0 ${weight}'/></feComponentTransfer>`
+        + `</filter><rect width='${size}' height='${size}' filter='url(#f)'/></svg>`;
+    return `url("data:image/svg+xml,${svg.replace(/[<>#]/g, char => ({ '<': '%3C', '>': '%3E', '#': '%23' })[char])}")`;
+}
+function textureValue(value) {
+    const text = String(value || '').trim();
+    return !text || /^(?:none|initial|inherit|unset)$/i.test(text) || /url\(|var\(|gradient\(/i.test(text) ? text : textureUrl(text);
+}
+const SLOT_GROUPS = Object.freeze({
+    [sxT("p8Nr44")]: 'when', [sxT("GpoLqw")]: 'now', [sxT("FJ99Tw")]: 'promise', [sxT("8e8")]: 'wear', [sxT("yMbwS9BP")]: 'wearx', [sxT("dsgFPw")]: 'body', [sxT("LQb2yy")]: 'hold',
+    [sxT("VH8")]: 'eat', [sxT("x07")]: 'stay', [sxT("xi8")]: 'go', [sxT("Zxbxz-BN")]: 'gox', [sxT("ig_AaI")]: 'u1', [sxT("hDDbS8eEhv8")]: 'u1x', [sxT("ig_vaI")]: 'u2', [sxT("hDDLS8eEhv8")]: 'u2x',
+});
+const prefixOf = code => `sx${String(code).toLowerCase()}`;
+const WRAP_CSS = [
+    '.P-sxbox{margin:.75em 0;max-width:100%;box-sizing:border-box;--tex1:none;--tex2:none;--tex3:none}',
+    '.P-sxbox,.P-sxbox *{text-shadow:none}',
+    '.P-sxbox *,.P-sxbox *::before,.P-sxbox *::after{box-sizing:border-box}',
+    '.P-sxbox .P-sx{position:relative;display:block}',
+    '.P-sxbox .P-sum{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:30px}',
+    '.P-sxbox .P-sum::-webkit-details-marker{display:none}',
+    '.P-sxbox .P-sum::marker{content:""}',
+    '.P-sxbox .P-strip{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
+    '.P-sxbox .P-arrow,.P-sxbox .P-tod{color:#2b2f36;background:rgba(255,255,255,.78);border:1px solid rgba(20,24,32,.22);border-radius:50%}',
+    '.P-sxbox .P-sx:not([data-night=""]) .P-arrow,.P-sxbox .P-sx:not([data-night=""]) .P-tod{color:#f3f1ea;background:rgba(22,24,31,.72);border-color:rgba(255,255,255,.34)}',
+    '.P-sxbox .P-arrow{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center}',
+    '.P-sxbox .P-arrow::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}',
+    '.P-sxbox .P-sx[open]>.P-sum{position:absolute;top:2px;right:2px;z-index:3;width:30px;min-height:30px;height:30px;padding:0;margin:0;justify-content:center;background:none;border:0}',
+    '.P-sxbox .P-sx[open]>.P-sum .P-strip{display:none}',
+    '.P-sxbox .P-sx[open] .P-arrow::before{transform:translateY(2px) rotate(-135deg)}',
+    '.P-sxbox .P-tod{position:absolute;top:4px;right:38px;z-index:3;width:26px;height:26px;cursor:pointer;display:flex;align-items:center;justify-content:center}',
+    '.P-sxbox .P-tod::before{content:"";display:block;width:12px;height:12px;border-radius:50%;box-shadow:inset -4px -2px 0 0 currentColor}',
+    '.P-sxbox .P-sx:not([data-night=""]) .P-tod::before{width:6px;height:6px;background:currentColor;box-shadow:0 -6px 0 -2px currentColor,0 6px 0 -2px currentColor,6px 0 0 -2px currentColor,-6px 0 0 -2px currentColor,4px 4px 0 -2px currentColor,-4px -4px 0 -2px currentColor,4px -4px 0 -2px currentColor,-4px 4px 0 -2px currentColor}',
+    '.P-sxbox .P-dots{position:absolute;top:13px;right:74px;z-index:3;display:flex;gap:8px}',
+    '.P-sxbox .P-dot{display:block;width:8px;height:8px;border-radius:50%;background:rgba(43,47,54,.4);box-shadow:0 0 0 1px rgba(255,255,255,.7);cursor:pointer}',
+    '.P-sxbox .P-dot.P-on{background:#2b2f36}',
+    '.P-sxbox .P-sx:not([data-night=""]) .P-dot{background:rgba(243,241,234,.4);box-shadow:0 0 0 1px rgba(22,24,31,.6)}',
+    '.P-sxbox .P-sx:not([data-night=""]) .P-dot.P-on{background:#f3f1ea}',
+    '.P-sxbox .P-ava{display:block;width:100%;height:100%;max-width:96px;max-height:128px;object-fit:cover;border-radius:inherit}',
+    '.P-sxbox .P-ava-none{min-height:24px;background:currentColor;opacity:.15}',
+    '.P-sxbox .P-sx-ava{width:44px;height:44px;border-radius:50%;overflow:hidden;margin:0 0 8px}',
+    '.P-sxbox .P-sx [data-v=""]{display:none!important}',
+    '.P-sxbox .P-it[data-e=""]{display:none!important}',
+    '.P-sxbox [data-sxpg]:not([data-sxpg="1"]):not([data-sxon]),.P-sxbox [data-sxin]:not([data-sxon]),.P-sxbox [data-sxoff]{display:none!important}',
+    '.P-sxbox [data-sxto],.P-sxbox [data-sxopen],.P-sxbox [data-sxback]{cursor:pointer}',
+    '.P-sxbox .P-news{position:relative;clear:both;display:flex;align-items:center;gap:8px;width:auto;margin:10px 0 2px;padding:7px 12px;text-align:left}',
+    '.P-sxbox .P-news::before{content:"";position:absolute;inset:0;border:1px solid currentColor;border-radius:8px;opacity:.28;pointer-events:none}',
+    '.P-sxbox .P-news::after{content:"";flex:none;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);opacity:.6}',
+    '.P-sxbox .P-news-w{flex:1 1 auto;min-width:0}',
+    '.P-sxbox .P-news-n{display:block;font-size:11px;line-height:1.5;opacity:.72}',
+    '.P-sxbox .P-news-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;line-height:1.5}',
+    '.P-sxbox .P-newdot{display:block!important;position:absolute!important;inset:3px 3px auto auto!important;width:7px!important;height:7px!important;margin:0!important;border-radius:50%;background:#e5484d!important;opacity:1!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.75);pointer-events:none}',
+    '.P-sxbox .P-sx-tabs{display:flex;gap:16px;margin-top:8px;font-size:12px}',
+    '.P-sxbox .P-sx-tabs>*{opacity:.55}',
+    '.P-sxbox .P-sx-tabs>[data-sxon]{opacity:1;font-weight:700}',
+].join('');
+function scopeSelector(selector, P) {
+    let out = '';
+    let quote = '';
+    let bracket = 0;
+    for (let i = 0; i < selector.length; i++) {
+        const c = selector[i];
+        if (quote) {
+            out += c;
+            if (c === quote)
+                quote = '';
+            continue;
+        }
+        if (c === '"' || c === "'") {
+            quote = c;
+            out += c;
+            continue;
+        }
+        if (c === '[')
+            bracket++;
+        else if (c === ']')
+            bracket = Math.max(0, bracket - 1);
+        if (c === '.' && !bracket) {
+            const name = selector.slice(i + 1).match(/^-?[_a-zA-Z -￿][\w -￿-]*/)?.[0];
+            if (name) {
+                out += `.${P}-${name}`;
+                i += name.length;
+                continue;
+            }
+        }
+        out += c;
+    }
+    out = out.replace(/^\s*(?::root|html|body)\b\s*/i, '')
+        .replace(/(^|[\s>+~])(?=\[data-tod\s*=)/g, `$1.${P}-sx`)
+        .replace(new RegExp(sxT("4BNsPChv2g9ieC0HXpM-ojE0iy9r1saDBi4CYuz1HkUQmZXIvRPiKthocc11vnSB0otDBO_ADjaaiULVOecOTAZb4KUBnsP-"), "g"), ':not([data-night=""])')
+        .replace(new RegExp(sxT("C0hvwrmC__Qno6rHODfGCVTDvvApuGRbiubuz1Y1Ex8XP_x98bnbmyRJCj-S6O0gjlWRUH9-ctE24_7XzMtSr2v3AkkLJnTwj_f"), "g"), '[data-night=""]');
+    return out.startsWith(`.${P}-sxbox`) ? out : `.${P}-sxbox ${out}`.trim();
+}
+function splitSelectors(text) {
+    const parts = [];
+    let depth = 0;
+    let quote = '';
+    let from = 0;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quote) {
+            if (c === quote)
+                quote = '';
+            continue;
+        }
+        if (c === '"' || c === "'")
+            quote = c;
+        else if (c === '(' || c === '[')
+            depth++;
+        else if (c === ')' || c === ']')
+            depth = Math.max(0, depth - 1);
+        else if (c === ',' && !depth) {
+            parts.push(text.slice(from, i));
+            from = i + 1;
+        }
+    }
+    parts.push(text.slice(from));
+    return parts.map(part => part.trim()).filter(Boolean);
+}
+function scopeCss(css, P) {
+    const nodes = parseCss(css);
+    const frames = new Map();
+    const collect = list => list.forEach(node => {
+        if (node.at === 'keyframes')
+            frames.set(node.prelude, `${P}-${node.prelude}`);
+        else if (node.at)
+            collect(node.children);
+    });
+    collect(nodes);
+    const renameAnimation = value => value.replace(/[\w-]+/g, word => frames.get(word) || word);
+    const walk = list => list.map(node => {
+        if (node.at === 'keyframes')
+            return { ...node, prelude: frames.get(node.prelude) || node.prelude };
+        if (node.at)
+            return { ...node, children: walk(node.children) };
+        const selector = splitSelectors(node.selector).map(part => scopeSelector(part, P)).join(',');
+        const decls = node.decls.map(([prop, value]) => [prop, /^(?:-webkit-)?animation(?:-name)?$/.test(prop) ? renameAnimation(value) : prop === 'content' ? textInContent(value) : /^--tex[1-3]$/.test(prop) ? textureValue(value) : value]);
+        return { selector, decls };
+    });
+    return stringifyCss(walk(nodes));
+}
+const EMOJI_LIKE = /([\u00A9\u00AE\u203C\u2049\u2122\u2139\u2194-\u2199\u21A9\u21AA\u231A\u231B\u2328\u23CF\u23E9-\u23F3\u23F8-\u23FA\u24C2\u25AA\u25AB\u25B6\u25C0\u25FB-\u25FE\u2600-\u2604\u260E\u2611\u2614\u2615\u2618\u261D\u2620\u2622\u2623\u2626\u262A\u262E\u262F\u2638-\u263A\u2640\u2642\u2648-\u2653\u265F\u2660\u2663\u2665\u2666\u2668\u267B\u267E\u267F\u2692-\u2697\u2699\u269B\u269C\u26A0\u26A1\u26AA\u26AB\u26B0\u26B1\u26BD\u26BE\u26C4\u26C5\u26D4\u26EA\u26F2\u26F3\u26F5\u26FA\u26FD\u2702\u2708-\u270D\u270F\u2712\u2714\u2716\u271D\u2721\u2733\u2734\u2744\u2747\u2763\u2764\u27A1\u2934\u2935\u2B05-\u2B07\u2B1B\u2B1C\u2B50\u2B55\u3030\u303D\u3297\u3299])(?![\uFE0E\uFE0F])/g;
+const asText = text => text.replace(EMOJI_LIKE, '$1\uFE0E');
+const textInHtml = html => html.replace(/(^|>)([^<]+)/g, (whole, lead, text) => lead + asText(text));
+const textInContent = value => asText(value).replace(/\\([0-9a-fA-F]{2,6})\s?(?!\\0*FE0[EF])/g, (whole, hex) => {
+    const char = String.fromCodePoint(parseInt(hex, 16));
+    EMOJI_LIKE.lastIndex = 0;
+    return EMOJI_LIKE.test(char) ? `\\${hex}\\FE0E ` : whole;
+});
+const scopeHtml = (html, P) => textInHtml(String(html || ''))
+    .replace(/\$/g, '&#36;')
+    .replace(/\bclass="([^"]*)"/g, (_, names) => `class="${names.split(/\s+/).filter(Boolean).map(name => `${P}-${name}`).join(' ')}"`);
+const fillSlots = html => html.replace(/\[\[([^\]]{1,8})\]\]/g, (whole, slot) => {
+    if (slot === sxT("GpoLqw"))
+        return '$<here>$<now>';
+    const page = slot.match(new RegExp(sxT("bvcbUT7zu9hqua-W-7dCNrEMSxIg2gi4nxJrNdhsE279k4"), ""));
+    return page ? `$<pg${page[1]}s${page[2]}>` : SLOT_GROUPS[slot] ? `$<${SLOT_GROUPS[slot]}>` : '';
+});
+const attr = text => String(text || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function scheduleItem(item, i) {
+    const marked = item.replace(/^<([a-zA-Z][\w:-]*)([^>]*?)(\/?)>/, (_, tag, attrs, self) => `<${tag}${attrs} data-now="$<m${i}>" data-done="$<b${i}>$<d${i}>" data-e="$<n${i}>"${self}>`);
+    return marked.replace(new RegExp(sxT("gi2PfYdVVhQLs0GXjpVxrg8GL7f"), "g"), `$<t${i}>`).replace(new RegExp(sxT("gi2PfYdVVhtHvuCBjpVxrg8GL7f"), "g"), `$<n${i}>`);
+}
+function assembleLook(draw, { code, look = 0, open = true, tod = 'story', names = [], style = true, avatar = '' }) {
+    const P = prefixOf(code);
+    const css = lookCss(draw, P);
+    const item = scopeHtml(draw.item, P);
+    const items = Array.from({ length: MAX_ITEMS }, (_, i) => scheduleItem(item, i)).join('');
+    const face = avatar ? `<img class="${P}-ava" src="${attr(String(avatar).replace(/\$/g, '%24'))}" alt="">` : `<i class="${P}-ava ${P}-ava-none"></i>`;
+    const full = fillSlots(scopeHtml(draw.full, P).replace(new RegExp(sxT("gi2PfYdVVhQrsnlfjpVxrg8GL7f"), "g"), () => items).replace(new RegExp(sxT("gi2PfYdVVhYat3PsjpVxrg8GL7f"), "g"), () => face));
+    const strip = fillSlots(scopeHtml(draw.strip, P));
+    const night = tod === 'day' ? '' : tod === 'night' ? sxT("PlC") : '$<night>';
+    const dots = names.length < 2 ? '' : names.map((_, k) => `<i class="${P}-dot${k === look ? ` ${P}-on` : ''}" data-sxlook="${k}" title="${attr(names[k] ? (sxT("yES8Djg9") + String(names[k]) + sxT("Xqk")) : '')}"></i>`).join('');
+    return wrapLook({ P, code, css: style ? css : '', night, open, strip, full, dots });
+}
+function wrapLook({ P, attr: codeAttr = 'data-sxcode', code, css = '', night, open, strip, full, dots = '' }) {
+    return `\n\n<div class="${P}-sxbox" ${codeAttr}="${attr(code)}">${css ? `<style>${css}</style>` : ''}`
+        + `<details class="${P}-sx" data-night="${night}"${open ? ' open' : ''}><summary class="${P}-sum"><span class="${P}-strip">${strip}</span><span class="${P}-arrow"></span></summary>`
+        + ("<div class=\"" + String(P) + "-sx-full\">" + String(full) + "<span class=\"" + String(P) + "-dots\">" + String(dots) + "</span><i class=\"" + String(P) + sxT("LlNW2HKdoODHw2H6DCJDhoU8ZbbxQW6ae3q6uiZJjRlqht3su74Xned0mLQNyI0nK3BetxU9nMwas2fndO8YF-9QZI1VqooMqJ71haPtA6Xq_sMqOqOprKHV7UmQ9i3TFmiI9q49K5guzMOuoVkf3SeyggoUxr2omfV9E4"));
+}
+const lookCss = (draw, P) => WRAP_CSS.replace(/\.P-/g, `.${P}-`) + scopeCss(cleanStatusCss(String(draw.css || '').replace(/\$/g, '')), P);
+const pageCss = (draw, code) => cssForPage(lookCss(draw, prefixOf(code)), code);
+function cssForPage(css, code) {
+    const P = prefixOf(code);
+    const walk = list => list.map(node => {
+        if (node.at === 'keyframes')
+            return node;
+        if (node.at)
+            return { ...node, children: walk(node.children) };
+        const selector = splitSelectors(node.selector).map(part => `.mes_text ${part.split(`.${P}-`).join(`.custom-${P}-`)}`).join(',');
+        return { ...node, selector };
+    });
+    return stringifyCss(walk(parseCss(css)));
+}
 const MARK = sxT("YusMkZKZNSKAEwbAS3XGO4");
 const RULE_TITLE = sxT("jDSg44");
 const LOOKS_TITLE = sxT("qhpUDy");
@@ -4240,8 +5059,8 @@ const MVU_TITLES = Object.freeze([sxT("LXIhdZ-64dHXn4"), sxT("aCcziPUzb7ifuwVW9a
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
 const SCRIPT_COUNT = 3;
 const LAYOUT = 3;
-const MOTION = 3;
-const RULE_VERSION = 2;
+const MOTION = 4;
+const RULE_VERSION = 3;
 const styleFile = code => `sxcss-${code}`;
 const isOldInstall = record => !!record?.code && (record.layout !== LAYOUT || record.scripts?.length !== SCRIPT_COUNT || record.rule !== RULE_VERSION || record.motion !== MOTION);
 const hasOldInstalls = () => Object.values(statusRecords()).some(isOldInstall);
@@ -4284,6 +5103,17 @@ async function readLooks(book) {
         return null;
     }
 }
+let kept$1 = { key: '', plan: null };
+async function planOf(record) {
+    const key = `${record.code}|${record.style}|${record.book}`;
+    if (kept$1.key !== key) {
+        const saved = await readLooks(record.book);
+        if (!saved)
+            return null;
+        kept$1 = { key, plan: saved.plan };
+    }
+    return kept$1.plan;
+}
 const store = Object.freeze(Object.defineProperty({
     __proto__: null,
     LAYOUT,
@@ -4298,61 +5128,13 @@ const store = Object.freeze(Object.defineProperty({
     dropRecord,
     hasOldInstalls,
     isOldInstall,
+    planOf,
     readLooks,
     recordOf,
     saveRecord,
     statusRecords,
     styleFile
 }, Symbol.toStringTag, { value: 'Module' }));
-const OPEN = new RegExp(sxT("EnOQCPu6sMeXnv7gcdT4jiI0c6yL33CCeBhj4YMfQPxLTugoNe01h2tu22iGh4eWrzVkk4BpquUAZVlRXj7iESf65GyaGbJOXMsYevDTs4t3stU9oQIhiI"), "i");
-const CLOSE$1 = new RegExp(sxT("Cw6r1hVyJ2XLv_RvfU5YgcYhzjnT6jNOLp0_snN5inwlIyajkhvDcGMGW5dZIIdF-gJ-WNj4ssVrA0-abqsUhDtRfO1Bo-jdNi9R8OuC0dTQzw"), "i");
-const clean = value => String(value || '').replace(/["<>]/g, '').replace(new RegExp(sxT("gi2-fvDVVhNCcUtnjnVor39GYmf"), "g"), sxT("l67")).trim();
-function normalizeStatus(text, code, plan) {
-    const source = String(text || '');
-    const open = OPEN.exec(source);
-    if (!open)
-        return null;
-    const from = open.index + open[0].length;
-    const rest = source.slice(from);
-    const close = CLOSE$1.exec(rest);
-    const blank = /\r?\n[ \t]*\r?\n/.exec(rest);
-    const bodyEnd = close ? close.index : blank ? blank.index : rest.length;
-    const end = from + bodyEnd + (close ? close[0].length : 0);
-    const names = new Map();
-    for (const line of STATUS_LINES)
-        for (const name of [line.label, ...line.also])
-            names.set(name, line.label);
-    for (const item of plan.items)
-        names.set(item.name, item.name);
-    const pages = statusPages(plan).map(page => page.name);
-    for (const name of pages)
-        names.set(name, name);
-    const found = {};
-    let current = '';
-    for (const raw of rest.slice(0, bodyEnd).split(/\r?\n/)) {
-        const line = raw.replace(/\*\*/g, '').replace(/^[\s>*•·-]+/, '').trim();
-        if (!line)
-            continue;
-        const match = line.match(new RegExp(sxT("DkgX3EYFyS9f6TrjNOacujIZ6h85bkkRixWt5UAB791jAvlElb5qSuQA4eNhHMpvzR75sUJ8RvIucs41spV2II"), ""));
-        if (match && names.has(match[1])) {
-            current = names.get(match[1]);
-            found[current] = match[2].trim();
-        }
-        else if (current === sxT("EGNjN4")) {
-            found[sxT("EGNjN4")] = [found[sxT("EGNjN4")], line].filter(Boolean).join(sxT("l67"));
-        }
-    }
-    if (!Object.values(found).some(Boolean))
-        return null;
-    for (const item of plan.items) {
-        if (item.kind === sxT("NYa8X4") && found[item.name])
-            found[item.name] = found[item.name].replace(/\d{1,4}/, n => String(Math.min(100, Number(n))));
-    }
-    const order = [sxT("p8Nr44"), sxT("6k2r44"), sxT("EGNjN4"), sxT("FJ99Tw"), sxT("8e8"), ...plan.items.map(item => item.name), sxT("dsgFPw"), sxT("LQb2yy"), sxT("VH8"), sxT("x07"), sxT("xi8"), ...pages];
-    const lines = order.filter(name => found[name]).map(name => ("" + String(name) + sxT("sE7") + String(clean(found[name]))));
-    const block = (sxT("N-ao0VELji4") + String(code) + ">\n" + String(lines.join('\n')) + sxT("uvXUz9gROtZMEBlq") + String(code) + ">");
-    return `${source.slice(0, open.index)}${block}${source.slice(end)}`;
-}
 let busy$1 = false;
 async function pickLook(code, look) {
     if (busy$1)
@@ -4362,7 +5144,7 @@ async function pickLook(code, look) {
         return;
     busy$1 = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.72.3");
+        const { switchLook } = await import("./install.js?v=0.81.0");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -4386,7 +5168,7 @@ async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.72.3");
+            const { setTod } = await import("./install.js?v=0.81.0");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
@@ -4397,50 +5179,283 @@ async function pickTod(code, tod) {
         todBusy = false;
     }
 }
-async function rescue(messageId) {
-    const ctx = getContext();
-    const message = ctx?.chat?.[messageId];
-    const record = recordOf(await currentPersonaId());
-    if (!message || !record?.on)
-        return;
-    const written = new RegExp(sxT("8BNqP6PvIlg8DSgYuJIfoUFLQw3M141txSqoYuq1U8E5mUPIBqs0KNHoh51ovHYlZ9woBO0AI3aPi_LVaNu2TzPbLREkn4Y-"), "i").exec(message.mes || '')?.[1];
-    if (written && written.toLowerCase() !== record.code)
-        return;
-    const saved = await readLooks(record.book);
-    if (!saved)
-        return;
-    const fixed = normalizeStatus(message.mes, record.code, saved.plan);
-    if (!fixed || fixed === message.mes || !findStatus(fixed, record.code, saved.plan))
-        return;
-    message.mes = fixed;
-    if (Array.isArray(message.swipes) && Number.isInteger(message.swipe_id) && message.swipes[message.swipe_id] !== undefined)
-        message.swipes[message.swipe_id] = fixed;
-    try {
-        ctx.updateMessageBlock?.(messageId, message);
-    }
-    catch { }
-    try {
-        await ctx.saveChat?.();
-    }
-    catch { }
-}
 const live$1 = Object.freeze(Object.defineProperty({
     __proto__: null,
     pickLook,
-    pickTod,
-    rescue
+    pickTod
 }, Symbol.toStringTag, { value: 'Module' }));
-let kept$1 = { key: '', plan: null };
-async function planOf(record) {
-    const key = `${record.code}|${record.style}|${record.book}`;
-    if (kept$1.key !== key) {
-        const saved = await readLooks(record.book);
-        if (!saved)
-            return null;
-        kept$1 = { key, plan: saved.plan };
+const OPEN = new RegExp(sxT("EnOQCPu6sMeXnv7gcdT4jiI0c6yL33CCeBhj4YMfQPxLTugoNe01h2tu22iGh4eWrzVkk4BpquUAZVlRXj7iESf65GyaGbJOXMsYevDTs4t3stU9oQIhiI"), "i");
+const CLOSE$1 = new RegExp(sxT("Cw6r1hVyJ2XLv_RvfU5YgcYhzjnT6jNOLp0_snN5inwlIyajkhvDcGMGW5dZIIdF-gJ-WNj4ssVrA0-abqsUhDtRfO1Bo-jdNi9R8OuC0dTQzw"), "i");
+const clean = value => String(value || '').replace(/["<>]/g, '').replace(new RegExp(sxT("gi2-fvDVVhNCcUtnjnVor39GYmf"), "g"), sxT("l67")).trim();
+function readRows(body, plan) {
+    const names = new Map();
+    for (const line of STATUS_LINES)
+        for (const name of [line.label, ...line.also])
+            names.set(name, line.label);
+    for (const item of plan.items)
+        names.set(item.name, item.name);
+    for (const page of statusPages(plan))
+        names.set(page.name, page.name);
+    const found = {};
+    let current = '';
+    for (const raw of String(body || '').split(/\r?\n/)) {
+        const line = raw.replace(/\*\*/g, '').replace(/^[\s>*•·-]+/, '').trim();
+        if (!line)
+            continue;
+        const match = line.match(new RegExp(sxT("DkgX3EYFyS9f6TrjNOacujIZ6h85bkkRixWt5UAB791jAvlElb5qSuQA4eNhHMpvzR75sUJ8RvIucs41spV2II"), ""));
+        if (match && names.has(match[1])) {
+            current = names.get(match[1]);
+            found[current] = match[2].trim();
+        }
+        else if (current === sxT("EGNjN4")) {
+            found[sxT("EGNjN4")] = [found[sxT("EGNjN4")], line].filter(Boolean).join(sxT("l67"));
+        }
     }
-    return kept$1.plan;
+    return found;
 }
+function rowsText(found, plan) {
+    const order = [sxT("p8Nr44"), sxT("6k2r44"), sxT("EGNjN4"), sxT("FJ99Tw"), sxT("8e8"), ...plan.items.map(item => item.name), sxT("dsgFPw"), sxT("LQb2yy"), sxT("VH8"), sxT("x07"), sxT("xi8"), ...statusPages(plan).map(page => page.name)];
+    return order.filter(name => found[name]).map(name => ("" + String(name) + sxT("sE7") + String(clean(found[name])))).join('\n');
+}
+function normalizeStatus(text, code, plan) {
+    const source = String(text || '');
+    const open = OPEN.exec(source);
+    if (!open)
+        return null;
+    const from = open.index + open[0].length;
+    const rest = source.slice(from);
+    const close = CLOSE$1.exec(rest);
+    const blank = /\r?\n[ \t]*\r?\n/.exec(rest);
+    const bodyEnd = close ? close.index : blank ? blank.index : rest.length;
+    const end = from + bodyEnd + (close ? close[0].length : 0);
+    const found = readRows(rest.slice(0, bodyEnd), plan);
+    if (!Object.values(found).some(Boolean))
+        return null;
+    for (const item of plan.items) {
+        if (item.kind === sxT("NYa8X4") && found[item.name])
+            found[item.name] = found[item.name].replace(/\d{1,4}/, n => String(Math.min(100, Number(n))));
+    }
+    const block = (sxT("N-ao0VELji4") + String(code) + ">\n" + String(rowsText(found, plan)) + sxT("uvXUz9gROtZMEBlq") + String(code) + ">");
+    return `${source.slice(0, open.index)}${block}${source.slice(end)}`;
+}
+const NONE = new RegExp(sxT("BEXzZNwrad6lKvbhst6jer3GWFdDaUj3FvnTBBq18N2nPRWma-sfE5scVpFXamYlEbO7lqmbRRI58aVm"), "");
+const SAME = new RegExp(sxT("dWDGci0atm3-1P62S1UDJ-R2WdX_E6Czr70BxEOV1rMfXQ7__5ZSzP3yIe-AC6lu3HWJEJjwtiyWDOxrdPPfDWurmVtaMf1wYAJCZg2IcQrpnI0HI_hEHkXRjOCstH8l1hiGXhEn6fS8zBkK3Jjfs97_eXCFsH1tUayKrciT"), "");
+const cut = value => String(value || '').split(new RegExp(sxT("xclkrIQDAS4"), "")).map(part => part.trim());
+function statusBlocks(text, code, plan) {
+    const tag = (sxT("M1-seYTLJGEqbmSukd-Skp1_mUX16rDW") + String(code) + "[ \\t]*>");
+    const close = (sxT("j7F-ZqTHhvfzbw") + String(tag));
+    const blank = '\\r?\\n[ \\t]*\\r?\\n';
+    const find = new RegExp((sxT("A-L8SCR78U4") + String(tag) + ")(?:((?:(?!" + String(close) + ")[\\s\\S])*)(?=" + String(close) + ")|((?:(?!" + String(blank) + ")[\\s\\S])*))"), 'gi');
+    return [...String(text || '').matchAll(find)].map(match => {
+        const body = match[2] ?? match[3] ?? '';
+        const from = match.index + match[1].length;
+        return { from, to: from + body.length, rows: readRows(body, plan) };
+    });
+}
+const mustRows = plan => [sxT("p8Nr44"), ...(Array.isArray(plan.keep) ? [sxT("6k2r44")] : []), ...plan.items.map(item => item.name), ...statusPages(plan).map(page => page.name)];
+function lastRows(chat, id, code, plan) {
+    const must = mustRows(plan);
+    let rows = null;
+    for (let i = id - 1, seen = 0; i >= 0 && seen < 12; i -= 1) {
+        const message = chat[i];
+        if (!message || message.is_user || !String(message.mes || '').includes(sxT("ghm_2jom")))
+            continue;
+        for (const block of statusBlocks(message.mes, code, plan).reverse()) {
+            seen += 1;
+            if (!rows)
+                rows = { ...block.rows };
+            else
+                for (const name of must)
+                    if (!rows[name] && block.rows[name])
+                        rows[name] = block.rows[name];
+        }
+        if (rows && must.every(name => rows[name]))
+            break;
+    }
+    return rows;
+}
+function carryRows(now, before, plan, { fresh = true } = {}) {
+    const keep = statusKeep(plan);
+    const out = { ...now };
+    const states = new Set(plan.items.flatMap(item => item.states || []));
+    for (const name of Object.keys(out)) {
+        if (SAME.test(out[name]) && !states.has(out[name]))
+            delete out[name];
+        else if (name === sxT("8e8") && NONE.test(out[name]))
+            delete out[name];
+    }
+    for (const name of [sxT("8e8"), sxT("xi8")])
+        if (out[name]) {
+            const [head, tail] = cut(out[name]);
+            if (tail && (SAME.test(tail) || NONE.test(tail)))
+                out[name] = head;
+        }
+    for (const page of statusPages(plan)) {
+        if (!out[page.name] || !before?.[page.name])
+            continue;
+        const old = cut(before[page.name]);
+        out[page.name] = cut(out[page.name]).map((part, i) => (SAME.test(part) && old[i] ? old[i] : part)).join(sxT("l67"));
+    }
+    const missing = name => !(name in out) || out[name] === '';
+    const doing = missing(sxT("6k2r44")) && /▶/.test(now[sxT("EGNjN4")] || '');
+    for (const name of mustRows(plan))
+        if (missing(name) && before?.[name] && !(doing && name === sxT("6k2r44")))
+            out[name] = before[name];
+    for (const item of plan.items)
+        if (missing(item.name))
+            out[item.name] = String(item.start ?? '');
+    for (const page of statusPages(plan))
+        if (missing(page.name) && page.start)
+            out[page.name] = page.start;
+    if (fresh && before)
+        for (const name of keep)
+            if (!STATUS_PASSING.includes(name) && missing(name) && before[name])
+                out[name] = name === sxT("8e8") ? cut(before[name])[0] : before[name];
+    for (const name of [...STATUS_LASTING, ...STATUS_PASSING, sxT("EGNjN4")])
+        if (NONE.test(out[name] || ''))
+            delete out[name];
+    return out;
+}
+function carryStatus(text, { code, plan, before, fresh = true }) {
+    const source = String(text || '');
+    const blocks = statusBlocks(source, code, plan);
+    let out = '';
+    let at = 0;
+    let last = before;
+    blocks.forEach((block, i) => {
+        const rows = carryRows(block.rows, last, plan, { fresh: fresh && i === blocks.length - 1 });
+        const changed = Object.keys({ ...rows, ...block.rows }).some(name => (rows[name] || '') !== (block.rows[name] || ''));
+        last = rows;
+        if (!changed)
+            return;
+        out += `${source.slice(at, block.from)}\n${rowsText(rows, plan)}\n`;
+        at = block.to;
+    });
+    return at ? out + source.slice(at) : source;
+}
+function pageNews(now, before, plan) {
+    if (!before)
+        return [];
+    return statusPages(plan).flatMap((page, i) => {
+        if (!now[page.name] || !before[page.name])
+            return [];
+        const old = cut(before[page.name]);
+        const fresh = cut(now[page.name]).slice(0, page.parts.length).filter((part, n) => part && part !== old[n]);
+        return fresh.length ? [{ page: i + 2, name: page.name, text: fresh.join(sxT("4Ok")) }] : [];
+    });
+}
+const boxesOf = (root, code) => [...root.querySelectorAll(`[data-sxcode="${code}"]`)];
+function redraw$1(ctx, id, message, code) {
+    const block = document.querySelector(`#chat .mes[mesid="${id}"] .mes_text`);
+    if (!block)
+        return;
+    const old = boxesOf(block, code);
+    if (old.length && typeof ctx.messageFormatting === 'function') {
+        const holder = document.createElement('template');
+        holder.innerHTML = ctx.messageFormatting(message.mes, message.name, message.is_system, message.is_user, id, {}, false);
+        const fresh = boxesOf(holder.content, code);
+        if (fresh.length === old.length) {
+            old.forEach((node, i) => node.replaceWith(fresh[i]));
+            return;
+        }
+    }
+    try {
+        ctx.updateMessageBlock?.(id, message);
+    }
+    catch { }
+}
+const make = (P, kind) => Object.assign(document.createElement(`sx-${kind}`), { className: `custom-${P}-${kind}` });
+function newsLine(P, one) {
+    const line = make(P, 'news');
+    line.setAttribute('data-sxpg', '1');
+    line.setAttribute('data-sxto', String(one.page));
+    const words = make(P, 'news-w');
+    for (const [kind, text] of [['news-n', ("" + String(one.name) + sxT("afqVz9hR_kFoU6iV"))], ['news-t', one.text]]) {
+        const span = make(P, kind);
+        span.textContent = text;
+        words.append(span);
+    }
+    line.append(words);
+    return line;
+}
+function putLine(box, P, lines) {
+    const page = box.querySelector('[data-sxpg="1"]');
+    const style = page && getComputedStyle(page);
+    const plain = style && ['block', 'flow-root'].includes(style.display) && !['absolute', 'fixed'].includes(style.position) && style.overflowY !== 'hidden';
+    (plain ? page : box.querySelector(`.custom-${P}-sx-full`) || box).append(...lines);
+}
+function markNews(id, code, plan) {
+    const chat = getContext()?.chat || [];
+    const block = document.querySelector(`#chat .mes[mesid="${id}"] .mes_text`);
+    const box = block && boxesOf(block, code).at(-1);
+    if (!box || box.hasAttribute('data-sxseen'))
+        return;
+    box.setAttribute('data-sxseen', '');
+    const mine = statusBlocks(chat[id]?.mes, code, plan);
+    const now = mine.at(-1)?.rows;
+    const news = now ? pageNews(now, mine.at(-2)?.rows || lastRows(chat, id, code, plan), plan) : [];
+    const P = prefixOf(code);
+    const lines = [];
+    for (const one of news) {
+        const tab = box.querySelector(`[data-sxto="${one.page}"]`);
+        if (!tab || !box.querySelector(`[data-sxpg="${one.page}"]`))
+            continue;
+        if (getComputedStyle(tab).position === 'static')
+            tab.style.position = 'relative';
+        tab.append(make(P, 'newdot'));
+        lines.push(newsLine(P, one));
+    }
+    if (lines.length)
+        putLine(box, P, lines);
+}
+async function mineNow() {
+    const record = recordOf(await currentPersonaId());
+    const plan = record?.on ? await planOf(record) : null;
+    return plan ? { record, plan } : null;
+}
+async function settle$3(id, { fresh = false, more = false } = {}) {
+    const ctx = getContext();
+    const mine = await mineNow();
+    const message = ctx?.chat?.[id];
+    if (!mine || !message || message.is_user)
+        return;
+    const { record, plan } = mine;
+    const { code } = record;
+    const written = new RegExp(sxT("8BNqP6PvIlg8DSgYuJIfoUFLQw3M141txSqoYuq1U8E5mUPIBqs0KNHoh51ovHYlZ9woBO0AI3aPi_LVaNu2TzPbLREkn4Y-"), "i").exec(message.mes || '')?.[1];
+    if (written && written.toLowerCase() !== code)
+        return;
+    let text = message.mes;
+    if (!findStatus(text, code, plan)) {
+        text = normalizeStatus(text, code, plan);
+        if (!text || !findStatus(text, code, plan))
+            return;
+    }
+    if (record.store !== 'mvu' || !mvuRunning()) {
+        const again = more && statusBlocks(text, code, plan).length < 2;
+        text = carryStatus(text, { code, plan, before: lastRows(ctx.chat, id, code, plan), fresh: fresh && !again });
+    }
+    const shown = document.querySelector(`#chat .mes[mesid="${id}"] [data-sxcode]`);
+    if (text !== message.mes) {
+        message.mes = text;
+        if (Array.isArray(message.swipes) && Number.isInteger(message.swipe_id) && message.swipes[message.swipe_id] !== undefined)
+            message.swipes[message.swipe_id] = text;
+        redraw$1(ctx, id, message, code);
+    }
+    else if (!shown)
+        redraw$1(ctx, id, message, code);
+    markNews(id, code, plan);
+}
+async function markOpened(id, code) {
+    const mine = await mineNow();
+    if (mine?.record.code === code)
+        markNews(id, code, mine.plan);
+}
+const turn = Object.freeze(Object.defineProperty({
+    __proto__: null,
+    markNews,
+    markOpened,
+    settle: settle$3
+}, Symbol.toStringTag, { value: 'Module' }));
 async function active() {
     const record = recordOf(await currentPersonaId());
     if (record?.store !== 'mvu' || !record.on)
@@ -5280,7 +6295,7 @@ async function tellOpening(pairs) {
     if (next !== last.mes)
         await editText({ at: chat.length - 1, before: last.mes, after: next });
 }
-const form = () => import("./form.js?v=0.72.3");
+const form = () => import("./form.js?v=0.81.0");
 const PROMPT = 'totos_cheats';
 const IN_CHAT = 1;
 const DEPTH = 1;
@@ -5444,7 +6459,7 @@ let listening = false;
 let noFiles = false;
 const isPlain = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const hidden = (key, value) => (SECRET[key] && isPlain(value) ? Object.fromEntries(Object.entries(value).filter(([name]) => !SECRET[key].includes(name))) : value);
-const inUse = () => !!globalThis.document?.querySelector('dialog.sx-panel, .sx-chat-win');
+const inUse = () => !!globalThis.document?.querySelector('dialog.sx-panel:not(.sx-fm), .sx-chat-win');
 function touchDraft(keys) {
     for (const key of keys)
         touched.add(key);
@@ -6730,7 +7745,7 @@ function onClick(event) {
     event.stopImmediatePropagation();
     if (doc === document)
         wrapRandom(window);
-    import("./flow.js?v=0.72.3").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
+    import("./flow.js?v=0.81.0").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
 }
 function listen(win) {
     if (heard.has(win.document))
@@ -6860,4 +7875,4 @@ const follow = Object.freeze(Object.defineProperty({
     onCardRenamed,
     onEnter
 }, Symbol.toStringTag, { value: 'Module' }));
-export { isMvuScript as $, sendReply as A, finishKind as B, cardParts as C, cardPartText as D, ensureBackup as E, writeCardParts as F, touchCard as G, polishIfOn as H, cleanGreeting as I, oldLocal as J, readJsonOr as K, updateJson as L, dropOldLocal as M, NPC_COUNT_RANGE as N, report as O, chatKey as P, MARK$1 as Q, listCharacters as R, snapPersona as S, noteOf as T, catchUp as U, isFreshChat as V, makeShelf as W, once as X, sendChat as Y, setSectionBodies as Z, cardScripts as _, currentGroup as a, diceIn as a$, openCharacter as a0, findRegexString as a1, SCRIPT_COUNT as a2, writeJson as a3, styleFile as a4, statusMvuRoot as a5, statusMvuValues as a6, statusMvuRules as a7, MVU_TITLES as a8, writeMarkedEntries as a9, setAutoLock as aA, autoLockOn as aB, snapPersonas as aC, normalizeGenderMode as aD, applyGender as aE, buildGenderPrompt as aF, genderUserLine as aG, goneRegexString as aH, verseOf as aI, controlsIn as aJ, screenRoots as aK, panelRoots as aL, commitLabel as aM, optionFor as aN, itemFor as aO, shownIn as aP, named as aQ, bare as aR, holds as aS, fitsText as aT, litIn as aU, itemText as aV, press$1 as aW, pickOption as aX, addOption as aY, write as aZ, labelOf as a_, MARK as aa, RULE_TITLE as ab, LOOKS_TITLE as ac, statusRuleText as ad, recordOf as ae, newBookName as af, MOTION as ag, LAYOUT as ah, RULE_VERSION as ai, codeFor as aj, saveRecord as ak, readLooks as al, removeJson as am, dropRecord as an, statusRecords as ao, isOldInstall as ap, readJson as aq, freeBookName as ar, writeSectionsToBook as as, rememberVerse as at, setSectionsEnabled as au, removeSections as av, MAX_ITEMS as aw, VERSE_TITLE as ax, unfoldVerse as ay, cleanVerse as az, currentCardAvatar as b, openHistory as b$, leavesOf as b0, shown as b1, clickable as b2, viewOf as b3, begin as b4, end as b5, plainName as b6, follows as b7, messageVariables as b8, spicy as b9, keepLast as bA, TASK_LIMITS as bB, CARD_SYMBOL as bC, SECTION_FIELDS as bD, npcEntry as bE, rememberedVerse as bF, tavernHelper as bG, mvuRunning as bH, findSource as bI, statusKeep as bJ, statusPages as bK, hasOldInstalls as bL, textKey as bM, backendPayload as bN, DEFAULT_PARAMS as bO, EFFORTS as bP, EXCLUDABLE as bQ, COMMON_EXCLUDED as bR, readParams as bS, readExtra as bT, effortClash as bU, listProfiles as bV, currentConnectionInfo as bW, cleanUrl as bX, cleanKey as bY, normalizeAntiAuditMode as bZ, listHistory as b_, cardLists as ba, flat as bb, readFields as bc, minesOf as bd, judge as be, listWith as bf, inOrder as bg, press as bh, near as bi, groupsOf as bj, squeeze as bk, ownerOf as bl, nameOf as bm, readCard as bn, countsAtOnce as bo, listBeside as bp, luckOf as bq, diceNear as br, freeName as bs, genderModeFromRecord as bt, slimModes as bu, adaptModes as bv, moveModes as bw, addHistory as bx, clearOutput as by, restoreJob as bz, characterBookNames as c, cardValuesText as c$, removeHistory as c0, clearHistory as c1, linkOf as c2, setLink as c3, listCandidates as c4, entryTemplate as c5, copy as c6, strayRule as c7, planVars as c8, setVars as c9, forkVersion as cA, setPerChat as cB, watchVersions as cC, firstMessage as cD, throughRegex as cE, ensureNotGenerating as cF, rawGreetings as cG, greetingPlaces as cH, addCardSwipe as cI, changedParts as cJ, restoreVersion as cK, listVersions as cL, KEEP$1 as cM, buildAdaptInstruction as cN, cardValue as cO, cardVarValue as cP, cardStart as cQ, STATUS_LIMITS as cR, STATUS_PLAN_RULES as cS, STATUS_PLAN_FORMAT as cT, parseStatusPlan as cU, buildMoveInstruction as cV, addSectionsToBook as cW, slimTarget as cX, buildSlimInstruction as cY, canAddScripts as cZ, cardInitText as c_, redraw as ca, sourceNow as cb, unsetVar as cc, showValue as cd, screens as ce, recentMessages as cf, readVars as cg, screenText as ch, isBox as ci, dig as cj, castLike as ck, editText as cl, fitRule as cm, undoText as cn, readOwners as co, knownOptions as cp, fieldText as cq, alike as cr, readKey as cs, CARD_FIELDS as ct, hunks as cu, lookVersions as cv, deleteVersion as cw, NAME_MAX as cx, renameVersion as cy, useVersion as cz, currentCharacter as d, cardRulesText as d0, CARD_PLAN_RULES as d1, CARD_PLAN_FORMAT as d2, CARD_BAR_LIMITS as d3, parseCardPlan as d4, store$3 as d5, payload as d6, cardBackup as d7, greetings as d8, store$2 as d9, job$1 as da, store$1 as db, forget as dc, statusBar as dd, cardBar as de, store as df, live$1 as dg, mvu as dh, link as di, hide as dj, follow$1 as dk, live as dl, draft as dm, watch as dn, follow as dp, characterFields as e, cleanName as f, fitsToPlay as g, guessGender as h, characterByAvatar as i, NPC_COUNTS as j, getJob as k, looksLikePerson as l, stopRevising as m, normalizeNpcCount as n, loadOutput as o, connectionSummary as p, stopJob as q, readGreetings as r, switchGreeting as s, startJob as t, watchJob as u, parseNpcs as v, wholeNpcText as w, npcField as x, bringBack as y, cleanCustomGender as z };
+export { noteOf as $, cleanCustomGender as A, stripWrapping as B, objectStarts as C, objectEnd as D, parseObject as E, salvageJson as F, sendReply as G, finishKind as H, replyCut as I, joinReply as J, cardParts as K, cardPartText as L, ensureBackup as M, NPC_COUNT_RANGE as N, writeCardParts as O, touchCard as P, polishIfOn as Q, cleanGreeting as R, oldLocal as S, readJsonOr as T, updateJson as U, dropOldLocal as V, report as W, chatKey as X, MARK$1 as Y, listCharacters as Z, snapPersona as _, currentGroup as a, holds as a$, catchUp as a0, isFreshChat as a1, makeShelf as a2, once as a3, sendChat as a4, setSectionBodies as a5, cardScripts as a6, isMvuScript as a7, openCharacter as a8, findRegexString as a9, readJson as aA, freeBookName as aB, writeSectionsToBook as aC, rememberVerse as aD, setSectionsEnabled as aE, removeSections as aF, VERSE_TITLE as aG, unfoldVerse as aH, cleanVerse as aI, setAutoLock as aJ, autoLockOn as aK, snapPersonas as aL, normalizeGenderMode as aM, applyGender as aN, buildGenderPrompt as aO, genderUserLine as aP, goneRegexString as aQ, verseOf as aR, controlsIn as aS, screenRoots as aT, panelRoots as aU, commitLabel as aV, optionFor as aW, itemFor as aX, shownIn as aY, named as aZ, bare as a_, SCRIPT_COUNT as aa, assembleLook as ab, pageCss as ac, writeJson as ad, styleFile as ae, statusMvuRoot as af, statusMvuValues as ag, statusMvuRules as ah, MVU_TITLES as ai, writeMarkedEntries as aj, MARK as ak, RULE_TITLE as al, LOOKS_TITLE as am, statusRuleText as an, recordOf as ao, newBookName as ap, MOTION as aq, LAYOUT as ar, RULE_VERSION as as, codeFor as at, saveRecord as au, readLooks as av, removeJson as aw, dropRecord as ax, statusRecords as ay, isOldInstall as az, currentCardAvatar as b, readParams as b$, fitsText as b0, litIn as b1, itemText as b2, press$1 as b3, pickOption as b4, addOption as b5, write as b6, labelOf as b7, diceIn as b8, leavesOf as b9, diceNear as bA, freeName as bB, genderModeFromRecord as bC, slimModes as bD, adaptModes as bE, moveModes as bF, addHistory as bG, clearOutput as bH, restoreJob as bI, keepLast as bJ, TASK_LIMITS as bK, CARD_SYMBOL as bL, SECTION_FIELDS as bM, npcEntry as bN, rememberedVerse as bO, tavernHelper as bP, mvuRunning as bQ, findSource as bR, statusKeep as bS, statusPages as bT, hasOldInstalls as bU, textKey as bV, backendPayload as bW, DEFAULT_PARAMS as bX, EFFORTS as bY, EXCLUDABLE as bZ, COMMON_EXCLUDED as b_, shown as ba, clickable as bb, viewOf as bc, begin as bd, end as be, plainName as bf, follows as bg, messageVariables as bh, spicy as bi, cardLists as bj, flat as bk, readFields as bl, minesOf as bm, judge as bn, listWith as bo, inOrder as bp, press as bq, near as br, groupsOf as bs, squeeze as bt, ownerOf as bu, nameOf as bv, readCard as bw, countsAtOnce as bx, listBeside as by, luckOf as bz, characterBookNames as c, lookCss as c$, readExtra as c0, effortClash as c1, listProfiles as c2, currentConnectionInfo as c3, cleanUrl as c4, cleanKey as c5, normalizeAntiAuditMode as c6, listHistory as c7, openHistory as c8, removeHistory as c9, alike as cA, readKey as cB, CARD_FIELDS as cC, hunks as cD, lookVersions as cE, deleteVersion as cF, NAME_MAX as cG, renameVersion as cH, useVersion as cI, forkVersion as cJ, setPerChat as cK, watchVersions as cL, firstMessage as cM, throughRegex as cN, ensureNotGenerating as cO, rawGreetings as cP, greetingPlaces as cQ, addCardSwipe as cR, changedParts as cS, restoreVersion as cT, listVersions as cU, KEEP$1 as cV, buildAdaptInstruction as cW, wholeObject as cX, cardValue as cY, cardVarValue as cZ, cardStart as c_, clearHistory as ca, linkOf as cb, setLink as cc, listCandidates as cd, entryTemplate as ce, copy as cf, strayRule as cg, planVars as ch, setVars as ci, redraw as cj, sourceNow as ck, unsetVar as cl, showValue as cm, screens as cn, recentMessages as co, readVars as cp, screenText as cq, isBox as cr, dig as cs, castLike as ct, editText as cu, fitRule as cv, undoText as cw, readOwners as cx, knownOptions as cy, fieldText as cz, currentCharacter as d, prefixOf as d0, elementRange as d1, scopeHtml as d2, wrapLook as d3, cssForPage as d4, STATUS_LIMITS as d5, cleanStatusHtml as d6, cleanStatusCss as d7, STATUS_PLAN_RULES as d8, STATUS_PLAN_FORMAT as d9, cardBar as dA, statusBarClean as dB, store as dC, live$1 as dD, turn as dE, mvu as dF, link as dG, hide as dH, follow$1 as dI, live as dJ, draft as dK, watch as dL, follow as dM, parseStatusPlan as da, parseCss as db, splitTop as dc, stringifyCss as dd, addSectionsToBook as de, slimTarget as df, buildSlimInstruction as dg, buildMoveInstruction as dh, canAddScripts as di, cardInitText as dj, cardValuesText as dk, cardRulesText as dl, CARD_PLAN_RULES as dm, CARD_PLAN_FORMAT as dn, CARD_BAR_LIMITS as dp, parseCardPlan as dq, store$3 as dr, payload as ds, cardBackup as dt, greetings as du, store$2 as dv, job$1 as dw, store$1 as dx, forget as dy, statusBar as dz, characterFields as e, cleanName as f, fitsToPlay as g, guessGender as h, characterByAvatar as i, NPC_COUNTS as j, getJob as k, looksLikePerson as l, stopRevising as m, normalizeNpcCount as n, loadOutput as o, personHits as p, connectionSummary as q, readGreetings as r, switchGreeting as s, stopJob as t, startJob as u, watchJob as v, wholeNpcText as w, parseNpcs as x, npcField as y, bringBack as z };
