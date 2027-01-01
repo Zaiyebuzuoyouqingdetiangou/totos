@@ -1,12 +1,11 @@
-import { h as readUi, w as writeUi } from "./boot.js?v=0.86.0";
-import { aX as cleanUrl } from "./chat.js?v=0.86.0";
+import { h as readUi, w as writeUi } from "./boot.js?v=0.86.1";
+import { aX as linkOf } from "./chat.js?v=0.86.1";
 const NAME = 'antiTruncation';
 const MOST = 20;
 const KEEP = 30 * 86400000;
 const EMPTY_TWICE = 2;
 function channelOf(connection) {
-    const url = cleanUrl(connection?.manualUrl);
-    const model = String(connection?.manualModel || '').trim();
+    const { url, model } = linkOf(connection);
     return url && model ? `${url}|${model}` : '';
 }
 const usable = record => !!record && typeof record === 'object' && Date.now() - (Number(record.at) || 0) < KEEP && (record.mode === 'auto' || record.mode === 'off' || Number(record.empty) > 0);

@@ -1,5 +1,5 @@
-import { sxT } from "../textTable.js?v=0.86.0";
-import { l as listSongs, r as readSong } from "./store3.js?v=0.86.0";
+import { sxT } from "../textTable.js?v=0.86.1";
+import { l as listSongs, r as readSong } from "./store3.js?v=0.86.1";
 const counted = new Map();
 const NUMBERS = sxT("yutw5dZpluOmvcAPWzA3OV60OqI");
 const versionName = at => (sxT("Yba") + String(NUMBERS[at] || at + 1) + sxT("oby"));

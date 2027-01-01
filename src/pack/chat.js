@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.86.0";
-import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as readWorldBook, d as swipeTexts, f as samePlain, g as plainText, h as hasSwipes, i as addSwipe, j as extraGreetings, k as swipeNow, m as showSwipe, o as keepGreeting, H as HEADING, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, I as chatList, J as forgetBranch, K as renameCard, L as forgetCard, M as switchPersona } from "./idle.js?v=0.86.0";
-import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, j as loadReasoningModule, k as loadRegexModule, f as saveSettings, w as writeUi, h as readUi, m as restoreDraft$1, n as saveSettingsNow, o as startPlayAs, b as saveHostSettings, p as personaFromMessage, F as FREE, q as chatNow$1, u as cheatsOf, v as notStarted, x as saveCheats, y as penOf } from "./boot.js?v=0.86.0";
+import { sxT } from "../textTable.js?v=0.86.1";
+import { p as plainLines, w as worldBookNames, b as bookTask, l as loadRawWorldBook, n as nextEntryUid, s as saveWorldBook, r as readPersona, a as writePersonaDescription, e as errorText, c as readWorldBook, d as swipeTexts, f as samePlain, g as plainText, h as hasSwipes, i as addSwipe, j as extraGreetings, k as swipeNow, m as showSwipe, o as keepGreeting, H as HEADING, q as splitSections, t as fieldValue, u as listPersonas, v as forgetPersonas, x as forgetPersona, y as currentPersonaId, z as personaById, A as cardKeyNow, B as chatNow, C as lockPersonaToChat, D as remember, E as forgetBranchNames, F as stripExt, G as renameBranch, I as chatList, J as forgetBranch, K as renameCard, L as forgetCard, M as switchPersona } from "./idle.js?v=0.86.1";
+import { g as getContext, i as inGroupChat, l as loadWorldInfoModule, r as requestHeaders, t as toast, e as getSettings, c as loadScriptModule, j as loadReasoningModule, k as loadCustomProvidersModule, m as loadSecretsModule, n as loadRegexModule, f as saveSettings, w as writeUi, h as readUi, o as restoreDraft$1, p as saveSettingsNow, q as startPlayAs, b as saveHostSettings, u as personaFromMessage, F as FREE, v as chatNow$1, x as cheatsOf, y as notStarted, z as saveCheats, A as penOf } from "./boot.js?v=0.86.1";
 function tavernHelper() {
     const helper = globalThis.TavernHelper;
     return helper && typeof helper.getVariables === 'function' && typeof helper.updateVariablesWith === 'function' ? helper : null;
@@ -703,6 +703,9 @@ function backendPayload() {
         vertexai_auth_mode: oai.vertexai_auth_mode,
         zai_endpoint: oai.zai_endpoint,
     };
+    const active = oai.chat_completion_source === 'custom' && oai.custom_provider_state?.version === 1 ? oai.custom_provider_state.active : null;
+    if (active)
+        payload.custom_auth = { version: 1, auth: active.auth, credential: active.credential };
     if (Number.isFinite(Number(oai.temp_openai)))
         payload.temperature = Number(oai.temp_openai);
     for (const key of Object.keys(payload))
@@ -1395,6 +1398,86 @@ function splitHostError(raw) {
     const said = text.slice(hit.index + hit[0].length).split(/\r?\n/).map(line => line.trim()).filter(line => line && !ADDRESS.test(line));
     return { text: text.slice(0, hit.index).trimEnd(), message: said.join(' ').slice(0, 400) || sxT("j-lAi0MCFcV6DEZRZR1dCQRXq3sF_4") };
 }
+const object = value => !!value && typeof value === 'object' && !Array.isArray(value);
+const ownLink = profile => (object(profile) && Object.hasOwn(profile, 'custom-connection') ? profile['custom-connection'] : undefined);
+function customProfile(connection) {
+    try {
+        const service = getContext().ConnectionManagerRequestService;
+        const profile = service.getSupportedProfiles().find(item => String(item.id) === connection.profileId);
+        if (service.validateProfile(profile)?.source !== 'custom')
+            return null;
+        if (ownLink(profile)?.excluded || !['', 'openai_compat'].includes(String(profile['custom-api-format'] || '')))
+            return null;
+        return profile;
+    }
+    catch {
+        return null;
+    }
+}
+function takesTools(connection) {
+    if (connection?.source === 'manual')
+        return true;
+    if (connection?.source === 'profile')
+        return !!customProfile(connection);
+    return getContext()?.mainApi === 'openai' && getContext().chatCompletionSettings?.chat_completion_source === 'custom';
+}
+function linkOf$1(connection) {
+    if (connection?.source === 'manual')
+        return { url: cleanUrl(connection.manualUrl), model: String(connection.manualModel || '').trim() };
+    if (!takesTools(connection))
+        return { url: '', model: '' };
+    if (connection.source !== 'profile')
+        return { url: cleanUrl(getContext().chatCompletionSettings.custom_url), model: String(connection.model || currentConnectionInfo().model || '').trim() };
+    const profile = customProfile(connection);
+    const own = ownLink(profile)?.settings;
+    return { url: cleanUrl(own?.custom_url ?? profile['api-url']), model: String(connection.model || own?.custom_model || profile.model || '').trim() };
+}
+function profilePostProcessing(connection) {
+    const profile = customProfile(connection);
+    const value = String(ownLink(profile)?.settings?.custom_prompt_post_processing ?? profile?.['prompt-post-processing'] ?? '');
+    return value === 'none' ? '' : value;
+}
+async function profileBody(ctx, connection, request) {
+    const profile = customProfile(connection);
+    if (!profile)
+        throw new Error(sxT("Mq3-konEF_cGqYkLBPfzqTKfbTc91M0yt3eGfCLCSwYwyDpDPIVgDLu4-xS-k7Q0kaJqN2PtPNmpZ7nEszAafI"));
+    const builder = Object.create(ctx.ChatCompletionService, { sendRequest: { value: async (data) => data } });
+    let customConnection = ownLink(profile);
+    const settings = ctx.chatCompletionSettings || {};
+    if (!customConnection && settings.custom_provider_state?.active) {
+        const [providers, secrets] = await Promise.all([loadCustomProvidersModule(), loadSecretsModule()]);
+        const active = secrets?.secret_state?.api_key_custom?.find?.(item => item.active)?.id ?? null;
+        customConnection = providers.resolveLegacyCustomConnection(settings, profile, {}, active);
+    }
+    if (customConnection)
+        return builder.processRequest(request, { customConnection }, false, null);
+    return builder.processRequest({
+        model: profile.model,
+        chat_completion_source: 'custom',
+        secret_id: profile['secret-id'],
+        custom_url: profile['api-url'],
+        custom_api_format: profile['custom-api-format'],
+        custom_prompt_post_processing: profile['prompt-post-processing'],
+        ...request,
+    }, {}, false, null);
+}
+const MUTE = /^(?:Got response status (\d{3})|Response not OK|Bad Request|Unprocessable (?:Entity|Content)|Not Found|Method Not Allowed|Unsupported Media Type|Not Implemented|Internal Server Error|Bad Gateway)$/i;
+const WORTH = [400, 404, 405, 415, 422, 500, 501, 502];
+const QUICK = 20000;
+function unexplained(message, spent) {
+    const match = MUTE.exec(String(message || '').trim());
+    return !!match && spent < QUICK && (!match[1] || WORTH.includes(Number(match[1])));
+}
+async function askAloud(payload, options) {
+    const [{ deliver }, { refusalOf }] = await Promise.all([import("./sending.js?v=0.86.1"), import("./refusal.js?v=0.86.1")]);
+    try {
+        return await deliver({ ...payload, stream: true }, { ...options, stream: true });
+    }
+    catch (error) {
+        const kind = refusalOf({ said: error?.said || String(error?.message || ''), status: Number(error?.status) || 0 });
+        throw Object.assign(error, { toolless: ['tools', 'choice', 'bare'].includes(kind) });
+    }
+}
 const learned = new Map();
 const SMALL = 6000;
 let plainNext = '';
@@ -1407,10 +1490,10 @@ function connectionKey(connection) {
     const oai = getContext()?.chatCompletionSettings || {};
     return `current|${oai.chat_completion_source || ''}|${oai.custom_url || ''}|${connection.model || currentConnectionInfo().model}`;
 }
-const handsIn = (connection, spare) => !!spare && connection.antiTruncation === true && connection.source === 'manual';
-const openHandIn = options => import("./sending.js?v=0.86.0").then(module => module.openHandIn(options)).catch(() => null);
+const handsIn = (connection, spare) => !!spare && connection.antiTruncation === true && takesTools(connection);
+const openHandIn = options => import("./sending.js?v=0.86.1").then(module => module.openHandIn(options)).catch(() => null);
 const hostMax = connection => (connection.source === 'current' ? Number(getContext()?.chatCompletionSettings?.openai_max_tokens) || 0 : 0);
-const sourceOf = connection => (connection.source === 'manual' ? 'custom' : connection.source === 'current' ? getContext()?.chatCompletionSettings?.chat_completion_source : undefined);
+const sourceOf = connection => (connection.source === 'manual' || takesTools(connection) ? 'custom' : connection.source === 'current' ? getContext()?.chatCompletionSettings?.chat_completion_source : undefined);
 async function sendChat(options) {
     return (await sendReply(options)).text;
 }
@@ -1432,25 +1515,30 @@ async function sendReply({ system, user, maxTokens, signal, onText, exact = fals
     const key = connectionKey(connection);
     let wrote = false;
     const antiAuditMode = normalizeAntiAuditMode(connection.antiAuditMode);
-    let useToolWrap = !exact && !image && connection.source !== 'profile' && isToolAntiAuditMode(antiAuditMode);
+    const byProfile = connection.source === 'profile';
+    let useToolWrap = !exact && !image && (!byProfile || takesTools(connection)) && isToolAntiAuditMode(antiAuditMode);
+    let aloud = false;
     let decodeReply = useToolWrap && antiAuditMode === 'tool_d';
     const seen = text => { wrote = true; onText?.(decodeReply ? decodeTierDText(text) : text); };
     const handIn = handsIn(connection, longText) ? await openHandIn({ connection, signal, spare: longText }) : null;
     const once = async (limit) => {
-        if (connection.source === 'profile') {
-            const result = await sendThroughProfile(ctx, connection, messages, limit, !plain, signal, profileParams(ctx, connection, params));
-            if (!plain || typeof result === 'function')
-                return readStream(result, seen);
-            return shown$1(await readRaw(result, sourceOf(connection)), seen);
-        }
-        let reqPayload = { ...backendPayload(), stream: !plain, messages, max_tokens: limit };
-        Object.assign(reqPayload, paramFields(params, reqPayload.chat_completion_source, { body: reqPayload.custom_include_body, exclude: reqPayload.custom_exclude_body }));
+        let reqPayload = { ...(byProfile ? {} : backendPayload()), stream: !plain, messages, max_tokens: limit };
+        if (byProfile)
+            Object.assign(reqPayload, connection.model ? { model: connection.model } : {}, profileParams(ctx, connection, params));
+        else
+            Object.assign(reqPayload, paramFields(params, reqPayload.chat_completion_source, { body: reqPayload.custom_include_body, exclude: reqPayload.custom_exclude_body }));
+        const merging = byProfile && useToolWrap ? profilePostProcessing(connection) : '';
+        if (merging)
+            reqPayload.custom_prompt_post_processing = merging;
         if (useToolWrap)
             reqPayload = applyToolWrapToRequest(reqPayload, antiAuditMode);
-        const handed = handIn?.send(reqPayload, { stream: !plain, source: sourceOf(connection), onText: seen });
+        const whole = () => (byProfile ? profileBody(ctx, connection, reqPayload) : reqPayload);
+        const handed = handIn?.send(whole, { stream: !plain, source: sourceOf(connection), onText: seen });
         if (handed)
             return handed;
-        const result = await ctx.ChatCompletionService.processRequest(reqPayload, {}, !plain, signal || null);
+        if (aloud)
+            return askAloud(await whole(), { signal, source: sourceOf(connection), onText: seen });
+        const result = byProfile ? await sendThroughProfile(ctx, connection, reqPayload, signal) : await ctx.ChatCompletionService.processRequest(reqPayload, {}, !plain, signal || null);
         if (!plain || typeof result === 'function')
             return readStream(result, seen);
         return shown$1(await readRaw(result, sourceOf(connection)), seen);
@@ -1462,6 +1550,7 @@ async function sendReply({ system, user, maxTokens, signal, onText, exact = fals
     let reply;
     for (;;) {
         tried.add(limit);
+        const began = Date.now();
         try {
             reply = await once(limit);
             if (!handIn?.again(reply))
@@ -1477,10 +1566,15 @@ async function sendReply({ system, user, maxTokens, signal, onText, exact = fals
             const errMsg = errorText(error, '');
             if (handIn?.refused(error))
                 continue;
-            if (useToolWrap && !handIn?.sent() && (isToolsUnsupportedError(errMsg) || handIn?.toolless(error))) {
+            if (useToolWrap && !handIn?.sent() && (isToolsUnsupportedError(errMsg) || error?.toolless || handIn?.toolless(error))) {
                 useToolWrap = false;
+                aloud = false;
                 decodeReply = false;
                 handIn?.giveUp();
+                continue;
+            }
+            if (useToolWrap && !aloud && !handIn?.sent() && takesTools(connection) && unexplained(errMsg, Date.now() - began)) {
+                aloud = true;
                 continue;
             }
             const next = nextLimit(errMsg, limit, maxTokens, key);
@@ -1539,7 +1633,7 @@ function profileParams(ctx, connection, params) {
     }
     return paramFields(params, source, {});
 }
-function sendThroughProfile(ctx, connection, messages, maxTokens, stream, signal, extra = {}) {
+async function sendThroughProfile(ctx, connection, { stream, messages, max_tokens: maxTokens, ...overrides }, signal) {
     const service = ctx.ConnectionManagerRequestService;
     if (typeof service?.sendRequest !== 'function') {
         throw new Error(sxT("MCfSQRUv5NBHjGj4NNkRb6JrlB2bs6R5-guZc_gCRo6UIGs_6t9DprGzvrWa5iaZt2YoI0hClnGnVp7TWNIoeYRAPIAFyMbRly7iNw1cljH2umRVBYIgLI"));
@@ -1547,8 +1641,12 @@ function sendThroughProfile(ctx, connection, messages, maxTokens, stream, signal
     if (!listProfiles().some(profile => profile.id === connection.profileId)) {
         throw new Error(sxT("Mq3-konEF_cGqYkLBPfzqTKfbTc91M0yt3eGfCLCSwYwyDpDPIVgDLu4-xS-k7Q0kaJqN2PtPNmpZ7nEszAafI"));
     }
-    const overrides = { ...(connection.model ? { model: connection.model } : {}), ...extra };
-    return service.sendRequest(connection.profileId, messages, maxTokens, { stream, signal: signal || null, extractData: stream, includePreset: false, includeInstruct: false }, overrides);
+    try {
+        return await service.sendRequest(connection.profileId, messages, maxTokens, { stream, signal: signal || null, extractData: stream, includePreset: false, includeInstruct: false }, overrides);
+    }
+    catch (error) {
+        throw error?.cause instanceof Error ? error.cause : error;
+    }
 }
 async function readStream(result, onText) {
     if (typeof result !== 'function') {
@@ -3154,7 +3252,7 @@ async function polishIfOn(kind, text, { before = '', input = null } = {}) {
     if (flavor?.on === false || !String(text || '').trim())
         return text;
     try {
-        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.86.0").then(n => n.c);
+        const { polishPersona, polishStory, ownWordsOf } = await import("./apply.js?v=0.86.1").then(n => n.c);
         const options = { before, own: ownWordsOf(input), world: String(input?.worldMode || ''), rules: flavor?.rules };
         return (await (kind === 'story' ? polishStory : polishPersona)(text, options)).text;
     }
@@ -3363,7 +3461,7 @@ async function readLast() {
 let back = null;
 function bringBack() {
     back ??= (async () => {
-        const [{ takeInflight }, { getJob, restoreJob }, { resumeGuided }] = await Promise.all([Promise.resolve().then(() => inflight), Promise.resolve().then(() => job), import("./ball.js?v=0.86.0").then(n => n.ci)]);
+        const [{ takeInflight }, { getJob, restoreJob }, { resumeGuided }] = await Promise.all([Promise.resolve().then(() => inflight), Promise.resolve().then(() => job), import("./ball.js?v=0.86.1").then(n => n.ci)]);
         if (readUi(HAS))
             expectFiles([FILE$1]);
         const fresh = getJob().status === 'idle' && !getJob().output;
@@ -4103,8 +4201,8 @@ async function startJob(kind, input, { task, scene } = {}) {
     let request;
     let text;
     try {
-        const { buildRequest } = await import("./request.js?v=0.86.0");
-        text = await import("./unfinished.js?v=0.86.0");
+        const { buildRequest } = await import("./request.js?v=0.86.1");
+        text = await import("./unfinished.js?v=0.86.1");
         request = kind === 'continue' && how ? text.carryOnRequest(input, input.previousOutput, how) : buildRequest(kind, input);
     }
     finally {
@@ -4238,9 +4336,9 @@ async function forgetGone(ids) {
         return 0;
     const settings = getSettings();
     if (gone.some(id => settings.statusBars[id]))
-        await quiet$1(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.86.0")).retireStatuses(gone));
+        await quiet$1(sxT("Esgk2U5wUfPrVz4lTt0QIU2LlS2Hs-Zq"), async () => (await import("./gone.js?v=0.86.1")).retireStatuses(gone));
     await quiet$1(sxT("Bfgzl7TE28DMmz2zvvqol6cwjtQhlnRQBU4"), async () => (await Promise.resolve().then(() => store$3)).dropHistories(gone));
-    await quiet$1(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.86.0")).forgetOldAvatars(gone));
+    await quiet$1(sxT("0dC2JlIx-8EjNKBR5Iw_1SoktrfZK-aOkttSi5OD"), async () => (await import("./store.js?v=0.86.1")).forgetOldAvatars(gone));
     let touched = forgetPersonas(gone) > 0;
     for (const id of gone) {
         if (id in settings.penCopies) {
@@ -5608,7 +5706,7 @@ async function pickLook(code, look) {
         return;
     busy$1 = true;
     try {
-        const { switchLook } = await import("./install.js?v=0.86.0");
+        const { switchLook } = await import("./install.js?v=0.86.1");
         await switchLook(owner, look);
     }
     catch (error) {
@@ -5632,7 +5730,7 @@ async function pickTod(code, tod) {
             const owner = Object.entries(statusRecords()).find(([, record]) => record?.code === want.code)?.[0];
             if (!owner || recordOf(owner).tod === want.tod)
                 continue;
-            const { setTod } = await import("./install.js?v=0.86.0");
+            const { setTod } = await import("./install.js?v=0.86.1");
             await setTod(owner, want.tod, { quiet: true });
         }
     }
@@ -6742,7 +6840,7 @@ async function tellOpening(pairs) {
     if (next !== last.mes)
         await editText({ at: chat.length - 1, before: last.mes, after: next });
 }
-const form = () => import("./form.js?v=0.86.0");
+const form = () => import("./form.js?v=0.86.1");
 const PROMPT$1 = 'totos_cheats';
 const IN_CHAT$1 = 1;
 const DEPTH$1 = 1;
@@ -8192,7 +8290,7 @@ function onClick(event) {
     event.stopImmediatePropagation();
     if (doc === document)
         wrapRandom(window);
-    import("./flow.js?v=0.86.0").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
+    import("./flow.js?v=0.86.1").then(({ pickInstead }) => pickInstead({ root, ...found, wins: pages() })).catch(error => { console.warn(sxT("spVJc3-qBFh3mJn8EAq_h6I3fZ2G00mXrBkPpI"), error); found.node.click(); });
 }
 function listen(win) {
     if (heard.has(win.document))
@@ -8438,4 +8536,4 @@ const home = Object.freeze(Object.defineProperty({
     goHome,
     onPicked
 }, Symbol.toStringTag, { value: 'Module' }));
-export { connectionSummary as $, listCharacters as A, undoRecord as B, snapPersona as C, revertIn as D, currentCardAvatar as E, noteOf as F, catchUp as G, openFloor as H, smallUndo as I, currentGroup as J, characterFields as K, switchGreeting as L, MARK$2 as M, NPC_COUNT_RANGE as N, readGreetings as O, cleanName as P, personHits as Q, looksLikePerson as R, fitsToPlay as S, guessGender as T, characterByAvatar as U, normalizeNpcCount as V, NPC_COUNTS as W, wholeNpcText as X, getJob as Y, stopRevising as Z, loadOutput as _, objectEnd as a, genderUserLine as a$, stopJob as a0, startJob as a1, watchJob as a2, parseNpcs as a3, npcField as a4, bringBack as a5, VERSE_TITLE as a6, unfoldVerse as a7, cleanVerse as a8, once as a9, writeMarkedEntries as aA, MARK as aB, RULE_TITLE as aC, LOOKS_TITLE as aD, statusRuleText as aE, recordOf as aF, MOTION as aG, LAYOUT as aH, RULE_VERSION as aI, codeFor as aJ, saveRecord as aK, readLooks as aL, removeJson as aM, dropRecord as aN, statusRecords as aO, isOldInstall as aP, setAutoLock as aQ, autoLockOn as aR, snapPersonas as aS, glue as aT, READ_INPUT_TOOL_NAME as aU, readRaw as aV, splitHostError as aW, cleanUrl as aX, normalizeGenderMode as aY, applyGender as aZ, buildGenderPrompt as a_, readJson as aa, freeBookName as ab, writeSectionsToBook as ac, rememberVerse as ad, newBookName as ae, setSectionsEnabled as af, removeSections as ag, ensureNotGenerating as ah, lineOf as ai, named$1 as aj, makeShelf as ak, sendChat as al, setSectionBodies as am, cardScripts as an, isMvuScript as ao, openCharacter as ap, findRegexString as aq, SCRIPT_COUNT as ar, assembleLook as as, pageCss as at, writeJson as au, styleFile as av, statusMvuRoot as aw, statusMvuValues as ax, statusMvuRules as ay, MVU_TITLES as az, salvageJson as b, keepLast as b$, halfway as b0, reworkNote as b1, goneRegexString as b2, verseOf as b3, controlsIn as b4, screenRoots as b5, panelRoots as b6, commitLabel as b7, optionFor as b8, itemFor as b9, minesOf as bA, judge as bB, listWith as bC, inOrder as bD, press as bE, near as bF, groupsOf as bG, squeeze as bH, ownerOf as bI, nameOf as bJ, readCard as bK, countsAtOnce as bL, listBeside as bM, luckOf as bN, diceNear as bO, entryTemplate as bP, SECTION_FIELDS as bQ, isAbout as bR, latestFloor as bS, freeName as bT, genderModeFromRecord as bU, slimModes as bV, adaptModes as bW, moveModes as bX, addHistory as bY, clearOutput as bZ, restoreJob as b_, shownIn as ba, named as bb, bare as bc, holds as bd, fitsText as be, litIn as bf, itemText as bg, press$1 as bh, pickOption as bi, addOption as bj, write as bk, labelOf as bl, diceIn as bm, leavesOf as bn, shown as bo, clickable as bp, viewOf as bq, begin as br, end as bs, plainName as bt, follows as bu, messageVariables as bv, spicy as bw, cardLists as bx, flat as by, readFields as bz, cleanCustomGender as c, watchVersions as c$, CARD_SYMBOL as c0, isFreshChat as c1, TASK_LIMITS as c2, npcEntry as c3, rememberedVerse as c4, tavernHelper as c5, mvuRunning as c6, findSource as c7, statusKeep as c8, statusPages as c9, sourceNow as cA, unsetVar as cB, showValue as cC, screens as cD, recentMessages as cE, readVars as cF, screenText as cG, isBox as cH, dig as cI, castLike as cJ, editText as cK, fitRule as cL, undoText as cM, readOwners as cN, knownOptions as cO, fieldText as cP, alike as cQ, readKey as cR, CARD_FIELDS as cS, hunks as cT, lookVersions as cU, deleteVersion as cV, NAME_MAX as cW, renameVersion as cX, useVersion as cY, forkVersion as cZ, setPerChat as c_, hasOldInstalls as ca, textKey as cb, backendPayload as cc, DEFAULT_PARAMS as cd, EFFORTS as ce, EXCLUDABLE as cf, COMMON_EXCLUDED as cg, readParams as ch, readExtra as ci, effortClash as cj, listProfiles as ck, currentConnectionInfo as cl, cleanKey as cm, normalizeAntiAuditMode as cn, listHistory as co, openHistory as cp, removeHistory as cq, clearHistory as cr, linkOf as cs, setLink as ct, listCandidates as cu, copy as cv, strayRule as cw, planVars as cx, setVars as cy, redraw as cz, sendReply as d, live$1 as d$, sendText as d0, halfNote as d1, cutNote as d2, firstMessage as d3, throughRegex as d4, rawGreetings as d5, greetingPlaces as d6, addCardSwipe as d7, changedParts as d8, restoreVersion as d9, stringifyCss as dA, canAddScripts as dB, cardInitText as dC, cardValuesText as dD, cardRulesText as dE, CARD_PLAN_RULES as dF, CARD_PLAN_FORMAT as dG, CARD_BAR_LIMITS as dH, parseCardPlan as dI, store$3 as dJ, payload as dK, cardBackup as dL, greetings as dM, store$2 as dN, job$1 as dO, store$1 as dP, forget as dQ, statusBar as dR, cardBar as dS, statusBarClean as dT, store as dU, live$2 as dV, turn as dW, mvu as dX, link as dY, hide as dZ, follow$1 as d_, listVersions as da, KEEP$2 as db, addSectionsToBook as dc, slimTarget as dd, buildSlimInstruction as de, buildMoveInstruction as df, buildAdaptInstruction as dg, wholeObject as dh, cardValue as di, cardVarValue as dj, cardStart as dk, lookCss as dl, prefixOf as dm, elementRange as dn, scopeHtml as dp, wrapLook as dq, cssForPage as dr, STATUS_LIMITS as ds, cleanStatusHtml as dt, cleanStatusCss as du, STATUS_PLAN_RULES as dv, STATUS_PLAN_FORMAT as dw, parseStatusPlan as dx, parseCss as dy, splitTop as dz, characterBookNames as e, draft as e0, watch as e1, follow as e2, live as e3, home as e4, finishKind as f, currentCharacter as g, cardParts as h, cardPartText as i, joinReply as j, ensureBackup as k, polishIfOn as l, cleanGreeting as m, penSaid as n, objectStarts as o, parseObject as p, oldLocal as q, replyCut as r, stripWrapping as s, touchCard as t, readJsonOr as u, updateJson as v, writeCardParts as w, dropOldLocal as x, report as y, chatKey as z };
+export { connectionSummary as $, listCharacters as A, undoRecord as B, snapPersona as C, revertIn as D, currentCardAvatar as E, noteOf as F, catchUp as G, openFloor as H, smallUndo as I, currentGroup as J, characterFields as K, switchGreeting as L, MARK$2 as M, NPC_COUNT_RANGE as N, readGreetings as O, cleanName as P, personHits as Q, looksLikePerson as R, fitsToPlay as S, guessGender as T, characterByAvatar as U, normalizeNpcCount as V, NPC_COUNTS as W, wholeNpcText as X, getJob as Y, stopRevising as Z, loadOutput as _, objectEnd as a, genderUserLine as a$, stopJob as a0, startJob as a1, watchJob as a2, parseNpcs as a3, npcField as a4, bringBack as a5, VERSE_TITLE as a6, unfoldVerse as a7, cleanVerse as a8, once as a9, writeMarkedEntries as aA, MARK as aB, RULE_TITLE as aC, LOOKS_TITLE as aD, statusRuleText as aE, recordOf as aF, MOTION as aG, LAYOUT as aH, RULE_VERSION as aI, codeFor as aJ, saveRecord as aK, readLooks as aL, removeJson as aM, dropRecord as aN, statusRecords as aO, isOldInstall as aP, setAutoLock as aQ, autoLockOn as aR, snapPersonas as aS, glue as aT, READ_INPUT_TOOL_NAME as aU, readRaw as aV, splitHostError as aW, linkOf$1 as aX, normalizeGenderMode as aY, applyGender as aZ, buildGenderPrompt as a_, readJson as aa, freeBookName as ab, writeSectionsToBook as ac, rememberVerse as ad, newBookName as ae, setSectionsEnabled as af, removeSections as ag, ensureNotGenerating as ah, lineOf as ai, named$1 as aj, makeShelf as ak, sendChat as al, setSectionBodies as am, cardScripts as an, isMvuScript as ao, openCharacter as ap, findRegexString as aq, SCRIPT_COUNT as ar, assembleLook as as, pageCss as at, writeJson as au, styleFile as av, statusMvuRoot as aw, statusMvuValues as ax, statusMvuRules as ay, MVU_TITLES as az, salvageJson as b, keepLast as b$, halfway as b0, reworkNote as b1, goneRegexString as b2, verseOf as b3, controlsIn as b4, screenRoots as b5, panelRoots as b6, commitLabel as b7, optionFor as b8, itemFor as b9, minesOf as bA, judge as bB, listWith as bC, inOrder as bD, press as bE, near as bF, groupsOf as bG, squeeze as bH, ownerOf as bI, nameOf as bJ, readCard as bK, countsAtOnce as bL, listBeside as bM, luckOf as bN, diceNear as bO, entryTemplate as bP, SECTION_FIELDS as bQ, isAbout as bR, latestFloor as bS, freeName as bT, genderModeFromRecord as bU, slimModes as bV, adaptModes as bW, moveModes as bX, addHistory as bY, clearOutput as bZ, restoreJob as b_, shownIn as ba, named as bb, bare as bc, holds as bd, fitsText as be, litIn as bf, itemText as bg, press$1 as bh, pickOption as bi, addOption as bj, write as bk, labelOf as bl, diceIn as bm, leavesOf as bn, shown as bo, clickable as bp, viewOf as bq, begin as br, end as bs, plainName as bt, follows as bu, messageVariables as bv, spicy as bw, cardLists as bx, flat as by, readFields as bz, cleanCustomGender as c, forkVersion as c$, CARD_SYMBOL as c0, isFreshChat as c1, TASK_LIMITS as c2, npcEntry as c3, rememberedVerse as c4, tavernHelper as c5, mvuRunning as c6, findSource as c7, statusKeep as c8, statusPages as c9, setVars as cA, redraw as cB, sourceNow as cC, unsetVar as cD, showValue as cE, screens as cF, recentMessages as cG, readVars as cH, screenText as cI, isBox as cJ, dig as cK, castLike as cL, editText as cM, fitRule as cN, undoText as cO, readOwners as cP, knownOptions as cQ, fieldText as cR, alike as cS, readKey as cT, CARD_FIELDS as cU, hunks as cV, lookVersions as cW, deleteVersion as cX, NAME_MAX as cY, renameVersion as cZ, useVersion as c_, hasOldInstalls as ca, textKey as cb, backendPayload as cc, DEFAULT_PARAMS as cd, EFFORTS as ce, EXCLUDABLE as cf, COMMON_EXCLUDED as cg, readParams as ch, readExtra as ci, effortClash as cj, listProfiles as ck, takesTools as cl, currentConnectionInfo as cm, cleanUrl as cn, cleanKey as co, normalizeAntiAuditMode as cp, listHistory as cq, openHistory as cr, removeHistory as cs, clearHistory as ct, linkOf as cu, setLink as cv, listCandidates as cw, copy as cx, strayRule as cy, planVars as cz, sendReply as d, hide as d$, setPerChat as d0, watchVersions as d1, sendText as d2, halfNote as d3, cutNote as d4, firstMessage as d5, throughRegex as d6, rawGreetings as d7, greetingPlaces as d8, addCardSwipe as d9, parseCss as dA, splitTop as dB, stringifyCss as dC, canAddScripts as dD, cardInitText as dE, cardValuesText as dF, cardRulesText as dG, CARD_PLAN_RULES as dH, CARD_PLAN_FORMAT as dI, CARD_BAR_LIMITS as dJ, parseCardPlan as dK, store$3 as dL, payload as dM, cardBackup as dN, greetings as dO, store$2 as dP, job$1 as dQ, store$1 as dR, forget as dS, statusBar as dT, cardBar as dU, statusBarClean as dV, store as dW, live$2 as dX, turn as dY, mvu as dZ, link as d_, changedParts as da, restoreVersion as db, listVersions as dc, KEEP$2 as dd, addSectionsToBook as de, slimTarget as df, buildSlimInstruction as dg, buildMoveInstruction as dh, buildAdaptInstruction as di, wholeObject as dj, cardValue as dk, cardVarValue as dl, cardStart as dm, lookCss as dn, prefixOf as dp, elementRange as dq, scopeHtml as dr, wrapLook as ds, cssForPage as dt, STATUS_LIMITS as du, cleanStatusHtml as dv, cleanStatusCss as dw, STATUS_PLAN_RULES as dx, STATUS_PLAN_FORMAT as dy, parseStatusPlan as dz, characterBookNames as e, follow$1 as e0, live$1 as e1, draft as e2, watch as e3, follow as e4, live as e5, home as e6, finishKind as f, currentCharacter as g, cardParts as h, cardPartText as i, joinReply as j, ensureBackup as k, polishIfOn as l, cleanGreeting as m, penSaid as n, objectStarts as o, parseObject as p, oldLocal as q, replyCut as r, stripWrapping as s, touchCard as t, readJsonOr as u, updateJson as v, writeCardParts as w, dropOldLocal as x, report as y, chatKey as z };

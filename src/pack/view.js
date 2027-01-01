@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.86.0";
-import { a3 as resolveGroup, a4 as readFacts, z as personaById, N as h, e as errorText, u as listPersonas, aa as personaSummary, as as tagsOf, Y as formatCount, q as splitSections, t as fieldValue, at as summaryLine, S as icon, W as autoGrow } from "./idle.js?v=0.86.0";
-import { g as getContext, e as getSettings, d as saveDraft } from "./boot.js?v=0.86.0";
-import { E as currentCardAvatar, Y as getJob, c0 as CARD_SYMBOL, a1 as startJob, O as readGreetings, X as wholeNpcText, c1 as isFreshChat, A as listCharacters, ap as openCharacter, V as normalizeNpcCount, c2 as TASK_LIMITS, a0 as stopJob, a3 as parseNpcs, $ as connectionSummary, a2 as watchJob } from "./chat.js?v=0.86.0";
-import { ad as linkedCards, aZ as setGuided, a_ as collectInput, k as symbolKey, b as isNpcMode, a$ as targetInput, aW as getGuided, b0 as isOurs, b1 as sameTemplate, b2 as targetOfJob, I as nextInput, G as freshInput, b3 as sceneGreeting, aY as resetGuided, c as isCharMode, b4 as genderText, E as isSolo, M as MAX_INPUT_CHARS, b5 as greetingPicker, U as fillList, b6 as whoPicker, d as openSheet, b7 as templateLine, b8 as stepNumber, b9 as claimQuizJob, ba as viewOf, bb as watchGuided, O as watchTarget, bc as watchTemplate } from "./ball.js?v=0.86.0";
-import { b as button, l as link, o as options, a as option, c as bigText, s as switchRow, p as pair, d as progress, e as ask } from "./parts.js?v=0.86.0";
-import { openCardPicker, openGenderPicker, personaRow } from "../guided/pickers.js?v=0.86.0";
-import { c as confirmFirst } from "./confirm.js?v=0.86.0";
-import { t as targetShort, o as openTargetPicker } from "./helper.js?v=0.86.0";
-import "./panel.js?v=0.86.0";
+import { sxT } from "../textTable.js?v=0.86.1";
+import { a3 as resolveGroup, a4 as readFacts, z as personaById, N as h, e as errorText, u as listPersonas, aa as personaSummary, as as tagsOf, Y as formatCount, q as splitSections, t as fieldValue, at as summaryLine, S as icon, W as autoGrow } from "./idle.js?v=0.86.1";
+import { g as getContext, e as getSettings, d as saveDraft } from "./boot.js?v=0.86.1";
+import { E as currentCardAvatar, Y as getJob, c0 as CARD_SYMBOL, a1 as startJob, O as readGreetings, X as wholeNpcText, c1 as isFreshChat, A as listCharacters, ap as openCharacter, V as normalizeNpcCount, c2 as TASK_LIMITS, a0 as stopJob, a3 as parseNpcs, $ as connectionSummary, a2 as watchJob } from "./chat.js?v=0.86.1";
+import { ad as linkedCards, aZ as setGuided, a_ as collectInput, k as symbolKey, b as isNpcMode, a$ as targetInput, aW as getGuided, b0 as isOurs, b1 as sameTemplate, b2 as targetOfJob, I as nextInput, G as freshInput, b3 as sceneGreeting, aY as resetGuided, c as isCharMode, b4 as genderText, E as isSolo, M as MAX_INPUT_CHARS, b5 as greetingPicker, U as fillList, b6 as whoPicker, d as openSheet, b7 as templateLine, b8 as stepNumber, b9 as claimQuizJob, ba as viewOf, bb as watchGuided, O as watchTarget, bc as watchTemplate } from "./ball.js?v=0.86.1";
+import { b as button, l as link, o as options, a as option, c as bigText, s as switchRow, p as pair, d as progress, e as ask } from "./parts.js?v=0.86.1";
+import { openCardPicker, openGenderPicker, personaRow } from "../guided/pickers.js?v=0.86.1";
+import { c as confirmFirst } from "./confirm.js?v=0.86.1";
+import { t as targetShort, o as openTargetPicker } from "./helper.js?v=0.86.1";
+import "./panel.js?v=0.86.1";
 const SCENE = 'scene';
 const NO_CARD = sxT("wVSiVvunvDE3tM2I6w79ypqKhRkeWZEbw9FejGIrxB_xkk3-4MJJ2LY5");
 function cardHere() {
@@ -26,7 +26,7 @@ async function begin(last, run) {
     const card = cardHere();
     if (!card)
         throw new Error(NO_CARD);
-    const { connectionSummary } = await import("./chat.js?v=0.86.0").then(n => n.dK);
+    const { connectionSummary } = await import("./chat.js?v=0.86.1").then(n => n.dM);
     if (!connectionSummary().ready)
         throw new Error(sxT("oDDNZPvd87Z4ExEzLzuhkiAynE7nsgEwDdYfjEmb6nIX9FruPxAfUy"));
     await run(card);
@@ -68,7 +68,7 @@ async function startOpeningPath(index, extra = '') {
 async function startPlayPath(who, extra = '') {
     setGuided({ who, extra: String(extra || '') });
     await begin('play', async () => {
-        const { playFields } = await import("./ball.js?v=0.86.0").then(n => n.cg);
+        const { playFields } = await import("./ball.js?v=0.86.1").then(n => n.cg);
         const play = await playFields(who);
         const input = await collectInput({ forceReference: true });
         await startJob('generate', { ...input, ...play, symbol: String(extra || '').trim(), opening: null });
@@ -82,7 +82,7 @@ async function startAdaptPath(extra = '') {
     const picked = snap.adaptScene ? await pickedGreeting(snap.greeting) : null;
     setGuided({ extra: String(extra || ''), scene: picked?.scene || '' });
     await begin('adapt', async (card) => {
-        const { startAdapt } = await import("./adapt.js?v=0.86.0");
+        const { startAdapt } = await import("./adapt.js?v=0.86.1");
         const { dropped } = await startAdapt({ persona, card, sameCard: belongsTo(persona, card), extra, opening: picked ? { text: picked.greeting.raw } : null });
         if (dropped)
             globalThis.toastr?.info?.((sxT("XOk") + String(card.name) + sxT("1tK8K-Pp2fusvhxAE4WTSozAtaf") + String(dropped) + sxT("afTRaCuzjYYGD3XK")), sxT("wHEst4"));
@@ -127,7 +127,7 @@ async function rewriteGuided() {
     return begin('quiz', async () => { await startJob('generate', await freshInput()); });
 }
 async function linkLine(id, card, who) {
-    const { linkCard } = await import("./ball.js?v=0.86.0").then(n => n.cd);
+    const { linkCard } = await import("./ball.js?v=0.86.1").then(n => n.cd);
     const { taken } = await linkCard(id, card.avatar);
     const from = [...new Set(taken.map(item => item.from).filter(Boolean))];
     return (sxT("UZde-isZhn4") + String(card.name) + sxT("c5TNF9_kssjNKgem") + String(who) + String(from.length ? (sxT("uMEcJwBsYsBWkEiV") + String(from.map(item => (sxT("XOk") + String(item) + sxT("Xqk"))).join('')) + sxT("dpT9F-RkijU")) : ''));
@@ -163,7 +163,7 @@ async function useGuided({ link, newChat }) {
         else {
             if (!isOurs(job) || !String(job.output || '').trim() || job.status === 'running')
                 throw new Error(sxT("sDo7V9qeebf-Hri-1MMFSdDl"));
-            const { writePersona } = await import("./ball.js?v=0.86.0").then(n => n.cm);
+            const { writePersona } = await import("./ball.js?v=0.86.1").then(n => n.cm);
             const made = {};
             lines.push((await writePersona({ output: job.output, target: 'new', mode: settings.write.mode, switchTo: false, group: card.name, made })).replace(new RegExp(sxT("76uiaI"), ""), ''));
             ({ id, name } = made);
@@ -173,12 +173,12 @@ async function useGuided({ link, newChat }) {
             lines.push(await linkLine(id, card, sxT("Iga")));
     }
     if (newChat) {
-        const { startNewChat } = await import("./chatGreeting.js?v=0.86.0");
+        const { startNewChat } = await import("./chatGreeting.js?v=0.86.1");
         await startNewChat();
     }
     const fresh = newChat || isFreshChat();
     if (keep || link || newChat) {
-        const { switchPersona, lockPersonaToChat } = await import("./idle.js?v=0.86.0").then(n => n.aT);
+        const { switchPersona, lockPersonaToChat } = await import("./idle.js?v=0.86.1").then(n => n.aT);
         const switched = await switchPersona(id);
         const locked = switched && newChat && !link ? await lockPersonaToChat() : false;
         if (!switched)
@@ -189,7 +189,7 @@ async function useGuided({ link, newChat }) {
             lines.push(keep && !link ? (sxT("56-l5MkkHA2e5ZcAScSu6NK0Tlf") + String(name) + sxT("Xqk")) : sxT("56-l5MkkHA2e5ZcAjzAf6oq0Iya"));
         const scene = keep ? null : sceneGreeting(snap);
         if (switched && scene !== null && fresh) {
-            const { switchGreeting } = await import("./chat.js?v=0.86.0").then(n => n.dM);
+            const { switchGreeting } = await import("./chat.js?v=0.86.1").then(n => n.dO);
             try {
                 if (await switchGreeting(scene))
                     lines.push((sxT("Cn5S8OdlDn30kgDg") + String(snap.scene || sxT("k6dV0nyZD-6FaI"))));
@@ -439,7 +439,7 @@ function savePage(kit, ask, again) {
     if (job.target === 'npc') {
         const people = parseNpcs(output).filter(npc => npc.complete && npc.name);
         const names = parseNpcs(output).map(npc => npc.name).filter(Boolean);
-        const save = button((sxT("Sp7hdlT--n07D3G_") + String(people.length) + sxT("IhDWEjyH")), async () => (await import("./sheet10.js?v=0.86.0")).openNpcSheet(people, savedTo), true);
+        const save = button((sxT("Sp7hdlT--n07D3G_") + String(people.length) + sxT("IhDWEjyH")), async () => (await import("./sheet10.js?v=0.86.1")).openNpcSheet(people, savedTo), true);
         save.disabled = !people.length;
         return {
             ask,
@@ -448,7 +448,7 @@ function savePage(kit, ask, again) {
         };
     }
     const name = fieldValue(output, sxT("yYS1qI")).split(new RegExp(sxT("JFPSOsyz9rAbRK5wVMW964"), ""))[0].trim() || sxT("76RivT6L");
-    const save = button(sxT("_uh5zXT1"), async () => (await import("./sheet11.js?v=0.86.0")).openCardSheet(output, savedTo), true);
+    const save = button(sxT("_uh5zXT1"), async () => (await import("./sheet11.js?v=0.86.1")).openCardSheet(output, savedTo), true);
     return {
         ask,
         body: [summaryCard(name, summaryLine(output), excerptOf(output, name, kit.card?.name), () => kit.api.showStage(), true)],
@@ -471,7 +471,7 @@ function reviewPage(kit) {
     const { choice, nodes } = switches(kit, false);
     const use = button(sxT("9BsI1ziA"), () => kit.run(() => useGuided(choice), use), true);
     const clash = h('div', { class: 'sx-gd-clash' });
-    import("./card.js?v=0.86.0").then(({ clashCard }) => {
+    import("./card.js?v=0.86.1").then(({ clashCard }) => {
         const card = clashCard(job, instruction => kit.run(() => swapGuided(instruction)));
         if (card)
             clash.replaceChildren(card);
