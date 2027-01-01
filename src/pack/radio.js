@@ -1,10 +1,12 @@
-import { sxT } from "../textTable.js?v=0.78.1";
-import { L as h, P as replace, O as icon } from "./idle.js?v=0.78.1";
-import { a as applyTheme } from "./ball.js?v=0.78.1";
-import { M as viewW, O as lift, ad as watchBall, y as rabbitPeek, h as readUi, z as clamp, w as writeUi, ae as openWindow, af as bar, J as viewH, L as topEdge, N as modalOpen, ag as hideBall, B as rabbitState, ah as setBallMusic } from "./boot.js?v=0.78.1";
-import { l as lyricSections, w as withSuno, t as toolOf, a as sunoOf, r as readSong, j as linkState, p as patchSong, h as listSongs } from "./account.js?v=0.78.1";
-import { aB as getTrack, aC as watchTrack, aD as syncTo, aE as watchTaps } from "./panel.js?v=0.78.1";
-import "./chat.js?v=0.78.1";
+import { sxT } from "../textTable.js?v=0.79.0";
+import { L as h, P as replace, O as icon } from "./idle.js?v=0.79.0";
+import { a as applyTheme } from "./ball.js?v=0.79.0";
+import { M as viewW, O as lift, ad as watchBall, y as rabbitPeek, h as readUi, z as clamp, w as writeUi, ae as openWindow, af as bar, J as viewH, L as topEdge, N as modalOpen, ag as hideBall, B as rabbitState, ah as setBallMusic } from "./boot.js?v=0.79.0";
+import { r as readSong, p as patchSong } from "./store3.js?v=0.79.0";
+import { l as lyricSections, w as withSuno, t as toolOf, a as sunoOf, h as linkState } from "./account.js?v=0.79.0";
+import { aC as getTrack, at as watchTrack, aD as syncTo, aE as watchTaps, au as isOn } from "./panel.js?v=0.79.0";
+import { t as tracks, w as whereNow, v as versionName } from "./playlist.js?v=0.79.0";
+import "./chat.js?v=0.79.0";
 const AGAIN = 24 * 60 * 60 * 1000;
 const TRIES = 20;
 const asking = new Map();
@@ -271,30 +273,6 @@ function createSinger() {
         },
         dispose() { unwatch(); node.remove(); },
     };
-}
-const counted = new Map();
-const NUMBERS = sxT("yutw5dZpluOmvcAPWzA3OV60OqI");
-const versionName = at => (sxT("Yba") + String(NUMBERS[at] || at + 1) + sxT("oby"));
-async function tracks() {
-    const out = [];
-    for (const item of await listSongs()) {
-        let of = item.tracks;
-        if (typeof of !== 'number') {
-            if (!counted.has(item.key)) {
-                const song = await readSong(item.key).catch(() => null);
-                counted.set(item.key, song?.versions?.length || (song?.audio ? 1 : 0));
-            }
-            of = counted.get(item.key);
-        }
-        for (let at = 0; at < of; at += 1)
-            out.push({ id: item.key, title: item.title, at, of, item });
-    }
-    return out;
-}
-async function whereNow(list, { id, url }) {
-    const song = await readSong(id).catch(() => null);
-    const at = Math.max(0, (song?.versions || []).findIndex(audio => audio.url === url));
-    return list.findIndex(item => item.id === id && item.at === at);
 }
 const WIDTH = 208;
 const REST = 172;
@@ -634,12 +612,26 @@ function startRadio(dialog, { onStop, onSong, play }) {
         place();
         watchTaps(true);
         sing();
+        hint();
         if (['off', 'bad'].includes(timing.state))
             load();
+    }
+    function hint() {
+        if (!getTrack()?.embed || isOn() || readUi('sunoTold'))
+            return;
+        try {
+            globalThis.toastr?.info?.(sxT("LCcbisCzx9hxuc2aHo4mGwTtvsbjeacBIVMuxGLMUYwTm4"), sxT("wHEst4"));
+        }
+        catch { }
+        writeUi('sunoTold', true);
     }
     function fold() {
         if (!out)
             return;
+        if (!isOn()) {
+            onStop();
+            return;
+        }
         out = false;
         listen(false);
         listOpen = false;
@@ -731,6 +723,7 @@ function startRadio(dialog, { onStop, onSong, play }) {
         }
     });
     return {
+        unfold,
         dispose() {
             if (!alive)
                 return;

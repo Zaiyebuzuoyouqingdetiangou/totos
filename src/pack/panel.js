@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.78.1";
-import { L as h, M as iconButton, c as readWorldBook, N as isMachineEntry, O as icon, e as errorText, P as replace, t as fieldValue, Q as HEADING, R as appendAll, S as growing, T as autoGrow, U as copyText, V as formatCount, W as noteFreeze } from "./idle.js?v=0.78.1";
-import { e as getSettings, d as saveDraft, h as readUi, V as VERSION, w as writeUi, g as getContext, i as inGroupChat, D as DEFAULT_MODES, y as rabbitPeek, z as clamp, A as nearestEdge, B as rabbitState, C as styleVersion, n as saveSettingsNow, E as setChatBall, G as checkRabbit, H as settleDraft, t as toast, I as ensureStyle } from "./boot.js?v=0.78.1";
-import { c as characterBookNames, a as currentGroup, b as currentCardAvatar, d as currentCharacter, e as characterFields, s as switchGreeting, r as readGreetings, f as cleanName, p as personHits, l as looksLikePerson, g as fitsToPlay, h as guessGender, i as characterByAvatar, n as normalizeNpcCount, N as NPC_COUNT_RANGE, j as NPC_COUNTS, w as wholeNpcText, k as getJob, m as stopRevising, o as loadOutput, q as connectionSummary, t as stopJob, u as startJob, v as watchJob, x as parseNpcs, y as npcField, z as bringBack } from "./chat.js?v=0.78.1";
-import { a as applyTheme, S as SPECIAL_WORLDS, b as SPECIAL_RULE_SOURCES, M as MAX_TRAIT_CHARS, c as MAX_RULES_CHARS, w as watchTrouble } from "./ball.js?v=0.78.1";
+import { sxT } from "../textTable.js?v=0.79.0";
+import { L as h, M as iconButton, c as readWorldBook, N as isMachineEntry, O as icon, e as errorText, P as replace, t as fieldValue, Q as HEADING, R as appendAll, S as growing, T as autoGrow, U as copyText, V as formatCount, W as noteFreeze } from "./idle.js?v=0.79.0";
+import { e as getSettings, d as saveDraft, h as readUi, V as VERSION, w as writeUi, g as getContext, i as inGroupChat, D as DEFAULT_MODES, y as rabbitPeek, z as clamp, A as nearestEdge, B as rabbitState, C as styleVersion, n as saveSettingsNow, E as setChatBall, G as checkRabbit, H as settleDraft, t as toast, I as ensureStyle } from "./boot.js?v=0.79.0";
+import { c as characterBookNames, a as currentGroup, b as currentCardAvatar, d as currentCharacter, e as characterFields, s as switchGreeting, r as readGreetings, f as cleanName, p as personHits, l as looksLikePerson, g as fitsToPlay, h as guessGender, i as characterByAvatar, n as normalizeNpcCount, N as NPC_COUNT_RANGE, j as NPC_COUNTS, w as wholeNpcText, k as getJob, m as stopRevising, o as loadOutput, q as connectionSummary, t as stopJob, u as startJob, v as watchJob, x as parseNpcs, y as npcField, z as bringBack } from "./chat.js?v=0.79.0";
+import { a as applyTheme, S as SPECIAL_WORLDS, b as SPECIAL_RULE_SOURCES, M as MAX_TRAIT_CHARS, c as MAX_RULES_CHARS, w as watchTrouble } from "./ball.js?v=0.79.0";
 const STEP = 100;
 const SCROLLER = '.sx-pick-cloud, .sx-rd-list, dialog.sx-sheet, .sx-body';
 const running = new WeakMap();
@@ -391,7 +391,7 @@ function packBooks(books, room, merged) {
 async function readCurrentReferences() {
     const empty = reason => ({ available: false, reason, charName: '', cardKey: '', books: [], sources: [] });
     if (inGroupChat())
-        return (await import("./groupCard.js?v=0.78.1")).readGroupReferences(empty);
+        return (await import("./groupCard.js?v=0.79.0")).readGroupReferences(empty);
     const character = await currentCharacter();
     if (!character)
         return empty(sxT("sDo7V9qe8DRoeIqwq-w2vdDl"));
@@ -929,7 +929,7 @@ function bookRow(book, onChange) {
     });
     const pick = h('button', { type: 'button', class: 'sx-check-more', disabled: !book.used || !book.count, attrs: { 'aria-label': ("" + String(book.name) + sxT("Qeypr0H1vaV9XZdeIyy")) } }, h('span', { text: book.usedCount === book.count ? ("" + String(book.count) + sxT("v_cczw")) : ("" + String(book.usedCount) + " / " + String(book.count) + sxT("v_cczw")) }), icon('right', 14));
     pick.addEventListener('click', async () => {
-        const { openEntryPicker } = await import("./entryPicker.js?v=0.78.1");
+        const { openEntryPicker } = await import("./entryPicker.js?v=0.79.0");
         openEntryPicker(book, onChange);
     });
     return h('div', { class: 'sx-check' }, h('label', null, box, h('span', { text: book.name })), pick);
@@ -973,7 +973,7 @@ function renderReferenceCard(onLoaded) {
             return;
         }
         if (info.group) {
-            const { groupRows } = await import("./groupCard.js?v=0.78.1");
+            const { groupRows } = await import("./groupCard.js?v=0.79.0");
             if (alive && round === turn)
                 replace(card, groupRows(info, paint));
             return;
@@ -1227,7 +1227,7 @@ const tile = (name, open) => {
     node.addEventListener('click', open);
     return { node, set(words, on) { note.textContent = words; node.dataset.on = String(!!on); } };
 };
-const openList = async () => (await import("./sheet.js?v=0.78.1").then(n => n.s)).openTemplates();
+const openList = async () => (await import("./sheet.js?v=0.79.0").then(n => n.s)).openTemplates();
 function duoRow({ output }) {
     const left = tile(sxT("RlnudYRQkTQ"), output.open);
     const right = tile(sxT("jNigibECPCC"), openList);
@@ -1263,7 +1263,7 @@ async function collectInput({ forceReference = false, play = true, template = !i
     if (play && !forceReference && sources.length && playOn(settings))
         Object.assign(input, await (await Promise.resolve().then(() => panelRow)).panelPlay());
     if (template && settings.template.id)
-        input.template = (await (await import("./store2.js?v=0.78.1")).templateNow()).text;
+        input.template = (await (await import("./store2.js?v=0.79.0")).templateNow()).text;
     return dropScene(input);
 }
 async function freshInput(options) {
@@ -1276,7 +1276,7 @@ async function nextInput(kind, job) {
     const same = sameTemplate(kind, job);
     const filler = kind === 'continue' ? sxT("zYtT27jescj4VNrvnaEItw") : '';
     if (job.task) {
-        const { taskInput } = await import("./taskInput.js?v=0.78.1");
+        const { taskInput } = await import("./taskInput.js?v=0.79.0");
         const { input } = await taskInput(job.task, job.output);
         return { ...input, symbol: filler, previousOutput: job.output };
     }
@@ -1453,7 +1453,7 @@ function renderNav(api, current, { onVersion } = {}) {
         version.title = state.available ? sxT("2G2bjyr5PsjuT0dn6T0gqj5T") : (sxT("SC_9Vgla") + String(VERSION));
     }
     version.addEventListener('click', async () => {
-        const { openUpdateSheet } = await import("./sheet2.js?v=0.78.1");
+        const { openUpdateSheet } = await import("./sheet2.js?v=0.79.0");
         openUpdateSheet(() => {
             for (const tag of document.querySelectorAll('.sx-ver-tag'))
                 painters.get(tag)?.();
@@ -1462,7 +1462,7 @@ function renderNav(api, current, { onVersion } = {}) {
     });
     painters.set(version, paintVersion);
     paintVersion();
-    const head = h('header', { class: 'sx-head' }, h('h2', { text: sxT("wHEst4") }), version, h('span', { class: 'sx-head-gap' }), iconButton('shirt', sxT("yEkaQo6L"), async () => (await import("./sheet3.js?v=0.78.1")).openLookSheet()), iconButton('adjust', sxT("HL1wYw"), () => api.go('settings')), iconButton('close', sxT("8YJxKy"), () => api.close()));
+    const head = h('header', { class: 'sx-head' }, h('h2', { text: sxT("wHEst4") }), version, h('span', { class: 'sx-head-gap' }), iconButton('shirt', sxT("yEkaQo6L"), async () => (await import("./sheet3.js?v=0.79.0")).openLookSheet()), iconButton('adjust', sxT("HL1wYw"), () => api.go('settings')), iconButton('close', sxT("8YJxKy"), () => api.close()));
     const tabs = h('nav', { class: 'sx-tabs sx-nav', attrs: { 'aria-label': sxT("rhlY2I") } }, TABS.map(([key, label]) => h('button', {
         type: 'button',
         text: label,
@@ -1508,7 +1508,7 @@ function homeRow({ say, cardKey, onRead, onChange }) {
             return;
         }
         try {
-            const [{ openReadSheet }, { sameSource }] = await Promise.all([import("./sheet4.js?v=0.78.1"), Promise.resolve().then(() => source)]);
+            const [{ openReadSheet }, { sameSource }] = await Promise.all([import("./sheet4.js?v=0.79.0"), Promise.resolve().then(() => source)]);
             openReadSheet(({ text, source }) => {
                 const before = getJob().source;
                 if (!loadOutput(text, { revise: true, source })) {
@@ -1533,7 +1533,7 @@ function homeRow({ say, cardKey, onRead, onChange }) {
         }
         if (!tapTwice(clear, sxT("5prpO0i-mkcg_WWZ")))
             return;
-        const { clearAll, putBack } = await import("./clear.js?v=0.78.1");
+        const { clearAll, putBack } = await import("./clear.js?v=0.79.0");
         const before = clearAll(cardKey());
         if (!before)
             return;
@@ -1670,7 +1670,7 @@ function renderMainPage(api) {
     }
     const nav = renderNav(api, 'main', { onVersion: paintVersion });
     const openUpdates = async () => {
-        const { openUpdateSheet } = await import("./sheet2.js?v=0.78.1");
+        const { openUpdateSheet } = await import("./sheet2.js?v=0.79.0");
         openUpdateSheet(paintVersion);
     };
     const go = h('button', { type: 'button', class: 'sx-as-link', text: sxT("sdpUV_LK") });
@@ -1679,7 +1679,7 @@ function renderMainPage(api) {
     paintVersion();
     const checkTimer = setTimeout(async () => {
         try {
-            const { checkUpdate } = await import("./check.js?v=0.78.1");
+            const { checkUpdate } = await import("./check.js?v=0.79.0");
             await checkUpdate();
             paintVersion();
         }
@@ -1796,7 +1796,7 @@ function renderMainPage(api) {
         if (!step || guided)
             return;
         const mine = ++loading;
-        const { renderGuided } = await import("./view.js?v=0.78.1");
+        const { renderGuided } = await import("./view.js?v=0.79.0");
         if (mine !== loading || !alive)
             return;
         guided = renderGuided(api, { body: stepBody, foot: stepFoot, onFoot: used => { stepFootUsed = used; paintFooter(); } });
@@ -2036,7 +2036,7 @@ function renderResultPage(api) {
                 await startJob(kind, input);
                 return;
             }
-            const { withScene } = await import("./rewriteScene.js?v=0.78.1");
+            const { withScene } = await import("./rewriteScene.js?v=0.79.0");
             await startJob(kind, await withScene(input, scene), { scene: scene ? { text: scene.text } : null });
         }
         catch (error) {
@@ -2076,7 +2076,7 @@ function renderResultPage(api) {
                 return;
             }
             try {
-                const { openRewrite } = await import("./rewriteScene.js?v=0.78.1");
+                const { openRewrite } = await import("./rewriteScene.js?v=0.79.0");
                 await openRewrite((instruction, scene) => run('rewrite', { rewriteInstruction: instruction }, scene));
             }
             catch (error) {
@@ -2087,14 +2087,14 @@ function renderResultPage(api) {
         const write = h('button', { type: 'button', class: 'sx-btn sx-btn-primary', text: npc ? (sxT("Sp7hdlT--n07D3G_") + String(npcPicked) + sxT("IhDWEjyH")) : char ? sxT("_uh5zXT1") : sxT("MSxqdvOkVTf"), disabled: !has || (npc && !npcPicked) });
         write.addEventListener('click', async () => {
             if (npc) {
-                (await import("./sheet5.js?v=0.78.1")).openNpcSheet(npcList?.chosen() || [], say);
+                (await import("./sheet5.js?v=0.79.0")).openNpcSheet(npcList?.chosen() || [], say);
                 return;
             }
             if (char) {
-                (await import("./sheet6.js?v=0.78.1")).openCardSheet(getJob().output, say);
+                (await import("./sheet6.js?v=0.79.0")).openCardSheet(getJob().output, say);
                 return;
             }
-            const { openWriteSheet } = await import("./sheet7.js?v=0.78.1");
+            const { openWriteSheet } = await import("./sheet7.js?v=0.79.0");
             openWriteSheet(getJob().output, say, getJob().task, getJob().source);
         });
         foot.replaceChildren(h('div', { class: 'sx-row-btns' }, next, rewrite, write));
@@ -2147,7 +2147,7 @@ function renderResultPage(api) {
             armParts();
     }
     async function armParts() {
-        const { partEditor } = await import("./view2.js?v=0.78.1");
+        const { partEditor } = await import("./view2.js?v=0.79.0");
         if (gone || editing || !body.querySelector(':scope > .sx-read'))
             return;
         parts ||= partEditor({ body, foot, say, openHelper: options => api.openHelper?.(options) });
@@ -2155,7 +2155,7 @@ function renderResultPage(api) {
     }
     async function showClash(job) {
         try {
-            const { clashCard } = await import("./card.js?v=0.78.1");
+            const { clashCard } = await import("./card.js?v=0.79.0");
             const card = clashCard(job, instruction => run('rewrite', { rewriteInstruction: instruction }));
             if (editing || shownOutput !== job.output)
                 return;
@@ -2252,7 +2252,7 @@ function renderResultPage(api) {
         songPane.hidden = key !== 'song';
         if (key === 'behavior') {
             if (!behavior) {
-                const { renderBehaviorTab } = await import("./view3.js?v=0.78.1");
+                const { renderBehaviorTab } = await import("./view3.js?v=0.79.0");
                 if (behavior)
                     return;
                 behavior = renderBehaviorTab({ getProfile: () => getJob().output });
@@ -2262,7 +2262,7 @@ function renderResultPage(api) {
         }
         else if (key === 'status') {
             if (!statusTab) {
-                const { renderStatusTab } = await import("./tab.js?v=0.78.1").then(n => n.t);
+                const { renderStatusTab } = await import("./tab.js?v=0.79.0").then(n => n.t);
                 if (statusTab)
                     return;
                 statusTab = renderStatusTab({ getProfile: () => getJob().output, onLeave: () => api.close() });
@@ -2272,7 +2272,7 @@ function renderResultPage(api) {
         }
         else if (key === 'avatar') {
             if (!avatarTab) {
-                const { renderAvatarTab } = await import("./view4.js?v=0.78.1");
+                const { renderAvatarTab } = await import("./view4.js?v=0.79.0");
                 if (avatarTab)
                     return;
                 avatarTab = renderAvatarTab({ getProfile: () => getJob().output, getTarget: () => getJob().target });
@@ -2282,7 +2282,7 @@ function renderResultPage(api) {
         }
         else if (key === 'song') {
             if (!songTab) {
-                const { renderSongTab } = await import("./view5.js?v=0.78.1").then(n => n.v);
+                const { renderSongTab } = await import("./view5.js?v=0.79.0").then(n => n.v);
                 if (songTab)
                     return;
                 songTab = renderSongTab({ getProfile: () => getJob().output, getTarget: () => getJob().target });
@@ -2450,8 +2450,8 @@ function createDock({ dialog, shell, panelApi }) {
         paintTabs();
         if (!rooms[key]) {
             rooms[key] = key === 'chat'
-                ? (await import("./helper.js?v=0.78.1").then(n => n.q)).renderAssistantPage(roomApi, { docked: true })
-                : (await import("./discussView.js?v=0.78.1")).renderDiscussRoom(roomApi);
+                ? (await import("./helper.js?v=0.79.0").then(n => n.q)).renderAssistantPage(roomApi, { docked: true })
+                : (await import("./discussView.js?v=0.79.0")).renderDiscussRoom(roomApi);
             if (current !== key || dialog.dataset.dock === 'closed')
                 return;
         }
@@ -2540,7 +2540,7 @@ function createDock({ dialog, shell, panelApi }) {
         fab.show(false);
         dialog.dataset.dock = prefs.mode;
         if (!modules) {
-            const [session, discuss] = await Promise.all([import("./helper.js?v=0.78.1").then(n => n.p), import("./discuss.js?v=0.78.1")]);
+            const [session, discuss] = await Promise.all([import("./helper.js?v=0.79.0").then(n => n.p), import("./discuss.js?v=0.79.0")]);
             modules = { session, discuss };
         }
         const viewingResult = window.innerWidth < 900 && shell.dataset.view === 'stage' && !modules.discuss.cannotDiscuss();
@@ -2686,16 +2686,17 @@ const isOn = () => { focused(); return !!track?.on; };
 function watchTrack(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 const SIDE_PAGES = {
     main: async () => renderMainPage,
-    connection: async () => (await import("./page.js?v=0.78.1")).renderConnectionPage,
-    history: async () => (await import("./page2.js?v=0.78.1")).renderHistoryPage,
-    library: async () => (await import("./page3.js?v=0.78.1")).renderLibraryPage,
-    relationship: async () => (await import("./page4.js?v=0.78.1")).renderRelationshipPage,
-    settings: async () => (await import("./settingsPage.js?v=0.78.1")).renderSettingsPage,
-    flavor: async () => (await import("./page5.js?v=0.78.1")).renderFlavorPage,
+    connection: async () => (await import("./page.js?v=0.79.0")).renderConnectionPage,
+    history: async () => (await import("./page2.js?v=0.79.0")).renderHistoryPage,
+    library: async () => (await import("./page3.js?v=0.79.0")).renderLibraryPage,
+    relationship: async () => (await import("./page4.js?v=0.79.0")).renderRelationshipPage,
+    settings: async () => (await import("./settingsPage.js?v=0.79.0")).renderSettingsPage,
+    flavor: async () => (await import("./page5.js?v=0.79.0")).renderFlavorPage,
 };
 const TAB_PAGES = new Set(['main', 'library', 'history']);
 let open = null;
 let parked = null;
+let quiet = null;
 const openListeners = new Set();
 function isPanelOpen() {
     return !!open;
@@ -2713,6 +2714,8 @@ function announce() {
     }
 }
 async function openPanel(view = 'side', page = 'main', focus = '') {
+    if (quiet)
+        await quiet.catch(() => { });
     if (open) {
         if (page !== 'main')
             await open.go(page);
@@ -2735,17 +2738,30 @@ async function openPanel(view = 'side', page = 'main', focus = '') {
         return;
     }
     resetHomeMode();
+    open = build(view);
+    open.show();
+    await open.api.go(page === 'assistant' ? 'main' : page);
+    if (open)
+        open.setView(view);
+    if (open && page === 'assistant')
+        await open.api.go('assistant');
+    if (open && focus)
+        await open.focus(focus);
+    announce();
+    import("./upgrade.js?v=0.79.0").then(module => module.upgradeBooksOnce()).catch(() => { });
+    import("./chat.js?v=0.79.0").then(n => n.dd).then(module => module.sweepGoneOnce()).catch(() => { });
+}
+function build(view) {
     const side = h('section', { class: 'sx-pane sx-side', attrs: { 'aria-label': sxT("HLy9Tw") } });
     const stage = h('section', { class: 'sx-pane sx-stage', attrs: { 'aria-label': sxT("T8TmWSjQ5fC") } });
     const shell = h('div', { class: 'sx-shell', dataset: { view } }, side, stage);
     const dialog = h('dialog', { class: 'sx-root sx-panel', attrs: { 'aria-label': sxT("wHEst4") } }, shell);
     applyTheme(dialog);
     let sidePage = null;
-    let stagePage = null;
     let token = 0;
     let lastTab = 'main';
-    let current = 'main';
-    let previous = 'main';
+    let current = '';
+    let previous = '';
     const api = {
         async go(name) {
             if (name === 'assistant') {
@@ -2754,7 +2770,7 @@ async function openPanel(view = 'side', page = 'main', focus = '') {
             }
             const mine = ++token;
             const render = await (SIDE_PAGES[name] || SIDE_PAGES.main)();
-            if (mine !== token || !open)
+            if (mine !== token || open !== panel)
                 return;
             sidePage?.dispose?.();
             sidePage = render(api);
@@ -2807,8 +2823,17 @@ async function openPanel(view = 'side', page = 'main', focus = '') {
             closePanel();
     });
     const dock = createDock({ dialog, shell, panelApi: api });
-    open = {
+    const panel = {
         api,
+        show() {
+            try {
+                dialog.showModal();
+            }
+            catch {
+                dialog.setAttribute('open', '');
+            }
+            fit();
+        },
         setView(next) { shell.dataset.view = next; },
         go: name => api.go(name),
         async focus(key) {
@@ -2824,14 +2849,14 @@ async function openPanel(view = 'side', page = 'main', focus = '') {
             else if (key === 'tidy')
                 await api.openTidy?.();
             else if (key === 'looks') {
-                const [{ openLooksSheet }, { getLooks }] = await Promise.all([import("./sheet8.js?v=0.78.1"), import("./job.js?v=0.78.1")]);
+                const [{ openLooksSheet }, { getLooks }] = await Promise.all([import("./sheet8.js?v=0.79.0"), import("./job.js?v=0.79.0")]);
                 const { personaId, name } = getLooks();
                 if (personaId)
                     openLooksSheet({ id: personaId, name });
             }
         },
         async park() {
-            const { startRadio } = await import("./radio.js?v=0.78.1");
+            const { startRadio } = await import("./radio.js?v=0.79.0");
             if (parked !== this || small)
                 return;
             dock.close();
@@ -2843,17 +2868,12 @@ async function openPanel(view = 'side', page = 'main', focus = '') {
                 dialog.close();
             small = startRadio(dialog, { onStop: stopRadio, onSong: () => openPanel('stage', 'main', 'song'), play: api.playTrack });
         },
+        unfold() { small?.unfold?.(); },
         unpark() {
             small?.dispose();
             small = null;
             applyTheme(dialog);
-            try {
-                dialog.showModal();
-            }
-            catch {
-                dialog.setAttribute('open', '');
-            }
-            fit();
+            panel.show();
         },
         destroy() {
             small?.dispose();
@@ -2862,7 +2882,7 @@ async function openPanel(view = 'side', page = 'main', focus = '') {
             viewport?.removeEventListener('scroll', fit);
             dialog.removeEventListener('focusout', refit);
             sidePage?.dispose?.();
-            stagePage?.dispose?.();
+            stagePage.dispose();
             dock.dispose();
             if (dialog.open)
                 dialog.close();
@@ -2870,25 +2890,52 @@ async function openPanel(view = 'side', page = 'main', focus = '') {
         },
     };
     document.body.append(dialog);
-    try {
-        dialog.showModal();
-    }
-    catch {
-        dialog.setAttribute('open', '');
-    }
-    fit();
-    stagePage = renderResultPage(api);
+    const stagePage = renderResultPage(api);
     stage.replaceChildren(stagePage.node);
-    await api.go(page === 'assistant' ? 'main' : page);
-    if (open)
-        shell.dataset.view = view;
-    if (open && page === 'assistant')
-        await dock.open();
-    if (open && focus)
-        await open.focus(focus);
-    announce();
-    import("./upgrade.js?v=0.78.1").then(module => module.upgradeBooksOnce()).catch(() => { });
-    import("./chat.js?v=0.78.1").then(n => n.dd).then(module => module.sweepGoneOnce()).catch(() => { });
+    return panel;
+}
+async function openRadio({ id, at }, beforeOut) {
+    if (quiet) {
+        await quiet;
+        return;
+    }
+    if (!parked && !open) {
+        quiet = (async () => {
+            await bringBack();
+            resetHomeMode();
+            const made = build('stage');
+            try {
+                await made.api.showResultTab('song');
+                await made.api.playTrack(id, at);
+                if (!getTrack()) {
+                    open = made;
+                    made.show();
+                    await made.api.go('main');
+                    made.setView('stage');
+                    announce();
+                    return;
+                }
+                parked = made;
+                await made.park();
+            }
+            catch (error) {
+                if (parked === made)
+                    parked = null;
+                made.destroy();
+                throw error;
+            }
+        })();
+        try {
+            await quiet;
+        }
+        finally {
+            quiet = null;
+        }
+    }
+    if (!parked)
+        return;
+    beforeOut?.();
+    parked.unfold();
 }
 function panelApi() {
     return open?.api || null;
@@ -2925,6 +2972,7 @@ const panel = Object.freeze(Object.defineProperty({
     closePanel,
     isPanelOpen,
     openPanel,
+    openRadio,
     panelApi,
     stopRadio,
     watchPanel
@@ -3126,4 +3174,4 @@ const boot = Object.freeze(Object.defineProperty({
     __proto__: null,
     openFromEntry
 }, Symbol.toStringTag, { value: 'Module' }));
-export { setGuided as $, isPanelOpen as A, watchPanel as B, CUSTOM_GENDER_HINT as C, renderReading as D, skippedEntriesOf as E, loadBooks as F, MAX_ENTRIES$1 as G, toEntries as H, packBooks as I, MAX_SOURCES as J, bookRow as K, templatePicked as L, MAX_INPUT_CHARS as M, pickTemplate as N, readCardReferences as O, toContext as P, compareVersions as Q, RELATIONS as R, pinnedAt as S, TARGET_OPTIONS as T, CACHE_KEY as U, SEEN_KEY as V, readPersonaIn as W, readEntriesIn as X, getGuided as Y, setOpening as Z, resetGuided as _, isCharMode as a, genderText as a0, greetingPicker as a1, whoPicker as a2, sceneGreeting as a3, templateLine as a4, stepNumber as a5, claimQuizJob as a6, viewOf as a7, watchGuided as a8, watchTemplate as a9, versionState as aA, getTrack as aB, watchTrack as aC, syncTo as aD, watchTaps as aE, pickerTools as aF, CUSTOM_LENGTH as aG, cleanLength as aH, fieldLabel as aI, lengthText as aJ, optionText as aK, worldModeFor as aL, sheet as aM, whole as aN, panelRow$1 as aO, source$1 as aP, collectInput$1 as aQ, state$1 as aR, home as aS, panel as aT, boot as aU, collectInput as aa, targetInput as ab, isOurs as ac, sameTemplate as ad, targetOfJob as ae, openRewriteSheet as af, REWRITE_HINT as ag, lineOf as ah, pieces as ai, visibleAt as aj, trackTask as ak, renderLines as al, plain as am, loreText as an, loreCandidates as ao, pickLorePerson as ap, readCurrentBooks as aq, trackState as ar, setTrack as as, isOn as at, renderNav as au, MAX_TARGETS as av, removeTarget as aw, UNSET as ax, cardNow as ay, ensureMemberRows as az, specialState as b, countPicker as c, specialLabel as d, ensureCardRow as e, addTarget as f, getRelations as g, saveRelations as h, isNpcMode as i, readCurrentReferences as j, isSolo as k, templateNote as l, momaLabel as m, notifyTarget as n, openSheet as o, freshInput as p, nextInput as q, radioGroup as r, symbolKey as s, tapTwice as t, trackHelper as u, readWholePersona as v, watchTarget as w, fillList as x, CUSTOM_GENDER_MAX as y, MODE_FIELDS as z };
+export { setGuided as $, isPanelOpen as A, watchPanel as B, CUSTOM_GENDER_HINT as C, renderReading as D, skippedEntriesOf as E, loadBooks as F, MAX_ENTRIES$1 as G, toEntries as H, packBooks as I, MAX_SOURCES as J, bookRow as K, templatePicked as L, MAX_INPUT_CHARS as M, pickTemplate as N, readCardReferences as O, toContext as P, compareVersions as Q, RELATIONS as R, pinnedAt as S, TARGET_OPTIONS as T, CACHE_KEY as U, SEEN_KEY as V, readPersonaIn as W, readEntriesIn as X, getGuided as Y, setOpening as Z, resetGuided as _, isCharMode as a, genderText as a0, greetingPicker as a1, whoPicker as a2, sceneGreeting as a3, templateLine as a4, stepNumber as a5, claimQuizJob as a6, viewOf as a7, watchGuided as a8, watchTemplate as a9, ensureMemberRows as aA, versionState as aB, getTrack as aC, syncTo as aD, watchTaps as aE, openRadio as aF, openPanel as aG, pickerTools as aH, CUSTOM_LENGTH as aI, cleanLength as aJ, fieldLabel as aK, lengthText as aL, optionText as aM, worldModeFor as aN, sheet as aO, whole as aP, panelRow$1 as aQ, source$1 as aR, collectInput$1 as aS, state$1 as aT, home as aU, panel as aV, boot as aW, collectInput as aa, targetInput as ab, isOurs as ac, sameTemplate as ad, targetOfJob as ae, openRewriteSheet as af, REWRITE_HINT as ag, lineOf as ah, pieces as ai, visibleAt as aj, trackTask as ak, renderLines as al, plain as am, loreText as an, loreCandidates as ao, pickLorePerson as ap, readCurrentBooks as aq, trackState as ar, setTrack as as, watchTrack as at, isOn as au, renderNav as av, MAX_TARGETS as aw, removeTarget as ax, UNSET as ay, cardNow as az, specialState as b, countPicker as c, specialLabel as d, ensureCardRow as e, addTarget as f, getRelations as g, saveRelations as h, isNpcMode as i, readCurrentReferences as j, isSolo as k, templateNote as l, momaLabel as m, notifyTarget as n, openSheet as o, freshInput as p, nextInput as q, radioGroup as r, symbolKey as s, tapTwice as t, trackHelper as u, readWholePersona as v, watchTarget as w, fillList as x, CUSTOM_GENDER_MAX as y, MODE_FIELDS as z };
