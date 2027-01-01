@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.79.1";
-import { e as getSettings } from "./boot.js?v=0.79.1";
-import { t as fieldValue } from "./idle.js?v=0.79.1";
-import { bu as genderModeFromRecord, bv as slimModes, bw as adaptModes, bx as moveModes } from "./chat.js?v=0.79.1";
-import { O as readCardReferences, P as toContext } from "./panel.js?v=0.79.1";
-import "./ball.js?v=0.79.1";
+import { sxT } from "../textTable.js?v=0.80.0";
+import { e as getSettings } from "./boot.js?v=0.80.0";
+import { t as fieldValue } from "./idle.js?v=0.80.0";
+import { bC as genderModeFromRecord, bD as slimModes, bE as adaptModes, bF as moveModes } from "./chat.js?v=0.80.0";
+import { O as readCardReferences, P as toContext } from "./panel.js?v=0.80.0";
+import "./ball.js?v=0.80.0";
 function base(text, modes) {
     const settings = getSettings();
     return {
