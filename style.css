@@ -1917,7 +1917,9 @@ dialog.sx-fm .sx-fm-part[hidden] { display: none; }
 .sx-root .sx-fm-off { left: 126px; top: 97px; width: 82px; height: 34px; padding-left: 9px; justify-content: flex-start; color: var(--sx-text); font-size: 13px; font-weight: 600; }
 .sx-root .sx-fm-prev, .sx-root .sx-fm-next { left: 16px; bottom: 0; width: 58px; height: 42px; border-radius: 21px; }
 .sx-root .sx-fm-next { left: 126px; }
-.sx-root .sx-fm-bunny { left: 58px; top: -65px; width: 84px; height: 68px; align-items: flex-start; color: var(--sx-radio-line); --sx-rb-bg: var(--sx-radio-key); z-index: 4; line-height: 0; }
+.sx-root .sx-fm-bunny { left: 30px; top: -65px; width: 112px; height: 68px; align-items: flex-start; justify-content: flex-end; color: var(--sx-radio-line); --sx-rb-bg: var(--sx-radio-key); z-index: 4; line-height: 0; }
+.sx-fm-talk { position: absolute; left: 2px; top: 10px; display: block; overflow: visible; fill: var(--sx-radio-warm); stroke: var(--sx-radio-line); stroke-width: 2.4; stroke-linejoin: round; }
+.sx-fm-talk g { fill: var(--sx-radio-line); stroke: none; }
 .sx-fm-bunny .sx-rabbit .sx-rb-band { stroke: var(--sx-radio-warm); }
 .sx-fm-bunny .sx-rabbit .sx-rb-cup { fill: var(--sx-radio-warm); }
 .sx-fm .sx-fm-sheet, .sx-fm .sx-fm-stamp, .sx-fm .sx-fm-face { left: 6px; top: 8px; width: 188px; height: 88px; clip-path: var(--fm-cut); color: var(--fm-ink); }
@@ -2042,4 +2044,4 @@ dialog.sx-panel[data-sx-look="shi"]:not(.sx-fm) .sx-pane { background: var(--sx-
 .sx-root[data-sx-look="shi"] { --sx-card-edge: inset 0 0 0 1px var(--sx-line); }
 .sx-root[data-sx-look="shi"] .sx-song-lyrics { background: var(--sx-shi-da) calc(100% + 62px) calc(100% + 62px) / 210px 210px no-repeat, var(--sx-card); }
 .sx-root[data-sx-look="shi"] .sx-btn-primary:not(:disabled, [data-sx-armed="true"], .sx-btn-danger) { background-image: var(--sx-shi-niu); background-size: 24px 24px; background-position: 50% 50%; }
-:root { --sx-style-version: "0.80.0"; }
+:root { --sx-style-version: "0.80.1"; }

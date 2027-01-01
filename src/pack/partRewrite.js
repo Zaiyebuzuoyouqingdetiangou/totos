@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.80.0";
-import { P as PERSONA_WRITE_RULE } from "./helper.js?v=0.80.0";
-import { cX as wholeObject } from "./chat.js?v=0.80.0";
-import "./idle.js?v=0.80.0";
-import "./boot.js?v=0.80.0";
-import "./panel.js?v=0.80.0";
-import "./ball.js?v=0.80.0";
+import { sxT } from "../textTable.js?v=0.80.1";
+import { P as PERSONA_WRITE_RULE } from "./helper.js?v=0.80.1";
+import { cX as wholeObject } from "./chat.js?v=0.80.1";
+import "./idle.js?v=0.80.1";
+import "./boot.js?v=0.80.1";
+import "./panel.js?v=0.80.1";
+import "./ball.js?v=0.80.1";
 const PART_LIMITS = Object.freeze({ profile: 60000, part: 12000, want: 1000, pick: 400, tried: 3 });
 const SYSTEM = (sxT("c9lnKwONbKhpl-u1CeO2ltYxO4eIF-UzIfEYOJm9gQ_5AYtdDnIIwrMrwtnlEY4fJSbfb02JX78V8jD_ogbrPOjU-6oHWZ6jwJRJnC_hy7Nhyya7Om7PRmP4tHdSVEFe4OgQJOcB9wva3mjp48D0IgYTFvLvW_QVSz4rw4pl_uJO-KLVJZ_CQYMtjmMJP-8rtbCIS_9DanLOS7zyj5RaQkBrD79vqw_JaGKpIo5MFFcYZZZSIP1tx3qB1yjFsktIGMfrVqucJDjk5-HwRjM2aU59bG4JYHW9ZCD2Wg-SQOfzSkq36JLoSugGpTdjKA7X-pjZpIpUQSqceAqr26bI-JNoifMOccSsZoS8kgWot3wXRs9qL5QKy4tvGKN6PHzRTtJTSERqLLRtyrBfZeEtAfVCjlyYj99fZ5qdYt6nSrug0io7C3IXAV11osidE_FNDs8JG9gnfsEMYcig-hRBktZEnIYwK0Zkg1yTSIMHR0BSX6VTbgJjmtqdlkZrQbepU526Ze9izhiDPJzvLz3w5UvSaY5zCGAlTJ0KBBa6k1rKVbDxVwBLppSyGn60W0rx2BFwaSJcPXmgQa7oHkrrR5lQpo-xOv8kUrYDsRQRANiTxZ8tQf4vA77p7CtDiP9JdHIMHYP12QLl3lUbKmw15S3QOKgbrUbr5V5vaqRT9bSoT8jYz8f7r2AOMFJ6w-Ua6_gQ2j9pNbGKRxyfI-xC0ZjUuqIM9L4-k39umI_mvFLoCZv4tlHfcDabEWl1q080TKmjyjvw0Emghoi-e_om0hJIW-_foteVfIX4Xcid-oIlV6KzwDBgCO-kYqjKrU4HQNcnEy3gFs-Mfe0N_xxny-sFyyb9JCaQRSwdKn1v6oL54xtUMpAaCkld7REHAZan0vU0Z6TvhSlkLEYzexM4OkrCNOlY4xmjCAzzL9kiuW973pyEEHG86nYZvfe24Uo7wRJssEgEy-DV9XHYIW_m26nMv5hUM3jGD_XtFZ3rivKg2kNnr2_fm3y1YfKOcpZKSI-Fqc4sc9PBpjcXxDKJCd1djEl785d9pIRZrZ-Bs9dYFQjdEE88X4RWwyWn8Qr-c3FG5KIYV5-j677gedNXXrTXZfEouBIoVKWvwlf4KaiTf2SzE3Z33nwTg8pgINfhxhNIiY71Kmqe8I") + String(PERSONA_WRITE_RULE) + sxT("gY4qt0Q_-jiIunaQp3mZ2c_S2kNMevgWR1TWErqQFmWc1UbbLFoL3tnpSqZvGSwcvM9H_oUurnZzXfmzQSA_l3_Yt3IWo43OQyda0HlLKo3z-ta-rzq9J29y3CpIWO1qNqNbZ0cM7pyt6feLBKwYTVMLt8g_1uNEKaD3hxTpcctjwJKq7bhBjUwYIUN3Hsae45dVtGSpH5qK8uFUqFTb922xfaiyOGA85PdbnSHyJfrIsD-epN6Gcb3nLrZE-0DjQhWhcEMTlmzMWeYgCysIUg5estm9IAl0q7zpphU0ND4pdQyyqeshF60g-f492wXUv3uwJYnvak6l9LgIZdeNbjJo4TMMu7Zsfh0SAFLlLj35398NsT6v77sooIoOmD_ZVUTwoVbDQDjOCgXTmt5qDElzzo2xIZ7a"));
 const text = (value, max) => String(value ?? "").trim().slice(0, max);

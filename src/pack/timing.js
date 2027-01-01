@@ -1,6 +1,7 @@
-import { sxT } from "../textTable.js?v=0.80.0";
-import { r as requestHeaders, V as VERSION } from "./boot.js?v=0.80.0";
-import { aA as readJson, ad as writeJson } from "./chat.js?v=0.80.0";
+import { sxT } from "../textTable.js?v=0.80.1";
+import { p as patchSong, r as readSong } from "./store3.js?v=0.80.1";
+import { r as requestHeaders, V as VERSION } from "./boot.js?v=0.80.1";
+import { aA as readJson, ad as writeJson } from "./chat.js?v=0.80.1";
 const SECTION_TAG = /^(Intro|Verse(?:\s+\d+)?|(?:Pre[- ]|Post[- ]|Final )?Chorus(?:\s+\d+)?|Bridge(?:\s+\d+)?|Outro|Instrumental|Interlude|Break|Solo|Hook)(?:\s*[-–—:|,]\s*(.+))?$/i;
 const DRESSED_TAG = /^((?:[A-Za-z]+\s+){1,3})(Intro|Outro|Interlude|Break|Solo|Bridge|Hook|Build|Drop)(?:\s*[-–—:|,]\s*(.+))?$/i;
 const VOCAL_TAG = new RegExp(sxT("zYiFZfPN6klH29gB737m2aep1wvXe2W-tLz6JEDMC9ptQFbIxi8OVYmVF-z6h1g603HFP0rs3rbP_xj35FxRv6_Leo7LvBzB4L30gCr1sSkolaEDeomuoyrxewnpNxLVMyVlGbCk29ZzqxhAQiTFDgqSq_erAC5zOKGKxeq0QRDbrtzrm0OXAT6C7VAHkVMEA57_g_r6-qATzv4UUeJvuyOAACfjj2vu4xmCYL9a7Oxm0Wy_BSj2WN3gJTWr5LQmZY6wsq6zaKPou6SFEMglbaetyxn9G04skZaKEnFsOGAiBXkqYEBJtDHlpjDXj8ZU4zZUAIqpZFEBYax6CCKO-IOAf__yuUOyLjmsewt_hsM4WUNx6OT5lW1x07_zMXN0ASP0UBeR563XDE4U8tyyB4PHbjJJfdLkgJlYIqDHCZjuk2lo8lL71w9u_UttJjrr4wegEV8-O0r1pDymqrSC2aeNWXCvEB7QCjK0TtXcGYeDVIjxK3xeJM91sLYHHpKXo0-AW4xhvu7nPaFakIINnQrVnlYH5j_iFbOCJek2Xw84rh1Y4YfWHxHfYV-1tIdiUsXtuhCsBVVVaaqb2An9r4wd1guaidoE8j2SsfJmnS01vQYK_zgA43KvDw24VF9RWrtVMXW8zTvWiFeJJGJiV6ahQffyZcMoKCC-hZjNmABJ3rMZyqjTGDrRB5gtVvoqXVa5bZgSeruc1SyDSczdv3USi1sUlskkjv4xwdt3RrzLUrQVekcxkD41_ySBTn3afOgqX_cpSwYSc0eoQaABAIodszgkdZGFW_zfu1hEeIc2Cmc3fFGGnok_8VJieMBXQ1H5mQ5Q6GlJUhw-qI2E7zXHzJORK3HiPkEfOONNgREB7fUD4Em81Ma-py-afw"), "i");
@@ -674,4 +675,253 @@ const credits = () => withSuno(async ({ client, tools }) => {
     const tool = toolOf(tools, 'account', 'usage');
     return tool ? creditsLeft(await client.use(tool.name)) : null;
 });
-export { LinkError as L, sunoOf as a, wantsSpoken as b, dropSpoken as c, driftLines as d, tidyLyrics as e, singLyrics as f, sungLines as g, linkState as h, pendingLogin as i, credits as j, beginLogin as k, lyricSections as l, finishLogin as m, playable as p, readSongLink as r, sunoSong as s, toolOf as t, unlink as u, withSuno as w };
+const AGAIN = 20 * 60 * 1000;
+const WAITS = 11 * 60 * 1000;
+const WAY = 2;
+const asking = new Map();
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const songLines = lyrics => lyricSections(lyrics).flatMap((part, at) => part.text.split('\n').map(line => line.trim()).filter(Boolean).map((text, i) => ({ text, gap: at > 0 && i === 0 })));
+const letters = text => [...String(text ?? '').normalize('NFKC').toLowerCase()].filter(char => /[\p{L}\p{N}]/u.test(char));
+const seconds = (word, names) => {
+    for (const name of names) {
+        const value = word?.[name];
+        if (typeof value === 'number' && Number.isFinite(value))
+            return /ms$/.test(name) ? value / 1000 : value;
+    }
+    return null;
+};
+function wordsIn(data, depth = 0) {
+    if (!data || typeof data !== 'object' || depth > 4)
+        return [];
+    if (Array.isArray(data))
+        return data.length && data.every(item => item && typeof item === 'object') && ['word', 'text'].some(key => typeof data[0][key] === 'string') ? data : [];
+    for (const next of Object.values(data)) {
+        const found = wordsIn(next, depth + 1);
+        if (found.length)
+            return found;
+    }
+    return [];
+}
+function charsOf(words) {
+    const all = [];
+    let last = 0;
+    for (const item of words) {
+        const text = [...String(item.word ?? item.text ?? '')];
+        const start = seconds(item, ['start_s', 'start', 'start_time', 'startS', 'start_ms']) ?? last;
+        const end = Math.max(start, seconds(item, ['end_s', 'end', 'end_time', 'endS', 'end_ms']) ?? start);
+        last = end;
+        text.forEach(char => all.push({ char, item, start, end }));
+    }
+    let tag = false;
+    all.forEach((one, at) => {
+        if (one.char === '[' && !tag) {
+            for (let i = at + 1; i < all.length && i < at + 300 && all[i].char !== '['; i += 1)
+                if (all[i].char === ']') {
+                    tag = true;
+                    break;
+                }
+        }
+        one.tag = tag;
+        if (one.char === ']')
+            tag = false;
+    });
+    const out = [];
+    for (let at = 0; at < all.length;) {
+        let next = at;
+        while (next < all.length && all[next].item === all[at].item)
+            next += 1;
+        const { start, end } = all[at];
+        const sung = all.slice(at, next).filter(one => !one.tag).flatMap(one => (one.char === '\n' ? ['\n'] : letters(one.char).length ? [one.char] : one.char.trim() ? [] : [' ']));
+        const count = sung.filter(char => char.trim()).length || 1;
+        let done = 0;
+        for (const raw of sung) {
+            const [from, to] = [start + (end - start) * done / count, start + (end - start) * Math.min(count, done + 1) / count];
+            out.push({ raw, chars: letters(raw), start: from, end: to });
+            if (raw.trim())
+                done += 1;
+        }
+        at = next;
+    }
+    return out;
+}
+function placesOf(want, stream) {
+    const found = [];
+    for (let begin = 0; begin < stream.length; begin += 1) {
+        if (stream[begin].char !== want[0] && stream[begin].char !== want[1])
+            continue;
+        let i = begin;
+        let hit = 0;
+        let last = begin;
+        for (const char of want) {
+            let step = i;
+            while (step < stream.length && step < i + 3 && stream[step].char !== char)
+                step += 1;
+            if (step < stream.length && stream[step].char === char) {
+                hit += 1;
+                last = step;
+                i = step + 1;
+            }
+        }
+        if (hit / want.length >= 0.6)
+            found.push({ score: hit / want.length, begin, last });
+    }
+    return found;
+}
+function lineTimes(words, lines) {
+    const stream = charsOf(words).flatMap(one => one.chars.map(char => ({ char, start: one.start, end: one.end })));
+    const spots = lines.flatMap((line, at) => { const want = letters(line); return want.length ? placesOf(want, stream).map(place => ({ ...place, at })) : []; });
+    let top = null;
+    spots.forEach((spot, i) => {
+        spot.sum = spot.score;
+        spot.from = null;
+        for (let k = 0; k < i; k += 1) {
+            const before = spots[k];
+            if (before.at >= spot.at || before.last >= spot.begin)
+                continue;
+            const sum = before.sum + spot.score - 0.2 * (spot.begin - before.last - 1) / stream.length;
+            if (sum > spot.sum) {
+                spot.sum = sum;
+                spot.from = before;
+            }
+        }
+        if (!top || spot.sum > top.sum)
+            top = spot;
+    });
+    const times = lines.map(() => null);
+    for (let spot = top; spot; spot = spot.from)
+        times[spot.at] = [stream[spot.begin].start, stream[spot.last].end];
+    const known = times.filter(Boolean).length;
+    if (!known || known < lines.length * 0.4)
+        return null;
+    for (let at = 0; at < times.length; at += 1) {
+        if (times[at])
+            continue;
+        let next = at;
+        while (next < times.length && !times[next])
+            next += 1;
+        const left = at ? times[at - 1][1] : Math.max(0, times[next][0] - 4 * (next - at));
+        const right = next < times.length ? times[next][0] : left + 4 * (next - at);
+        const step = Math.max(0, right - left) / (next - at);
+        for (let i = at; i < next; i += 1)
+            times[i] = [left + step * (i - at), left + step * (i - at + 1)];
+        at = next - 1;
+    }
+    return tidy(times);
+}
+const tidy = times => { let last = 0; return times.map(([start, end]) => { last = Math.max(last, start); return [last, Math.max(last, end)].map(value => Math.round(value * 100) / 100); }); };
+function sungWords(words) {
+    const rows = [[]];
+    for (const one of charsOf(words)) {
+        if (one.raw === '\n')
+            rows.push([]);
+        else
+            rows.at(-1).push(one);
+    }
+    const sung = rows.filter(row => row.some(one => one.chars.length));
+    if (!sung.length)
+        return null;
+    return {
+        text: sung.map(row => row.map(one => one.raw).join('').replace(/\s+/g, ' ').trim()),
+        lines: tidy(sung.map(row => { const heard = row.filter(one => one.chars.length); return [heard[0].start, heard.at(-1).end]; })),
+    };
+}
+function lengthIn(data, depth = 0) {
+    if (!data || typeof data !== 'object' || depth > 4)
+        return 0;
+    for (const [key, value] of Object.entries(data)) {
+        if (/duration/i.test(key) && Number(value) > 0)
+            return Number(value) > 3600 ? Number(value) / 1000 : Number(value);
+        const found = lengthIn(value, depth + 1);
+        if (found)
+            return found;
+    }
+    return 0;
+}
+const BUSY = [429, 500, 502, 503, 504];
+const shaky = error => ['blocked', 'late'].includes(error?.kind) || BUSY.includes(error?.status);
+async function ask(clip, lines) {
+    return withSuno(async ({ client, tools }) => {
+        const tool = toolOf(tools, 'lyrics', 'alignment');
+        if (!tool)
+            return null;
+        const began = Date.now();
+        let misses = 0;
+        while (Date.now() - began < WAITS) {
+            let data;
+            try {
+                data = await client.use(tool.name, { id: clip }, 60000);
+            }
+            catch (error) {
+                if (!shaky(error) || (misses += 1) > 3)
+                    throw error;
+                await sleep(6000);
+                continue;
+            }
+            const words = wordsIn(data);
+            if (words.length) {
+                const mine = lineTimes(words, lines);
+                const own = mine ? { lines: mine } : sungWords(words);
+                if (!own)
+                    return null;
+                const one = toolOf(tools, 'audio', 'retrieve');
+                const length = lengthIn(data) || (one ? lengthIn(await client.use(one.name, { id: clip }).catch(() => null)) : 0);
+                return { ...own, length: length > own.lines.at(-1)[1] ? Math.round(length * 10) / 10 : 0 };
+            }
+            if (/^$|unavailable|complete|error|fail/i.test(String(data?.status || '')))
+                return null;
+            await sleep(Date.now() - began < 80000 ? 4000 : 15000);
+        }
+        throw new Error(sxT("lkSBfXFkpBk"));
+    });
+}
+function timingOf(song, clip) {
+    const kept = clip && song?.timing?.[clip];
+    if (!kept)
+        return null;
+    if (kept.none)
+        return kept.way === WAY && Date.now() - kept.at < AGAIN ? kept : null;
+    return kept.way === WAY && kept.lines?.length === (kept.text || songLines(song.lyrics)).length ? kept : null;
+}
+const note = (id, clip, found) => patchSong(id, song => ({ timing: { ...song.timing, [clip]: { at: Date.now(), way: WAY, ...found } } })).catch(() => { });
+async function askOthers(id, link = '') {
+    const song = await readSong(id).catch(() => null);
+    const mine = sunoOf(link)?.id;
+    const rest = (song?.versions || []).map(audio => audio?.url).filter(url => { const clip = sunoOf(url)?.id; return clip && clip !== mine && !timingOf(song, clip); });
+    for (const url of rest.slice(-3))
+        getTiming(id, url).catch(() => { });
+}
+async function getTiming(id, link) {
+    const clip = sunoOf(link)?.id;
+    const song = clip ? await readSong(id).catch(() => null) : null;
+    if (!song)
+        return { state: 'none' };
+    const lines = songLines(song.lyrics).map(line => line.text);
+    if (!lines.length)
+        return { state: 'none' };
+    const kept = timingOf(song, clip);
+    if (kept)
+        return kept.none ? { state: 'none' } : { state: 'ok', ...kept };
+    if (await linkState().catch(() => 'off') !== 'on')
+        return { state: 'off' };
+    if (!asking.has(clip)) {
+        asking.set(clip, (async () => {
+            try {
+                const found = await ask(clip, lines);
+                await note(id, clip, found || { none: true });
+                return found ? { state: 'ok', ...found } : { state: 'none' };
+            }
+            catch (error) {
+                if (error?.kind === 'refused' && !BUSY.includes(error.status)) {
+                    await note(id, clip, { none: true });
+                    return { state: 'none' };
+                }
+                return { state: 'bad' };
+            }
+            finally {
+                asking.delete(clip);
+            }
+        })());
+    }
+    return asking.get(clip);
+}
+export { LinkError as L, sunoOf as a, askOthers as b, wantsSpoken as c, driftLines as d, dropSpoken as e, tidyLyrics as f, singLyrics as g, sungLines as h, songLines as i, getTiming as j, pendingLogin as k, lyricSections as l, credits as m, beginLogin as n, finishLogin as o, playable as p, linkState as q, readSongLink as r, sunoSong as s, toolOf as t, unlink as u, withSuno as w };

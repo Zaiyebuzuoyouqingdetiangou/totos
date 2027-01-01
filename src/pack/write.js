@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.80.0";
-import { a8 as refreshWorldList, w as worldBookNames, e as errorText, a9 as createPersona, aa as assignGroup, ab as switchPersona, C as lockPersonaToChat, r as readPersona, X as currentPersona, a as writePersonaDescription, y as currentPersonaId, a0 as renamePersona, z as personaById } from "./idle.js?v=0.80.0";
-import { a3 as once, U as updateJson, aA as readJson, W as report, aB as freeBookName, aC as writeSectionsToBook, d as currentCharacter, aD as rememberVerse, X as chatKey, _ as snapPersona, ap as newBookName, aE as setSectionsEnabled, aF as removeSections } from "./chat.js?v=0.80.0";
-import { n as speakerNames } from "./ball.js?v=0.80.0";
-import { linkCard } from "./personaLinks.js?v=0.80.0";
-import { A as isPanelOpen, B as watchPanel } from "./panel.js?v=0.80.0";
-import { planWrite, personaName } from "./split.js?v=0.80.0";
-import { e as getSettings, f as saveSettings } from "./boot.js?v=0.80.0";
+import { sxT } from "../textTable.js?v=0.80.1";
+import { a8 as refreshWorldList, w as worldBookNames, e as errorText, a9 as createPersona, aa as assignGroup, ab as switchPersona, C as lockPersonaToChat, r as readPersona, X as currentPersona, a as writePersonaDescription, y as currentPersonaId, a0 as renamePersona, z as personaById } from "./idle.js?v=0.80.1";
+import { a3 as once, U as updateJson, aA as readJson, W as report, aB as freeBookName, aC as writeSectionsToBook, d as currentCharacter, aD as rememberVerse, X as chatKey, _ as snapPersona, ap as newBookName, aE as setSectionsEnabled, aF as removeSections } from "./chat.js?v=0.80.1";
+import { n as speakerNames } from "./ball.js?v=0.80.1";
+import { linkCard } from "./personaLinks.js?v=0.80.1";
+import { A as isPanelOpen, B as watchPanel } from "./panel.js?v=0.80.1";
+import { planWrite, personaName } from "./split.js?v=0.80.1";
+import { e as getSettings, f as saveSettings } from "./boot.js?v=0.80.1";
 const NAME = 'backups';
 const MAX_BACKUPS = 3;
 const MAX_CHARS = 60000;
@@ -118,7 +118,7 @@ async function writeIntoBook(bookName, write) {
 }
 async function playAfter(output, personaId) {
     try {
-        return await (await import("./chat.js?v=0.80.0").then(n => n.dG)).linkAfterWrite(output, personaId);
+        return await (await import("./chat.js?v=0.80.1").then(n => n.dG)).linkAfterWrite(output, personaId);
     }
     catch {
         return '';
@@ -126,7 +126,7 @@ async function playAfter(output, personaId) {
 }
 async function avatarAfter(output, personaId, isNew) {
     try {
-        const { afterWrite } = await import("./apply2.js?v=0.80.0");
+        const { afterWrite } = await import("./apply2.js?v=0.80.1");
         return await afterWrite({ output, personaId, isNew });
     }
     catch {

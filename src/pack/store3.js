@@ -1,19 +1,29 @@
-import { sxT } from "../textTable.js?v=0.80.0";
-import { r as requestHeaders } from "./boot.js?v=0.80.0";
-import { a2 as makeShelf } from "./chat.js?v=0.80.0";
+import { sxT } from "../textTable.js?v=0.80.1";
+import { r as requestHeaders } from "./boot.js?v=0.80.1";
+import { a2 as makeShelf } from "./chat.js?v=0.80.1";
 const MAX_SONGS = 200;
 const songs = makeShelf('song', MAX_SONGS);
 const listSongs = () => songs.list();
 const readSong = id => songs.get(id);
 const saveSong = song => songs.save(song.id, song, { at: song.at, title: song.title, name: song.owner.name, focus: song.focus, other: song.other, keys: song.owner.keys, tracks: song.versions?.length || (song.audio ? 1 : 0) });
-async function patchSong(id, change) {
-    const song = await readSong(id);
-    if (!song)
-        throw new Error(sxT("prp9QIR0kfZm2xOE8VhZO4"));
-    const next = { ...song, ...change };
-    if (!await saveSong(next))
-        throw new Error(sxT("6bCnUp4nsRZE13WuoL47fRJj5GSAPVLo"));
-    return next;
+const turns = new Map();
+function patchSong(id, change) {
+    const mine = (turns.get(id) || Promise.resolve()).catch(() => { }).then(async () => {
+        const song = await readSong(id);
+        if (!song)
+            throw new Error(sxT("prp9QIR0kfZm2xOE8VhZO4"));
+        const next = { ...song, ...(typeof change === 'function' ? change(song) : change) };
+        if (!await saveSong(next))
+            throw new Error(sxT("6bCnUp4nsRZE13WuoL47fRJj5GSAPVLo"));
+        return next;
+    });
+    turns.set(id, mine);
+    const done = () => {
+        if (turns.get(id) === mine)
+            turns.delete(id);
+    };
+    mine.then(done, done);
+    return mine;
 }
 const AUDIO_TYPES = /\.(mp3|m4a|aac|wav|ogg|opus|flac|webm|mp4)$/i;
 const AUDIO_MOST = 60 * 1024 * 1024;

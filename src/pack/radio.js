@@ -1,257 +1,12 @@
-import { sxT } from "../textTable.js?v=0.80.0";
-import { L as h, P as replace, O as icon } from "./idle.js?v=0.80.0";
-import { a as applyTheme } from "./ball.js?v=0.80.0";
-import { M as viewW, O as lift, ad as watchBall, y as rabbitPeek, h as readUi, z as clamp, w as writeUi, ae as openWindow, af as bar, J as viewH, L as topEdge, N as modalOpen, ag as hideBall, B as rabbitState, ah as setBallMusic } from "./boot.js?v=0.80.0";
-import { r as readSong, p as patchSong } from "./store3.js?v=0.80.0";
-import { l as lyricSections, w as withSuno, t as toolOf, a as sunoOf, h as linkState } from "./account.js?v=0.80.0";
-import { aC as getTrack, at as watchTrack, aD as syncTo, aE as watchTaps, au as isOn } from "./panel.js?v=0.80.0";
-import { t as tracks, w as whereNow, v as versionName } from "./playlist.js?v=0.80.0";
-import "./chat.js?v=0.80.0";
-const AGAIN = 24 * 60 * 60 * 1000;
-const WAITS = 11 * 60 * 1000;
-const WAY$1 = 2;
-const asking = new Map();
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-const songLines = lyrics => lyricSections(lyrics).flatMap((part, at) => part.text.split('\n').map(line => line.trim()).filter(Boolean).map((text, i) => ({ text, gap: at > 0 && i === 0 })));
-const letters = text => [...String(text ?? '').normalize('NFKC').toLowerCase()].filter(char => /[\p{L}\p{N}]/u.test(char));
-const seconds = (word, names) => {
-    for (const name of names) {
-        const value = word?.[name];
-        if (typeof value === 'number' && Number.isFinite(value))
-            return /ms$/.test(name) ? value / 1000 : value;
-    }
-    return null;
-};
-function wordsIn(data, depth = 0) {
-    if (!data || typeof data !== 'object' || depth > 4)
-        return [];
-    if (Array.isArray(data))
-        return data.length && data.every(item => item && typeof item === 'object') && ['word', 'text'].some(key => typeof data[0][key] === 'string') ? data : [];
-    for (const next of Object.values(data)) {
-        const found = wordsIn(next, depth + 1);
-        if (found.length)
-            return found;
-    }
-    return [];
-}
-function charsOf(words) {
-    const all = [];
-    let last = 0;
-    for (const item of words) {
-        const text = [...String(item.word ?? item.text ?? '')];
-        const start = seconds(item, ['start_s', 'start', 'start_time', 'startS', 'start_ms']) ?? last;
-        const end = Math.max(start, seconds(item, ['end_s', 'end', 'end_time', 'endS', 'end_ms']) ?? start);
-        last = end;
-        text.forEach(char => all.push({ char, item, start, end }));
-    }
-    let tag = false;
-    all.forEach((one, at) => {
-        if (one.char === '[' && !tag) {
-            for (let i = at + 1; i < all.length && i < at + 300 && all[i].char !== '['; i += 1)
-                if (all[i].char === ']') {
-                    tag = true;
-                    break;
-                }
-        }
-        one.tag = tag;
-        if (one.char === ']')
-            tag = false;
-    });
-    const out = [];
-    for (let at = 0; at < all.length;) {
-        let next = at;
-        while (next < all.length && all[next].item === all[at].item)
-            next += 1;
-        const { start, end } = all[at];
-        const sung = all.slice(at, next).filter(one => !one.tag).flatMap(one => (one.char === '\n' ? ['\n'] : letters(one.char).length ? [one.char] : one.char.trim() ? [] : [' ']));
-        const count = sung.filter(char => char.trim()).length || 1;
-        let done = 0;
-        for (const raw of sung) {
-            const [from, to] = [start + (end - start) * done / count, start + (end - start) * Math.min(count, done + 1) / count];
-            out.push({ raw, chars: letters(raw), start: from, end: to });
-            if (raw.trim())
-                done += 1;
-        }
-        at = next;
-    }
-    return out;
-}
-function placesOf(want, stream) {
-    const found = [];
-    for (let begin = 0; begin < stream.length; begin += 1) {
-        if (stream[begin].char !== want[0] && stream[begin].char !== want[1])
-            continue;
-        let i = begin;
-        let hit = 0;
-        let last = begin;
-        for (const char of want) {
-            let step = i;
-            while (step < stream.length && step < i + 3 && stream[step].char !== char)
-                step += 1;
-            if (step < stream.length && stream[step].char === char) {
-                hit += 1;
-                last = step;
-                i = step + 1;
-            }
-        }
-        if (hit / want.length >= 0.6)
-            found.push({ score: hit / want.length, begin, last });
-    }
-    return found;
-}
-function lineTimes(words, lines) {
-    const stream = charsOf(words).flatMap(one => one.chars.map(char => ({ char, start: one.start, end: one.end })));
-    const spots = lines.flatMap((line, at) => { const want = letters(line); return want.length ? placesOf(want, stream).map(place => ({ ...place, at })) : []; });
-    let top = null;
-    spots.forEach((spot, i) => {
-        spot.sum = spot.score;
-        spot.from = null;
-        for (let k = 0; k < i; k += 1) {
-            const before = spots[k];
-            if (before.at >= spot.at || before.last >= spot.begin)
-                continue;
-            const sum = before.sum + spot.score - 0.2 * (spot.begin - before.last - 1) / stream.length;
-            if (sum > spot.sum) {
-                spot.sum = sum;
-                spot.from = before;
-            }
-        }
-        if (!top || spot.sum > top.sum)
-            top = spot;
-    });
-    const times = lines.map(() => null);
-    for (let spot = top; spot; spot = spot.from)
-        times[spot.at] = [stream[spot.begin].start, stream[spot.last].end];
-    const known = times.filter(Boolean).length;
-    if (!known || known < lines.length * 0.4)
-        return null;
-    for (let at = 0; at < times.length; at += 1) {
-        if (times[at])
-            continue;
-        let next = at;
-        while (next < times.length && !times[next])
-            next += 1;
-        const left = at ? times[at - 1][1] : Math.max(0, times[next][0] - 4 * (next - at));
-        const right = next < times.length ? times[next][0] : left + 4 * (next - at);
-        const step = Math.max(0, right - left) / (next - at);
-        for (let i = at; i < next; i += 1)
-            times[i] = [left + step * (i - at), left + step * (i - at + 1)];
-        at = next - 1;
-    }
-    return tidy(times);
-}
-const tidy = times => { let last = 0; return times.map(([start, end]) => { last = Math.max(last, start); return [last, Math.max(last, end)].map(value => Math.round(value * 100) / 100); }); };
-function sungWords(words) {
-    const rows = [[]];
-    for (const one of charsOf(words)) {
-        if (one.raw === '\n')
-            rows.push([]);
-        else
-            rows.at(-1).push(one);
-    }
-    const sung = rows.filter(row => row.some(one => one.chars.length));
-    if (!sung.length)
-        return null;
-    return {
-        text: sung.map(row => row.map(one => one.raw).join('').replace(/\s+/g, ' ').trim()),
-        lines: tidy(sung.map(row => { const heard = row.filter(one => one.chars.length); return [heard[0].start, heard.at(-1).end]; })),
-    };
-}
-function lengthIn(data, depth = 0) {
-    if (!data || typeof data !== 'object' || depth > 4)
-        return 0;
-    for (const [key, value] of Object.entries(data)) {
-        if (/duration/i.test(key) && Number(value) > 0)
-            return Number(value) > 3600 ? Number(value) / 1000 : Number(value);
-        const found = lengthIn(value, depth + 1);
-        if (found)
-            return found;
-    }
-    return 0;
-}
-const BUSY = [429, 500, 502, 503, 504];
-const shaky = error => ['blocked', 'late'].includes(error?.kind) || BUSY.includes(error?.status);
-async function ask(clip, lines) {
-    return withSuno(async ({ client, tools }) => {
-        const tool = toolOf(tools, 'lyrics', 'alignment');
-        if (!tool)
-            return null;
-        const began = Date.now();
-        let misses = 0;
-        while (Date.now() - began < WAITS) {
-            let data;
-            try {
-                data = await client.use(tool.name, { id: clip }, 60000);
-            }
-            catch (error) {
-                if (!shaky(error) || (misses += 1) > 3)
-                    throw error;
-                await sleep(6000);
-                continue;
-            }
-            const words = wordsIn(data);
-            if (words.length) {
-                const mine = lineTimes(words, lines);
-                const own = mine ? { lines: mine } : sungWords(words);
-                if (!own)
-                    return null;
-                const one = toolOf(tools, 'audio', 'retrieve');
-                const length = lengthIn(data) || (one ? lengthIn(await client.use(one.name, { id: clip }).catch(() => null)) : 0);
-                return { ...own, length: length > own.lines.at(-1)[1] ? Math.round(length * 10) / 10 : 0 };
-            }
-            if (!/process|pending|queue|running|progress/i.test(String(data?.status || (typeof data === 'string' ? data : ''))))
-                return null;
-            await sleep(Date.now() - began < 80000 ? 4000 : 15000);
-        }
-        throw new Error(sxT("lkSBfXFkpBk"));
-    });
-}
-function timingOf(song, clip) {
-    const kept = clip && song?.timing?.[clip];
-    if (!kept)
-        return null;
-    if (kept.none)
-        return kept.way === WAY$1 && Date.now() - kept.at < AGAIN ? kept : null;
-    return kept.way === WAY$1 && kept.lines?.length === (kept.text || songLines(song.lyrics)).length ? kept : null;
-}
-async function getTiming(id, link) {
-    const clip = sunoOf(link)?.id;
-    const song = clip ? await readSong(id).catch(() => null) : null;
-    if (!song)
-        return { state: 'none' };
-    const lines = songLines(song.lyrics).map(line => line.text);
-    if (!lines.length)
-        return { state: 'none' };
-    const kept = timingOf(song, clip);
-    if (kept)
-        return kept.none ? { state: 'none' } : { state: 'ok', ...kept };
-    if (await linkState().catch(() => 'off') !== 'on')
-        return { state: 'off' };
-    if (!asking.has(clip)) {
-        asking.set(clip, (async () => {
-            try {
-                const found = await ask(clip, lines);
-                const now = await readSong(id);
-                if (now)
-                    await patchSong(id, { timing: { ...now.timing, [clip]: { at: Date.now(), way: WAY$1, ...(found || { none: true }) } } });
-                return found ? { state: 'ok', ...found } : { state: 'none' };
-            }
-            catch (error) {
-                if (error?.kind === 'refused' && !BUSY.includes(error.status)) {
-                    const now = await readSong(id).catch(() => null);
-                    if (now)
-                        await patchSong(id, { timing: { ...now.timing, [clip]: { at: Date.now(), way: WAY$1, none: true } } }).catch(() => { });
-                    return { state: 'none' };
-                }
-                return { state: 'bad' };
-            }
-            finally {
-                asking.delete(clip);
-            }
-        })());
-    }
-    return asking.get(clip);
-}
+import { sxT } from "../textTable.js?v=0.80.1";
+import { L as h, P as replace, O as icon } from "./idle.js?v=0.80.1";
+import { a as applyTheme } from "./ball.js?v=0.80.1";
+import { M as viewW, O as lift, ad as watchBall, y as rabbitPeek, h as readUi, z as clamp, w as writeUi, ae as openWindow, af as bar, J as viewH, L as topEdge, N as modalOpen, ag as hideBall, B as rabbitState, ah as setBallMusic } from "./boot.js?v=0.80.1";
+import { r as readSong } from "./store3.js?v=0.80.1";
+import { i as songLines, j as getTiming, b as askOthers } from "./timing.js?v=0.80.1";
+import { aC as getTrack, at as watchTrack, aD as syncTo, aE as watchTaps, au as isOn } from "./panel.js?v=0.80.1";
+import { t as tracks, w as whereNow, v as versionName } from "./playlist.js?v=0.80.1";
+import "./chat.js?v=0.80.1";
 const LINGER = 1.2;
 function followSong(beats, onBeat) {
     let timer = 0;
@@ -275,7 +30,7 @@ function followSong(beats, onBeat) {
         }
         if (!running || document.hidden)
             return;
-        const next = Math.min(sung ? over : Infinity, beats[at + 1]?.start ?? Infinity);
+        const next = Math.min(sung ? over : Infinity, beats[at + 1]?.start ?? (clock.length() || Infinity));
         if (next < Infinity)
             timer = setTimeout(look, Math.max(60, (next - now) * 1000 + 20));
     }
@@ -385,6 +140,7 @@ function frontArt(height) {
         + `<circle class="sx-fm-jack" cx="187" cy="114" r="6"/><rect class="sx-fm-plug" x="185" y="111.500" width="16" height="5" rx="2.500"/>${paw(86)}${paw(114)}${foot(45, -1, height)}${foot(155, 1, height)}`, 'sx-fm-art sx-fm-front sx-fm-part');
 }
 const bunny = () => rabbitPeek({ size: 84, music: 'plain' });
+const talk = () => pic(38, 30, '<path d="M18 2.200C28.400 1.600 35.600 6.600 35.800 13.800C35.900 17 34.800 19.600 32.800 21.600C33.400 24.600 35.400 27.400 38.200 29.200C33.800 29.600 29.800 28.300 27 25.400C24.300 26.200 21.300 26.400 18.200 26.200C8.800 25.700 2.200 21.200 2.100 14C2 6.800 8.400 2.700 18 2.200Z"/><g><circle cx="11.400" cy="14.400" r="2"/><circle cx="19" cy="14.100" r="2"/><circle cx="26.600" cy="14.400" r="2"/></g>', 'sx-fm-talk');
 const tuck = () => pic(10, 7, '<path d="M1.200 1.400L5 5.400L8.800 1.400"/>', 'sx-fm-tuck');
 const EDGE = 'M17 4.600C62 3.600 128 5 171 4.200C179 4.200 183.600 8.500 183.800 16C184.300 37 183.200 56 183.900 72C184 80 179.500 83.800 171 83.700C128 84.500 64 83 18 84C9 84 4.400 80.500 4.300 72C3.700 52 4.700 35 4.200 16C4.300 8.800 8.500 4.700 17 4.600';
 const EDGE_EAR = 'M17 4.600C62 3.600 128 5 171 4.200C179 4.200 183.600 8.500 183.800 16C184.200 32 183.500 50 183.600 66M166 83.900C118 84.300 62 83.100 18 84C9 84 4.400 80.500 4.300 72C3.700 52 4.700 35 4.200 16C4.300 8.800 8.500 4.700 17 4.600';
@@ -395,7 +151,7 @@ const disc = () => pic(46, 46, '<path class="sx-fm-blob" d="M22 3.200C33.500 2.4
 const WAY = 'M65 52.500C78 51 92 53.600 108 52.200C124 50.900 140 53.400 173 51.900';
 const way = () => pic(188, 88, `<path class="sx-fm-todo" d="${WAY}"/><path class="sx-fm-gone" d="${WAY}"/><g class="sx-fm-me"><path d="M-3.200-4.800C-5.600-10-5.400-14.600-2.900-14.800C-.6-14.900-.4-10-.8-5.800M1.200-5.800C1-10 1.800-14.400 4-14.100C6.300-13.700 5.500-9 3.600-4.700"/><path d="M-7.200 .8C-7.400-3.900-4-6.200 .1-6.200C4.200-6.200 7.300-3.800 7.200 .8C7.100 4.500 4 5.700 0 5.700C-4 5.700-7.100 4.500-7.200 .8Z"/><circle class="sx-fm-eye" cx="-2.700" cy="0" r="1.100"/><circle class="sx-fm-eye" cx="2.700" cy="0" r="1.100"/></g>`, 'sx-fm-over sx-fm-way');
 const clock = seconds => { const total = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`; };
-const TIPS = { off: sxT("KqOBCuxYQvzGL1hZDJB4XFY4kHn3-EjOI58"), wait: sxT("r88CYGF0ucEEUctN7iVcb4"), none: sxT("R1f7eTL0tkEhb5azJpbwhrbguHJ878vV"), bad: sxT("8v42t6c3CzCaSntnydirLN6pmv4") };
+const TIPS = { off: sxT("KqOBCuxYQvzGL1hZDJB4XFY4kHn3-EjOI58"), wait: sxT("r88CYGF0ucEEUctN7iVcb4"), none: sxT("oJfKASHYPvvEL50lh_jpIJ5ffQC_OsFXOM8"), bad: sxT("8v42t6c3CzCaSntnydirLN6pmv4") };
 const STILL = 4000;
 function words(lines, { times = null, tip = '' } = {}) {
     let touched = 0;
@@ -492,6 +248,7 @@ function createScreen() {
     };
 }
 const FAR = 6;
+const FINGER = 14;
 const SEAT = 26;
 const HOLD = '.sx-fm-roll, .sx-fm-list, .sx-fm-seek, .sx-fm-play';
 function loadSpot() {
@@ -507,14 +264,14 @@ function dragRadio(node, { room, drop }) {
         if (event.button !== 0 || event.target.closest(HOLD))
             return;
         const box = node.getBoundingClientRect();
-        start = { x: event.clientX, y: event.clientY, left: box.left, foot: box.bottom };
+        start = { far: event.pointerType === 'mouse' ? FAR : FINGER, x: event.clientX, y: event.clientY, left: box.left, foot: box.bottom };
         follow(true);
     };
     const move = event => {
         if (!start)
             return;
         const [dx, dy] = [event.clientX - start.x, event.clientY - start.y];
-        if (!moved && Math.hypot(dx, dy) < FAR)
+        if (!moved && Math.hypot(dx, dy) < start.far)
             return;
         if (!moved) {
             moved = true;
@@ -572,7 +329,7 @@ function startRadio(dialog, { onStop, onSong, play }) {
     const screen = createScreen();
     const key = (name, onClick, { text = '', label = '' } = {}) => h('button', { type: 'button', class: `sx-fm-key sx-fm-part sx-fm-${name}`, attrs: { 'aria-label': label || null }, on: { click: onClick } }, text ? h('span', { text }) : null);
     const rabbit = key('bunny', () => { fold(); openWindow(); }, { label: sxT("3W9Uf4VKYMYO-I") });
-    rabbit.append(bunny());
+    rabbit.append(talk(), bunny());
     const wordsKey = key('words', () => { wordsOpen = !wordsOpen; paintScreen(); }, { text: sxT("lkK1Dw") });
     const listKey = key('songs', () => { listOpen = !listOpen; paintList(); }, { text: sxT("lk1H4w") });
     listKey.append(tuck());
@@ -645,7 +402,9 @@ function startRadio(dialog, { onStop, onSong, play }) {
         paintScreen();
         if (!track.embed || !song)
             return;
-        const got = await getTiming(track.id, track.url);
+        const asked = getTiming(track.id, track.url);
+        askOthers(track.id, track.url);
+        const got = await asked;
         if (old())
             return;
         timing = got;

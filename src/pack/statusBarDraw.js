@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.80.0";
-import { i as isPromptExtractionAttempt } from "./helper.js?v=0.80.0";
-import { bT as statusPages, d5 as STATUS_LIMITS, bS as statusKeep, d6 as cleanStatusHtml, d7 as cleanStatusCss } from "./chat.js?v=0.80.0";
-import "./idle.js?v=0.80.0";
-import "./boot.js?v=0.80.0";
-import "./panel.js?v=0.80.0";
-import "./ball.js?v=0.80.0";
+import { sxT } from "../textTable.js?v=0.80.1";
+import { i as isPromptExtractionAttempt } from "./helper.js?v=0.80.1";
+import { bT as statusPages, d5 as STATUS_LIMITS, bS as statusKeep, d6 as cleanStatusHtml, d7 as cleanStatusCss } from "./chat.js?v=0.80.1";
+import "./idle.js?v=0.80.1";
+import "./boot.js?v=0.80.1";
+import "./panel.js?v=0.80.1";
+import "./ball.js?v=0.80.1";
 const STATUS_DRAW_MAX_TOKENS = 16000;
 const STATUS_SIZES = Object.freeze({ css: 6000, full: 4500, strip: 600, item: 400, page: 2000, pageCss: 2500 });
 const STATUS_CAPS = Object.freeze({ css: 20000, full: 10000, strip: 1200, item: 800 });
