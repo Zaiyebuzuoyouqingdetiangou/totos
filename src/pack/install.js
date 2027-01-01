@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.85.0";
-import { k as loadRegexModule, g as getContext, s as saveHostSettingsNow, a9 as applyStyle, aa as foldOlder, a0 as startStatusBars, ab as dropStyle } from "./boot.js?v=0.85.0";
-import { r as readPersona, y as currentPersonaId, ab as bindCurrentLorebook, a as writePersonaDescription, ac as personaAvatarUrl } from "./idle.js?v=0.85.0";
-import { aq as findRegexString, ar as SCRIPT_COUNT, as as assembleLook, at as pageCss, au as writeJson, av as styleFile, aw as statusMvuRoot, ax as statusMvuValues, ay as statusMvuRules, az as MVU_TITLES, aA as writeMarkedEntries, aB as MARK, aC as RULE_TITLE, aD as LOOKS_TITLE, aE as statusRuleText, aF as recordOf, ae as newBookName, aG as MOTION, aH as LAYOUT, aI as RULE_VERSION, aJ as codeFor, aK as saveRecord, aL as readLooks, aM as removeJson, aN as dropRecord, aO as statusRecords, aP as isOldInstall } from "./chat.js?v=0.85.0";
-import { Y as writeIntoBook } from "./ball.js?v=0.85.0";
+import { sxT } from "../textTable.js?v=0.86.0";
+import { k as loadRegexModule, g as getContext, s as saveHostSettingsNow, a9 as applyStyle, aa as foldOlder, a0 as startStatusBars, ab as dropStyle } from "./boot.js?v=0.86.0";
+import { r as readPersona, y as currentPersonaId, ab as bindCurrentLorebook, a as writePersonaDescription, ac as personaAvatarUrl } from "./idle.js?v=0.86.0";
+import { aq as findRegexString, ar as SCRIPT_COUNT, as as assembleLook, at as pageCss, au as writeJson, av as styleFile, aw as statusMvuRoot, ax as statusMvuValues, ay as statusMvuRules, az as MVU_TITLES, aA as writeMarkedEntries, aB as MARK, aC as RULE_TITLE, aD as LOOKS_TITLE, aE as statusRuleText, aF as recordOf, ae as newBookName, aG as MOTION, aH as LAYOUT, aI as RULE_VERSION, aJ as codeFor, aK as saveRecord, aL as readLooks, aM as removeJson, aN as dropRecord, aO as statusRecords, aP as isOldInstall } from "./chat.js?v=0.86.0";
+import { Y as writeIntoBook } from "./ball.js?v=0.86.0";
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-sx`);
 async function readScripts() {
     const engine = await loadRegexModule();

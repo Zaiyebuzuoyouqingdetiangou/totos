@@ -1,7 +1,8 @@
-import { sxT } from "../textTable.js?v=0.85.0";
-import { e as errorText, N as h, S as icon, O as iconButton } from "./idle.js?v=0.85.0";
-import { e as getSettings, r as requestHeaders, d as saveDraft, f as saveSettings } from "./boot.js?v=0.85.0";
-import { c7 as backendPayload, al as sendChat, c8 as DEFAULT_PARAMS, c9 as EFFORTS, ca as EXCLUDABLE, cb as COMMON_EXCLUDED, cc as readParams, cd as readExtra, ce as effortClash, cf as listProfiles, cg as currentConnectionInfo, ch as cleanUrl, ci as cleanKey, cj as normalizeAntiAuditMode } from "./chat.js?v=0.85.0";
+import { sxT } from "../textTable.js?v=0.86.0";
+import { e as errorText, N as h, S as icon, O as iconButton } from "./idle.js?v=0.86.0";
+import { e as getSettings, r as requestHeaders, d as saveDraft, f as saveSettings } from "./boot.js?v=0.86.0";
+import { cc as backendPayload, al as sendChat, cd as DEFAULT_PARAMS, ce as EFFORTS, cf as EXCLUDABLE, cg as COMMON_EXCLUDED, ch as readParams, ci as readExtra, cj as effortClash, ck as listProfiles, cl as currentConnectionInfo, aX as cleanUrl, cm as cleanKey, cn as normalizeAntiAuditMode } from "./chat.js?v=0.86.0";
+import { r as recall, c as channelOf, f as forgetChannels } from "./channelMemory.js?v=0.86.0";
 async function fetchModels() {
     const { connection } = getSettings();
     if (connection.source === 'profile')
@@ -145,10 +146,40 @@ function renderHelper(repaint) {
     return [h('span', { class: 'sx-label', text: sxT("PYdvT4") }), row, select,
         h('p', { class: 'sx-note', text: known ? sxT("SRI-i7ldzE14GvnR1bidqnYzkfWkOaT74SokIG40ZITcu7HpidI5CKeClUomwiI8hZy-p4") : sxT("m9Iqq4T6BZgSSwLZeIlkudbaUDN9OL5jIgIO-ORLEsUTm4") })];
 }
+function unused(connection) {
+    if (connection.source === 'profile')
+        return sxT("6MoXWa2Pt5J7HW0V0Rn6GJqH2oLI_z88tjyiXrELDsf1ErqYf9y");
+    if (connection.source !== 'manual')
+        return sxT("4EXRjzReg8vFyaT9tU_WrrT_xCHCc_LfHiRAC4iC1ATsTiTbyuX3C09y");
+    return recall(channelOf(connection)).mode === 'off' ? sxT("OZiyd5yVIJzK3WTmwgeigxVZ_cQEz3iw44-c8oRhP5FGXVp00rkY2M2A3kSpL2ERxJpYtQyk-yk6o-T6-2Gs0uKt") : '';
+}
+function renderAntiTruncation() {
+    const { connection } = getSettings();
+    const toggle = h('input', { type: 'checkbox', checked: connection.antiTruncation === true, attrs: { 'aria-label': sxT("zF_WD5WK") } });
+    const more = h('p', { class: 'sx-note' });
+    const refresh = () => { more.textContent = toggle.checked ? (sxT("ujt2cn4idLF_btSSb9WjXSsEiMnQh3c9MVpSZwzOg5wYz0u1Pzmeyl40kDCinvPIPgmHze_yaDQ") + String(unused(connection))) : ''; };
+    toggle.addEventListener('change', () => {
+        connection.antiTruncation = toggle.checked;
+        if (toggle.checked)
+            forgetChannels();
+        saveDraft('connection');
+        refresh();
+    });
+    refresh();
+    return {
+        nodes: [
+            h('div', { class: 'sx-card' }, h('label', { class: 'sx-row' }, h('span', { class: 'sx-row-label', text: sxT("zF_WD5WK") }), h('span', { class: 'sx-switch' }, toggle, h('span')))),
+            h('p', { class: 'sx-note', text: sxT("FpNBEybtZk2mp136ZblmeqguvxyVG5QvHKu-mGu5EJYDUpWsyYont-zimgIE6V0YmKw") }),
+            more,
+        ],
+        refresh,
+    };
+}
 const ANTI_AUDIT_NOTES = {
     tool_a: sxT("LN7WrUvVG2pdFuHmmQ4cDlY1YyRqcpiooanrBwAmp4rnUdg33FsSUMRs0EGXaPq6wrCySo_NMpELDx55g-5-ucQSiVOheGBMjlfOyDcjyHBWSTb958lnQQ3D39RjM9z3QLagPigFSQa"),
     tool_b: sxT("aUYVaz4-uYUqIYYovuPzts58y5DcMJzxZ_GPdkig-L8owOzAkeZAreZSe36ZGlk5fbstpWXPN_GjKObIFMrcUWEe93C2femSMjK3cwmGsn6a-BE-TL6hIZZb0mb-JM_UV3aQav_c"),
     tool_c: sxT("yHoRKlASUIx76HEoRV0BTzUo50hmNoR_yvRZXPwzZ8ScHdPjCf97uZ_o1FX1x56lHLlefGdwa0DFvFNeDQ1EbtelIOTaFqXNB3O46embBvygjg8xBUO4sPo5wozJV9sW7-EPs4"),
+    tool_d: sxT("8mjz9BkrNBXpwThMib0FDhqbD0V1vHd5WXL108AdN8FRr-TPflH-KyDsCgBHJrIDVc7XKT5M5UMYEa2vPD7MZ_gBvjX72Q86bLgku8-9mzI7DmM7yEQhhN5YjwOtEvWXz4NBzBs490b97vqn7MUNCs9Xd1__YLDxfpou1ZYka9_EI1jqLY4ucnsDBBKMcqRKLd8G1RzbzUlv1SR1vlgovzZF"),
     off: sxT("rG7Qu8PSJigFUbys1eHGLJkOPFE4oh46sb9Am-E8I55r60gZct_cjSdcUJfzaKglM3xB4bKjT9fqUL-7"),
 };
 function renderConnectionPage(api) {
@@ -157,6 +188,8 @@ function renderConnectionPage(api) {
     const status = h('p', { class: 'sx-note', attrs: { role: 'status', 'aria-live': 'polite' } });
     const say = (text, kind = '') => { status.textContent = text; status.dataset.kind = kind; };
     let models = [];
+    let refreshAntiTruncation = () => { };
+    body.addEventListener('change', () => refreshAntiTruncation());
     const useTavern = () => connection.source !== 'manual';
     function sourceToggle() {
         const make = (label, pressed, pick) => {
@@ -241,8 +274,10 @@ function renderConnectionPage(api) {
         stream.addEventListener('change', () => { connection.stream = stream.checked; saveDraft('connection'); });
         const mode = normalizeAntiAuditMode(connection.antiAuditMode);
         const antiAuditNote = h('p', { class: 'sx-note', text: `${ANTI_AUDIT_NOTES[mode]}${connection.source === 'profile' ? sxT("6MoXWa2Pt5J7HW0V0Rn6GJqH2oLI_z88tjyiXrELDsf1ErqYf9y") : ''}` });
-        const antiAudit = h('select', { class: 'sx-field', attrs: { 'aria-label': sxT("c293FJZy8EyXiI") } }, h('option', { value: 'tool_a', text: sxT("ZPb5MsQvdvWmKZwFmdW7RsMAxEvp4WYnNzQl0yncl3ksnh2_wO-l_fdRLeBSDCH6MNvlgTGn") }), h('option', { value: 'tool_b', text: sxT("oo_oW5Jw3c8uFm5T94zxVTSnq_pkTO4MNvFKMSxS3dlL_LeRXOAI7si6") }), h('option', { value: 'tool_c', text: sxT("oT_oW5Jw3c8uFm5T94zxVTSnq_pkTO4MNvdd_qB4khZ7RBx_H2nXXNuK") }), h('option', { value: 'off', text: sxT("xG4cY912455BZEbUpNMyWy") }));
+        const antiAudit = h('select', { class: 'sx-field', attrs: { 'aria-label': sxT("c293FJZy8EyXiI") } }, h('option', { value: 'tool_a', text: sxT("ZPb5MsQvdvWmKZwFmdW7RsMAxEvp4WYnNzQl0yncl3ksnh2_wO-l_fdRLeBSDCH6MNvlgTGn") }), h('option', { value: 'tool_b', text: sxT("oo_oW5Jw3c8uFm5T94zxVTSnq_pkTO4MNvFKMSxS3dlL_LeRXOAI7si6") }), h('option', { value: 'tool_c', text: sxT("oT_oW5Jw3c8uFm5T94zxVTSnq_pkTO4MNvdd_qB4khZ7RBx_H2nXXNuK") }), h('option', { value: 'tool_d', text: sxT("j_QYIvZtoIqLgpwinVbbyz7ZnoueW3wuF0eVCklak3Vm-q_1HW5-dy") }), h('option', { value: 'off', text: sxT("xG4cY912455BZEbUpNMyWy") }));
         antiAudit.value = mode;
+        const antiTruncation = renderAntiTruncation();
+        refreshAntiTruncation = antiTruncation.refresh;
         antiAudit.addEventListener('change', () => {
             connection.antiAuditMode = normalizeAntiAuditMode(antiAudit.value);
             antiAuditNote.textContent = `${ANTI_AUDIT_NOTES[connection.antiAuditMode]}${connection.source === 'profile' ? sxT("6MoXWa2Pt5J7HW0V0Rn6GJqH2oLI_z88tjyiXrELDsf1ErqYf9y") : ''}`;
@@ -258,6 +293,7 @@ function renderConnectionPage(api) {
             h('span', { class: 'sx-label', text: sxT("pAwS8s13rwja2FHRVAE5efncw0L0zy") }),
             antiAudit,
             antiAuditNote,
+            ...antiTruncation.nodes,
             ...renderParams(),
         ];
     }

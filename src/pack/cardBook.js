@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.85.0";
-import { e as characterBookNames, g as currentCharacter, k as ensureBackup, t as touchCard } from "./chat.js?v=0.85.0";
-import { w as worldBookNames, c as readWorldBook } from "./idle.js?v=0.85.0";
-import { e as embeddedBook, c as canBindCard, b as bindCardBook } from "./cardWorld.js?v=0.85.0";
-import { ah as TITLE } from "./ball.js?v=0.85.0";
-import { addTo, removeLine } from "./book2.js?v=0.85.0";
-import "./boot.js?v=0.85.0";
+import { sxT } from "../textTable.js?v=0.86.0";
+import { e as characterBookNames, g as currentCharacter, k as ensureBackup, t as touchCard } from "./chat.js?v=0.86.0";
+import { w as worldBookNames, c as readWorldBook } from "./idle.js?v=0.86.0";
+import { e as embeddedBook, c as canBindCard, b as bindCardBook } from "./cardWorld.js?v=0.86.0";
+import { ah as TITLE } from "./ball.js?v=0.86.0";
+import { addTo, removeLine } from "./book2.js?v=0.86.0";
+import "./boot.js?v=0.86.0";
 const CARD_MARK = (sxT("qfljf8J4ji4") + String(TITLE) + sxT("7qk"));
 const spotOf = who => ({ comment: `${CARD_MARK}${who}`, head: (sxT("zcLPSbkDCn4") + String(who) + " \u00B7 " + String(TITLE) + sxT("7qk")) });
 const whoIn = title => (String(title || '').startsWith(CARD_MARK) ? String(title).slice(CARD_MARK.length).trim() : '');

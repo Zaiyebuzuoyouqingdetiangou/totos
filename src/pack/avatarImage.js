@@ -1,6 +1,6 @@
-import { sxT } from "../textTable.js?v=0.85.0";
-import { ac as personaAvatarUrl } from "./idle.js?v=0.85.0";
-import { e as blobDataUrl, s as shrinkImage } from "./helper.js?v=0.85.0";
+import { sxT } from "../textTable.js?v=0.86.0";
+import { ac as personaAvatarUrl } from "./idle.js?v=0.86.0";
+import { e as blobDataUrl, s as shrinkImage } from "./helper.js?v=0.86.0";
 async function avatarDataUrl(personaId, { side = 768, quality = 0.86, keepUnder = 0 } = {}) {
     const response = await fetch(personaAvatarUrl(personaId), { cache: 'no-cache' }).catch(() => null);
     if (!response?.ok)

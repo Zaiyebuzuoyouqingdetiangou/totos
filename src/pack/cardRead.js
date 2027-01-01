@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.85.0";
-import { N as h, e as errorText } from "./idle.js?v=0.85.0";
-import { z as tapTwice } from "./ball.js?v=0.85.0";
-import { g as currentCharacter, U as characterByAvatar } from "./chat.js?v=0.85.0";
-import { cardPartsOf } from "./gather.js?v=0.85.0";
-import { openFindSheet } from "./readSheet.js?v=0.85.0";
-import "./boot.js?v=0.85.0";
-import "./find.js?v=0.85.0";
-import "./apply3.js?v=0.85.0";
-import "./replaceSheet.js?v=0.85.0";
+import { sxT } from "../textTable.js?v=0.86.0";
+import { N as h, e as errorText } from "./idle.js?v=0.86.0";
+import { z as tapTwice } from "./ball.js?v=0.86.0";
+import { g as currentCharacter, U as characterByAvatar } from "./chat.js?v=0.86.0";
+import { cardPartsOf } from "./gather.js?v=0.86.0";
+import { openFindSheet } from "./readSheet.js?v=0.86.0";
+import "./boot.js?v=0.86.0";
+import "./find.js?v=0.86.0";
+import "./apply3.js?v=0.86.0";
+import "./replaceSheet.js?v=0.86.0";
 async function openCardRead({ query = '', onClose } = {}) {
     const character = await currentCharacter();
     if (!character?.avatar)
@@ -25,13 +25,13 @@ async function openCardRead({ query = '', onClose } = {}) {
         async load() { return cardPartsOf(await characterByAvatar(avatar) || character); },
         top(reload, say) {
             back = h('button', { type: 'button', class: 'sx-as-link sx-find-restore', text: sxT("it6S-_r345v"), hidden: true });
-            import("./chat.js?v=0.85.0").then(n => n.dH).then(({ hasBackup }) => hasBackup(avatar)).then(has => { back.hidden = !has; }).catch(() => { });
+            import("./chat.js?v=0.86.0").then(n => n.dL).then(({ hasBackup }) => hasBackup(avatar)).then(has => { back.hidden = !has; }).catch(() => { });
             back.addEventListener('click', async () => {
                 if (!tapTwice(back, sxT("KUWro5Lc2v3eViwseOhfSL7pAK6Rvuj4iFUXoU53qAk")))
                     return;
                 back.disabled = true;
                 try {
-                    const { useVersion } = await import("./chat.js?v=0.85.0").then(n => n.dK);
+                    const { useVersion } = await import("./chat.js?v=0.86.0").then(n => n.dO);
                     await useVersion(avatar, '');
                     await reload();
                     say(h('p', { class: 'sx-note', attrs: { role: 'status' }, text: sxT("O_FT2EThx5JIaMmdoIm97s9pPGzTBJKgTCSTXkKGF84z64S7FuYCob-uZYiYI3C9S68TKdd569OIBWe8fxCDo4-yCcECAocje_goa4r61GagTL52HgmtqVQN0HoLH0wWCFEX0qhonq9E4KssNJOrlBY2lWT8kYvF2pipSVm97U86pj8iZQ8ZYqZ89W8") }));

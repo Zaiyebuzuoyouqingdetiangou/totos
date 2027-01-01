@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.85.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.85.0";
-import { m as applySupplement, f as fitParts, n as cleanCardParts, S as SUPPLEMENT_LIMITS, p as recentWindow, b as cleanEdit, d as fitEdit } from "./helper.js?v=0.85.0";
-import "./idle.js?v=0.85.0";
-import "./boot.js?v=0.85.0";
-import "./chat.js?v=0.85.0";
-import "./panel.js?v=0.85.0";
+import { sxT } from "../textTable.js?v=0.86.0";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.86.0";
+import { m as applySupplement, f as fitParts, n as cleanCardParts, S as SUPPLEMENT_LIMITS, p as recentWindow, b as cleanEdit, d as fitEdit } from "./helper.js?v=0.86.0";
+import "./idle.js?v=0.86.0";
+import "./boot.js?v=0.86.0";
+import "./chat.js?v=0.86.0";
+import "./panel.js?v=0.86.0";
 const CHAR_EDIT_NAME = sxT("YpX1fGbN-6k");
 const LATEST = "latest";
 const CHAR_EDIT_LIMITS = Object.freeze({ edits: 12, follow: 8, say: 300, grow: 200, note: 160, left: 200, done: 30, latest: 8000, heavy: 2 });

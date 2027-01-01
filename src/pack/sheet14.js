@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.85.0";
-import { N as h, e as errorText } from "./idle.js?v=0.85.0";
-import { d as openSheet, z as tapTwice } from "./ball.js?v=0.85.0";
-import { d4 as changedParts, d5 as restoreVersion, d6 as listVersions, d7 as KEEP } from "./chat.js?v=0.85.0";
-import "./boot.js?v=0.85.0";
+import { sxT } from "../textTable.js?v=0.86.0";
+import { N as h, e as errorText } from "./idle.js?v=0.86.0";
+import { d as openSheet, z as tapTwice } from "./ball.js?v=0.86.0";
+import { d8 as changedParts, d9 as restoreVersion, da as listVersions, db as KEEP } from "./chat.js?v=0.86.0";
+import "./boot.js?v=0.86.0";
 const two = n => String(n).padStart(2, '0');
 function when(at) {
     const date = new Date(at);

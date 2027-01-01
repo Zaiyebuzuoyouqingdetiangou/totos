@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.85.0";
-import { N as h, a3 as resolveGroup, a4 as readFacts, S as icon, as as tagsOf, aI as tagSizes, u as listPersonas, aJ as TAGS_EACH, aK as TAG_MAX, aL as cleanTag, a8 as setPersonaTitle, a1 as assignGroup, aM as setTags, a5 as refreshPersonaList, e as errorText, ac as personaAvatarUrl, a9 as personaAvatarUrl$1, aN as deletePersona, x as forgetPersona, ax as isLongPersona, Y as formatCount } from "./idle.js?v=0.85.0";
-import { d as openSheet, z as tapTwice, H as HELPERS } from "./ball.js?v=0.85.0";
-import { G as rabbitFace, ad as countTokens } from "./boot.js?v=0.85.0";
-import { A as listCharacters, E as currentCardAvatar, co as linkOf, cp as setLink } from "./chat.js?v=0.85.0";
-import { c as cardPicker } from "./cardPicker.js?v=0.85.0";
-import { s as switchRow } from "./parts.js?v=0.85.0";
+import { sxT } from "../textTable.js?v=0.86.0";
+import { N as h, a3 as resolveGroup, a4 as readFacts, S as icon, as as tagsOf, aI as tagSizes, u as listPersonas, aJ as TAGS_EACH, aK as TAG_MAX, aL as cleanTag, a8 as setPersonaTitle, a1 as assignGroup, aM as setTags, a5 as refreshPersonaList, e as errorText, ac as personaAvatarUrl, a9 as personaAvatarUrl$1, aN as deletePersona, x as forgetPersona, ax as isLongPersona, Y as formatCount } from "./idle.js?v=0.86.0";
+import { d as openSheet, z as tapTwice, H as HELPERS } from "./ball.js?v=0.86.0";
+import { G as rabbitFace, ad as countTokens } from "./boot.js?v=0.86.0";
+import { A as listCharacters, E as currentCardAvatar, cs as linkOf, ct as setLink } from "./chat.js?v=0.86.0";
+import { c as cardPicker } from "./cardPicker.js?v=0.86.0";
+import { s as switchRow } from "./parts.js?v=0.86.0";
 const NO_CARD = sxT("sZ-DF9p945v");
 const line = (label, ...body) => h('div', { class: 'sx-fact' }, h('span', { text: label }), ...body);
 function renderFacts(persona, { say, close, onDone }) {
@@ -194,19 +194,19 @@ function renderHero(persona, { onRead } = {}) {
         if (!file)
             return;
         run(async () => {
-            const { setPersonaAvatarFile } = await import("./persona.js?v=0.85.0");
+            const { setPersonaAvatarFile } = await import("./persona.js?v=0.86.0");
             await setPersonaAvatarFile(persona.id, file);
             old = true;
         }, sxT("7i-G8woTKHaFKPxR"), sxT("SDS8paoKDfpR9gC0Cxa5m4Cp7jz0PJoeNz5-LCpKu70sqME3Li3y-1IsAGBAgH5JB3999qI0-w9KCI"));
     });
     restore.addEventListener('click', () => run(async () => {
-        const { restorePersonaAvatar } = await import("./persona.js?v=0.85.0");
+        const { restorePersonaAvatar } = await import("./persona.js?v=0.86.0");
         await restorePersonaAvatar(persona.id);
         old = false;
     }, sxT("7i-G8woTYYnJKVxR"), sxT("G8MZpzJubLVLI_i4d2hbY_Dl")));
     show();
     paintButtons();
-    import("./persona.js?v=0.85.0").then(({ hasOldAvatar }) => hasOldAvatar(persona.id)).then(has => { old = has; paintButtons(); }).catch(() => { });
+    import("./persona.js?v=0.86.0").then(({ hasOldAvatar }) => hasOldAvatar(persona.id)).then(has => { old = has; paintButtons(); }).catch(() => { });
     return [
         back,
         h('div', { class: 'sx-hero' }, face, input, h('div', { class: 'sx-hero-text' }, h('b', { class: 'sx-hero-name', text: name }), persona.title ? h('span', { class: 'sx-hero-sub', text: persona.title }) : null, h('div', { class: 'sx-hero-links' }, read, restore))),
@@ -282,7 +282,7 @@ function playRow(id) {
 }
 async function readAll(persona, note) {
     try {
-        (await import("./readSheet.js?v=0.85.0")).openSearchRead(persona.id);
+        (await import("./readSheet.js?v=0.86.0")).openSearchRead(persona.id);
     }
     catch (error) {
         note.textContent = errorText(error);
@@ -290,7 +290,7 @@ async function readAll(persona, note) {
 }
 async function pack(persona, note) {
     try {
-        (await import("./packSheet.js?v=0.85.0")).openPackSheet(persona);
+        (await import("./packSheet.js?v=0.86.0")).openPackSheet(persona);
     }
     catch (error) {
         note.textContent = errorText(error);
