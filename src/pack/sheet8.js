@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.87.0";
-import { N as h } from "./idle.js?v=0.87.0";
-import { d as openSheet, aM as LOOKS, aN as resolvedTheme, aO as setLookChoice, aP as THEME_CHOICES, aQ as setThemeChoice, aR as lookChoice, aS as themeChoice, aT as hostTheme } from "./ball.js?v=0.87.0";
-import "./boot.js?v=0.87.0";
-import "./chat.js?v=0.87.0";
+import { sxT } from "../textTable.js?v=0.88.0";
+import { N as h } from "./idle.js?v=0.88.0";
+import { d as openSheet, aM as LOOKS, aN as resolvedTheme, aO as setLookChoice, aP as THEME_CHOICES, aQ as setThemeChoice, aR as lookChoice, aS as themeChoice, aT as hostTheme } from "./ball.js?v=0.88.0";
+import "./boot.js?v=0.88.0";
+import "./chat.js?v=0.88.0";
 function openLookSheet(onChange) {
     return openSheet(sxT("yEkaQo6L"), () => {
         const looks = LOOKS.map(([key, name]) => {

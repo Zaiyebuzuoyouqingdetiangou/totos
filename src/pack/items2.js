@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.87.0";
-import { e as getSettings, A as penOf, v as chatNow } from "./boot.js?v=0.87.0";
-import { h as cardParts, bR as isAbout, P as cleanName, bS as latestFloor, g as currentCharacter, aj as named, E as currentCardAvatar } from "./chat.js?v=0.87.0";
-import { J as matchBits, ai as cardBooks, L as entryPoints, at as windowOf, au as recentStory, ac as personaParts, av as fits, aw as personaLog, ax as notify } from "./ball.js?v=0.87.0";
-import { n as namesOf, f as forMachine } from "./material.js?v=0.87.0";
-import { whoHolds } from "./who.js?v=0.87.0";
-import "./idle.js?v=0.87.0";
+import { sxT } from "../textTable.js?v=0.88.0";
+import { e as getSettings, A as penOf, v as chatNow } from "./boot.js?v=0.88.0";
+import { h as cardParts, bR as isAbout, P as cleanName, bS as latestFloor, g as currentCharacter, aj as named, E as currentCardAvatar } from "./chat.js?v=0.88.0";
+import { J as matchBits, ai as cardBooks, L as entryPoints, at as windowOf, au as recentStory, ac as personaParts, av as fits, aw as personaLog, ax as notify } from "./ball.js?v=0.88.0";
+import { n as namesOf, f as forMachine } from "./material.js?v=0.88.0";
+import { whoHolds } from "./who.js?v=0.88.0";
+import "./idle.js?v=0.88.0";
 const FIELDS = { description: sxT("VQOBVw"), personality: sxT("zQuTBI"), scenario: sxT("NhXOz4") };
 const WORLD = Object.freeze({ most: 40, total: 24000, spare: 10000, one: 8000, about: 8 });
 const SKIP_OWN = new RegExp(sxT("YJ8UTJ10bqZf3ikuu2gbeU61VPpWwy"), "");
@@ -77,7 +77,7 @@ async function gather({ persona, who }) {
         card: String(character?.name || ''),
     };
 }
-const loadCore = () => import("./assistantCharEdit.js?v=0.87.0");
+const loadCore = () => import("./assistantCharEdit.js?v=0.88.0");
 const SIDE = 46;
 const look = {
     lead: text => { const clean = named(text, true); return clean.length > SIDE ? `…${clean.slice(-SIDE)}` : clean; },
@@ -105,7 +105,7 @@ async function penRequest({ persona, ask }) {
             const items = [];
             let dropped = lost;
             for (const [index, edit] of edits.entries()) {
-                const stroke = { ...placed(edit), head: edit.head || 0, grow: edit.grow, note: edit.note, deny: edit.deny, heavy: edit.heavy, follow: edit.follow.map(placed) };
+                const stroke = { ...placed(edit), head: edit.head || 0, grow: edit.grow, note: edit.note, deny: edit.deny, follow: edit.follow.map(placed) };
                 if (!await fits(stroke)) {
                     dropped += 1;
                     continue;
@@ -115,7 +115,7 @@ async function penRequest({ persona, ask }) {
             }
             const left = reply.left ? { text: look.lead(reply.left.text), note: reply.left.note } : null;
             const head = { id: `${run}h`, who: 'xiaowa', text: '', pen: { run, by: who.name, she, avatar: here.avatar, say: reply.say.replace(new RegExp(sxT("bvcZi4aEALhOulho-7duNt8Q0MRK_3eIeMJUsdhsEo79k4"), "g"), ''), left, lost: items.length ? dropped : 0 } };
-            return [{ ...reply, lost: 0 }, Object.assign([head, ...items], dropped && !items.length ? { tail: (sxT("vCwoR_hblfUfzw") + String(dropped) + sxT("S4Cz2Eo_VGUT_1O6KLjcheA12yYzBL95efI-uhLtEY9bpVEt8eI4dRtqXaVPiXDPmKw")) } : {})];
+            return [{ ...reply, lost: 0 }, Object.assign([head, ...items], dropped && !items.length ? { tail: (sxT("vCwoR_hblfUfzw") + String(dropped) + sxT("KT2_L9VuciJIMGvWr8aINxOeHdHKbVQpb_5j2ck4jAKwH3SWF4kS0ior510YA4")) } : {})];
         },
     };
 }

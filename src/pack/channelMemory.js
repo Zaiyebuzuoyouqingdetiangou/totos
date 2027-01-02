@@ -1,5 +1,5 @@
-import { h as readUi, w as writeUi } from "./boot.js?v=0.87.0";
-import { aX as linkOf } from "./chat.js?v=0.87.0";
+import { h as readUi, w as writeUi } from "./boot.js?v=0.88.0";
+import { aX as linkOf } from "./chat.js?v=0.88.0";
 const NAME = 'antiTruncation';
 const MOST = 20;
 const KEEP = 30 * 86400000;

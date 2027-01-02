@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.87.0";
-import { N as h, S as icon, e as errorText } from "./idle.js?v=0.87.0";
-import { aI as compareVersions, aJ as pinnedAt, d as openSheet } from "./ball.js?v=0.87.0";
-import { V as VERSION, w as writeUi, s as saveHostSettingsNow } from "./boot.js?v=0.87.0";
-import { NOTES } from "../update/notes.js?v=0.87.0";
-import { ask, installed, updatedFrom, markSeen, lastCheck, runUpdate, checkUpdate } from "./check.js?v=0.87.0";
-import "./chat.js?v=0.87.0";
+import { sxT } from "../textTable.js?v=0.88.0";
+import { N as h, S as icon, e as errorText } from "./idle.js?v=0.88.0";
+import { aI as compareVersions, aJ as pinnedAt, d as openSheet } from "./ball.js?v=0.88.0";
+import { V as VERSION, w as writeUi, s as saveHostSettingsNow } from "./boot.js?v=0.88.0";
+import { NOTES } from "../update/notes.js?v=0.88.0";
+import { ask, installed, updatedFrom, markSeen, lastCheck, runUpdate, checkUpdate } from "./check.js?v=0.88.0";
+import "./chat.js?v=0.88.0";
 const HOME = 'Zaiyebuzuoyouqingdetiangou/totos';
 const FILES = ['src/update/notes.js', 'src/textTable.js'];
 const MAX_BYTES = 2 * 1024 * 1024;

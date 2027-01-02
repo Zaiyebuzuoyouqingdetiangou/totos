@@ -1,13 +1,13 @@
-import { sxT } from "../textTable.js?v=0.87.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.87.0";
-import { m as applySupplement, f as fitParts, n as cleanCardParts, S as SUPPLEMENT_LIMITS, p as recentWindow, b as cleanEdit, d as fitEdit } from "./helper.js?v=0.87.0";
-import "./idle.js?v=0.87.0";
-import "./boot.js?v=0.87.0";
-import "./chat.js?v=0.87.0";
-import "./panel.js?v=0.87.0";
+import { sxT } from "../textTable.js?v=0.88.0";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.88.0";
+import { m as applySupplement, f as fitParts, n as cleanCardParts, S as SUPPLEMENT_LIMITS, p as recentWindow, b as cleanEdit, d as fitEdit } from "./helper.js?v=0.88.0";
+import "./idle.js?v=0.88.0";
+import "./boot.js?v=0.88.0";
+import "./chat.js?v=0.88.0";
+import "./panel.js?v=0.88.0";
 const CHAR_EDIT_NAME = sxT("YpX1fGbN-6k");
 const LATEST = "latest";
-const CHAR_EDIT_LIMITS = Object.freeze({ edits: 12, follow: 8, say: 300, grow: 200, note: 160, left: 200, done: 30, latest: 8000, heavy: 2 });
+const CHAR_EDIT_LIMITS = Object.freeze({ edits: 12, follow: 8, say: 300, grow: 200, note: 160, left: 200, done: 30, latest: 8000, words: 4 });
 const clip = (value, max) => String(value ?? "").slice(0, max);
 const line = (value, max) => clip(String(value ?? "").replace(/\s+/g, " ").trim(), max);
 function systemPrompt({ name, known, self, card, hasWorld, hasLatest, hasDone }) {
@@ -16,7 +16,7 @@ function systemPrompt({ name, known, self, card, hasWorld, hasLatest, hasDone })
         sees.push((sxT("aU-yjghbwLiykqC0uQBMYeKJ4vYRkheGolw5ridFJ8EIQ9wjEU8") + String(known ? sxT("zNKVBVQHbDw4zMqvgTC") : "") + sxT("4Kk") + String(self ? sxT("K3hT5kjZ4aiQuwAWI9-6NQfQf1Iq2Me4eXJT6noI-0kTm4") : (sxT("K3hT5kjZ4aiQuwAWI9-6NQfQf1Iq2Me4eXiPGx_yUaCvm4") + String(card) + sxT("1F-UAL3oab3uTF_lLK41YdDl")))));
     if (hasLatest)
         sees.push(sxT("ozXrZACrTucXG6Kh2-fQ1ybGtEFvJNfVKAbaNdtYKoA2aQXcoWkiFAhQGnfYayAl1jw2hqvbjaKWE0-7"));
-    return (sxT("QtrtwBIyeq6Wm6N-uAEepFL0KMyzM4P67QZ0ig7AEovhYdKSFMizIIgN-WT-WpeQOfQvFkEIXvNWD2nt4qCcz3Wo_-1C0ARj75cYzITbJjBw5VRXW-U") + String(name) + sxT("PFuU8I") + String(known ? sxT("AJ3aBpHO2itKC7Qxjz4IyEwCR2m8QUJq5INFCmYXx3G") : sxT("PGx5fvshJWMjWAEwnfDAmxp5nYoFRZYgKXnMwI5hCtPBsMQmGay")) + sxT("7yvAOc9I3jvzzoDEZJV9XbcgS2ogHlkiiqSFX5LAOnkRpSTpNwUfSNx4XX4GGPrLEOVTi2jTObsvTsrHHmEtKYFP0DkP3qPSSFUzQmeRAHCdFRf_BLAwoB6_nJyfpRlzL4RNV-jozNGeayiRH5P_rKZxky51NuPtD-V9E4") + String(sees.join("\n")) + sxT("poZCa1OhaTQlBXJ60Hllq2SwlV3bkNsDdgtBvrWIrTqTLwxJcL_Vs1HD0RixgV_Q6iXF2IoUD4lVLRdJZZmb-a412A3YbsJFU9wlY6H_ZAPrACxQTZfBWGKaRezHg4") + String(hasLatest ? sxT("C5XiJTdXal1WDIuc") : "") + sxT("wOCJBbQyqw2l2WdK4PA1e05HppBOcEJ5apXITkcnGfHq7u3a3dOz_khh94rn2mxZsfMEPLp0Drg-zbZLmInq22n2RH9az_RYOqOFX8VJnr9Vfe9c-7Yz1O4i1sXDpdzJa4E-etJKEUZgPMni3W0L7wOc3evLHrtuoznyCWK_HzrJjprKVkk3H5PkPYhVr9vpL4gx00fT0sMF63Stuk1SrMilcPsOIzjJKa4DZI05D0B8S3HSMYdtsEVlNcfnMWaiIsVkUfvvDCFaj1a296_IECSJJPRpjwJKqyzS6MmgyPMi-ywrj4wUtgl6_3CBKXPrPcoaRAFgTKFR-1KDItEprncwRzp152fo") + String(["parts", hasWorld ? "world" : "", hasLatest ? "latest" : ""].filter(Boolean).join(sxT("4qk"))) + sxT("wh_Znzd6xtUc2fDIGwUPUY05DpwZLP_g0-M0vniuKu30fXBS2N9M4Zlx-FcxbFp6lELWqs5h-GJuN53UWfUF9G6yllTexqQoTUcX7__k") + String(CHAR_EDIT_LIMITS.edits) + sxT("xSn5acO5p1PLYGF6OJNMMefEPSs6G6G6c-yZAIWVdl1p1v3Tb4lWqxR0sVsqwyjEQYt00NobLHUn42k1DyM_N_sl_7qQsCAu7juoy0jXbhWBcVddAkkqq1Bhlc29tyqOukrkdcarArXwYn42ZfbHwnGzq7bTgRMEI9NUaMrNUOw_rOvlXZ-mBku3Tuwr7vRJSbh7Y6Gi9cmXFL4yv8a9EpqyYMrL1WHVkYY-F2RZoWQ8l5TGkiAw3dXgHzUgCJWzvcqMhWgdwfq258s6KUecPTafIMmYGzGeiU3-WNNTA1tMuPaBbG8oAyLyr0LbVz0Y9VhTqV0NQsJfe6IzTFKq2ZkXJCFXnAlSHKPcLOpIFYSHaetgSrQ81w4FgaGU--4cCMXVpVQ3-e8Q6KtvLcseKfaEAk4qfZZNbciyvlo1i7kr22_94rzOuRaQm-Sg9QERfvIdbvLpkiwWQWSj0rLemF1zRbTcsqDRUiRmjstl9eAIItT-8dGEIuIKvlzOwwgggkWWl9QcjkF0k2MRypLqzFpeb5cPxTpSPp-cgItGaskHz7RCl-Dc0GdMLHMp81uNWOp6XYnVBjCdFy_CV4cDJ4BMVF46RzIFYUR6bUpDx7aZZ5c1f2GtOMQEoqGj5ng6RYgwRukAlqlrDyheI--GGm5i8w80iyHqg-7IiNgVZU0Zn2Ld6L0ByUT8T7a06DHPuMvcFVzUwIg5Q2MstD0LhWcGEjSRH7xpFnfP6aQu9yZTjt6yZFr0FxaY8OBPOtx9fBjjs792zN29VSfhX1OlLURFMMqgEmVbOlvKDi91kdhVBtFhwPOe5Ml6hsUr4rnvs4C4DX04GUKMH2EWdYm279h8RMVD_tvVHAUDo_BVdh3LWdYv5HayqedC03acjFGVGSNUHa-q3pc7FiTr9l5lyylEVPK6ZEIby0SRoUvocI1VxtUcSqSJTBJOw8XTUrLGE0elBCRUaC9e2ZdhKtatOxrhaCrB9HGvIR1_gjlxkJFrgnaSLTjNKH3Vmx1hlYQ5OMnMHjcQLzHAe63TJ_KzG1-f2kj98BgRPfzVbTIYsN8iOesStqsZKGCJwnOiDvLD2kslsnzSwdjVALaPd7Op3YRPI9Qy_bWmahlUZoHgUjBubXSiTdKM6weV9U-jqkItaRTWvyHIIgQqjGYLzz6E7xnoFiesV3lPVYKQkYcrXJDbn5DR4qdbh4cMUx6Z4_MW1gKbK3Vix-AW-Puu4lZAvDsV5wL_a3uWAU9yNgge5nkijyaHvkowcMSwsiEULJFe_p7Qy5fsFg8VZyDP3cQ0MumlaKImNQO7cHGBLjQJI5QwaOHEYJl7jQTMWcHt1Bdd2FWEh2iwWxZmxnJnECWSL8ab") + String(hasDone ? sxT("WZoVKxSo2AdQQxaAgWR5g9OHNjcaPf6_ILlQTEV9CDM0BRswseeiX4MGyhJuPYQyA9rT42YdzJQbLulkEkjlcnY4vLiDRBwqm5enDWlLvwa85pqFdvot_vD8mb4yWularAqPs4") : "") + sxT("FLQRq7MowwjcN3B98cRMvB96GMoEdLX8b4TAMjKvGZkLA8fhhr1sr5nDtRF0MM1kRDyrWP8dJEjoY8VEu9Hx41t7_Lfu1b1CLX89Qet3LOzte4R0yr9_bK-eSmwbD8TCv3e4qxe2GaLjP1GebQ__AVN4LVVFJiZA78tQBsRrnuf9xcXoU2fLHbddxNqGDTb3E63yrwPIvsuBazXKFqqFnHqFL-7_HehHX8jqB-fcsiQ2VpuotxMc16PdMGQUhJ8_qvVgZw_n3o_TnADA6xogGY8YjHipQDV3CKmR47nNmf8mSdnoOjyN8DxlGRtT9wss7bONHyADeFifU6HLVFtSc5egb07LGOf4-4gwajMbDi2Ywv9RA3rpWnOqBxCL6djeApNhL38GYvMBuFdqK_12bN18Yr1oS_zZP4633Yf5cuTTOoEyjrbS8_T2nDM6ZUR2iwv_3fUAiNBLgCE7K0dsmGQ12ZtbGNsEjrMAxbbb0DonXoiNhZaQMxy6angawOBvraiEXmBifZaxLtsUmyAcOkIvUg8vf0mrbbqXIiKA_9jT4Ch5YY0cCN6XgL6rj_BJpEbIzAnQidFYpWKioDW-VUGizhtXwvP5VcCioqd2DgPlReDJzlYzqDWIMRoKeh8_ooHDk_qq_PSRs_hE5MaUxwS_QQC0daDR8yLmQ7s3oTesjMthbgBKwPpx90dbG0VWkOpsWb3b5SjWQ31Y2bZD7C8sj3NtZyX1COmPhPcds2EDgvQfNiB0mbtmje31GsMuunDAcsBLWLGh2rZ36qDoPD4O4EFeJMkoCAamcMG1xoj57yvweOituUBPK4PN1tVnLgJEGFz8QapFrYb12N5SW055gw1aoI-L03DM3OCnTV9tyQHIofhpKH9wbKUSD2ZjGq4_HxXomvz1maiC6zvSZc9HaREkfFRttb6HPUSCPV8RZ6N8YjPNqcRTl1NvnphI3Mw7NG0Ya9RGQbLutdMmnd1YDceGU1y4xbzwDsA_SLJDBG8pn_j4XXjlQaMZkxYL7hKqPqqBLXZMky"));
+    return (sxT("QtrtwBIyeq6Wm6N-uAEepFL0KMyzM4P67QZ0ig7AEovhYdKSFMizIIgN-WT-WpeQOfQvFkEIXvNWD2nt4qCcz3Wo_-1C0ARj75cYzITbJjBw5VRXW-U") + String(name) + sxT("PFuU8I") + String(known ? sxT("AJ3aBpHO2itKC7Qxjz4IyEwCR2m8QUJq5INFCmYXx3G") : sxT("PGx5fvshJWMjWAEwnfDAmxp5nYoFRZYgKXnMwI5hCtPBsMQmGay")) + sxT("7yvAOc9I3jvzzoDEZJV9XbcgS2ogHlkiiqSFX5LAOnkRpSTpNwUfSNx4XX4GGPrLEOVTi2jTObsvTsrHHmEtKYFP0DkP3qPSSFUzQmeRAHCdFRf_BLAwoB6_nJyfpRlzL4RNV-jozNGeayiRH5P_rKZxky51NuPtD-V9E4") + String(sees.join("\n")) + sxT("poZCa1OhaTQlBXJ60Hllq2SwlV3bkNsDdgtBvrWIrTqTLwxJcL_Vs1HD0RixgV_Q6iXF2IoUD4lVLRdJZZmb-a412A3YbsJFU9wlY6H_ZAPrACxQTZfBWGKaRezHg4") + String(hasLatest ? sxT("C5XiJTdXal1WDIuc") : "") + sxT("wOCJBbQyqw2l2WdK4PA1e05HppBOcEJ5apXITkcnGfHq7u3a3dOz_khh94rn2mxZsfMEPLp0Drg-zbZLmInq22n2RH9az_RYOqOFX8VJnr9Vfe9c-7Yz1O4i1sXDpdzJa4E-etJKEUZgPMni3W0L7wOc3evLHrtuoznyCWK_HzrJjprKVkk3H5PkPYhVr9vpL4gx00fT0sMF63Stuk1SrMilcPsOIzjJKa4DZI05D0B8S3HSMYdtsEVlNcfnMWaiIsVkUfvvDCFaj1a296_IECSJJPRpjwJKqyzS6MmgyPMi-ywrj4wUtgl6_3CBKXPrPcoaRAFgTKFR-1KDItEprncwRzp152fo") + String(["parts", hasWorld ? "world" : "", hasLatest ? "latest" : ""].filter(Boolean).join(sxT("4qk"))) + sxT("YZSUZbFLQ4ZNMmPYxFXiCfIMh2MLV479uFDjAE7TTec7lEVfI2MKD6mtM6TbyC4DE1C5IHkNmiVbFkv4IpOu8DPPmY0XOY1zHl8hwTbF655ELIPmTtoF2uQpWFJmAzY-sp_4GDT1tUerhQHai4wvgvxu3gJmatAGZ9MJGqSRbgKUhExDKEhWzUQCR7i8Hiht5-lbSntCuja-Ii64R-bJAZsKlkWB9udwot8SvDBEJQlj0Cq751CG2ZjJgHrRjFrRIhROtlZ4yqBx-FYmIHWkixxYy9fWj_yYHPXGQ8Eg3zSqjmjhu_ImPXnmJQn32zCdWkC") + String(CHAR_EDIT_LIMITS.edits) + sxT("Bi7sxet-nnE16vkInThtFj7sSHcuYqkJ2O64i4AmLnTbGySHYjnRRrDpDHKhtxQ59qg1n1EeBqgI_S4EfNWYEH2VznW_Qg9z9xaFM6uFFuMoy2VTzH29tFbovDbaF_DrrCwNzXxO2Ha") + String(CHAR_EDIT_LIMITS.words) + sxT("dXDH-tASoPL3tTQwFtTheve3T5iX7-ovaCzd6U2d0G0DoROQw3tpzTCqqTMiZ45PcKosPRFZgMCIR_vx08_Ddl6XwcU_U5VTfdBqeYawJTEqYN6PZ4YnOMQqfR2yFj6UzGYbjPcw9oH-A4w5qndRIP4nLuocGSCSNNnV05Pjw_vyU-_Ns3fLNvbJJF--8rWCUiHD8nLW8LcU_azg8440btOIy5LSMeX6bYtQUEvs4o7EJqV1I5UIecJXkU7EEkadLnav9ieJdNQCXL9gpbLNGlEvenICUeIYWjkZrJDkg8FE0Mp-uFEvkIxI40VsIsa4y0IpG3QxOSIH5UPEOcES4ecgRhOGyNst0Xa-6W6TAt_KrhiEAxAUS82MsaAJwkUVHsNSWnrzdjS7M669xv_TYIh61prdGCL9tWnezfW4ED9d7mVnOiXjJsuFzFyQwCbX7NqOpVrEcRVF3XXSRMU3Dodbts6QQtF--SvkwRs9oOWB8iRxEGFAs33BO9WUBNsmxVmJYKOuYtFB_y6a-qNZhhyKm4xzrnbyLBkqtGoXcIRg5b17tlOLjBQaNKND736OxngUR63kdSa8xcnRY5V4Hcu-TNMNoF3SqyRLwuCb6fpPaocITYUM7uaMc-BPHg6BLAncSphfJX4ZPeBAqgTGgeXxHckjfaE-68jXFSYFxZ9YdCTLw6sb5WQbegEl_7IFzsPYvibjOOwjiQ_fgG3qZFTrLClLIO2_rvo22NvHiSYeF0aMnPzwK2o6UNLb1BoAX3CX3KtihIKdS_lfbouUQqbcjbatTDdeEpgA5FwO3C2-SubQOAVstizR9C4OTIVwYxStGOmKDm0ftegJa98DXIn9Qjz9A9FnabKKymn9Wv539P6Unj6uA_phNN6jGCC9FnzkoARNF1owrm5G6pd-znp7ifP67dZKC9HGf9kPo3k-dqQIStkEsyxKWFnR7mpbZlCjx9uoHhwgdY8LJLGPlyFiGtJgQ8AqJWK0GOOew6ZTK1GfVJy1RcJnSn0HaFFAVPcexhbGdtGH6jvP0jld7wFiLWe_4BbmFn6M3wRSL0Nzo9u7AqNGnF1GtAHMYWgwRjP127JToBITVKUp6D7fw_cnfsOuAPH2NX3_hL402N6ugI8qEIzVOpBf2zpsRCl88mS2GrMuTMDszBxnT7-9o2hc6bgjIrjMtmUwHAPwMD5_H9KJ75QlEalMTTihPlA6IN8VQzNL7ABwMojHpjmZ52Oa7LViBDbWFs38M2UiyYSHcByfrgjClLyOts9N5TB1sy4ZXEMaJyUktx5I3g8") + String(hasDone ? sxT("WZoVKxSo2AdQQxaAgWR5g9OHNjcaPf6_ILlQTEV9CDM0BRswseeiX4MGyhJuPYQyA9rT42YdzJQbLulkEkjlcnY4vLiDRBwqm5enDWlLvwa85pqFdvot_vD8mb4yWularAqPs4") : "") + sxT("FLQRq7MowwjcN3B98cRMvB96GMoEdLX8b4TAMjKvGZkLA8fhhr1sr5nDtRF0MM1kRDyrWP8dJEjoY8VEu9Hx41t7_Lfu1b1CLX89Qet3LOzte4R0yr9_bK-eSmwbD8TCv3e4qxe2GaLjP1GebQ__AVN4LVVFJiZA78tQBsRrnuf9xcXoU2fLHbddxNqGDTb3E63yrwPIvsuBazXKFqqFnHqFL-7_HehHX8jqB-fcsiQ2VpuotxMc16PdMGQUhJ8_qvVgZw_n3o_TnADA6xogGY8YjHipQDV3CKmR47nNmf8mSdnoOjyN8DxlGRtT9wss7bONHyADeFifU6HLVFtSc5egb07LGOf4-4gwajMbDi2Ywv9RA3rpWnOqBxCL6djeApNhL38GYvMBuFdqK_12bN18Yr1oS_zZP4633Yf5cuTTOoEyjrbS8_T2nDM6ZUR2iwv_3fUAiNBLgCE7K0dsmGQ12ZtbGNsEjrMAxbbb0DonXoiNhZaQMxy6angawOBvraiEXmBifZaxLtsUmyAcOkIvUg8vf0mrbbqXIiKA_9jT4Ch5YY0cCN6XgL6rj_BJpEbIzAnQidFYpWKioDW-VUGizhtXwvP5VcCioqd2DgPlReDJzlYzqDWIMRoKeh8_ooHDk_qq_PSRs_hE5MaUxwS_QQC0daDR8yLmQ7s3oTesjMthbgBKwPpx90dbG0VWkOpsWb3b5SjWQ31Y2bZD7C8sj3NtZyX1COmPhPcds2EDgvQfNiB0mbtmje31GsMuunDAcsBLWLGh2rZ36qDoPD4O4EFeJMkoCAamcMG1xoj57yvweOituUBPK4PN1tVnLgJEGFz8QapFrYb12N5SW055gw1aoI-L03DM3OCnTV9tyQHIofhpKH9wbKUSD2ZjGq4_HxXomvz1maiC6zvSZc9HaREkfFRttb6HPUSCPV8RZ6N8YjPNqcRTl1NvnphI3Mw7NG0Ya9RGQbLutdMmnd1YDceGU1y4xbzwDsA_SLJDBG8pn_j4XXjlQaMZkxYL7hKqPqqBLXZMky"));
 }
 function buildCharEditRequest({ who, card = "", parts, world = [], latest = null, chat = [], done = [], ask = "" }) {
     const name = line(who?.name, 40);
@@ -150,12 +150,14 @@ function pin(text, edit, at) {
     const more = text.slice(from, at);
     return { ...edit, before: more + edit.before, after: more + edit.after, ...(more ? { head: more.length } : {}) };
 }
+const fits = ({ count: moved }) => moved > 0 && moved <= CHAR_EDIT_LIMITS.words;
 function splitGrow(edit) {
     if (edit.after.length < edit.before.length + 4)
         return edit;
-    for (const size of [edit.before.length, edit.before.length + 1, edit.before.length - 1]) {
+    for (const more of [0, 1, -1, 2, -2, 3, -3, 4, -4]) {
+        const size = edit.before.length + more;
         const [after, rest] = [edit.after.slice(0, size), edit.after.slice(size).trim()];
-        if (rest && new RegExp(sxT("M1F107nJbVqibDFRGUd7mU1BE1516rBW"), "").test(after) && strokesOf(edit.before, after).count === 1)
+        if (rest && !new RegExp(sxT("rt3gB5cRSrjpVu63o7XvhLqPq8z_6YfdNHDQXcr2Tia"), "").test(rest) && new RegExp(sxT("M1F107nJbVqibDFRGUd7mU1BE1516rBW"), "").test(after) && fits(strokesOf(edit.before, after)))
             return { ...edit, after, grow: edit.grow || rest };
     }
     return edit;
@@ -203,14 +205,14 @@ function fitCharEdits(edits, textOf) {
     for (const raw of Array.isArray(edits) ? edits : []) {
         const found = place(raw);
         const strokes = found ? strokesOf(found.edit.before, found.edit.after) : { count: 0 };
-        if (!strokes.count || strokes.count > CHAR_EDIT_LIMITS.heavy) {
+        if (!fits(strokes)) {
             lost += 1;
             continue;
         }
         const { text, at, edit } = found;
         take(edit.part, at, at + edit.before.length);
         const [start, end] = sentenceAt(text, at, at + edit.before.length);
-        good.push({ ...pin(text, edit, at), pieces: strokes.pieces, heavy: strokes.count > 1, lead: text.slice(start, at), tail: text.slice(at + edit.before.length, Math.max(end, at + edit.before.length)) });
+        good.push({ ...pin(text, edit, at), pieces: strokes.pieces, lead: text.slice(start, at), tail: text.slice(at + edit.before.length, Math.max(end, at + edit.before.length)) });
     }
     for (const item of good) {
         item.follow = item.follow.map((raw) => {

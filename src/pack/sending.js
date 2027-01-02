@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.87.0";
-import { aT as glue, aU as READ_INPUT_TOOL_NAME, aV as readRaw, aW as splitHostError, f as finishKind } from "./chat.js?v=0.87.0";
-import { g as getContext, r as requestHeaders } from "./boot.js?v=0.87.0";
-import { H as HEADING } from "./idle.js?v=0.87.0";
-import { refusalOf, noticeOf } from "./refusal.js?v=0.87.0";
-import { c as channelOf, r as recall, a as remember, s as strikeEmpty, b as clearEmpty } from "./channelMemory.js?v=0.87.0";
+import { sxT } from "../textTable.js?v=0.88.0";
+import { aT as glue, aU as READ_INPUT_TOOL_NAME, aV as readRaw, aW as splitHostError, f as finishKind } from "./chat.js?v=0.88.0";
+import { g as getContext, r as requestHeaders } from "./boot.js?v=0.88.0";
+import { H as HEADING } from "./idle.js?v=0.88.0";
+import { refusalOf, noticeOf } from "./refusal.js?v=0.88.0";
+import { c as channelOf, r as recall, a as remember, s as strikeEmpty, b as clearEmpty } from "./channelMemory.js?v=0.88.0";
 const OUTPUT_TOOL_NAME = 'write_output';
 const OUTPUT_TOOL_PARAM = 'content';
 const DESCRIPTION = sxT("Y5Fhen8neLTpKRq0z7ei4GH7XYyULQmbkpPXXrS1-NmXUhY83-xsoqn8AU_yHZ23ufH0fbQNHXtoAPssvgnc9wIYKhEGWFQeprwj3Svgk_vHhvS4DKctGF5w5eWwZnnD4D1BhXZyYz6lrhzG-ZOqdW4SZVpdBndusnyC88A0U-t2hp7hY-pveU_pBNCnTweh-jqcfh29lEoq8Bt_gCJeOMud60w");

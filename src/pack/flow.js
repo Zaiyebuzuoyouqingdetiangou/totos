@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.87.0";
-import { g as getContext, v as chatNow, t as toast } from "./boot.js?v=0.87.0";
-import { N as h, S as icon, Y as formatCount, e as errorText } from "./idle.js?v=0.87.0";
-import { bl as labelOf$1, bo as shown, bp as clickable, bq as viewOf, br as begin, bs as end, bn as leavesOf, bt as plainName, bu as follows, bv as messageVariables, bw as spicy, bx as cardLists, bc as bare, by as flat, bz as readFields, bA as minesOf, bB as judge, bC as listWith, bD as inOrder, bE as press, bF as near, bG as groupsOf, bH as squeeze, bI as ownerOf, bJ as nameOf, bi as pickOption, b8 as optionFor, bK as readCard, bL as countsAtOnce, bM as listBeside, bN as luckOf, bO as diceNear, bk as write } from "./chat.js?v=0.87.0";
-import { w as watchAi } from "./roll.js?v=0.87.0";
-import { d as openSheet } from "./ball.js?v=0.87.0";
-import "./job2.js?v=0.87.0";
+import { sxT } from "../textTable.js?v=0.88.0";
+import { g as getContext, v as chatNow, t as toast } from "./boot.js?v=0.88.0";
+import { N as h, S as icon, Y as formatCount, e as errorText } from "./idle.js?v=0.88.0";
+import { bl as labelOf$1, bo as shown, bp as clickable, bq as viewOf, br as begin, bs as end, bn as leavesOf, bt as plainName, bu as follows, bv as messageVariables, bw as spicy, bx as cardLists, bc as bare, by as flat, bz as readFields, bA as minesOf, bB as judge, bC as listWith, bD as inOrder, bE as press, bF as near, bG as groupsOf, bH as squeeze, bI as ownerOf, bJ as nameOf, bi as pickOption, b8 as optionFor, bK as readCard, bL as countsAtOnce, bM as listBeside, bN as luckOf, bO as diceNear, bk as write } from "./chat.js?v=0.88.0";
+import { w as watchAi } from "./roll.js?v=0.88.0";
+import { d as openSheet } from "./ball.js?v=0.88.0";
+import "./job2.js?v=0.88.0";
 const wait = ms => new Promise(resolve => { setTimeout(resolve, ms); });
 const ticks = async () => {
     for (let i = 0; i < 4; i += 1)

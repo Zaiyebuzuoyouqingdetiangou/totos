@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.87.0";
-import { w as worldBookNames, N as h, e as errorText } from "./idle.js?v=0.87.0";
-import { d as openSheet } from "./ball.js?v=0.87.0";
-import { C as CHAR_MARK, o as ownedBy, r as refreshBookPage, b as bookRow } from "./bookRow.js?v=0.87.0";
-import { bQ as SECTION_FIELDS, c3 as npcEntry, aA as writeMarkedEntries } from "./chat.js?v=0.87.0";
-import "./boot.js?v=0.87.0";
-import "./charTarget.js?v=0.87.0";
+import { sxT } from "../textTable.js?v=0.88.0";
+import { w as worldBookNames, N as h, e as errorText } from "./idle.js?v=0.88.0";
+import { d as openSheet } from "./ball.js?v=0.88.0";
+import { C as CHAR_MARK, o as ownedBy, r as refreshBookPage, b as bookRow } from "./bookRow.js?v=0.88.0";
+import { bQ as SECTION_FIELDS, c3 as npcEntry, aA as writeMarkedEntries } from "./chat.js?v=0.88.0";
+import "./boot.js?v=0.88.0";
+import "./charTarget.js?v=0.88.0";
 function npcItems(npcs) {
     const byName = new Map();
     for (const npc of npcs)
