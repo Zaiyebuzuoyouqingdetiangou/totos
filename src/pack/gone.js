@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.88.0";
-import { e as getSettings, ad as dropStyle, p as saveSettingsNow } from "./boot.js?v=0.88.0";
-import { b2 as goneRegexString, aL as readLooks, aF as recordOf, aM as removeJson, av as styleFile, aO as statusRecords } from "./chat.js?v=0.88.0";
-import { uuid, readScripts, writeScripts, putEntries, rerenderChat } from "./install.js?v=0.88.0";
-import "./idle.js?v=0.88.0";
-import "./ball.js?v=0.88.0";
+import { sxT } from "../textTable.js?v=0.88.1";
+import { e as getSettings, ad as dropStyle, p as saveSettingsNow } from "./boot.js?v=0.88.1";
+import { b2 as goneRegexString, aL as readLooks, aF as recordOf, aM as removeJson, av as styleFile, aO as statusRecords } from "./chat.js?v=0.88.1";
+import { uuid, readScripts, writeScripts, putEntries, rerenderChat } from "./install.js?v=0.88.1";
+import "./idle.js?v=0.88.1";
+import "./ball.js?v=0.88.1";
 const GONE_NAME = sxT("K4fIUYAwLh_tTgw1qNaVi7uQoYN-rPMN");
 const GONE_MAX = 200;
 const goneScript = (codes, id) => ({

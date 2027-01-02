@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.88.0";
-import { b as bookTask, l as loadRawWorldBook, s as saveWorldBook, n as nextEntryUid, ab as bindCurrentLorebook, $ as refreshWorldList } from "./idle.js?v=0.88.0";
-import { bP as entryTemplate, M as MARK, bQ as SECTION_FIELDS, ab as freeBookName } from "./chat.js?v=0.88.0";
-import { ah as TITLE, ag as COMMENT } from "./ball.js?v=0.88.0";
-import "./boot.js?v=0.88.0";
+import { sxT } from "../textTable.js?v=0.88.1";
+import { b as bookTask, l as loadRawWorldBook, s as saveWorldBook, n as nextEntryUid, ab as bindCurrentLorebook, $ as refreshWorldList } from "./idle.js?v=0.88.1";
+import { bP as entryTemplate, M as MARK, bQ as SECTION_FIELDS, ab as freeBookName } from "./chat.js?v=0.88.1";
+import { ah as TITLE, ag as COMMENT } from "./ball.js?v=0.88.1";
+import "./boot.js?v=0.88.1";
 const PERSONA = Object.freeze({ comment: COMMENT, head: (sxT("0hL8qFK3r5syGAc2Z0AtdclR0w-Dx6jB8cZQqbmb") + String(TITLE) + sxT("7qk")) });
 const bare = row => row.replace(/^\s*[-*•]\s*/, '').trim();
 const clean = line => String(line || '').replace(/\s*\n+\s*/g, ' ').trim();

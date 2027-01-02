@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.88.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.88.0";
-import { P as PERSONA_WRITE_RULE, f as fitParts, a as cleanCard, C as CARD_NOTE, b as cleanEdit, d as fitEdit } from "./helper.js?v=0.88.0";
-import "./idle.js?v=0.88.0";
-import "./boot.js?v=0.88.0";
-import "./chat.js?v=0.88.0";
-import "./panel.js?v=0.88.0";
+import { sxT } from "../textTable.js?v=0.88.1";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.88.1";
+import { P as PERSONA_WRITE_RULE, f as fitParts, a as cleanCard, C as CARD_NOTE, b as cleanEdit, d as fitEdit } from "./helper.js?v=0.88.1";
+import "./idle.js?v=0.88.1";
+import "./boot.js?v=0.88.1";
+import "./chat.js?v=0.88.1";
+import "./panel.js?v=0.88.1";
 const CREW_NAME = sxT("si0Lf13oDBk");
 const CREW_LIMITS = Object.freeze({ people: 4, items: 8, total: 20, name: 10, idea: 60 });
 const CREW_PROPS = Object.freeze({ glasses: sxT("YpXWKy"), beret: sxT("-Xq5YDWN"), cap: sxT("MTB7BDWN"), straw: sxT("RQNuNw"), chef: sxT("TuS4pDWN"), band: sxT("eGaM2I"), scarf: sxT("pZr4Xy"), tape: sxT("-Js7XI"), leaf: sxT("L0OQ4w"), flower: sxT("fNy") });

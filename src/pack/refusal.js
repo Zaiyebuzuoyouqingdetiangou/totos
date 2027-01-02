@@ -1,4 +1,4 @@
-import { sxT } from "../textTable.js?v=0.88.0";
+import { sxT } from "../textTable.js?v=0.88.1";
 const CHOICE = new RegExp(sxT("bEbzEQCY1BS2y3KoICqnNmt3D0QHej4Cq09EP6aZfXJbchGBa9qnpK7XSKs58aT_EbT7OhD2-r-FVEEPl-7fEIN4S-FCYDFV0RMjZ6dBjyIw-k9ZZ-To580Hs3Ky11uZdOMZapKj5laWOJ3gJo24AX3CM4kFdkWnLLB1ne0g9o9jzNZ-Ol7DeSXwkw80Kv630-nQkajfzX7WlYeeBmd9bBILHq7xIkKNP2pAyt5owL84_pOGF5Cskz_SPTUnueDbjoRpb61flxllAtdt3zTmUwS5K9BDAbDTGilK7RA0NYNTc354DbOgXMIS9ezr5WLc6eSsFiyDaPGQgXvoz7hHM8dFFVMqglrwPQXa9hxlvOFhWSqO6l9rr_KxDt6VlqI2hOavscsJnEh7at7ToRHmR6x04NzLzgvYWm_8YIFZPIDvsjOBTDKU00uWu7CC9tkeoyTBCQeYl4YhhtGFfXYJRPD2GhFcFo8-VYm4h4"), "i");
 const THING = '(?:tools?|tool[_ -]?calls?|tool[_ -]?calling|tool[_ -]?use|functions?|function[_ -]?call(?:ing|s)?)';
 const REFUSED = '(?:not (?:currently )?(?:supported|enabled|allowed|available|permitted|implemented|recognized)|only (?:supported|available|allowed)|unsupported|disabled|unknown|unrecognized|unexpected|incompatible|no support|requires?|(?:does|do|is|are)(?: not|n[\'’]t) (?:support|have)|can(?:not| not|[\'’]t) (?:be )?used?)';

@@ -1,11 +1,11 @@
-import { sxT } from "../textTable.js?v=0.88.0";
-import { N as h, T as replace, S as icon } from "./idle.js?v=0.88.0";
-import { bK as getTrack, bz as watchTrack, a as applyTheme, bL as syncTo, bM as watchTaps, bA as isOn } from "./ball.js?v=0.88.0";
-import { E as viewW, H as lift, ai as watchBall, L as rabbitPeek, h as readUi, B as clamp, w as writeUi, aj as openWindow, ak as bar, C as viewH, D as topEdge, G as modalOpen, al as hideBall, N as rabbitState, am as setBallMusic } from "./boot.js?v=0.88.0";
-import { r as readSong } from "./store3.js?v=0.88.0";
-import { i as songLines, j as getTiming, b as askOthers } from "./timing.js?v=0.88.0";
-import { t as tracks, w as whereNow, v as versionName } from "./playlist.js?v=0.88.0";
-import "./chat.js?v=0.88.0";
+import { sxT } from "../textTable.js?v=0.88.1";
+import { N as h, T as replace, S as icon } from "./idle.js?v=0.88.1";
+import { bK as getTrack, bz as watchTrack, a as applyTheme, bL as syncTo, bM as watchTaps, bA as isOn } from "./ball.js?v=0.88.1";
+import { E as viewW, H as lift, ai as watchBall, L as rabbitPeek, h as readUi, B as clamp, w as writeUi, aj as openWindow, ak as bar, C as viewH, D as topEdge, G as modalOpen, al as hideBall, N as rabbitState, am as setBallMusic } from "./boot.js?v=0.88.1";
+import { r as readSong } from "./store3.js?v=0.88.1";
+import { i as songLines, j as getTiming, b as askOthers } from "./timing.js?v=0.88.1";
+import { t as tracks, w as whereNow, v as versionName } from "./playlist.js?v=0.88.1";
+import "./chat.js?v=0.88.1";
 const LINGER = 1.2;
 function followSong(beats, onBeat) {
     let timer = 0;

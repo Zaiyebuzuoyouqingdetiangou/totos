@@ -1,13 +1,113 @@
-import { sxT } from "../textTable.js?v=0.88.0";
-import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.88.0";
-import { m as applySupplement, f as fitParts, n as cleanCardParts, S as SUPPLEMENT_LIMITS, p as recentWindow, b as cleanEdit, d as fitEdit } from "./helper.js?v=0.88.0";
-import "./idle.js?v=0.88.0";
-import "./boot.js?v=0.88.0";
-import "./chat.js?v=0.88.0";
-import "./panel.js?v=0.88.0";
+import { sxT } from "../textTable.js?v=0.88.1";
+import { r as readReply, C as CUT_REPLY } from "./ball.js?v=0.88.1";
+import { d as fitEdit, m as applySupplement, f as fitParts, n as cleanCardParts, S as SUPPLEMENT_LIMITS, p as recentWindow, b as cleanEdit } from "./helper.js?v=0.88.1";
+import "./idle.js?v=0.88.1";
+import "./boot.js?v=0.88.1";
+import "./chat.js?v=0.88.1";
+import "./panel.js?v=0.88.1";
+function middle(before, after) {
+    const max = Math.min(before.length, after.length);
+    let head = 0;
+    while (head < max && before[head] === after[head])
+        head += 1;
+    let tail = 0;
+    while (tail < max - head && before[before.length - 1 - tail] === after[after.length - 1 - tail])
+        tail += 1;
+    return [head, tail];
+}
+const swap = (edit, from, to) => ({ ...edit, before: edit.before.split(from).join(to), after: edit.after.split(from).join(to) });
+function spelled(edit, { user = "", char = "" } = {}) {
+    const ways = [edit];
+    for (const [tag, name] of [["{{user}}", user], ["{{char}}", char]]) {
+        if (!name)
+            continue;
+        for (const way of [...ways]) {
+            if (way.before.includes(name))
+                ways.push(swap(way, name, tag));
+            if (way.before.includes(tag))
+                ways.push(swap(way, tag, name));
+        }
+    }
+    return ways;
+}
+const slack = (size) => (size < 5 ? 0 : Math.max(1, Math.min(6, Math.floor(size / 6))));
+function nearest(text, piece) {
+    const most = slack(piece.length);
+    if (!most)
+        return null;
+    const size = piece.length;
+    let costs = Array.from({ length: size + 1 }, (_, i) => i);
+    let starts = new Array(size + 1).fill(0);
+    let [cost, start] = [new Array(size + 1).fill(0), new Array(size + 1).fill(0)];
+    let best = null;
+    for (let j = 1; j <= text.length; j += 1) {
+        cost[0] = 0;
+        start[0] = j;
+        for (let i = 1; i <= size; i += 1) {
+            const same = costs[i - 1] + (piece[i - 1] === text[j - 1] ? 0 : 1);
+            const low = Math.min(same, costs[i] + 1, cost[i - 1] + 1);
+            cost[i] = low;
+            start[i] = low === same ? starts[i - 1] : low === costs[i] + 1 ? starts[i] : start[i - 1];
+        }
+        if (cost[size] <= most && (!best || cost[size] < best.cost))
+            best = { cost: cost[size], from: start[size], to: j };
+        [costs, starts, cost, start] = [cost, start, costs, starts];
+    }
+    return best && !text.slice(best.from, best.to).includes("\n\n") ? [best.from, best.to] : null;
+}
+function matched(piece, real) {
+    const cost = Array.from({ length: piece.length + 1 }, (_, i) => Array.from({ length: real.length + 1 }, (_, j) => (i && j ? 0 : i + j)));
+    for (let i = 1; i <= piece.length; i += 1)
+        for (let j = 1; j <= real.length; j += 1)
+            cost[i][j] = Math.min(cost[i - 1][j - 1] + (piece[i - 1] === real[j - 1] ? 0 : 1), cost[i - 1][j] + 1, cost[i][j - 1] + 1);
+    const at = new Array(piece.length + 1).fill(0);
+    for (let i = piece.length, j = real.length;;) {
+        at[i] = j;
+        if (!i && !j)
+            return at;
+        if (i && j && cost[i][j] === cost[i - 1][j - 1] + (piece[i - 1] === real[j - 1] ? 0 : 1)) {
+            i -= 1;
+            j -= 1;
+        }
+        else if (i && cost[i][j] === cost[i - 1][j] + 1)
+            i -= 1;
+        else
+            j -= 1;
+    }
+}
+function near(text, edit) {
+    const spot = nearest(text, edit.before);
+    if (!spot)
+        return null;
+    const before = text.slice(...spot);
+    const [head, tail] = middle(edit.before, edit.after);
+    const at = matched(edit.before, before);
+    const after = before.slice(0, at[head]) + edit.after.slice(head, edit.after.length - tail) + before.slice(at[edit.before.length - tail]);
+    return after === before ? null : { ...edit, before, after };
+}
+function findEdit(edit, textOf, { ids = [], names = {} } = {}) {
+    const ways = spelled(edit, names);
+    const here = String(textOf(edit.part) ?? "");
+    for (const way of ways) {
+        const fit = fitEdit(here, way, { exact: true });
+        if (fit)
+            return fit;
+    }
+    if (edit.before.length > 3)
+        for (const part of ids)
+            for (const way of ways)
+                if (part !== edit.part && String(textOf(part) ?? "").includes(way.before))
+                    return { ...way, part };
+    for (const way of ways) {
+        const fit = near(here, way);
+        if (fit)
+            return fit;
+    }
+    return null;
+}
 const CHAR_EDIT_NAME = sxT("YpX1fGbN-6k");
 const LATEST = "latest";
-const CHAR_EDIT_LIMITS = Object.freeze({ edits: 12, follow: 8, say: 300, grow: 200, note: 160, left: 200, done: 30, latest: 8000, words: 4 });
+const CHAR_EDIT_LIMITS = Object.freeze({ edits: 12, follow: 8, say: 300, grow: 200, note: 160, left: 200, done: 30, latest: 8000, words: 4, most: 20 });
 const clip = (value, max) => String(value ?? "").slice(0, max);
 const line = (value, max) => clip(String(value ?? "").replace(/\s+/g, " ").trim(), max);
 function systemPrompt({ name, known, self, card, hasWorld, hasLatest, hasDone }) {
@@ -150,17 +250,20 @@ function pin(text, edit, at) {
     const more = text.slice(from, at);
     return { ...edit, before: more + edit.before, after: more + edit.after, ...(more ? { head: more.length } : {}) };
 }
-const fits = ({ count: moved }) => moved > 0 && moved <= CHAR_EDIT_LIMITS.words;
+const fits = ({ count: moved }) => moved > 0 && moved <= CHAR_EDIT_LIMITS.most;
 function splitGrow(edit) {
     if (edit.after.length < edit.before.length + 4)
         return edit;
-    for (const more of [0, 1, -1, 2, -2, 3, -3, 4, -4]) {
-        const size = edit.before.length + more;
+    let best = null;
+    for (let size = Math.max(1, edit.before.length - 12); size <= edit.before.length + 12; size += 1) {
         const [after, rest] = [edit.after.slice(0, size), edit.after.slice(size).trim()];
-        if (rest && !new RegExp(sxT("rt3gB5cRSrjpVu63o7XvhLqPq8z_6YfdNHDQXcr2Tia"), "").test(rest) && new RegExp(sxT("M1F107nJbVqibDFRGUd7mU1BE1516rBW"), "").test(after) && fits(strokesOf(edit.before, after)))
-            return { ...edit, after, grow: edit.grow || rest };
+        if (!rest || new RegExp(sxT("rt3gB5cRSrjpVu63o7XvhLqPq8z_6YfdNHDQXcr2Tia"), "").test(rest) || !new RegExp(sxT("M1F107nJbVqibDFRGUd7mU1BE1516rBW"), "").test(after))
+            continue;
+        const { count: moved } = strokesOf(edit.before, after);
+        if (moved && moved <= CHAR_EDIT_LIMITS.words * 2 && (!best || moved < best.moved))
+            best = { moved, after, rest };
     }
-    return edit;
+    return best ? { ...edit, after: best.after, grow: edit.grow || best.rest } : edit;
 }
 function parseCharEditReply(raw, partIds = []) {
     const source = String(raw ?? "").trim();
@@ -176,54 +279,97 @@ function parseCharEditReply(raw, partIds = []) {
         throw new Error(CUT_REPLY);
     const { data, cut } = got;
     const say = line(data.say, CHAR_EDIT_LIMITS.say);
+    const known = (item) => (item && typeof item === "object" && item.part !== LATEST && String(item.before ?? "").length > 3 && !partIds.includes(String(item.part ?? "")) ? { ...item, part: partIds[0] } : item);
     const edits = (Array.isArray(data.edits) ? data.edits : []).map((item) => {
-        const edit = cleanEdit(item, partIds);
+        const edit = cleanEdit(known(item), partIds);
         return edit?.after ? splitGrow({ part: edit.part, before: edit.before, after: edit.after, grow: line(item.grow, CHAR_EDIT_LIMITS.grow), note: line(item.note, CHAR_EDIT_LIMITS.note), deny: line(item.deny, CHAR_EDIT_LIMITS.note),
-            follow: (Array.isArray(item.follow) ? item.follow : []).map((one) => cleanEdit(one, partIds)).filter(Boolean).slice(0, CHAR_EDIT_LIMITS.follow).map(({ part, before, after }) => ({ part, before, after })) }) : null;
+            follow: (Array.isArray(item.follow) ? item.follow : []).map((one) => cleanEdit(known(one), partIds)).filter(Boolean).slice(0, CHAR_EDIT_LIMITS.follow).map(({ part, before, after }) => ({ part, before, after })) }) : null;
     }).filter(Boolean).slice(0, CHAR_EDIT_LIMITS.edits);
     const kept = data.left && typeof data.left === "object" ? { part: line(data.left.part, 80), text: line(data.left.text, CHAR_EDIT_LIMITS.left), note: line(data.left.note, CHAR_EDIT_LIMITS.note) } : null;
     if (!say && !edits.length)
         throw new Error(cut ? CUT_REPLY : sxT("T0DfQDx4v-l5QbWuoL47fRJj5GSAPVLo"));
     return { say, edits, left: kept?.text ? kept : null, cut };
 }
-function fitCharEdits(edits, textOf) {
+function tighten(text, edit, at, others) {
+    const [head, tail] = middle(edit.before, edit.after);
+    const [start, end] = [at + head, at + edit.before.length - tail];
+    const [, stop] = sentenceAt(text, start, end);
+    const [floor, ceiling] = [Math.max(0, ...others.filter(([, to]) => to <= start).map(([, to]) => to)), Math.min(stop, ...others.filter(([from]) => from >= end).map(([from]) => from))];
+    let [from, to] = [start, end];
+    for (let step = 0; step < 400 && (step < 6 || to === from || count(text, text.slice(from, to)) > 1); step += 1) {
+        if (from <= floor && to >= ceiling)
+            break;
+        if (from > floor)
+            from -= 1;
+        if (to < ceiling)
+            to += 1;
+    }
+    if (to === from || count(text, text.slice(from, to)) > 1)
+        return null;
+    return { ...edit, before: text.slice(from, to), after: text.slice(from, start) + edit.after.slice(head, edit.after.length - tail) + text.slice(end, to), at: from, ...(start > from ? { head: start - from } : {}) };
+}
+function fitCharEdits(edits, textOf, options = {}) {
     const taken = new Map();
-    const free = (part, from, to) => !(taken.get(part) || []).some(([start, end]) => from < end && start < to);
-    const take = (part, from, to) => taken.set(part, [...(taken.get(part) || []), [from, to]]);
+    const spans = (part) => taken.get(part) || [];
+    const crosses = (from, to) => ([start, end]) => from < end && start < to;
+    const take = (part, from, to) => taken.set(part, [...spans(part), [from, to]]);
     const place = (edit) => {
-        const text = String(textOf(edit.part) ?? "");
-        const fit = fitEdit(text, edit, { exact: true });
+        const fit = findEdit(edit, textOf, options);
         if (!fit)
             return null;
+        const text = String(textOf(fit.part) ?? "");
+        const spots = [];
         for (let at = text.indexOf(fit.before); at >= 0; at = text.indexOf(fit.before, at + 1))
-            if (free(edit.part, at, at + fit.before.length))
-                return { text, at, edit: fit };
-        return null;
+            spots.push(at);
+        return { text, edit: fit, spots, at: spots.find((at) => !spans(fit.part).some(crosses(at, at + fit.before.length))) };
     };
-    let lost = 0;
+    const why = { missing: 0, clash: 0, long: 0 };
     const good = [];
     for (const raw of Array.isArray(edits) ? edits : []) {
         const found = place(raw);
-        const strokes = found ? strokesOf(found.edit.before, found.edit.after) : { count: 0 };
-        if (!fits(strokes)) {
-            lost += 1;
+        if (!found) {
+            why.missing += 1;
             continue;
         }
-        const { text, at, edit } = found;
-        take(edit.part, at, at + edit.before.length);
+        const { text, edit, spots } = found;
+        const strokes = strokesOf(edit.before, edit.after);
+        if (!fits(strokes)) {
+            why.long += 1;
+            continue;
+        }
+        const at = found.at ?? spots[0];
+        const [head, tail] = middle(edit.before, edit.after);
+        const core = [at + head, Math.max(at + head + 1, at + edit.before.length - tail)];
+        if (spans(edit.part).some(([from, to, own]) => crosses(...core)(own || [from, to]))) {
+            why.clash += 1;
+            continue;
+        }
+        taken.set(edit.part, [...spans(edit.part), [at, at + edit.before.length, core]]);
+        good.push({ text, edit, at, core, strokes });
+    }
+    const mains = good.map(({ text, edit, at, core, strokes }, index) => {
+        const rest = good.filter((one, other) => other !== index && one.edit.part === edit.part);
+        const shared = rest.some((one) => crosses(at, at + edit.before.length)([one.at, one.at + one.edit.before.length]));
+        const mine = shared ? tighten(text, edit, at, rest.map((one) => one.core)) : { ...pin(text, edit, at), at };
+        if (!mine) {
+            why.clash += 1;
+            return null;
+        }
+        const { at: from, ...placed } = mine;
         const [start, end] = sentenceAt(text, at, at + edit.before.length);
-        good.push({ ...pin(text, edit, at), pieces: strokes.pieces, lead: text.slice(start, at), tail: text.slice(at + edit.before.length, Math.max(end, at + edit.before.length)) });
-    }
-    for (const item of good) {
-        item.follow = item.follow.map((raw) => {
+        return { ...placed, count: strokes.count, pieces: strokes.pieces, span: shared ? [from, from + placed.before.length] : [at, at + edit.before.length], lead: text.slice(start, at), tail: text.slice(at + edit.before.length, Math.max(end, at + edit.before.length)) };
+    }).filter(Boolean);
+    taken.clear();
+    for (const { part, span } of mains)
+        take(part, ...span);
+    const fitted = mains.map(({ span, ...item }) => ({ ...item, follow: item.follow.map((raw) => {
             const found = place(raw);
-            if (!found || found.edit.after === found.edit.before)
+            if (!found || found.at === undefined || found.edit.after === found.edit.before)
                 return null;
-            take(raw.part, found.at, found.at + found.edit.before.length);
+            take(found.edit.part, found.at, found.at + found.edit.before.length);
             return pin(found.text, found.edit, found.at);
-        }).filter(Boolean);
-    }
-    return { lost, edits: good };
+        }).filter(Boolean) }));
+    return { lost: why.missing + why.clash + why.long, why, edits: fitted };
 }
 function writeCharEdit(text, { before, after, grow = "", head = 0 }) {
     const source = String(text ?? "");

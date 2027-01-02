@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.88.0";
-import { e as errorText, N as h, S as icon, O as iconButton, V as growing, W as autoGrow } from "./idle.js?v=0.88.0";
-import { bn as lineOf, bo as pieces, bp as visibleAt, bq as renderLines, Z as renderReading, br as plain, z as tapTwice } from "./ball.js?v=0.88.0";
-import { l as polishIfOn, al as sendChat, Y as getJob, _ as loadOutput } from "./chat.js?v=0.88.0";
-import { a as trackTask } from "./panel.js?v=0.88.0";
-import { e as getSettings } from "./boot.js?v=0.88.0";
+import { sxT } from "../textTable.js?v=0.88.1";
+import { e as errorText, N as h, S as icon, O as iconButton, V as growing, W as autoGrow } from "./idle.js?v=0.88.1";
+import { bn as lineOf, bo as pieces, bp as visibleAt, bq as renderLines, Z as renderReading, br as plain, z as tapTwice } from "./ball.js?v=0.88.1";
+import { l as polishIfOn, al as sendChat, Y as getJob, _ as loadOutput } from "./chat.js?v=0.88.1";
+import { a as trackTask } from "./panel.js?v=0.88.1";
+import { e as getSettings } from "./boot.js?v=0.88.1";
 const LABEL = new RegExp(sxT("vgcVKvYbBnMQkf-LtZwJ2Amxec6D4z_zmT8rq1krgSdrjxYMyxZdP667kte1Y8chmE9Xiu_MAZtW2tqPIhDtT4hr6mVQfK-hm5aSshAC9W-7Xy9TLBqdspNGjo20_6rsAyQzTnOCB9iuY1HIS1ANKIXW50qL3AowoKQ9PA-2BBh-Izj3SUBX_DAj9DPdd8kXoPBzy4"), "");
 const SHORT = 10;
 const visible = raw => { const { from, to } = lineOf(raw); return pieces(raw.slice(from, to)).map(piece => piece.text).join(''); };
@@ -191,7 +191,7 @@ function set(next) {
 }
 async function settle(out, { text, unit, want, symbol, target }) {
     const [{ selfNameOf, settleSelfName }, { settleTargetSelf }, { splitLongParagraphs }] = await Promise.all([
-        import("./selfName.js?v=0.88.0"), import("./charTarget.js?v=0.88.0"), import("./paragraphs.js?v=0.88.0"),
+        import("./selfName.js?v=0.88.1"), import("./charTarget.js?v=0.88.1"), import("./paragraphs.js?v=0.88.1"),
     ]);
     const part = partOf(text, unit);
     const previous = text.slice(0, unit.from);
@@ -208,7 +208,7 @@ async function startPart({ text, unit, want, tried = [], symbol = '', target = '
     const own = controller = new AbortController();
     set({ status: 'running', text, unit, want, tried, out: '', error: '', chars: 0 });
     try {
-        const { buildPartRequest, parsePartReply } = await import("./partRewrite.js?v=0.88.0");
+        const { buildPartRequest, parsePartReply } = await import("./partRewrite.js?v=0.88.1");
         const part = partOf(text, unit);
         const request = buildPartRequest({ profile: text, part, want, pick: unit.pick?.text, tried });
         const raw = await sendChat({

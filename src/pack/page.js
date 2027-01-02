@@ -1,8 +1,8 @@
-import { sxT } from "../textTable.js?v=0.88.0";
-import { e as errorText, N as h, S as icon, O as iconButton } from "./idle.js?v=0.88.0";
-import { e as getSettings, r as requestHeaders, d as saveDraft, f as saveSettings } from "./boot.js?v=0.88.0";
-import { cc as backendPayload, al as sendChat, cd as DEFAULT_PARAMS, ce as EFFORTS, cf as EXCLUDABLE, cg as COMMON_EXCLUDED, ch as readParams, ci as readExtra, cj as effortClash, ck as listProfiles, cl as takesTools, cm as currentConnectionInfo, cn as cleanUrl, co as cleanKey, cp as normalizeAntiAuditMode } from "./chat.js?v=0.88.0";
-import { r as recall, c as channelOf, f as forgetChannels } from "./channelMemory.js?v=0.88.0";
+import { sxT } from "../textTable.js?v=0.88.1";
+import { e as errorText, N as h, S as icon, O as iconButton } from "./idle.js?v=0.88.1";
+import { e as getSettings, r as requestHeaders, d as saveDraft, f as saveSettings } from "./boot.js?v=0.88.1";
+import { cc as backendPayload, al as sendChat, cd as DEFAULT_PARAMS, ce as EFFORTS, cf as EXCLUDABLE, cg as COMMON_EXCLUDED, ch as readParams, ci as readExtra, cj as effortClash, ck as listProfiles, cl as takesTools, cm as currentConnectionInfo, cn as cleanUrl, co as cleanKey, cp as normalizeAntiAuditMode } from "./chat.js?v=0.88.1";
+import { r as recall, c as channelOf, f as forgetChannels } from "./channelMemory.js?v=0.88.1";
 async function fetchModels() {
     const { connection } = getSettings();
     if (connection.source === 'profile')

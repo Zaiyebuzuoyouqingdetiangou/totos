@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.88.0";
-import { GREETING_TITLE } from "./charTarget.js?v=0.88.0";
-import { a7 as AVATAR_TITLE } from "./ball.js?v=0.88.0";
-import "./idle.js?v=0.88.0";
-import "./boot.js?v=0.88.0";
-import "./chat.js?v=0.88.0";
+import { sxT } from "../textTable.js?v=0.88.1";
+import { GREETING_TITLE } from "./charTarget.js?v=0.88.1";
+import { a7 as AVATAR_TITLE } from "./ball.js?v=0.88.1";
+import "./idle.js?v=0.88.1";
+import "./boot.js?v=0.88.1";
+import "./chat.js?v=0.88.1";
 const PARAGRAPH_LIMITS = Object.freeze({ limit: 260, target: 200, minPart: 40 });
 const SKIP_SECTIONS = new Set([GREETING_TITLE, AVATAR_TITLE, sxT("zZb1Dw")]);
 const SECTION = new RegExp(sxT("3ICe93QdOEDGFwUxDI8XQAeEF3gOE366E7MEYx-eYE2T-TUPw_83OiQ6r23BBlYIEow"), "");

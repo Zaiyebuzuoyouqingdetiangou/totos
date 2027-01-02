@@ -1,9 +1,9 @@
-import { sxT } from "../textTable.js?v=0.88.0";
-import { w as worldBookNames, c as readWorldBook, au as reloadBookPage, N as h, S as icon } from "./idle.js?v=0.88.0";
-import { splitGreeting } from "./charTarget.js?v=0.88.0";
-import { bf as planWrite, Y as writeIntoBook, bg as sectionKeys, $ as speakerNames } from "./ball.js?v=0.88.0";
-import { bQ as SECTION_FIELDS, ab as freeBookName, aA as writeMarkedEntries, M as MARK, g as currentCharacter, e as characterBookNames } from "./chat.js?v=0.88.0";
-import { r as requestHeaders, g as getContext } from "./boot.js?v=0.88.0";
+import { sxT } from "../textTable.js?v=0.88.1";
+import { w as worldBookNames, c as readWorldBook, au as reloadBookPage, N as h, S as icon } from "./idle.js?v=0.88.1";
+import { splitGreeting } from "./charTarget.js?v=0.88.1";
+import { bf as planWrite, Y as writeIntoBook, bg as sectionKeys, $ as speakerNames } from "./ball.js?v=0.88.1";
+import { bQ as SECTION_FIELDS, ab as freeBookName, aA as writeMarkedEntries, M as MARK, g as currentCharacter, e as characterBookNames } from "./chat.js?v=0.88.1";
+import { r as requestHeaders, g as getContext } from "./boot.js?v=0.88.1";
 async function createCard({ name, description, firstMes = '', world = '' }) {
     const form = new FormData();
     const fields = {

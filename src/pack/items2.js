@@ -1,10 +1,10 @@
-import { sxT } from "../textTable.js?v=0.88.0";
-import { e as getSettings, A as penOf, v as chatNow } from "./boot.js?v=0.88.0";
-import { h as cardParts, bR as isAbout, P as cleanName, bS as latestFloor, g as currentCharacter, aj as named, E as currentCardAvatar } from "./chat.js?v=0.88.0";
-import { J as matchBits, ai as cardBooks, L as entryPoints, at as windowOf, au as recentStory, ac as personaParts, av as fits, aw as personaLog, ax as notify } from "./ball.js?v=0.88.0";
-import { n as namesOf, f as forMachine } from "./material.js?v=0.88.0";
-import { whoHolds } from "./who.js?v=0.88.0";
-import "./idle.js?v=0.88.0";
+import { sxT } from "../textTable.js?v=0.88.1";
+import { e as getSettings, A as penOf, v as chatNow, g as getContext } from "./boot.js?v=0.88.1";
+import { h as cardParts, bR as isAbout, P as cleanName, bS as latestFloor, g as currentCharacter, aj as named, E as currentCardAvatar } from "./chat.js?v=0.88.1";
+import { J as matchBits, ai as cardBooks, L as entryPoints, at as windowOf, au as recentStory, ac as personaParts, av as fits, aw as personaLog, ax as notify } from "./ball.js?v=0.88.1";
+import { n as namesOf, f as forMachine } from "./material.js?v=0.88.1";
+import { whoHolds } from "./who.js?v=0.88.1";
+import "./idle.js?v=0.88.1";
 const FIELDS = { description: sxT("VQOBVw"), personality: sxT("zQuTBI"), scenario: sxT("NhXOz4") };
 const WORLD = Object.freeze({ most: 40, total: 24000, spare: 10000, one: 8000, about: 8 });
 const SKIP_OWN = new RegExp(sxT("YJ8UTJ10bqZf3ikuu2gbeU61VPpWwy"), "");
@@ -77,7 +77,7 @@ async function gather({ persona, who }) {
         card: String(character?.name || ''),
     };
 }
-const loadCore = () => import("./assistantCharEdit.js?v=0.88.0");
+const loadCore = () => import("./assistantCharEdit.js?v=0.88.1");
 const SIDE = 46;
 const look = {
     lead: text => { const clean = named(text, true); return clean.length > SIDE ? `…${clean.slice(-SIDE)}` : clean; },
@@ -100,27 +100,31 @@ async function penRequest({ persona, ask }) {
         request,
         async take(raw) {
             const reply = core.parseCharEditReply(raw, [...places.keys()]);
-            const { edits, lost } = core.fitCharEdits(reply.edits, id => places.get(id)?.text);
+            const { name1, name2 } = getContext() || {};
+            const { edits, why } = core.fitCharEdits(reply.edits, id => places.get(id)?.text, { ids: [...places.keys()], names: { user: name1, char: name2 } });
             const run = `z${Date.now()}`;
             const items = [];
-            let dropped = lost;
             for (const [index, edit] of edits.entries()) {
                 const stroke = { ...placed(edit), head: edit.head || 0, grow: edit.grow, note: edit.note, deny: edit.deny, follow: edit.follow.map(placed) };
                 if (!await fits(stroke)) {
-                    dropped += 1;
+                    why.missing += 1;
                     continue;
                 }
-                const show = { lead: look.lead(edit.lead), pieces: look.pieces(edit.pieces), tail: look.tail(edit.tail), grow: named(edit.grow), follow: edit.follow.map(one => ({ where: whereOf(one.part, one.before), pieces: changed(core, one) })) };
+                const show = { lead: look.lead(edit.lead), pieces: edit.count > core.CHAR_EDIT_LIMITS.words ? merged(edit) : look.pieces(edit.pieces), tail: look.tail(edit.tail), grow: named(edit.grow), follow: edit.follow.map(one => ({ where: whereOf(one.part, one.before), pieces: changed(core, one) })) };
                 items.push({ id: `${run}-${index}`, who: 'xiaowa', text: '', follow: true, inPen: true, run, by: who.name, she, chat: here.chat, status: 'open', stroke, show });
             }
             const left = reply.left ? { text: look.lead(reply.left.text), note: reply.left.note } : null;
-            const head = { id: `${run}h`, who: 'xiaowa', text: '', pen: { run, by: who.name, she, avatar: here.avatar, say: reply.say.replace(new RegExp(sxT("bvcZi4aEALhOulho-7duNt8Q0MRK_3eIeMJUsdhsEo79k4"), "g"), ''), left, lost: items.length ? dropped : 0 } };
-            return [{ ...reply, lost: 0 }, Object.assign([head, ...items], dropped && !items.length ? { tail: (sxT("vCwoR_hblfUfzw") + String(dropped) + sxT("KT2_L9VuciJIMGvWr8aINxOeHdHKbVQpb_5j2ck4jAKwH3SWF4kS0ior510YA4")) } : {})];
+            const head = { id: `${run}h`, who: 'xiaowa', text: '', pen: { run, by: who.name, she, avatar: here.avatar, say: reply.say.replace(new RegExp(sxT("bvcZi4aEALhOulho-7duNt8Q0MRK_3eIeMJUsdhsEo79k4"), "g"), ''), left, lost: items.length ? lostSay(why) : '' } };
+            return [{ ...reply, lost: 0 }, Object.assign([head, ...items], !items.length && lostSay(why) ? { tail: lostSay(why) } : {})];
         },
     };
 }
-function changed(core, { before, after }) {
-    const { count, pieces } = core.strokesOf(before, after);
+function lostSay({ missing, clash, long }) {
+    const why = [missing && ("" + String(missing) + sxT("EXFjULAKjE1UvnMyyQ07HcBflbqYtSGn")), clash && ("" + String(clash) + sxT("BnF4J9Wcu8j51ssuRf70wtAD_YdwcNjKTU8")), long && ("" + String(long) + sxT("P6PDkMqGucU7rU0_cs35BI"))].filter(Boolean);
+    return why.length ? (sxT("uxNqVgla") + String(why.join(sxT("X67"))) + sxT("cMERLWTrTYDPUjXK")) : '';
+}
+const changed = (core, { before, after }) => merged(core.strokesOf(before, after), before, after);
+function merged({ count, pieces }, before = pieces.map(piece => piece.old).join(''), after = pieces.map(piece => piece.now).join('')) {
     if (count > 24 || !pieces.some(piece => piece.kind === 'same' && piece.old.length > 2))
         return look.pieces([{ kind: 'swap', old: before, now: after }]);
     const out = [];
